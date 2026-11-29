@@ -14,6 +14,7 @@
   --ex-bg:#eef5ff; --ex-bd:#5b93f0; --tip-bg:#fff7e6; --tip-bd:#f2a516;
   --exam-bg:#fff0f0; --exam-bd:#e5484d; --note-bg:#f2f4f7; --note-bd:#9aa4b2;
   --check-bg:#f1fbf3; --check-bd:#2f9e5a; --th:#f0f3f8; --mark:#fff1a8;
+  --gc:#c2410c; --gc-bg:#fff1e6;
 }
 @media (prefers-color-scheme: dark){
   :root{
@@ -22,6 +23,7 @@
     --ex-bg:#14223a; --ex-bd:#4d86e6; --tip-bg:#2b2310; --tip-bd:#e0a12a;
     --exam-bg:#2d1618; --exam-bd:#f0646a; --note-bg:#1b222c; --note-bd:#6b7684;
     --check-bg:#13261b; --check-bd:#3fb96f; --th:#1c2431; --mark:#5c4b00;
+    --gc:#fb923c; --gc-bg:#2b1a0d;
   }
 }
 *{box-sizing:border-box}
@@ -71,6 +73,9 @@ figcaption{font-size:.84rem;color:var(--sub);padding:7px 12px;border-top:1px sol
 .exam{background:var(--exam-bg);border-color:var(--exam-bd)}.exam .box-tag{background:var(--exam-bd)}
 .note{background:var(--note-bg);border-color:var(--note-bd)}.note .box-tag{background:var(--note-bd)}
 .check{background:var(--check-bg);border-color:var(--check-bd)}.check .box-tag{background:var(--check-bd)}
+.gcbox{background:var(--gc-bg);border-color:var(--gc)}.gcbox .box-tag{background:var(--gc)}
+.gc{display:inline-block;font-size:.72rem;font-weight:900;line-height:1.5;color:var(--gc);background:var(--gc-bg);border:1px solid color-mix(in srgb,var(--gc) 45%,transparent);border-radius:5px;padding:0 6px;margin:0 2px;vertical-align:2px;white-space:nowrap}
+.lg-gc{background:var(--gc-bg);border-color:var(--gc)!important}
 .box table{background:transparent}
 details.qa{background:var(--paper);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:0}
 details.qa summary{cursor:pointer;padding:9px 14px;font-weight:600;list-style:none}
@@ -80,6 +85,9 @@ details.qa[open] summary{border-bottom:1px dashed var(--line)}
 details.qa div{padding:9px 14px 11px 34px;color:var(--ink)}
 details.qa div::before{content:"A ";font-family:'JetBrains Mono',monospace;color:var(--accent);font-weight:900;margin-left:-20px}
 .math{overflow-x:auto;padding:4px 0}
+.sub-note{color:var(--sub);font-size:.9rem;background:var(--note-bg);border-radius:10px;padding:8px 12px;margin:6px 0 10px}
+pre{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 14px;overflow-x:auto;margin:8px 0;line-height:1.55}
+pre code{padding:0!important;background:none!important;border:0!important;font-size:.9rem}
 .flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}
 .flow span{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-weight:700;font-size:.9rem}
 .flow i{font-style:normal;color:var(--sub)}
@@ -105,16 +113,16 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 </head>
 <body>
 <div id="bar"></div>
-<nav class="top"><a class="home" href="../index.html">← 목록</a><a href="#s-시작-전에-전체-지도">시작 전에</a><a href="#s-1주차-iot-빅데이터-ai의-역사-ai-시">1주차</a><a href="#s-2주차-인공지능-머신러닝-딥러닝이란">2주차</a><a href="#s-3주차-지식기반시스템-지식표현과-추론-전문가">3주차</a><a href="#s-4주차-머신러닝-개요-지도학습-대표적인-분류">4주차</a><a href="#s-5주차-비지도학습-강화학습-단층-다층-퍼셉트">5주차</a><a href="#s-6주차-딥러닝-개요-심층신경망-cnn-rnn">6주차</a><a href="#s-7주차-딥러닝-프레임워크-연구동향">7주차</a><a href="#s-9주차-데이터-사이언스-수집-관리-분석-빅데">9주차</a><a href="#s-10주차-ai의-미래와-특이점-윤리-이슈-윤">10주차</a><a href="#s-12주차-선형회귀-모델링과-경사하강법">12주차</a><a href="#s-13주차-데이터-전처리">13주차</a><a href="#s-시험-직전-총정리">시험 직전 총정리</a></nav>
+<nav class="top"><a class="home" href="../index.html">← 목록</a><a class="home" href="ai-bigdata-gichul.html">기출🔒</a><a href="#s-시작-전에-전체-지도">시작 전에</a><a href="#s-1주차-iot-빅데이터-ai의-역사-ai-시">1주차</a><a href="#s-2주차-인공지능-머신러닝-딥러닝이란">2주차</a><a href="#s-3주차-지식기반시스템-지식표현과-추론-전문가">3주차</a><a href="#s-4주차-머신러닝-개요-지도학습-대표적인-분류">4주차</a><a href="#s-5주차-비지도학습-강화학습-단층-다층-퍼셉트">5주차</a><a href="#s-6주차-딥러닝-개요-심층신경망-cnn-rnn">6주차</a><a href="#s-7주차-딥러닝-프레임워크-연구동향">7주차</a><a href="#s-9주차-데이터-사이언스-수집-관리-분석-빅데">9주차</a><a href="#s-10주차-ai의-미래와-특이점-윤리-이슈-윤">10주차</a><a href="#s-12주차-선형회귀-모델링과-경사하강법">12주차</a><a href="#s-13주차-데이터-전처리">13주차</a><a href="#s-14주차-뉴런과-퍼셉트론-신경망-학습-다시">14주차</a><a href="#s-기출-보강-교안-밖에서-나온-것과-함정-보기">기출 보강</a><a href="#s-시험-직전-총정리">시험 직전 총정리</a></nav>
 <div class="wrap">
 <header class="hero">
   <div class="kicker">AI &amp; BIG DATA · LECTURE NOTES</div>
   <h1>인공지능과 빅데이터<br>교안 완전 정리</h1>
-  <p>교안 705쪽(1~13주차)의 개념·세부 예시·수치를 빠짐없이 옮기고, 슬라이드 그림과 암기팁, 셀프 체크를 붙였습니다.</p>
-  <p>그림을 누르면 크게 볼 수 있어요.</p>
-  <div class="legend"><span class="lg-ex">예시: 교안 예제</span><span class="lg-tip">암기팁</span><span class="lg-exam">시험 포인트</span><span class="lg-check">셀프 체크(눌러서 정답)</span></div>
+  <p>교안 705쪽(1~13주차)의 개념·세부 예시·수치를 옮기고, 슬라이드 그림·암기팁·셀프 체크를 붙였습니다.</p>
+  <p>2023·2024·2025 기출 100문항을 대조해 <b>나온 곳마다 <span class="gc">기출 연도</span> 표시</b>를 달고, 교안 밖에서 나온 내용은 「기출 보강」에 모았어요. 그림을 누르면 크게 볼 수 있어요.</p>
+  <div class="legend"><span class="lg-ex">예시: 교안 예제</span><span class="lg-tip">암기팁</span><span class="lg-exam">시험 포인트</span><span class="lg-check">셀프 체크(눌러서 정답)</span><span class="lg-gc">기출 23·24·25 = 그 해 시험에 나옴</span></div>
 </header>
-<div class="toc"><b>목차</b><ol><li><a href="#s-시작-전에-전체-지도">시작 전에 — 전체 지도</a></li><li><a href="#s-1주차-iot-빅데이터-ai의-역사-ai-시">1주차 — IoT·빅데이터, AI의 역사, AI 시스템</a></li><li><a href="#s-2주차-인공지능-머신러닝-딥러닝이란">2주차 — 인공지능·머신러닝·딥러닝이란</a></li><li><a href="#s-3주차-지식기반시스템-지식표현과-추론-전문가">3주차 — 지식기반시스템, 지식표현과 추론, 전문가 시스템</a></li><li><a href="#s-4주차-머신러닝-개요-지도학습-대표적인-분류">4주차 — 머신러닝 개요, 지도학습, 대표적인 분류방법</a></li><li><a href="#s-5주차-비지도학습-강화학습-단층-다층-퍼셉트">5주차 — 비지도학습·강화학습, 단층·다층 퍼셉트론</a></li><li><a href="#s-6주차-딥러닝-개요-심층신경망-cnn-rnn">6주차 — 딥러닝 개요, 심층신경망, CNN·RNN</a></li><li><a href="#s-7주차-딥러닝-프레임워크-연구동향">7주차 — 딥러닝 프레임워크, 연구동향</a></li><li><a href="#s-9주차-데이터-사이언스-수집-관리-분석-빅데">9주차 — 데이터 사이언스, 수집·관리·분석, 빅데이터와 데이터마이닝</a></li><li><a href="#s-10주차-ai의-미래와-특이점-윤리-이슈-윤">10주차 — AI의 미래와 특이점, 윤리 이슈, 윤리 기준</a></li><li><a href="#s-12주차-선형회귀-모델링과-경사하강법">12주차 — 선형회귀 모델링과 경사하강법</a></li><li><a href="#s-13주차-데이터-전처리">13주차 — 데이터 전처리</a></li><li><a href="#s-시험-직전-총정리">시험 직전 총정리</a></li></ol></div>
+<div class="toc"><b>목차</b><ol><li><a href="#s-시작-전에-전체-지도">시작 전에 — 전체 지도</a></li><li><a href="#s-1주차-iot-빅데이터-ai의-역사-ai-시">1주차 — IoT·빅데이터, AI의 역사, AI 시스템</a></li><li><a href="#s-2주차-인공지능-머신러닝-딥러닝이란">2주차 — 인공지능·머신러닝·딥러닝이란</a></li><li><a href="#s-3주차-지식기반시스템-지식표현과-추론-전문가">3주차 — 지식기반시스템, 지식표현과 추론, 전문가 시스템</a></li><li><a href="#s-4주차-머신러닝-개요-지도학습-대표적인-분류">4주차 — 머신러닝 개요, 지도학습, 대표적인 분류방법</a></li><li><a href="#s-5주차-비지도학습-강화학습-단층-다층-퍼셉트">5주차 — 비지도학습·강화학습, 단층·다층 퍼셉트론</a></li><li><a href="#s-6주차-딥러닝-개요-심층신경망-cnn-rnn">6주차 — 딥러닝 개요, 심층신경망, CNN·RNN</a></li><li><a href="#s-7주차-딥러닝-프레임워크-연구동향">7주차 — 딥러닝 프레임워크, 연구동향</a></li><li><a href="#s-9주차-데이터-사이언스-수집-관리-분석-빅데">9주차 — 데이터 사이언스, 수집·관리·분석, 빅데이터와 데이터마이닝</a></li><li><a href="#s-10주차-ai의-미래와-특이점-윤리-이슈-윤">10주차 — AI의 미래와 특이점, 윤리 이슈, 윤리 기준</a></li><li><a href="#s-12주차-선형회귀-모델링과-경사하강법">12주차 — 선형회귀 모델링과 경사하강법</a></li><li><a href="#s-13주차-데이터-전처리">13주차 — 데이터 전처리</a></li><li><a href="#s-14주차-뉴런과-퍼셉트론-신경망-학습-다시">14주차 — 뉴런과 퍼셉트론, 신경망 학습 다시 보기</a></li><li><a href="#s-기출-보강-교안-밖에서-나온-것과-함정-보기">기출 보강 — 교안 밖에서 나온 것과 함정 보기</a></li><li><a href="#s-시험-직전-총정리">시험 직전 총정리</a></li></ol></div>
 <h2 id="s-시작-전에-전체-지도">시작 전에 — 전체 지도</h2>
 <div class="tw"><table>
 <thead>
@@ -180,8 +188,22 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <td>13-1 데이터 전처리</td>
 <td>피마 인디언(768명·8속성), 상관관계 히트맵</td>
 </tr>
+<tr>
+<td>14주</td>
+<td>뉴런과 퍼셉트론(요약본)</td>
+<td>y = wx + b, XOR 세 가지 길, 오차역전파 4단계</td>
+</tr>
+<tr>
+<td>기출 보강</td>
+<td>교안 밖 출제</td>
+<td>AI 응용 매칭, Colab·가상환경·파이썬 문법, 함정 보기</td>
+</tr>
 </tbody>
 </table></div>
+<div class="box gcbox">
+<div class="box-title"><span class="box-tag">기출</span> 기출로 본 이 과목</div>
+<p>2025 기말 40문항 중 <strong>28문항이 2024 기출과 같은 문제</strong>였고, 나머지도 교안 3주차(규칙 기반)·응용 사례·Colab에서 많이 나왔어요. 본문의 <span class="gc">기출 24·25</span> 표시가 붙은 줄은 꼭 보고, 교안 밖 내용은 「기출 보강」 섹션에 모았습니다. 문제 원문·정답·해설은 <a href="ai-bigdata-gichul.html">기출 페이지</a>(비밀번호)에서 풀어 볼 수 있어요.</p>
+</div>
 <div class="box exam">
 <div class="box-title"><span class="box-tag">시험 포인트</span> 이 과목 공부 전략</div>
 <p>교안은 같은 예시를 여러 주차에 반복해서 씁니다. <strong>토끼·고양이 구별</strong>(2·4·5·6주), <strong>빵 추천</strong>(2·3주), <strong>동물 분류 규칙</strong>(3주), <strong>공부시간–성적</strong>(12주)은 숫자·순서까지 외워 두세요. 각 주차 끝의 셀프 체크로 바로 확인할 수 있습니다.</p>
@@ -203,7 +225,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 </thead>
 <tbody>
 <tr>
-<td><strong>사물인터넷(IoT)</strong></td>
+<td><strong>사물인터넷(IoT)</strong> <span class="gc">기출 23</span></td>
 <td>인터넷을 통해 액세스하는 <strong>물리적 개체의 네트워크</strong></td>
 <td>IoT 네트워크</td>
 </tr>
@@ -213,7 +235,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <td><strong>공기 오염도 측정, 지진 예측</strong></td>
 </tr>
 <tr>
-<td><strong>만물인터넷(IoE)</strong></td>
+<td><strong>만물인터넷(IoE)</strong> <span class="gc">기출 23</span></td>
 <td>사물뿐 아니라 <strong>사람·데이터·프로세스</strong> 등 연결 가능한 모든 것이 인터넷에 연결</td>
 <td>차량 판매 마케팅(아래)</td>
 </tr>
@@ -226,6 +248,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <figure><img src="img/ioe-marketing.jpg" loading="lazy" alt="IoE 예시 — 여러 정보를 빅데이터로 모아 5W1H(What·When·Where·Who·How)로 결정" onclick="zoom(this)"><figcaption>IoE 예시 — 여러 정보를 빅데이터로 모아 5W1H(What·When·Where·Who·How)로 결정</figcaption></figure>
 
 <ul>
+<li>비교: <strong>M2M</strong>(기계끼리 정해진 상대와만 통신) = <strong>폐쇄성</strong> / <strong>IoT</strong> = 누구와도 이어지는 <strong>연결성</strong>.</li>
 <li>인터넷 연결 기기 수: <strong>230억 → 500억</strong>으로 증가 → 센서를 통한 다양한 정보 수집 → Big Data 활용·처리가 중요.</li>
 </ul>
 <p><strong>빅데이터 처리를 가능하게 한 기술</strong></p>
@@ -239,7 +262,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 </thead>
 <tbody>
 <tr>
-<td>클라우드 컴퓨팅</td>
+<td>클라우드 컴퓨팅 <span class="gc">기출 23</span></td>
 <td>사용자의 직접 관리 없이 저장공간·컴퓨팅 자원을 <strong>필요 시 바로 제공</strong></td>
 <td>과거엔 컴퓨팅 파워 부족으로 ML 개발에 한계 → 성능 발전 + 클라우드 등장으로 대규모 ML 개발. ML 개발환경을 클라우드에서 제공, 병렬처리 가능한 <strong>GPU</strong> 활용 → "AI 대중화를 이끈 퍼블릭 클라우드"</td>
 </tr>
@@ -256,7 +279,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <tr>
 <td>엣지 컴퓨팅</td>
 <td>데이터가 생기는 기기 가까이에서 처리</td>
-<td><strong>실시간 빅데이터 처리에 효과적</strong></td>
+<td><strong>실시간 빅데이터 처리에 효과적</strong>, 응답·전송 시간 감소</td>
 </tr>
 </tbody>
 </table></div>
@@ -334,7 +357,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <tr>
 <td>1956~1974</td>
 <td><strong>요람기</strong></td>
-<td><strong>다트머스 회의(1956)</strong>에서 '인공지능' 이름 탄생(10명의 과학자) / 로젠블럿: <strong>마크 I 퍼셉트론</strong>(문자 인식, 대중의 환호) / 매카시: <strong>Lisp</strong> / 바이젠바움: <strong>ELIZA</strong> / 전문가 시스템 <strong>DENDRAL</strong> / 민스키·페퍼트: 『<strong>퍼셉트론즈</strong>』 출간(단층은 OK, 다층 학습은 문제)</td>
+<td><strong>다트머스 회의(1956)</strong>에서 '인공지능' 이름 탄생(10명의 과학자) / 로젠블럿: <strong>마크 I 퍼셉트론</strong>(문자 인식, 대중의 환호) / 매카시: <strong>Lisp</strong> / 바이젠바움: <strong>ELIZA</strong>(패턴 매칭으로 대화를 흉내 낸 초기 자연어 처리 프로그램) <span class="gc">기출 25</span> / 전문가 시스템 <strong>DENDRAL</strong> / 민스키·페퍼트: 『<strong>퍼셉트론즈</strong>』 출간(단층은 OK, 다층 학습은 문제)</td>
 </tr>
 <tr>
 <td>1974~1980</td>
@@ -344,7 +367,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <tr>
 <td>1980~1987</td>
 <td><strong>발전기</strong></td>
-<td>DEC사 전문가 시스템 <strong>XCON</strong> / 일본 <strong>제5세대 컴퓨터 프로젝트</strong> / 러멜하트 등: <strong>다층 퍼셉트론 + 역전파</strong>로 신경망 부활(문자·영상 인식에 기여)</td>
+<td>DEC사 전문가 시스템 <strong>XCON</strong>(컴퓨터 주문 구성 자동화, 상용화 성공) <span class="gc">기출 25</span> / 일본 <strong>제5세대 컴퓨터 프로젝트</strong> / 러멜하트 등: <strong>다층 퍼셉트론 + 역전파</strong>로 신경망 부활(문자·영상 인식에 기여)</td>
 </tr>
 <tr>
 <td>1987~1993</td>
@@ -467,9 +490,9 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 </tr>
 <tr>
 <td>2016</td>
-<td><strong>알파고</strong></td>
+<td><strong>알파고</strong> <span class="gc">기출 23</span></td>
 <td>세계 바둑 챔피언(이세돌)</td>
-<td>구글, <strong>딥러닝 기법의 신경망 학습</strong></td>
+<td>구글, <strong>딥러닝 기법의 신경망 학습</strong>(+ 강화학습)</td>
 </tr>
 <tr>
 <td>2021</td>
@@ -485,8 +508,12 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 </div>
 <ul>
 <li><strong>알파고 숫자</strong>: 바둑판 약 <strong>3,000만 개</strong>를, 사람으로 치면 약 <strong>1,000년</strong> 걸릴 양을 <strong>2년 만에</strong> 학습. 구글 데이터센터 클라우드 — <strong>CPU 1,202개, GPU 176개</strong>. 바둑은 경우의 수가 너무 많아 최적의 수를 계산하는 것이 불가능.</li>
-<li><strong>알파폴드 2</strong>: 기존 방식(<strong>엑스선 결정학, 극저온 현미경</strong>)의 단백질 접힘 연구 난점을 빅데이터와 딥러닝으로 돌파. 짧은 시간에 인간 과학자 수준 정확도 → 신약 개발 혁명 전망.</li>
+<li><strong>알파폴드 2</strong>: 기존 방식(<strong>엑스선 결정학, 극저온 현미경</strong>)의 단백질 접힘 연구 난점을 빅데이터와 딥러닝으로 돌파. 단백질 구조예측 대회 <strong>CASP</strong>에서 과학자들의 실험 결과와 <strong>90% 이상 일치</strong> → 신약 개발 혁명 전망.</li>
 </ul>
+<div class="box gcbox">
+<div class="box-title"><span class="box-tag">기출</span> 역사·시스템 문제는 &#x27;이름 ↔ 한 줄 설명&#x27; 매칭</div>
+<p>2025: <strong>ELIZA</strong> = 요람기, 패턴 매칭 대화 / <strong>XCON</strong> = 발전기, DEC 주문 구성 자동화(보기에 MYCIN·ChatGPT·AlexNet이 함정). 2023: 강화학습과 가장 관련 깊은 사례 = <strong>AlphaGo</strong>(Watson=퀴즈 질의응답, GPT=언어모델, AlphaFold=단백질 구조).</p>
+</div>
 <div class="box tip">
 <div class="box-title"><span class="box-tag">암기팁</span> 대표 시스템 순서 — &quot;마·마·딥·왓·알·알&quot;</div>
 <p><strong>마</strong>크I(57) → <strong>마</strong>이신(76) → <strong>딥</strong>블루(97) → <strong>왓</strong>슨(10) → <strong>알</strong>파고(16) → <strong>알</strong>파폴드2(21). 알파고 숫자는 "<strong>3천만 판, 천 년 치를 2년에, CPU 1202·GPU 176</strong>".</p>
@@ -579,9 +606,20 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <summary>한국어 지원이 안 된다는 단점이 언급된 AI 비서는?</summary>
 <div>MS 코타나</div>
 </details>
+<details class="qa">
+<summary>요람기, 패턴 매칭으로 대화를 흉내 낸 프로그램은? / DEC사 주문 구성 전문가 시스템은?</summary>
+<div>ELIZA / XCON</div>
+</details>
+<details class="qa">
+<summary>M2M과 IoT를 한 단어씩으로 대비하면?</summary>
+<div>M2M = 폐쇄성, IoT = 연결성</div>
+</details>
 </div>
 <h2 id="s-2주차-인공지능-머신러닝-딥러닝이란">2주차 — 인공지능·머신러닝·딥러닝이란</h2>
 <h3 id="s-2-1-인공지능이란">2-1. 인공지능이란</h3>
+<ul>
+<li><strong>AI의 정의</strong> <span class="gc">기출 24·25</span>: 사람이 아닌 <strong>기계가 학습·추론·문제 해결 능력</strong>을 갖추는 것(스스로 합리적 판단, 알려준 것 이상 처리). 함정 보기: 데이터 저장·검색, 시각화, 하드웨어 효율화, '스스로 프로그래밍 작성'.</li>
+</ul>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -597,8 +635,8 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <td>알파고, 자율주행자동차, 애플 시리</td>
 </tr>
 <tr>
-<td><strong>일반 AI(General AI)</strong></td>
-<td><strong>인간 수준</strong>의 능력, 모든 분야에 적용 가능(일반화)</td>
+<td><strong>일반 AI(General AI)</strong> = AGI·강한 AI <span class="gc">기출 25</span></td>
+<td><strong>인간 수준</strong>의 능력, 모든 분야에 적용 가능(일반화) — 여러 영역에서 추론·학습·문제 해결을 <strong>범용적으로</strong></td>
 <td>—</td>
 </tr>
 <tr>
@@ -609,9 +647,14 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 </tbody>
 </table></div>
 <p>→ AI 기술의 핵심은 "삶에 도움을 주고, 받을 수 있을까?"</p>
-<h4 id="s-ai-ml-dl의-관계">AI / ML / DL의 관계</h4>
+<h4 id="s-ai-ml-dl의-관계-기출-23">AI / ML / DL의 관계 <span class="gc">기출 23</span></h4>
 <ul>
-<li>분류의 목적: AI 요소기술을 <strong>더 잘 이해하기 위함</strong>이지 분류 자체가 목적이 아님.</li>
+<li>
+<p>포함관계: <strong>AI ⊃ ML ⊃ DL</strong> — ML은 AI의 일부, DL은 ML의 하위 개념('DL이 AI의 상위', '셋이 독립' 같은 보기는 오답).</p>
+</li>
+<li>
+<p>분류의 목적: AI 요소기술을 <strong>더 잘 이해하기 위함</strong>이지 분류 자체가 목적이 아님.</p>
+</li>
 <li>예시 — <strong>치타의 이해</strong>: 방법1) 치타 자체를 분석 vs 방법2) <strong>다른 동물과 비교</strong>하며 분석 → 비교하면 더 잘 이해됨. AI와 ML도 비교로 이해.</li>
 </ul>
 <figure><img src="img/ai-ml-dl-venn.jpg" loading="lazy" alt="AI ⊃ 머신러닝 ⊃ 표현학습 ⊃ 딥러닝 — 각 영역의 대표 예시까지 시험에 나오기 좋은 그림" onclick="zoom(this)"><figcaption>AI ⊃ 머신러닝 ⊃ 표현학습 ⊃ 딥러닝 — 각 영역의 대표 예시까지 시험에 나오기 좋은 그림</figcaption></figure>
@@ -786,6 +829,14 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 </tr>
 </tbody>
 </table></div>
+<div class="box gcbox">
+<div class="box-title"><span class="box-tag">기출</span> 학습 방식 문제는 해마다 나온다 (23·24·25)</div>
+<ul>
+<li>지도 = <strong>입력과 레이블(정답) 관계</strong> 학습 / 비지도 = <strong>레이블 없이</strong> 비슷한 것끼리 그룹화 / 강화 = <strong>보상과 벌점</strong>으로 시행착오.</li>
+<li>틀린 진술 단골: "강화학습은 <strong>예측값과 실제값의 차이를 최소화</strong>한다"(그건 지도학습 — 강화는 <strong>보상 최대화</strong>), "머신러닝은 <strong>모든 데이터에서 정확한 예측을 보장</strong>한다", "비지도학습은 레이블을 사용한다", "강화학습 = 클러스터링".</li>
+<li>고객 데이터 <strong>클러스터링</strong> = 비지도의 예(2024). 이미지 분류·주가 예측은 지도.</li>
+</ul>
+</div>
 <figure><img src="img/rl-bicycle.jpg" loading="lazy" alt="강화학습 자전거 예시 — 에이전트·행동·환경·보상(+10 / −100)" onclick="zoom(this)"><figcaption>강화학습 자전거 예시 — 에이전트·행동·환경·보상(+10 / −100)</figcaption></figure>
 
 <h4 id="s-classic-ml-표현학습이-아닌-ml">Classic ML (= 표현학습이 아닌 ML)</h4>
@@ -804,7 +855,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <li>예시 — <strong>사람 얼굴 인식(Classic ML)</strong>: 사람이 특징을 정하되 <strong>PCA</strong>(메인 성분이 있는 특징 벡터를 추출하는 알고리즘) 활용. 각 얼굴 비트맵을 K²차원 벡터로 펼쳐 행렬(K²×N)로 만들고, PCA로 m개의 고유벡터(K²×m)를 뽑음 → 적절한 경계선은 컴퓨터가 결정.</li>
 </ul>
 <h3 id="s-2-3-딥러닝이란">2-3. 딥러닝이란</h3>
-<p><strong>표현학습(Representation Learning)</strong>: 데이터로부터 특징(feature)을 <strong>스스로 추출</strong>하여 학습 — <strong>모든 과정에 컴퓨터가 관여</strong>.</p>
+<p><strong>표현학습(Representation Learning)</strong>: 데이터로부터 특징(feature)을 <strong>스스로 추출</strong>하여 학습 — <strong>모든 과정에 컴퓨터가 관여</strong>. → 딥러닝이 ML과 다른 점 = <strong>복잡한 데이터의 패턴을 자동으로 학습</strong> <span class="gc">기출 24</span> ('전처리가 필요 없다', '학습이 항상 빠르다'는 오답).</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -853,6 +904,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <p><strong>딥러닝</strong></p>
 <ul>
 <li><strong>고차원 특성(high-level feature)을 스스로 추출</strong>하여 학습. ML의 한 분야로, 기본 파라미터를 설정하고 컴퓨터가 <strong>여러 처리 계층</strong>으로 패턴을 인식하며 스스로 학습. 연속된 layer에서 점진적으로 의미 있는 표현을 배우는 데 강점.</li>
+<li><strong>AI 하위 분야 짝</strong> <span class="gc">기출 24·25</span>: 딥러닝 – <strong>신경망 기반 학습</strong>(정답). 컴퓨터 비전–텍스트 생성, 강화학습–지도학습의 한 종류, 머신러닝–통계 분석의 대체 기술은 오답.</li>
 <li><strong>다층 구조의 장점</strong>: 결정경계를 더 자유롭게(<strong>비선형</strong>) 구축 → 복잡한 분류 문제의 정확도 향상.</li>
 <li>예시 — 사람 얼굴 인식(딥러닝): Hidden layer 1(<strong>국소적 명암 패턴</strong>, Patterns of Local Contrast) → Hidden layer 2(<strong>눈·코 같은 Face Features</strong>) → Output(얼굴). 층이 깊어질수록 추상적.</li>
 </ul>
@@ -893,6 +945,14 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <details class="qa">
 <summary>표현학습과 Classic ML의 차이는?</summary>
 <div>특징을 사람이 지정(Classic) vs 컴퓨터가 결정(표현학습)</div>
+</details>
+<details class="qa">
+<summary>강화학습이 최소화/최대화하는 것은?</summary>
+<div>보상을 최대화(예측값–실제값 차이 최소화는 지도학습)</div>
+</details>
+<details class="qa">
+<summary>AGI(일반 AI)의 특징은?</summary>
+<div>인간처럼 여러 영역에서 추론·학습·문제 해결을 범용적으로 수행</div>
 </details>
 </div>
 <h2 id="s-3주차-지식기반시스템-지식표현과-추론-전문가">3주차 — 지식기반시스템, 지식표현과 추론, 전문가 시스템</h2>
@@ -961,7 +1021,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <p><strong>비교 포인트</strong></p>
 <ul>
 <li>Non-AI vs Rule-based AI: Rule-based가 더 우수(알려주지 않은 사실도 출력). Q. 그럼 Non-AI는 필요 없나? → 실제로는 <strong>'아주 심플한 기능'이 많이 필요</strong>해서 여전히 필요.</li>
-<li>Rule-based AI vs ML: <strong>평균적 성능은 ML이 더 우수</strong>(데이터를 쓰기 때문). Rule-based는 문제가 복잡해지고 데이터가 늘면 시스템 복잡도가 증가하는 한계.<ul>
+<li>Rule-based AI vs ML <span class="gc">기출 23·24·25</span>: 규칙기반 = <strong>사람이 명시적 규칙 작성</strong>, ML = <strong>데이터를 학습해 패턴 추출</strong>. <strong>평균적 성능은 ML이 더 우수</strong>(데이터를 쓰기 때문). Rule-based는 문제가 복잡해지고 데이터가 늘면 시스템 복잡도가 증가하는 한계.<ul>
 <li>복잡한 문제 → 데이터 기반이 더 좋은 접근. 복잡한 문제해결 ≈ 인간의 문제해결 → Big Data 기반 성과로 AI가 각광.</li>
 <li>단, <strong>Robust(강건한) 시스템</strong>에는 '사실에 근거한 추론'을 쓰는 <strong>Rule-based AI가 적합</strong>.</li>
 </ul>
@@ -1020,7 +1080,12 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <h4 id="s-논리">① 논리</h4>
 <p>말로 표현된 문장의 타당한 추론을 위한 것. 기호로 문장 표현, 참·거짓 판정.</p>
 <ul>
-<li><strong>명제 논리</strong>: 참·거짓을 분명히 판정할 수 있는 문장(명제). 예: p = "알렉산더는 아시아를 넘본다", q = "징기스칸은 유럽을 넘본다".</li>
+<li>
+<p><strong>논리 체계</strong> <span class="gc">기출 23</span> = 명제 논리·술어 논리(·확률 논리 등). <strong>의미망은 논리 체계가 아니라</strong> 그래프로 그리는 별도의 지식표현 방법 → "논리 체계에 속하지 않는 것" = 의미망.</p>
+</li>
+<li>
+<p><strong>명제 논리</strong>: 참·거짓을 분명히 판정할 수 있는 문장(명제). 예: p = "알렉산더는 아시아를 넘본다", q = "징기스칸은 유럽을 넘본다".</p>
+</li>
 </ul>
 <div class="tw"><table>
 <thead>
@@ -1072,6 +1137,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <p><strong>명제 = 문장 통째로 참/거짓(p, q)</strong>, <strong>술어 = 함수( )로 속성·관계 표현</strong>. 괄호가 보이면 술어 논리!</p>
 </div>
 <h4 id="s-규칙-if-then">② 규칙 (IF–THEN)</h4>
+<p><strong>IF = 조건(Condition), THEN = 행동(Action)·결론</strong> <span class="gc">기출 24·25</span></p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -1121,6 +1187,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <ul>
 <li><strong>프레임으로 변환</strong>: 노드별로 프레임 생성, 노드에서 나가는 간선을 <strong>슬롯(slot)</strong>으로. 예) Frame-name: 펭귄 / Frame-type: Class / Is-a: 조류 / Can: 수영 / Can not: 날기.</li>
 </ul>
+<p>의미망 장단점 <span class="gc">기출 23</span> — "지식이 많아지면 관리가 <strong>간단해진다</strong>"가 틀린 보기로 나옴.</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -1154,6 +1221,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <h4 id="s-지식표현의-불확실성">④ 지식표현의 불확실성</h4>
 <ul>
 <li>복잡한 문제 = 더 큰 도움이 되는(활용도 높은) 문제인데, 복잡한 대상의 지식표현은 불확실함.</li>
+<li>규칙 기반 시스템의 <strong>한계 = 불확실한 데이터·상황에 적응하기 어렵다</strong> <span class="gc">기출 24·25</span>.</li>
 <li>원인: <strong>약한 관련성</strong>(약한 인과성, 연관 관계의 미약함), <strong>부정확한 언어 사용</strong>.</li>
 <li><strong>퍼지 이론</strong>: 논리·추론엔 이분적 표현이 필요하지만 모든 개념이 이분적이지 않음 → 정도(degree)의 문제 → <strong>퍼지집합(Fuzzy set)</strong> 도입("더 현실에 맞게 표현해보자!").</li>
 </ul>
@@ -1190,8 +1258,19 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <td>조건부–사실 매칭 필요 → <strong>개수가 많으면 연산 부담</strong></td>
 <td><strong>가설이 주어지는 경우에 효과적</strong></td>
 </tr>
+<tr>
+<td>다른 이름 <span class="gc">기출 25</span></td>
+<td><strong>데이터(사실) 주도, Data-driven</strong></td>
+<td><strong>목표 주도, Goal-driven</strong></td>
+</tr>
+<tr>
+<td>잘 맞는 일</td>
+<td>사실로부터 <strong>새로운 정보 유도</strong></td>
+<td><strong>가설 검증, 진단·원인 역추적</strong></td>
+</tr>
 </tbody>
 </table></div>
+<p>순방향 = "사실(Fact)에서 출발하여 규칙을 적용하며 결론에 도달" <span class="gc">기출 24·25</span>. "초기 목표에서 시작해 거꾸로 추적"은 역방향 설명이라 오답.</p>
 <p><strong>동물 분류규칙 R1~R9 (두 예제 공통)</strong></p>
 <div class="tw"><table>
 <thead>
@@ -1321,8 +1400,62 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <td>자연어 DB 관리 시스템</td>
 <td>Caltech</td>
 </tr>
+<tr>
+<td>XCON <span class="gc">기출 25</span></td>
+<td>컴퓨터 주문 구성 자동화(상용 성공)</td>
+<td>DEC</td>
+</tr>
 </tbody>
 </table></div>
+<div class="box gcbox">
+<div class="box-title"><span class="box-tag">기출</span> 규칙 기반 시스템 — 2024에 8문항, 2025에 7문항</div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>묻는 것</th>
+<th>정답</th>
+<th>함정 보기</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>주요 특징</td>
+<td><strong>명시적으로 정의된 규칙</strong>으로 결정</td>
+<td>데이터를 학습해 규칙 자동 생성, 신경망 사용</td>
+</tr>
+<tr>
+<td>규칙 구성 요소</td>
+<td>조건 · 결과(행동) · 사실 · 우선순위</td>
+<td><strong>모델 파라미터</strong>(= ML이 학습하는 값) → "아닌 것"</td>
+</tr>
+<tr>
+<td>주로 쓰이는 분야</td>
+<td><strong>전문가 시스템</strong></td>
+<td>이미지 인식, 자연어 생성, 딥러닝 강화학습</td>
+</tr>
+<tr>
+<td>장점</td>
+<td>도메인 지식을 체계적으로 적용, 추론 과정 이해 쉬움, 명시적 규칙, 간단한 문제에 적합</td>
+<td>"<strong>모든 문제에서 정확히 동작</strong>" → 장점이 아님</td>
+</tr>
+<tr>
+<td>한계</td>
+<td><strong>불확실한 데이터·상황에 적응 어려움</strong></td>
+<td>모든 규칙이 항상 최적화, 처리 속도가 항상 빠름</td>
+</tr>
+<tr>
+<td>IF / THEN</td>
+<td><strong>조건(Condition) / 행동(Action)</strong></td>
+<td>데이터/출력, 입력/출력, 변수/함수</td>
+</tr>
+<tr>
+<td>ML과의 차이</td>
+<td>규칙기반 = 명시적 규칙 / ML = 데이터 학습 → 패턴 추출</td>
+<td>둘을 서로 뒤바꾼 보기</td>
+</tr>
+</tbody>
+</table></div>
+</div>
 <div class="box tip">
 <div class="box-title"><span class="box-tag">암기팁</span> 이름이 곧 기능</div>
 <p><strong>PROSPECT</strong>(탐사) → 광맥 / <strong>AIRPLAN</strong>(비행기) → 이착륙 / <strong>LOGOS</strong>(말·언어) → 번역 / <strong>ASK</strong>(묻다) → 자연어 DB / <strong>MYCIN</strong>(-mycin 항생제 어미) → 혈액 감염 / <strong>DENDRAL</strong>(dendritic algorithm) → 질량 분석. 스탠퍼드는 MYCIN·DENDRAL 두 개.</p>
@@ -1373,12 +1506,20 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <summary>PROSPECTOR와 AIRPLAN의 기능은?</summary>
 <div>광맥 탐사 / 항공기 이착륙 관리</div>
 </details>
+<details class="qa">
+<summary>순방향·역방향 추론을 영어 한 단어씩으로?</summary>
+<div>Data-driven / Goal-driven</div>
+</details>
+<details class="qa">
+<summary>규칙을 구성하는 요소가 아닌 것은? (조건·결과·모델 파라미터·우선순위·사실)</summary>
+<div>모델 파라미터</div>
+</details>
 </div>
 <h2 id="s-4주차-머신러닝-개요-지도학습-대표적인-분류">4주차 — 머신러닝 개요, 지도학습, 대표적인 분류방법</h2>
 <h3 id="s-4-1-머신러닝-개요">4-1. 머신러닝 개요</h3>
 <ul>
 <li><strong>1959년 아서 새무얼</strong>이 최초로 정의.</li>
-<li><strong>1998년 톰 미첼</strong>이 구체적으로 정의: "프로그램은 경험으로부터 학습한다. 일정 수준의 성능측정을 가지고 작업을 수행한다고 했을 때, <strong>경험이 증가함에 따라 작업 성능이 향상</strong>될 수 있다."</li>
+<li><strong>1998년 톰 미첼</strong>이 구체적으로 정의 <span class="gc">기출 23</span> (= 컴퓨터가 데이터(경험)로부터 학습하는 과정): "프로그램은 경험으로부터 학습한다. 일정 수준의 성능측정을 가지고 작업을 수행한다고 했을 때, <strong>경험이 증가함에 따라 작업 성능이 향상</strong>될 수 있다."</li>
 <li>사람은 경험으로 지혜로워지고, 컴퓨터는 데이터로 더 똑똑해짐. 지능형 서비스의 필수 핵심 기술.</li>
 <li><strong>규칙 기반 시스템</strong> = ML의 특징은 없는 AI(AI, not ML) / <strong>클래식 ML</strong> = ML이지만 표현학습이 아닌 것(사람이 먼저 특징을 결정 → 컴퓨터가 구별 기준선 마련).</li>
 </ul>
@@ -1451,7 +1592,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <tr>
 <td>정의</td>
 <td><strong>특성에 따라 입력을 구분 짓는</strong> 모델</td>
-<td><strong>입출력 사이의 관계를 대표하는</strong> 모델(변수 간 관계를 결정하는 통계적 측정)</td>
+<td><strong>입출력 사이의 관계를 대표하는</strong> 모델(변수 간 관계를 결정하는 통계적 측정) — "데이터 간 관계를 수학적으로 모델링" <span class="gc">기출 23</span></td>
 </tr>
 <tr>
 <td>출력</td>
@@ -1489,7 +1630,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <h3 id="s-4-3-대표적인-분류방법">4-3. 대표적인 분류방법</h3>
 <h4 id="s-k-nn-k-nearest-neighbor">① K-NN (K-Nearest Neighbor)</h4>
 <ul>
-<li><strong>1950년대</strong> 개발된 지도학습 분류 기법. 가장 가까운 것들과의 <strong>거리 계산</strong>으로 분류 — 새 입력과 가장 가까운 <strong>k개의 이웃</strong>을 골라 다수결.</li>
+<li><strong>1950년대</strong> 개발된 <strong>지도학습</strong> 분류 기법 <span class="gc">기출 23</span>. 가장 가까운 것들과의 <strong>거리 계산</strong>으로 분류 — 새 입력과 가장 가까운 <strong>k개의 이웃</strong>을 골라 다수결.</li>
 <li>예시: 귀 크기 × 꼬리 길이, <strong>K=3</strong> → <strong>토끼</strong> / 꽃잎 크기 × 꽃잎 밝기, <strong>K=3</strong> → <strong>노란꽃</strong>.</li>
 <li>장점: 매우 간단·빠르고 효과적, 어떤 데이터라도 유사성 측정 가능 / 단점: <strong>적절한 k값 선택</strong> 필요.</li>
 </ul>
@@ -1531,7 +1672,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 </div>
 <h4 id="s-결정트리-decision-tree">③ 결정트리 (Decision Tree)</h4>
 <ul>
-<li>판단 분류를 위한 지식을 <strong>트리 형태</strong>로 나타낸 것, 관측값과 목표값을 연결하는 예측 모델. <strong>'스무고개'</strong> 문답처럼 진행.</li>
+<li>판단 분류를 위한 지식을 <strong>트리 형태</strong>로 나타낸 것, 관측값과 목표값을 연결하는 예측 모델. <strong>'스무고개'</strong> 문답처럼 진행 <span class="gc">기출 25</span> ("스무고개와 비슷한 알고리즘" = 결정 트리).</li>
 <li>학습의 핵심 = <strong>노드 분할을 잘 하는 것</strong>: 분할된 각 데이터 집합이 가능하면 <strong>동일한 부류가 되도록</strong> 하는 속성을 선택(불순도는 데이터가 균등하게 섞여 있을수록 커짐).</li>
 <li>"왜 Sunny·Overcast·Rain을 기준으로 삼았을까?" → 어떤 속성으로 나누느냐에 따라 <strong>성능 차이</strong>.</li>
 </ul>
@@ -1728,7 +1869,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 </tr>
 <tr>
 <td>대표</td>
-<td><strong>랜덤 포레스트</strong> = 분류기로 decision tree를 쓰는 배깅</td>
+<td><strong>랜덤 포레스트</strong> = 분류기로 decision tree를 쓰는 배깅 <span class="gc">기출 25</span></td>
 <td>—</td>
 </tr>
 </tbody>
@@ -1794,22 +1935,27 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <summary>부스팅에서 오분류 데이터는 어떻게 되나?</summary>
 <div>가중치를 확대해 다음 분류기 학습</div>
 </details>
+<details class="qa">
+<summary>PCA·t-SNE·LDA·Autoencoder·Random Forest 중 차원축소 기법이 아닌 것은?</summary>
+<div>Random Forest(결정트리 앙상블 분류기)</div>
+</details>
 </div>
 <h2 id="s-5주차-비지도학습-강화학습-단층-다층-퍼셉트">5주차 — 비지도학습·강화학습, 단층·다층 퍼셉트론</h2>
 <h3 id="s-5-1-비지도학습-및-강화학습">5-1. 비지도학습 및 강화학습</h3>
 <p><strong>비지도학습</strong></p>
 <ul>
 <li><strong>레이블이 없는 데이터</strong> 사용, <strong>규칙성을 스스로 찾아내는 것</strong>이 목표.</li>
-<li><strong>데이터 마이닝 기법은 비지도학습의 예</strong>. 결과는 <strong>지도학습의 '입력'으로 사용 가능</strong>.</li>
+<li><strong>데이터 마이닝 기법은 비지도학습의 예</strong> <span class="gc">기출 23·25</span>. 결과는 <strong>지도학습의 '입력'으로 사용 가능</strong>.</li>
 <li>예시 — 과일: 레이블 없는 과일들을 관계를 스스로 학습해 그룹으로 묶음 → 학습에 안 쓴 데이터(사과)를 넣으면 <strong>소속된 클러스터를 출력</strong>.</li>
-<li><strong>클러스터</strong> = 유사한 것들끼리의 집합 / <strong>클러스터링</strong> = 유사한 특성을 가진 그룹으로 묶는 작업.</li>
+<li><strong>클러스터</strong> = 유사한 것들끼리의 집합 / <strong>클러스터링</strong> = 유사한 특성을 가진 그룹으로 묶는 작업 <span class="gc">기출 23</span>.</li>
+<li>비지도학습에 속하는 것 <span class="gc">기출 25</span>: 군집화 · <strong>차원 축소</strong>(PCA·t-SNE·LDA·Autoencoder) · <strong>연관 규칙 분석</strong>(같이 사는 물건 찾기) · 데이터 마이닝 패턴 탐색. 정답(레이블)이 있는 분류는 지도학습.</li>
 </ul>
 <figure><img src="img/classification-vs-clustering.jpg" loading="lazy" alt="분류(경계선) vs 클러스터링(묶음) — 같은 나이×급여 데이터" onclick="zoom(this)"><figcaption>분류(경계선) vs 클러스터링(묶음) — 같은 나이×급여 데이터</figcaption></figure>
 
 <ul>
-<li>클러스터링 응용: <strong>전자상거래</strong>(구매 이력으로 고객 분류) · <strong>패턴</strong>(유사 이미지 그룹화) · <strong>재무</strong>(신용카드 사기 탐지) · <strong>기술</strong>(네트워크 침입·악의적 활동 탐지).</li>
+<li>클러스터링 응용 <span class="gc">기출 23</span>: <strong>전자상거래</strong>(구매 이력으로 고객 분류) · <strong>패턴</strong>(유사 이미지 그룹화) · <strong>재무</strong>(신용카드 사기 탐지) · <strong>기술</strong>(네트워크 침입·악의적 활동 탐지).</li>
 </ul>
-<h4 id="s-k-means-클러스터링">K-means 클러스터링</h4>
+<h4 id="s-k-means-클러스터링-기출-23">K-means 클러스터링 <span class="gc">기출 23</span></h4>
 <p>유사한 특성을 가진 <strong>k개의 그룹</strong>으로 묶는 방법. 결과적으로 각 점은 다른 중심보다 <strong>자기 클러스터의 중심에 더 가까움</strong>.</p>
 <ol>
 <li>무작위로 군집 중심 k개(예: k1·k2·k3)를 선택(랜덤 초기화)</li>
@@ -1831,7 +1977,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <tbody>
 <tr>
 <td>알고리즘이 간단하고 수행속도가 빠름, ML·데이터 마이닝의 도구</td>
-<td>클러스터 개수 <strong>k</strong>와 <strong>최초 중심</strong>에 따라 결과가 달라질 수 있음</td>
+<td>클러스터 개수 <strong>k</strong>와 <strong>최초 중심</strong>에 따라 결과가 달라질 수 있음 → "<strong>항상 최적의 결과 보장</strong>"은 틀린 보기</td>
 </tr>
 </tbody>
 </table></div>
@@ -1872,8 +2018,13 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <td>보상(Reward)</td>
 <td>앞으로 나아가면 <strong>+10</strong>, 넘어지면 <strong>−100</strong></td>
 </tr>
+<tr>
+<td>상태·관찰(State·Observation)</td>
+<td>지금 자전거가 기울어진 정도 등</td>
+</tr>
 </tbody>
 </table></div>
+<p>강화학습 핵심 요소 = <strong>에이전트·환경·상태(관찰)·행동·보상</strong>. "핵심 요소가 <strong>아닌</strong> 것" = <strong>손실 함수(Loss Function)</strong> <span class="gc">기출 24·25</span> — 손실 함수는 지도학습·신경망 쪽 개념.</p>
 <div class="box ex">
 <div class="box-title"><span class="box-tag">예시</span> 길찾기 (Frozen Lake)</div>
 <p>3×3 격자에서 에이전트가 START에서 GOAL(<strong>+1</strong>)까지 감. 처음엔 각 칸이 'Frozen or Hole?'인지 모름(초기상태).</p>
@@ -1903,7 +2054,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <figure><img src="img/frozen-lake.jpg" loading="lazy" alt="Frozen Lake — 환경(9개 State)과 행동(4방향 Action)" onclick="zoom(this)"><figcaption>Frozen Lake — 환경(9개 State)과 행동(4방향 Action)</figcaption></figure>
 
 <ul>
-<li>응용: <strong>알파고도 강화학습으로 실력 향상</strong>.</li>
+<li>응용: <strong>알파고도 강화학습으로 실력 향상</strong> <span class="gc">기출 23</span>.</li>
 </ul>
 <h3 id="s-5-2-신경망-단층-퍼셉트론">5-2. 신경망: 단층 퍼셉트론</h3>
 <ul>
@@ -2074,7 +2225,8 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 </ul>
 <p><strong>다층 퍼셉트론(MLP)의 등장</strong></p>
 <ul>
-<li>단층 퍼셉트론에 <strong>하나 이상의 은닉층(hidden layer)</strong> 추가, <strong>역전파 알고리즘</strong>으로 학습. 입력층 → 은닉층 → 출력층 순서·방향으로 연결.</li>
+<li>단층 퍼셉트론에 <strong>하나 이상의 은닉층(hidden layer)</strong> 추가, <strong>역전파 알고리즘</strong>으로 학습 <span class="gc">기출 23</span> (역전파를 쓰는 모델 = 다층 퍼셉트론).</li>
+<li>MLP가 XOR을 푸는 이유 <span class="gc">기출 24·25</span> = <strong>비선형 관계를 학습할 수 있는 은닉층</strong>이 있어서(선형 활성화·차원 축소·클러스터링 때문이 아님). 입력층 → 은닉층 → 출력층 순서·방향으로 연결.</li>
 <li><strong>1980년 중반, 다층 퍼셉트론으로 XOR 해결</strong>. 노드의 입출력 특성을 <strong>비선형</strong>으로 함 → 단층의 단점 극복.</li>
 </ul>
 <div class="box ex">
@@ -2158,6 +2310,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <li><strong>MLP 학습</strong> = 오차가 최소(0에 가깝게)가 되도록 가중치와 바이어스를 결정 → 오차함수를 두고 "Weight와 Bias를 조금씩 업데이트".</li>
 <li><strong>최대경사법</strong>: 편미분으로 오차에 미치는 가중치의 영향 정도를 계산.</li>
 <li><strong>오차역전파(Backpropagation)</strong>: 최대경사법 기반으로, <strong>출력층 weight·bias부터 입력층까지 순차적으로</strong> error에 미치는 영향에 따라 업데이트.</li>
+<li>역전파 과정에서 <strong>계산되는 값 = 손실 함수에 대한 가중치의 그래디언트(기울기)</strong> <span class="gc">기출 24·25</span>. 활성화 값·손실값 자체·학습률은 오답.</li>
 </ul>
 <div class="box ex">
 <div class="box-title"><span class="box-tag">예시</span> 다중분류의 Softmax 활성함수</div>
@@ -2238,6 +2391,18 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <summary>과적합의 증상은?</summary>
 <div>학습데이터 오차는 줄고 실제 데이터 오차는 증가</div>
 </details>
+<details class="qa">
+<summary>강화학습의 핵심 요소가 아닌 것은? (관찰·보상·손실 함수·행동·환경)</summary>
+<div>손실 함수</div>
+</details>
+<details class="qa">
+<summary>역전파에서 계산하는 값은?</summary>
+<div>손실 함수에 대한 가중치의 그래디언트</div>
+</details>
+<details class="qa">
+<summary>연관 규칙 분석·차원 축소는 지도·비지도 중?</summary>
+<div>비지도</div>
+</details>
 </div>
 <h2 id="s-6주차-딥러닝-개요-심층신경망-cnn-rnn">6주차 — 딥러닝 개요, 심층신경망, CNN·RNN</h2>
 <h3 id="s-6-1-딥러닝의-개요">6-1. 딥러닝의 개요</h3>
@@ -2245,7 +2410,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 
 <ul>
 <li><strong>힌튼에 의한 딥러닝 출발</strong>: MLP로 비선형 결정경계를 만들 수 있지만 복잡한 문제에선 성능 제한 → 딥러닝으로 <strong>Hidden layer가 늘어나도 학습 가능</strong>, 복잡한 문제에서 좋은 성능. (튜링상: 벤지오·힌턴·러쿤)</li>
-<li><strong>심층신경망</strong> = 여러 개의 은닉층을 가진 신경망 계열 모델 / <strong>딥러닝</strong> = 심층신경망을 학습하는 다양한 방법. 빅데이터 특징추출·학습에 뛰어나 음성인식·영상인식 등 패턴인식에서 좋은 성과.</li>
+<li><strong>심층신경망</strong> = 여러 개의 은닉층을 가진 신경망 계열 모델 / <strong>딥러닝</strong> = 심층신경망을 학습하는 다양한 방법 <span class="gc">기출 23</span>. 빅데이터 특징추출·학습에 뛰어나 음성인식·영상인식 등 패턴인식에서 좋은 성과.</li>
 <li>다층 퍼셉트론 = <strong>소수의 은닉층</strong> / 심층신경망 = <strong>다수의 은닉층</strong>.</li>
 </ul>
 <div class="tw"><table>
@@ -2273,7 +2438,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 
 <ul>
 <li>Q. 활성함수를 왜 바꾸나? → 시그모이드로는 backpropagation 시 앞쪽 층의 <strong>weight 업데이트가 되지 않음</strong>.</li>
-<li><strong>드롭아웃</strong>: 일정 확률로 노드를 무작위 선택해, 선택된 노드의 앞뒤 연결선은 없는 것으로 간주하고 학습. 반복학습으로 결국 모든 weight가 업데이트됨.</li>
+<li><strong>드롭아웃</strong> <span class="gc">기출 23</span>: 과적합을 완화하려고 일정 확률로 노드를 무작위 선택해, 선택된 노드의 앞뒤 연결선은 없는 것으로 간주하고 학습. 반복학습으로 결국 모든 weight가 업데이트됨.</li>
 <li>Hidden layer가 많이 늘어난 신경망의 다른 이름: <strong>Feed Forward NN, Fully connected NN, Deep Neural Network</strong>.</li>
 </ul>
 <div class="box tip">
@@ -2442,7 +2607,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <h3 id="s-6-3-합성곱신경망-cnn-및-순환신경망-r">6-3. 합성곱신경망(CNN) 및 순환신경망(RNN)</h3>
 <p><strong>CNN(Convolutional Neural Network)</strong></p>
 <ul>
-<li>이미지처럼 <strong>공간적 상관관계(spatially correlated)가 있는 다차원 데이터</strong>를 학습하기 위한 신경망.</li>
+<li>이미지처럼 <strong>공간적 상관관계(spatially correlated)가 있는 다차원 데이터</strong>를 학습하기 위한 신경망 → CNN이 주로 처리하는 데이터 = <strong>이미지</strong> <span class="gc">기출 24·25</span>. 응용 문제에서 <strong>얼굴 인식·태그 추천, 의료 영상(암 조기 발견)</strong> = CNN <span class="gc">기출 24·25</span>.</li>
 <li>FFNN과 비교: FFNN은 <strong>1차원 데이터만</strong> 입력 → 3차원 이미지를 벡터화해 넣어야 하므로 <strong>공간정보 소실</strong>.</li>
 </ul>
 <figure><img src="img/cnn.jpg" loading="lazy" alt="일반적인 CNN 구조 — Convolution·Subsampling(특징 추출) → Fully connected(분류)" onclick="zoom(this)"><figcaption>일반적인 CNN 구조 — Convolution·Subsampling(특징 추출) → Fully connected(분류)</figcaption></figure>
@@ -2460,8 +2625,8 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <td>CNN은 <strong>로컬 정보를 활용</strong>. 필터 연산을 반복 적용하면 점차 <strong>global feature</strong>를 얻음</td>
 </tr>
 <tr>
-<td>② <strong>Shared Weights</strong></td>
-<td>동일한 계수의 필터를 <strong>전체 영상에 반복 적용</strong> → 객체의 <strong>크기나 위치 변화에 무관(Invariance)</strong></td>
+<td>② <strong>Shared Weights</strong> <span class="gc">기출 24·25</span></td>
+<td>동일한 계수의 필터를 <strong>전체 영상에 반복 적용</strong> → 객체의 <strong>크기나 위치 변화에 무관(Invariance)</strong> — 시험 보기 그대로 "객체의 위치변화에 무관하게 하는 것"</td>
 </tr>
 </tbody>
 </table></div>
@@ -2474,7 +2639,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <p><strong>RNN(Recurrent Neural Network)</strong></p>
 <ul>
 <li><strong>Sequence data</strong>: 음성, 자연어 문장, 동영상, 주가 변동. 대표 = <strong>시계열 데이터</strong>. 순서가 있고 <strong>이전 값들이 현재 값에 영향</strong>(주가, 기온) → 현재와 이전 시점의 값을 함께 고려.</li>
-<li><strong>RNN = 과거의 출력데이터를 참조</strong>하여 예측 / FFNN·CNN = <strong>현재 입력된 데이터에 대해서만</strong> 동작. RNN 사용처: 음성인식, 번역시스템, 주식, 키보드 자동완성(hell → hello).</li>
+<li><strong>RNN = 과거의 출력데이터를 참조</strong>하여 예측 / FFNN·CNN = <strong>현재 입력된 데이터에 대해서만</strong> 동작. RNN 사용처: 음성인식, 번역시스템, 주식, 키보드 자동완성(hell → hello). (응용 문제: 스마트워치 심박수 = 시간 순서 데이터 → <strong>시계열 예측</strong> <span class="gc">기출 24·25</span>)</li>
 </ul>
 <div class="box ex">
 <div class="box-title"><span class="box-tag">예시</span> &#x27;hihello&#x27; 단어 자동완성</div>
@@ -2636,7 +2801,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 </tr>
 <tr>
 <td>클라우드</td>
-<td><strong>Google Colab</strong>이 대표, GPU 사용 가능, 무료는 <strong>하루 12시간, 연속 90분 제한</strong></td>
+<td><strong>Google Colab</strong>이 대표, GPU 사용 가능, 무료는 <strong>하루 12시간, 연속 90분 제한</strong>. 필요한 것 = <strong>Google 계정 + 인터넷 브라우저</strong> <span class="gc">기출 25</span></td>
 </tr>
 <tr>
 <td>고성능 GPU 서버</td>
@@ -2648,7 +2813,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <ul>
 <li><strong>1991년 귀도 반 로섬</strong> 발표. 특징: <strong>플랫폼에 독립적, 인터프리터식, 객체 지향적, 동적 타이핑, 대화형 언어</strong>. 라이브러리가 매우 강력.</li>
 <li>텐서플로우 패키지 = 딥러닝 프레임워크 = 딥러닝 라이브러리.</li>
-<li><strong>넘파이(NumPy)</strong>: 텐서 연산의 사실상 표준 API / <strong>판다스(Pandas)</strong>: 강력하고 유연한 데이터 프레임 / <strong>사이킷-런(Scikit-learn)</strong>: ML에 필요한 많은 기능·함수.</li>
+<li><strong>넘파이(NumPy)</strong>: 텐서 연산의 사실상 표준 API / <strong>판다스(Pandas)</strong>: 강력하고 유연한 데이터 프레임 <span class="gc">기출 24·25</span> / <strong>사이킷-런(Scikit-learn)</strong>: ML에 필요한 많은 기능·함수.</li>
 <li>파이썬을 선호하는 딥러닝 라이브러리: 텐서플로우, 파이토치, 체이너, 아파치 MXNet, 테아노.</li>
 <li><strong>아나콘다 = 파이썬 + 주요 패키지</strong>. 설치: ① 아나콘다 → ② 텐서플로우(tensorflow, keras, pandas, scipy, Jupyter, numpy).</li>
 </ul>
@@ -2658,7 +2823,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 </div>
 <p><strong>딥러닝 프레임워크</strong></p>
 <ul>
-<li>딥러닝 알고리즘 실행·개발에 필요한 <strong>연산·함수 제공</strong>, <strong>GPU 가속 및 분산병렬 학습</strong> 제공, 대부분 <strong>오픈소스</strong> → 빠르고 손쉽게 사용. 예) <strong>TensorFlow(Google), PyTorch(Facebook)</strong>.</li>
+<li>딥러닝 알고리즘 실행·개발에 필요한 <strong>연산·함수 제공</strong>, <strong>GPU 가속 및 분산병렬 학습</strong> 제공, 대부분 <strong>오픈소스</strong> → 빠르고 손쉽게 사용. 예) <strong>TensorFlow(Google), PyTorch(Facebook)</strong>, 그리고 TensorFlow 위에서 쓰는 <strong>Keras</strong> — "많이 쓰는 프레임워크" = 셋 다 <span class="gc">기출 23</span>.</li>
 <li><strong>텐서플로우</strong>: <strong>데이터 플로우 그래프(Data flow graph)</strong>로 수치 연산을 하는 오픈소스 라이브러리. 유연한 아키텍처로 코드 수정 없이 데스크탑·서버·모바일에서 CPU/GPU 구동. <strong>구글 브레인 팀</strong>이 ML·심층신경망 연구 목적으로 개발.</li>
 <li><strong>ONNX(Open Neural Network Exchange)</strong>: <strong>다른 프레임워크 간 호환 지원</strong>.</li>
 </ul>
@@ -2668,6 +2833,10 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <li><strong>파이참(PyCharm)</strong>: 파이썬 특화, 다양한 전용 기능 기본 지원(아나콘다 → 파이참 → 라이브러리 설치).</li>
 <li><strong>VS Code</strong>: MS의 윈도우·macOS·리눅스용 편집기, <strong>2015년 공개, 2016년 정식 버전</strong>, 대부분의 언어 지원.</li>
 </ul>
+<div class="box gcbox">
+<div class="box-title"><span class="box-tag">기출</span> Colab·가상환경·파이썬 문법 — 교안 밖이지만 24·25 모두 출제</div>
+<p>자세한 정리는 아래 「기출 보강」 참고. 한 줄 요약: <code>!pip install tensorflow</code>(Colab 설치, <code>!</code> 필수) · <code>from google.colab import files</code>(파일 업로드) · 가상환경 = <strong>라이브러리 버전 충돌 방지</strong>, <strong>독립된 디렉토리</strong>에서 패키지 관리 · <code>x = 1, y = 2</code>처럼 대입을 쉼표로 이으면 → <strong>에러</strong>.</p>
+</div>
 <h3 id="s-7-2-7-3-딥러닝-알고리즘-연구-동향">7-2·7-3. 딥러닝 알고리즘 연구 동향</h3>
 <p><strong>ICLR 2020 논문주제 7가지</strong>(International Conference for Learning Representations): ① 범용적 AI ② 강화학습 ③ 강건한 딥러닝 모델 ④ 설명 가능 AI ⑤ 딥러닝 자동화 ⑥ 생성 모델 ⑦ 딥러닝 모델 경량화</p>
 <div class="box tip">
@@ -2880,6 +3049,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <h2 id="s-9주차-데이터-사이언스-수집-관리-분석-빅데">9주차 — 데이터 사이언스, 수집·관리·분석, 빅데이터와 데이터마이닝</h2>
 <h3 id="s-9-1-데이터-사이언스">9-1. 데이터 사이언스</h3>
 <ul>
+<li><strong>핵심 목표</strong> <span class="gc">기출 23</span>: 대량의 데이터를 통해 <strong>가치(인사이트)를 추출</strong>하는 것.</li>
 <li><strong>개념</strong>: 대량의 데이터를 처리하는 여러 학문이 관련된 학문. 엄청난 양의 데이터를 <strong>수집·저장·분석·처리</strong>. 데이터를 다루는 방법론·프로세스·알고리즘·시스템을 효율적으로 관리·분석하는 학문적 바탕, <strong>데이터에 대한 직관력을 획득</strong>하게 해주는 분야.</li>
 <li>구성: <strong>통계 + 과학적 방법 + AI + 데이터 분석</strong>. 데이터 사이언티스트 = 데이터 사이언스를 실천하는 사람.</li>
 <li>기업에 혁신적 통찰력 제공 — 비즈니스 분석가에게 의존하는 대신 <strong>방대한 데이터에서 학습</strong>.</li>
@@ -2958,8 +3128,8 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 </thead>
 <tbody>
 <tr>
-<td>1. 문제 정의</td>
-<td><strong>명확한 문제 정의와 목표값 설정</strong>, 수요자·의뢰자 요구 확인. 중요성이 매우 큼(부정확하면 잘못된 결과). 추상적 아이디어를 구체적으로 → 효율적 워크플로우</td>
+<td>1. 문제 정의 <span class="gc">기출 24·25</span></td>
+<td><strong>가장 중요한 첫 단계</strong> — <strong>명확한 문제 정의와 목표값 설정</strong>, 수요자·의뢰자 요구 확인. 중요성이 매우 큼(부정확하면 잘못된 결과). 추상적 아이디어를 구체적으로 → 효율적 워크플로우</td>
 </tr>
 <tr>
 <td>2. 데이터 수집</td>
@@ -3081,6 +3251,10 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <div class="box-title"><span class="box-tag">암기팁</span> 6V = &quot;크·다·속 + 진·시·가&quot;</div>
 <p>기본 3V(<strong>크</strong>기·<strong>다</strong>양성·<strong>속</strong>도)에 <strong>진</strong>실성·<strong>시</strong>각화·<strong>가</strong>치. 영어 첫 글자 전부 V: Volume·Variety·Velocity·Veracity·Visualization·Value.</p>
 </div>
+<div class="box gcbox">
+<div class="box-title"><span class="box-tag">기출</span> 3V가 아닌 것 (24·25 같은 문제)</div>
+<p>보기: Volume · Variety · Velocity · Value · <strong>Verification</strong> → 정답 <strong>Verification(검증)</strong> — V로 시작하지만 6V 어디에도 없는 가짜. Value(가치)도 3V는 아니지만 6V에는 있으므로, 하나만 고르면 Verification.</p>
+</div>
 <ul>
 <li><strong>활용과정</strong>: 비즈니스 요구사항 확인 → 문제 정의 → 빅데이터 검색·수집 → 적절한 형태로 가공 → 분석·시각화.</li>
 </ul>
@@ -3166,7 +3340,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 </div>
 <p><strong>데이터 마이닝(Data mining)</strong></p>
 <ul>
-<li>데이터로부터 <strong>통계적 규칙이나 패턴을 찾아내는 과정</strong>(통계학·AI·ML 활용), 컴퓨터 사이언스와 통계학의 학제 간 연구, 데이터로부터 지식을 발견하는 분석 과정.</li>
+<li>데이터로부터 <strong>통계적 규칙이나 패턴을 찾아내는 과정</strong> <span class="gc">기출 23</span>(통계학·AI·ML 활용), 컴퓨터 사이언스와 통계학의 학제 간 연구, 데이터로부터 지식을 발견하는 분석 과정.</li>
 <li>주요 업무: 정보 추출, <strong>감춰진 패턴 발견</strong>, 예측 모델 개발. 관계: <strong>데이터 마이닝 ⊂ 데이터 사이언스</strong>.</li>
 </ul>
 <div class="tw"><table>
@@ -3238,12 +3412,20 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <summary>통계학과 데이터 마이닝의 차이는?</summary>
 <div>한정된 데이터의 추정·검정 vs 대규모 데이터 분석·정보 추출</div>
 </details>
+<details class="qa">
+<summary>데이터 사이언스에서 가장 먼저 할 일은?</summary>
+<div>문제 정의</div>
+</details>
+<details class="qa">
+<summary>Volume·Variety·Velocity·Value·Verification 중 빅데이터 V에 아예 없는 것은?</summary>
+<div>Verification</div>
+</details>
 </div>
 <h2 id="s-10주차-ai의-미래와-특이점-윤리-이슈-윤">10주차 — AI의 미래와 특이점, 윤리 이슈, 윤리 기준</h2>
 <h3 id="s-10-1-인공지능기술의-미래와-윤리">10-1. 인공지능기술의 미래와 윤리</h3>
 <p><strong>특이점(Singularity)</strong></p>
 <ul>
-<li>기술적 특이점 = AI가 <strong>새로운 문명을 만드는 가설적 미래 시점</strong>, AI가 인간 능력을 뛰어넘어 새 문명을 만드는 시점. 미래학자들은 AI가 통제 불가능한 수준으로 발달할 것으로 예상.</li>
+<li>기술적 특이점 <span class="gc">기출 23</span> = AI가 <strong>인간의 지능을 넘어서는 시점</strong>, <strong>새로운 문명을 만드는 가설적 미래 시점</strong>, AI가 인간 능력을 뛰어넘어 새 문명을 만드는 시점. 미래학자들은 AI가 통제 불가능한 수준으로 발달할 것으로 예상.</li>
 <li>특이점에서는 <strong>지능의 폭발(Intelligence explosion)</strong> 발생 = 특이점 가설의 대표 예. <strong>약한 AI → 강한 AI → 슈퍼 AI</strong> 중 강한 AI 이상의 슈퍼 AI가 출현하는 시기. AI가 인간 지능보다 더 급격히 발전.</li>
 </ul>
 <div class="tw"><table>
@@ -3340,7 +3522,12 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 </ul>
 <h3 id="s-10-2-인공지능-윤리이슈">10-2. 인공지능 윤리이슈</h3>
 <ul>
-<li><strong>위험성</strong>: 무기 시스템에 AI 이용 — 얼굴인식 공격용 자율 드론, 사람 대신 전투하는 로봇군단. <strong>구글: 무기 시스템용 AI 기술 지원 배제 지침</strong>.</li>
+<li>
+<p>AI 윤리가 중요한 이유 <span class="gc">기출 23</span>: AI의 발전이 <strong>인류에게 해가 될 수 있기 때문</strong>("AI가 항상 인간 이익을 우선해야 해서", "무조건 규칙대로 행동해서"는 오답).</p>
+</li>
+<li>
+<p><strong>위험성</strong>: 무기 시스템에 AI 이용 — 얼굴인식 공격용 자율 드론, 사람 대신 전투하는 로봇군단. <strong>구글: 무기 시스템용 AI 기술 지원 배제 지침</strong>.</p>
+</li>
 <li><strong>필요성</strong>: AI 관련 문제는 사람이 AI를 <strong>어떻게 만들고 사용하는가</strong>에 따라 결정 → 개발자·사용자 모두 윤리를 고려. AI 설계 시 윤리적 논리 필수.</li>
 </ul>
 <div class="tw"><table>
@@ -3422,7 +3609,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <td><strong>국내 업계 최초 AI 알고리즘 윤리헌장(2018.01.31)</strong> — ① 기본원칙(사회 윤리 안에서 인류의 편익·행복) ② <strong>차별에 대한 경계</strong> ③ <strong>학습 데이터 운영</strong>(사회 윤리에 근거해 수집·분석·활용) ④ <strong>알고리즘의 독립성</strong>(자의적 훼손 방지) ⑤ <strong>알고리즘에 대한 설명</strong>(기업 경쟁력을 훼손하지 않는 범위)</td>
 </tr>
 <tr>
-<td>국내 기업(PAI 가입)</td>
+<td><strong>삼성전자</strong></td>
 <td><strong>국내 기업 최초로 AI 국제 컨소시엄 PAI(Partners on AI) 가입(2018)</strong> — 안정성·공정성·투명성·책임성·사회적 영향(의료 안전의 윤리적 결정, 자동화로 인한 직업 소멸 분쟁 방지, 인권 등)</td>
 </tr>
 <tr>
@@ -3441,7 +3628,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 </table></div>
 <div class="box tip">
 <div class="box-title"><span class="box-tag">암기팁</span> 국내 연도 정리</div>
-<p>카카오 <strong>2018.01.31</strong>(업계 최초 헌장) → PAI 가입 <strong>2018</strong> → 방통위 <strong>2019.11.11</strong>(빼빼로데이!) → AI 국가전략 <strong>2019.12.17</strong> → G20 인간중심 AI 원칙 합의(<strong>대한민국 제안</strong>) <strong>2019.6</strong>. 카카오 5원칙 = "기본·차별·데이터·독립·설명".</p>
+<p>카카오 <strong>2018.01.31</strong>(업계 최초 헌장) → 삼성전자 PAI 가입 <strong>2018</strong> → 방통위 <strong>2019.11.11</strong>(빼빼로데이!) → AI 국가전략 <strong>2019.12.17</strong> → G20 인간중심 AI 원칙 합의(<strong>대한민국 제안</strong>) <strong>2019.6</strong>. 카카오 5원칙 = "기본·차별·데이터·독립·설명".</p>
 </div>
 <ul>
 <li>AI 윤리 가이드라인 흐름(국제): AI 미래에 관한 준비 → AI 활용 원칙안 → AI 이니셔티브 행정명령(2019.2) → AI 윤리 가이드라인(2019.4) → AI 원칙 권고안 합의(2019.5) → <strong>G20 인간중심 AI 원칙 합의(대한민국 제안, 2019.6)</strong> → 2020 정부·민간 가이드라인 논의 본격화(인권·프라이버시·투명성·신뢰성·비차별성·공정성·책임성·지속가능성).</li>
@@ -3719,7 +3906,10 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <ul>
 <li>전개하면 a의 최고차항이 a² → <strong>MSE와 a는 2차함수 관계</strong>(E = ta² + …, 아래로 볼록). 꼭짓점의 a = <strong>a*</strong>(MSE 최소 기울기).</li>
 </ul>
-<p><strong>경사하강법(Gradient descent)</strong> — MSE를 최소화하는 a* 찾기</p>
+<p><strong>경사하강법(Gradient descent)</strong> — MSE를 최소화하는 a* 찾기 <span class="gc">기출 25</span></p>
+<ul>
+<li>딥러닝에서도 같은 원리: <strong>손실 함수의 기울기를 따라 가중치를 업데이트</strong>해 오차를 줄이는 대표 최적화 알고리즘(보기의 PCA·결정트리·K-means·전처리는 전혀 다른 것).</li>
+</ul>
 <ol>
 <li>임의의 위치 a₁에서 <strong>기울기</strong>(순간변화율, <strong>미분</strong>)를 구한다.</li>
 <li>기울기가 <strong>0이 되도록</strong> 점을 이동(a₁ → a₂ → a₃ → … → a*). 기울기가 양수면 왼쪽, 음수면 오른쪽.</li>
@@ -3887,7 +4077,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <li><strong>데이터의 질에 따라 프로젝트의 성패가 좌우</strong> — 고성능 알고리즘은 오픈소스로 확보할 수 있으므로 차이를 만드는 건 <strong>좋은 데이터</strong>.</li>
 <li><strong>좋은 데이터</strong> = 알아내려는 정보를 잘 담은 데이터 = <strong>모델링 대상의 특징을 포함하는 데이터</strong>. 필요한 정보가 없으면 좋지 않은 데이터 → 학습 이전 준비 과정이 결과에 큰 영향.</li>
 </ul>
-<p><strong>데이터 전처리</strong>: 목적에 맞는 대량의 데이터 수집 → <strong>정제된 형식으로 변형</strong>. <strong>모든 ML 프로젝트의 첫 단계</strong>. 불필요한 데이터는 악영향, 핵심 데이터 정제로 성능 향상.</p>
+<p><strong>데이터 전처리</strong> <span class="gc">기출 24·25</span>: 목적에 맞는 대량의 데이터 수집 → <strong>정제된 형식으로 변형</strong> = 데이터를 <strong>학습 모델에 적합한 형태로 준비</strong>하는 것(삭제·저장·예측·시각화가 목적이 아님). <strong>모든 ML 프로젝트의 첫 단계</strong>. 불필요한 데이터는 악영향, 핵심 데이터 정제로 성능 향상.</p>
 <div class="box ex">
 <div class="box-title"><span class="box-tag">예시</span> 피마 인디언 데이터</div>
 <p>Q. <strong>비만은 유전인가, 식습관 조절의 실패인가?</strong> → 피마 인디언 연구로 <strong>유전과 환경 모두 원인</strong>임을 증명.</p>
@@ -3950,7 +4140,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 </div>
 <ul>
 <li>목표: <strong>어떤 인디언이 당뇨인지 아닌지 판별하는 모델</strong>. 정확도 향상을 위해 데이터 추가·재가공 필요성도 염두.</li>
-<li>라이브러리: <strong>Pandas</strong>. <strong>CSV</strong>(Comma Separated Values, 쉼표로 구분한 파일) → <strong>Dataframe</strong>(2차원 배열/엑셀처럼 표현되는 자료형). 첫 줄은 헤더, <strong>파이썬은 0부터 시작</strong>.</li>
+<li>라이브러리: <strong>Pandas</strong> <span class="gc">기출 24·25</span> (DataFrame 처리 = Pandas). <strong>CSV</strong>(Comma Separated Values, 쉼표로 구분한 파일) → <strong>Dataframe</strong>(2차원 배열/엑셀처럼 표현되는 자료형). 첫 줄은 헤더, <strong>파이썬은 0부터 시작</strong>.</li>
 <li><strong>전반적 정보 확인(info)</strong>: Range Index 768 entries(0~767), 속성별 768개 non-null. 속성 9개 = Pregnant, Plasma, Pressure, Thickness, Insulin, <strong>BMI·Pedigree(float64)</strong>, Age, Class(나머지 int64) → float64(2), int64(7), 메모리 54.1KB.</li>
 <li><strong>자세한 정보 확인(describe)</strong>: count·mean·std·min·25%·50%·75%·max → <strong>전체적인 데이터 값의 분포를 짐작</strong>.</li>
 </ul>
@@ -4107,6 +4297,456 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <div>Plasma(공복 혈당농도) 0.47 / Pressure(혈압) 0.065</div>
 </details>
 </div>
+<h2 id="s-14주차-뉴런과-퍼셉트론-신경망-학습-다시">14주차 — 뉴런과 퍼셉트론, 신경망 학습 다시 보기</h2>
+<p class="sub-note">교안 PDF(1~13주차)에는 없고 기말 요약본(ver1)에 있는 14주차 내용입니다. 2025 기말의 학습 순서·역전파·경사하강법 문제가 여기서 나왔어요.</p>
+
+<h3 id="s-14-1-퍼셉트론과-선형회귀">14-1. 퍼셉트론과 선형회귀</h3>
+<ul>
+<li><strong>퍼셉트론</strong> = 신경망을 이루는 <strong>가장 중요한 기본 단위</strong>, 입력 값과 <strong>활성화 함수</strong>를 사용해 출력 값을 전달하는 <strong>최소 신경망 단위</strong>(뉴런: 수상돌기 → 세포체 → 축삭 ↔ 퍼셉트론: 입력 × 가중치 → 가중합 → 활성화 → 출력).</li>
+<li><strong>선형회귀를 신경망 말로 바꾸면</strong>: 가설 y = ax + b → <strong>y = wx + b</strong> — 기울기 a = <strong>가중치(weight)</strong>, 절편 b = <strong>편향(bias)</strong>. MSE를 최소화하는 a, b를 <strong>경사하강법</strong>으로 찾는 것 = "정확한 직선을 긋는다".</li>
+<li><strong>활성화함수가 없는 단층 퍼셉트론 = 선형회귀</strong>(수식이 똑같음).</li>
+</ul>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>이름</th>
+<th>구성</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>단층 퍼셉트론(SLP, Single Layer Perceptron)</td>
+<td><strong>입력층 + 출력층</strong>만</td>
+</tr>
+<tr>
+<td>다층 퍼셉트론(MLP, Multi Layer Perceptron)</td>
+<td>입·출력층 외 <strong>하나 이상</strong>의 은닉층</td>
+</tr>
+<tr>
+<td>심층신경망(DNN, Deep Neural Network)</td>
+<td>입·출력층 외 <strong>둘 이상</strong>의 은닉층</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box tip">
+<div class="box-title"><span class="box-tag">암기팁</span> 은닉층 개수로 이름 붙이기 &quot;0 · 1+ · 2+&quot;</div>
+<p>은닉층 <strong>0개 = SLP</strong>, <strong>1개 이상 = MLP</strong>, <strong>2개 이상 = DNN</strong>. (6주차 표의 "MLP 1~2개 / 심층 최대 1,000개"와 같은 이야기)</p>
+</div>
+<p><strong>활성화함수</strong></p>
+<ul>
+<li>가중합 y를 필요한 값(0 또는 1, …)으로 <strong>변환</strong>. 신경망에는 대부분 활성화함수를 쓴다.</li>
+<li>활성화함수를 <strong>비선형</strong>으로 두면 다양한 비선형 경계(비선형 회귀)를 만들 수 있음 → <strong>복잡한 문제를 풀기 위한 장치</strong>. 선형부터 비선형까지 경계를 자유롭게 정하고 상관관계를 모델링.</li>
+<li>종류: <strong>Sigmoid, tanh, ReLU</strong>, Leaky ReLU, Maxout, ELU.</li>
+</ul>
+<h3 id="s-14-2-xor을-푸는-세-가지-길">14-2. XOR을 푸는 세 가지 길</h3>
+<p>단층 퍼셉트론의 한계(복잡한 문제 = XOR)와 그 해결 과정에서 신경망의 기본 개념이 확립됐다.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>방법</th>
+<th>어떻게 푸나</th>
+<th>한계·특징</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 단층 + <strong>비선형</strong> 활성화함수</td>
+<td>비선형 경계를 직접 결정</td>
+<td>문제마다 <strong>매번 다른 활성화 함수</strong>가 필요</td>
+</tr>
+<tr>
+<td>② 다층 + 선형 활성화(또는 없음)</td>
+<td><strong>은닉층이 좌표 평면을 왜곡</strong> → 왜곡된 평면에서 <strong>직선(선형 경계)</strong>으로 구별</td>
+<td>은닉층의 역할 = 선형 경계로 <strong>비선형 경계의 효과</strong>를 냄</td>
+</tr>
+<tr>
+<td>③ 다층 + <strong>비선형</strong> 활성화함수</td>
+<td>비선형 경계 + 좌표 평면 왜곡을 함께</td>
+<td>다양하고 복잡한 경계 디자인 → 복잡할수록 더 좋은 결과(원하는 분류 모델 구축 용이)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box ex">
+<div class="box-title"><span class="box-tag">예시</span> XOR 정답 세팅 (계단함수)</div>
+<p>가중치 <strong>w₁₁ = w₂₁ = −2, w₁₂ = w₂₂ = 2, w₃₁ = w₃₂ = 1</strong>, 편향 <strong>b₁ = 3, b₂ = −1, b₃ = −1</strong>.</p>
+<p><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">A</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">11</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">A</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">12</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">A</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">31</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">32</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>x₁</th>
+<th>x₂</th>
+<th>n₁ = A(−2x₁−2x₂+3)</th>
+<th>n₂ = A(2x₁+2x₂−1)</th>
+<th>y = A(n₁+n₂−1)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td><strong>1</strong></td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td><strong>1</strong></td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td><strong>0</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>n₁ = <strong>NAND</strong>, n₂ = <strong>OR</strong>, y = <strong>AND</strong> → 5주차 예시(f₁ = OR, f₂ = NAND)와 같은 구조, 노드 순서만 바뀜. 행렬로 쓰면 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">[</span></span><span class="mord"><span class="mtable"><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.45em;"><span style="top:-3.61em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-2.41em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.95em;"><span></span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">]</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">[</span></span><span class="mord"><span class="mtable"><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.45em;"><span style="top:-3.61em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">11</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-2.41em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">12</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.95em;"><span></span></span></span></span></span><span class="arraycolsep" style="width:0.5em;"></span><span class="arraycolsep" style="width:0.5em;"></span><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.45em;"><span style="top:-3.61em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-2.41em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.95em;"><span></span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">]</span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">[</span></span><span class="mord"><span class="mtable"><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.45em;"><span style="top:-3.61em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-2.41em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.95em;"><span></span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">]</span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">[</span></span><span class="mord"><span class="mtable"><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.45em;"><span style="top:-3.61em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-2.41em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.95em;"><span></span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">]</span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span></span></span></span>.</p>
+</div>
+<h3 id="s-14-3-오차역전파로-가중치-업데이트">14-3. 오차역전파로 가중치 업데이트</h3>
+<ul>
+<li>선형회귀: 기울기 a·절편 b를 <strong>cost가 최소가 되도록 경사하강법</strong>으로 결정. 신경망도 똑같이 weight·bias <strong>하나하나에 경사하강법</strong>을 쓰고, <strong>모든 weights·biases를 한꺼번에</strong> 업데이트하는 방법이 <strong>오차역전파</strong>.</li>
+<li>흐름: 환경 변수 지정(입력·타깃·활성화 함수·학습률·가중치) → 신경망 실행(입력 → 활성화 → 결괏값) → 결과를 실제 값과 비교(오차) → <strong>역전파: 출력층 가중치 수정 → 은닉층 가중치 수정</strong>(반복 횟수 지정) → 결과 출력.</li>
+</ul>
+<div class="box gcbox">
+<div class="box-title"><span class="box-tag">기출</span> 오차역전파 4단계 = 2025 &quot;학습 순서&quot; 문제</div>
+<ol>
+<li>임의의 초기 weights·biases로 <strong>결괏값 계산</strong> — <strong>Forward Propagation</strong></li>
+<li>출력값과 목표값 사이 <strong>오차 계산</strong>(MSE 등 cost·loss 함수) — <strong>Loss Calculation</strong></li>
+<li><strong>경사하강법</strong>으로 오차가 작아지는 방향으로 — 출력층 → 입력층 순서로 기울기 계산(<strong>Backpropagation</strong>) 후 <strong>Weight Update</strong>. 이상적이면 cost에 대한 편미분이 0 → 더 이상 업데이트 안 됨.</li>
+<li>오차가 더 줄지 않을 때까지 <strong>반복</strong></li>
+</ol>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">u</span><span class="mord mathnormal mtight">p</span><span class="mord mathnormal mtight">d</span><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">e</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">η</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.05556em;">∂</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.05556em;">∂</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mord mathnormal">os</span><span class="mord mathnormal">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<p>순서 외우기: <strong>"앞으로 가고(Forward) → 틀린 만큼 재고(Loss) → 뒤로 따지고(Backprop) → 고친다(Update)"</strong>. Backprop이 Loss보다 먼저 오는 보기는 오답.</p>
+</div>
+<div class="box check">
+<div class="box-title"><span class="box-tag">셀프 체크</span> 14주차 셀프 체크</div>
+<details class="qa">
+<summary>활성화함수가 없는 단층 퍼셉트론은 무엇과 같나?</summary>
+<div>선형회귀(y = wx + b)</div>
+</details>
+<details class="qa">
+<summary>SLP·MLP·DNN을 은닉층 개수로 구분하면?</summary>
+<div>0개 / 1개 이상 / 2개 이상</div>
+</details>
+<details class="qa">
+<summary>은닉층이 XOR을 푸는 원리는?</summary>
+<div>좌표 평면을 왜곡해 선형 경계로 비선형 경계의 효과를 냄</div>
+</details>
+<details class="qa">
+<summary>딥러닝 학습 한 바퀴의 순서는?</summary>
+<div>Forward Propagation → Loss Calculation → Backpropagation → Weight Update</div>
+</details>
+<details class="qa">
+<summary>오차역전파는 어느 층부터 가중치를 수정하나?</summary>
+<div>출력층 → 은닉층(입력층 방향)</div>
+</details>
+<details class="qa">
+<summary>업데이트가 멈추는 이상적인 상태는?</summary>
+<div>cost에 대한 편미분 값이 0</div>
+</details>
+</div>
+<h2 id="s-기출-보강-교안-밖에서-나온-것과-함정-보기">기출 보강 — 교안 밖에서 나온 것과 함정 보기</h2>
+<p class="sub-note">2023·2024·2025 기출 100문항을 교안과 대조한 결과입니다. 2025 기말 40문항 중 <b>28문항이 2024와 같은 문제</b>였어요. 문제 원문과 정답·해설은 <a href="ai-bigdata-gichul.html">기출 페이지(비밀번호)</a>에 있습니다.</p>
+
+<h3 id="s-출제-경향-한눈에">출제 경향 한눈에</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>주제</th>
+<th>2023</th>
+<th>2024</th>
+<th>2025</th>
+<th>교안 위치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>규칙 기반·전문가 시스템</td>
+<td>1</td>
+<td><strong>8</strong></td>
+<td><strong>7</strong></td>
+<td>3주차</td>
+</tr>
+<tr>
+<td>AI 응용 사례 매칭(음성비서·객체 탐지·시계열 등)</td>
+<td>2</td>
+<td><strong>6</strong></td>
+<td><strong>5</strong></td>
+<td>교안 밖 → 아래</td>
+</tr>
+<tr>
+<td>신경망 학습·역전파·경사하강법</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>5·6·12·14주차</td>
+</tr>
+<tr>
+<td>Python·Colab·가상환경</td>
+<td>—</td>
+<td>4</td>
+<td><strong>6</strong></td>
+<td>교안 밖 → 아래</td>
+</tr>
+<tr>
+<td>데이터 사이언스·빅데이터(문제 정의·Pandas·3V·전처리)</td>
+<td>2</td>
+<td>4</td>
+<td>4</td>
+<td>9·13주차</td>
+</tr>
+<tr>
+<td>지도·비지도·강화학습</td>
+<td>2</td>
+<td>4</td>
+<td>3</td>
+<td>2·4·5주차</td>
+</tr>
+<tr>
+<td>CNN(얼굴·의료영상 응용 포함)</td>
+<td>—</td>
+<td>4</td>
+<td>4</td>
+<td>6주차</td>
+</tr>
+<tr>
+<td>분류·회귀·군집 알고리즘</td>
+<td>6</td>
+<td>—</td>
+<td>2</td>
+<td>4·5주차</td>
+</tr>
+<tr>
+<td>AI 정의·관계·AGI</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>2주차</td>
+</tr>
+<tr>
+<td>AI 역사(ELIZA·XCON)</td>
+<td>—</td>
+<td>—</td>
+<td>2</td>
+<td>1주차</td>
+</tr>
+<tr>
+<td>IoT·클라우드 / 지식표현 / 특이점·윤리 / 프레임워크</td>
+<td>3 / 2 / 2 / 1</td>
+<td>—</td>
+<td>—</td>
+<td>1·3·10·7주차</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box exam">
+<div class="box-title"><span class="box-tag">시험 포인트</span> 공부 순서 추천</div>
+<p><strong>1순위</strong>: 2024 기출 35문항(2025에 80%가 그대로) → 아래 「응용 매칭」·「파이썬·Colab」 → 3주차 규칙 기반 표. <strong>2순위</strong>: 2025 신규 유형(역사 매칭, 순방향·역방향 영어 이름, 학습 순서, 차원축소). <strong>3순위</strong>: 교안 세부 예시(2023처럼 4지선다로 바뀔 때 대비).</p>
+</div>
+<h3 id="s-ai-응용-사례-기술-매칭-기출-23-24">AI 응용 사례 ↔ 기술 매칭 <span class="gc">기출 23·24·25</span></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>사례</th>
+<th>정답 기술</th>
+<th>이유(키워드)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>스마트폰 <strong>음성 비서</strong>(Siri, Google Assistant)</td>
+<td><strong>자연어 처리(NLP)</strong></td>
+<td>말을 알아듣고 답함</td>
+</tr>
+<tr>
+<td>쇼핑몰 <strong>키워드 입력 → 연관 상품 추천</strong></td>
+<td><strong>자연어 처리</strong></td>
+<td>텍스트(키워드) 이해</td>
+</tr>
+<tr>
+<td><strong>스마트 냉장고</strong> 식재료 자동 인식</td>
+<td><strong>객체 탐지</strong></td>
+<td>이미지 속 물체 찾기</td>
+</tr>
+<tr>
+<td><strong>자율주행차</strong> 주변 차량·보행자 인식</td>
+<td><strong>딥러닝 기반 객체 탐지</strong></td>
+<td>이미지 속 물체 위치·종류</td>
+</tr>
+<tr>
+<td>사진 속 <strong>얼굴 인식·태그 추천</strong></td>
+<td><strong>CNN</strong></td>
+<td>이미지</td>
+</tr>
+<tr>
+<td>병원 <strong>의료 영상</strong>으로 암 조기 발견</td>
+<td><strong>CNN</strong></td>
+<td>이미지</td>
+</tr>
+<tr>
+<td><strong>스마트워치</strong> 심박수·운동량</td>
+<td><strong>시계열 예측</strong></td>
+<td>시간 순서 데이터</td>
+</tr>
+<tr>
+<td>넷플릭스·유튜브 <strong>개인화 추천</strong></td>
+<td><strong>검색 기록 + 시청 이력 분석</strong></td>
+<td>색상·파일 크기·위치는 오답</td>
+</tr>
+<tr>
+<td>강화학습과 가장 관련 깊은 사례</td>
+<td><strong>AlphaGo</strong></td>
+<td>자기 대국 보상 학습</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box tip">
+<div class="box-title"><span class="box-tag">암기팁</span> 매칭 3초 판단</div>
+<p><strong>말·글이면 NLP</strong>, <strong>사진에서 "무엇이 어디에"면 객체 탐지</strong>, <strong>사진 "분류·인식"이면 CNN</strong>, <strong>시간 따라 쌓이면 시계열</strong>, <strong>보상이 있으면 강화학습</strong>. 보기의 강화학습·차원 축소·이상 탐지는 이 유형에서 거의 늘 오답.</p>
+</div>
+<h3 id="s-python-colab-가상환경-기출-24">Python·Colab·가상환경 <span class="gc">기출 24·25</span></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>질문</th>
+<th>정답</th>
+<th>함정</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Colab에서 <strong>패키지 설치</strong></td>
+<td><code>!pip install tensorflow</code> (셀에서 셸 명령은 <strong><code>!</code></strong>)</td>
+<td><code>import tensorflow as tf</code>(불러오기), <code>npm install</code></td>
+</tr>
+<tr>
+<td>Colab에서 <strong>파일 업로드</strong></td>
+<td><code>from google.colab import files</code> → <code>files.upload()</code></td>
+<td><code>pip install colab</code></td>
+</tr>
+<tr>
+<td>Colab 사용에 <strong>기본적으로 필요한 것</strong></td>
+<td><strong>Google 계정 + 인터넷 브라우저</strong></td>
+<td>유료 GPU, 로컬 설치, C++ 컴파일러</td>
+</tr>
+<tr>
+<td><strong>가상환경의 목적</strong></td>
+<td>프로젝트마다 다른 <strong>라이브러리 버전 충돌 방지</strong></td>
+<td>동시 실행, 성능 향상, 데이터 보안</td>
+</tr>
+<tr>
+<td>가상환경 설치가 시스템에 영향 없는 이유</td>
+<td><strong>독립적인 디렉토리</strong>에서 패키지 관리</td>
+<td>"파일 시스템에 접근하지 않아서", "자동 업데이트"</td>
+</tr>
+<tr>
+<td>DataFrame 라이브러리</td>
+<td><strong>Pandas</strong></td>
+<td>NumPy(배열), Matplotlib(그래프), scikit-learn(ML)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box ex">
+<div class="box-title"><span class="box-tag">예시</span> 코드 실행 결과 유형 — 2024·2025 둘 다 출제</div>
+<pre><code>x = 1, y = 2
+print(x + y)
+</code></pre>
+<p>결과는 <strong>에러 발생</strong>(SyntaxError). <code>x = 1, y = 2</code>처럼 대입문을 쉼표로 이어 쓰면 문법 오류. 한 줄에 두 변수를 넣으려면 <code>x, y = 1, 2</code> 또는 <code>x = 1; y = 2</code> → 그러면 출력 3. 보기에 '3'이 있어서 함정.</p>
+</div>
+<h3 id="s-2025에-새로-나온-개념">2025에 새로 나온 개념</h3>
+<ul>
+<li><strong>딥러닝 학습 순서</strong>: Forward Propagation → Loss Calculation → Backpropagation → Weight Update (14주차).</li>
+<li><strong>차원 축소 기법</strong>: <strong>PCA · t-SNE · LDA · Autoencoder</strong>. <strong>Random Forest는 아님</strong>(결정 트리 앙상블 = 분류기, 4주차).</li>
+<li><strong>비지도학습 범위</strong>: 군집화 · 차원 축소 · 연관 규칙 분석 · 데이터 마이닝 패턴 탐색. 정답이 주어진 분류는 지도학습.</li>
+<li><strong>스무고개 = 결정 트리</strong>, <strong>경사하강법 = 손실 함수 기울기를 따라 가중치 업데이트</strong>.</li>
+<li><strong>순방향 = Data-driven(새 정보 유도)</strong>, <strong>역방향 = Goal-driven(가설 검증·진단)</strong>.</li>
+<li><strong>ELIZA</strong>(요람기, 패턴 매칭 대화) · <strong>XCON</strong>(발전기, DEC 주문 구성) · <strong>AGI</strong>(여러 영역에서 범용적으로 추론·학습).</li>
+</ul>
+<h3 id="s-함정-보기-패턴">함정 보기 패턴</h3>
+<div class="box tip">
+<div class="box-title"><span class="box-tag">암기팁</span> &quot;항상·모든·무조건·보장&quot;이 보이면 일단 의심</div>
+<p>기출 100문항에서 이런 단어가 들어간 보기는 거의 전부 오답이었어요: "머신러닝은 <strong>모든</strong> 데이터에서 정확한 예측을 <strong>보장</strong>", "K-means는 <strong>항상</strong> 최적의 결과를 <strong>보장</strong>", "규칙 기반은 <strong>모든</strong> 문제에서 정확히 동작", "학습 속도가 <strong>항상</strong> 빠르다", "<strong>항상</strong> 비정형 데이터를 처리", "AI는 <strong>무조건</strong> 규칙에 따라 행동".</p>
+</div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>자주 나온 틀린 진술</th>
+<th>바로잡기</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>강화학습은 예측값과 실제값의 차이를 최소화한다</td>
+<td>그건 <strong>지도학습</strong>. 강화학습은 <strong>보상 최대화</strong></td>
+</tr>
+<tr>
+<td>규칙기반 시스템은 데이터를 학습하여 규칙을 생성한다</td>
+<td>그건 <strong>머신러닝</strong>. 규칙기반은 사람이 <strong>명시적으로</strong> 작성</td>
+</tr>
+<tr>
+<td>IoE는 사물 간의 연결만 포함한다</td>
+<td>사물 + <strong>사람·데이터·프로세스</strong></td>
+</tr>
+<tr>
+<td>의미망은 지식이 많아지면 관리가 간단해진다</td>
+<td>관리가 <strong>복잡</strong>해진다</td>
+</tr>
+<tr>
+<td>DL은 AI의 상위 개념이다</td>
+<td><strong>AI ⊃ ML ⊃ DL</strong></td>
+</tr>
+<tr>
+<td>딥러닝은 데이터 전처리가 필요 없다</td>
+<td>13주차: <strong>전처리는 모든 ML 프로젝트의 첫 단계</strong></td>
+</tr>
+<tr>
+<td>강화학습의 핵심 요소 = 손실 함수</td>
+<td>핵심 요소는 에이전트·환경·상태·행동·<strong>보상</strong></td>
+</tr>
+<tr>
+<td>빅데이터 3V에 Verification</td>
+<td>3V = Volume·Variety·<strong>Velocity</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="box check">
+<div class="box-title"><span class="box-tag">셀프 체크</span> 기출 보강 셀프 체크</div>
+<details class="qa">
+<summary>쇼핑몰 키워드 추천과 스마트 냉장고 식재료 인식의 기술은?</summary>
+<div>자연어 처리 / 객체 탐지</div>
+</details>
+<details class="qa">
+<summary>스마트워치 심박수 분석에 쓰이는 것은?</summary>
+<div>시계열 예측</div>
+</details>
+<details class="qa">
+<summary>Colab에서 텐서플로우 설치 명령은?</summary>
+<div>!pip install tensorflow</div>
+</details>
+<details class="qa">
+<summary>가상환경의 주요 목적은?</summary>
+<div>라이브러리 버전 충돌 방지</div>
+</details>
+<details class="qa">
+<summary>x = 1, y = 2 다음 print(x + y)의 결과는?</summary>
+<div>에러(SyntaxError)</div>
+</details>
+<details class="qa">
+<summary>차원 축소 기법 4개는?</summary>
+<div>PCA, t-SNE, LDA, Autoencoder</div>
+</details>
+</div>
 <h2 id="s-시험-직전-총정리">시험 직전 총정리</h2>
 <h3 id="s-한-장-비교-특징을-누가-정하나">한 장 비교 — "특징을 누가 정하나"</h3>
 <div class="tw"><table>
@@ -4176,7 +4816,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <tr>
 <td>순방향 추론</td>
 <td>역방향 추론</td>
-<td>사실→결론(매칭 많으면 연산 부담) / 가설→사실 검증(가설이 있을 때 효과적)</td>
+<td>사실→결론, <strong>Data-driven</strong>(매칭 많으면 연산 부담) / 가설→사실 검증, <strong>Goal-driven</strong>(가설 검증·진단에 효과적)</td>
 </tr>
 <tr>
 <td>명제 논리</td>
@@ -4254,9 +4894,113 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 <td>한정된 데이터 추정·검정 / 대규모 데이터 정보 추출</td>
 </tr>
 <tr>
+<td>ELIZA</td>
+<td>XCON</td>
+<td>요람기·패턴 매칭 대화 / 발전기·DEC 주문 구성 전문가 시스템 (MYCIN = 1976 혈액질환 진단)</td>
+</tr>
+<tr>
+<td>3V</td>
+<td>6V</td>
+<td>Volume·Variety·Velocity / + Veracity·Visualization·Value (Verification은 어디에도 없음)</td>
+</tr>
+<tr>
+<td>차원 축소</td>
+<td>앙상블</td>
+<td>PCA·t-SNE·LDA·Autoencoder / 배깅(랜덤 포레스트)·부스팅</td>
+</tr>
+<tr>
+<td>객체 탐지</td>
+<td>CNN 분류</td>
+<td>냉장고 식재료·자율주행 "무엇이 어디에" / 얼굴 태그·의료 영상</td>
+</tr>
+<tr>
+<td>NLP</td>
+<td>시계열 예측</td>
+<td>음성 비서·키워드 추천 / 스마트워치 심박수</td>
+</tr>
+<tr>
 <td>정형 데이터</td>
 <td>비정형 데이터</td>
 <td>숫자·문자, 정량적, xls·csv·db (앙상블 유리) / 문장·이미지·영상, 정성적, HTML·hwp·doc·jpeg</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="s-기출-단골-정답-한-줄씩">기출 단골 정답 한 줄씩</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>질문</th>
+<th>정답</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AI 정의</td>
+<td>기계가 학습·추론·문제 해결 능력을 갖추는 것</td>
+</tr>
+<tr>
+<td>AI·ML·DL 관계</td>
+<td>AI ⊃ ML ⊃ DL</td>
+</tr>
+<tr>
+<td>딥러닝이 ML과 다른 점</td>
+<td>복잡한 데이터의 패턴(특징)을 자동으로 학습</td>
+</tr>
+<tr>
+<td>규칙 기반 특징 / 한계</td>
+<td>명시적 규칙으로 결정 / 불확실한 상황에 적응 어려움</td>
+</tr>
+<tr>
+<td>IF / THEN</td>
+<td>조건(Condition) / 행동(Action)</td>
+</tr>
+<tr>
+<td>규칙 구성 요소가 아닌 것</td>
+<td>모델 파라미터</td>
+</tr>
+<tr>
+<td>규칙 기반 장점이 아닌 것</td>
+<td>모든 문제에서 정확히 동작</td>
+</tr>
+<tr>
+<td>MLP가 XOR을 푸는 이유</td>
+<td>비선형 관계를 학습하는 은닉층</td>
+</tr>
+<tr>
+<td>CNN Shared Weights</td>
+<td>객체의 위치 변화에 무관</td>
+</tr>
+<tr>
+<td>역전파가 계산하는 값</td>
+<td>손실 함수에 대한 가중치의 그래디언트</td>
+</tr>
+<tr>
+<td>학습 순서</td>
+<td>Forward → Loss → Backprop → Update</td>
+</tr>
+<tr>
+<td>강화학습 요소가 아닌 것</td>
+<td>손실 함수</td>
+</tr>
+<tr>
+<td>데이터 사이언스 첫 단계</td>
+<td>문제 정의</td>
+</tr>
+<tr>
+<td>전처리 목적</td>
+<td>데이터를 학습 모델에 적합한 형태로 준비</td>
+</tr>
+<tr>
+<td>가상환경 목적 / 이유</td>
+<td>라이브러리 버전 충돌 방지 / 독립 디렉토리</td>
+</tr>
+<tr>
+<td>Colab 설치 / 업로드 / 준비물</td>
+<td><code>!pip install</code> / <code>from google.colab import files</code> / Google 계정 + 브라우저</td>
+</tr>
+<tr>
+<td><code>x = 1, y = 2</code>처럼 대입을 쉼표로 이은 코드</td>
+<td>에러 발생</td>
 </tr>
 </tbody>
 </table></div>
@@ -4430,7 +5174,7 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 </tr>
 <tr>
 <td>국내 윤리</td>
-<td>카카오 2018.01.31 · PAI 가입 2018 · G20(한국 제안) 2019.6 · 방통위 2019.11.11 · AI 국가전략 2019.12.17</td>
+<td>카카오 2018.01.31 · 삼성전자 PAI 가입 2018 · G20(한국 제안) 2019.6 · 방통위 2019.11.11 · AI 국가전략 2019.12.17</td>
 </tr>
 <tr>
 <td>국제 윤리</td>
@@ -4455,6 +5199,14 @@ footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:v
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>딥러닝 학습 순서</td>
+<td>앞으로 가고 → 틀린 만큼 재고 → 뒤로 따지고 → 고친다 (F·L·B·U)</td>
+</tr>
+<tr>
+<td>응용 매칭</td>
+<td>말·글 NLP · 어디에 객체 탐지 · 사진 CNN · 시간 시계열 · 보상 강화</td>
+</tr>
 <tr>
 <td>AI 역사 7단계</td>
 <td>준·요·겨·발·겨·안·부</td>
