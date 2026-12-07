@@ -80,6 +80,7 @@
   ],
   "aibigdata": [
     { "file": "ai-bigdata-notes.html", "title": "인공지능과 빅데이터 분석노트 (시험범위 1~9·11주차, 그림·설명·기출 표시)" },
+    { "file": "ai-bigdata-1000.html", "title": "인공지능과 빅데이터 1000제 (해설·오답노트·중간 채점·시험 모드)" },
     { "file": "ai-bigdata-gichul.html", "title": "기출 (비밀번호)" }
   ],
   "ethics": [
