@@ -179,7 +179,7 @@ var S=load();
 S.st=S.st||{};      // id -> [tries, correct, lastOk]
 S.wr=S.wr||{};      // id -> wrong count (오답노트)
 S.bm=S.bm||{};      // id -> 1
-S.cfg=Object.assign({auto:true,shuffle:true,mode:'instant',parts:[],src:'all',tags:['유사','변형','심화','실전'],core:false,order:'random',count:20,sec:60},S.cfg||{});
+S.cfg=Object.assign({auto:true,shuffle:true,mode:'instant',parts:[],src:'all',tags:['유사','변형','심화','실전'],set:'e200',order:'random',count:20,sec:60},S.cfg||{});
 
 var D=null, BYID={}, PN={};
 var $=function(id){return document.getElementById(id)};
@@ -209,8 +209,10 @@ function modal(html){$('modal').innerHTML=html?'<div class="modal" id="mbg"><div
   if(html){$('mbg').onclick=function(e){if(e.target.id==='mbg')modal('')}}}
 
 /* ---------- stats ---------- */
+var SETN={e200:'시험 대비 200',core:'핵심 100',all:'전체 1000'};
+function inSet(q){var t=S.cfg.set;return t==='all'?true:t==='core'?!!q.h:!!q.e}
 function partStats(pid){
-  var qs=D.q.filter(function(q){return !pid||q.p===pid});
+  var qs=D.q.filter(function(q){return inSet(q)&&(!pid||q.p===pid)});
   var seen=0,ok=0,tr=0,cr=0;
   qs.forEach(function(q){var s=S.st[q.id];if(s){seen++;if(s[2])ok++;tr+=s[0];cr+=s[1]}});
   return {n:qs.length,seen:seen,ok:ok,acc:tr?Math.round(cr/tr*100):null};
@@ -225,16 +227,16 @@ function record(q,correct){
 function home(){
   sess=null;$('pbar').hidden=true;nav('');modal('');
   var all=partStats(), nw=Object.keys(S.wr).length, nb=Object.keys(S.bm).length;
-  header('인공지능과 빅데이터 1000제','교안 1~9·11주차',
+  header('인공지능과 빅데이터 1000제',SETN[S.cfg.set]||'교안 1~9·11주차',
     '<button class="hbtn" id="hNote">오답노트'+(nw?'<span class="badge">'+nw+'</span>':'')+'</button><button class="hbtn" id="hSet">설정</button>');
   var resume=S.sess&&S.sess.items&&!S.sess.done;
   var h='';
   if(resume){var rs=S.sess;h+='<div class="card" style="border-color:var(--gold);background:#fffaf0"><div class="row"><div style="flex:1"><b>이어서 풀기</b><div class="muted">'+modeName(rs.mode)+' · '+(rs.items.filter(function(it){return it.c!=null}).length)+' / '+rs.items.length+'문항</div></div><button class="btn" style="width:auto;padding:11px 16px" id="resume">계속</button></div></div>'}
   h+='<div class="card"><div class="grid3">'+
-     '<div class="stat"><b>'+all.seen+'</b><span>푼 문제 / 1000</span></div>'+
+     '<div class="stat"><b>'+all.seen+'</b><span>푼 문제 / '+all.n+'</span></div>'+
      '<div class="stat"><b>'+(all.acc==null?'–':all.acc+'%')+'</b><span>누적 정답률</span></div>'+
      '<div class="stat"><b>'+nw+'</b><span>오답노트</span></div></div>'+
-     '<div class="bar" style="margin-top:12px"><i style="width:'+(all.seen/10)+'%"></i></div>'+
+     '<div class="bar" style="margin-top:12px"><i style="width:'+(all.n?all.seen/all.n*100:0)+'%"></i></div>'+
      '<div class="muted" style="margin-top:6px">마지막으로 맞힌 문제 '+all.ok+'개 · 북마크 '+nb+'개</div></div>';
   h+='<div class="card"><h2>풀이 방식</h2><div class="modes">'+
      mcard('instant','✅','바로 확인','한 문제씩 풀고 즉시 정답·해설')+
@@ -243,14 +245,15 @@ function home(){
      '</div></div>';
   h+='<div class="card"><h2>범위</h2>'+
      '<div class="label">문제 세트</div>'+
-       '<button class="coreb'+(S.cfg.core?'':' on')+'" data-core="0"><span style="font-size:20px">📚</span><div><b>전체 1000문제</b><span>아래 유형 선택이 적용돼요</span></div></button>'+
-       '<button class="coreb'+(S.cfg.core?' on':'')+'" data-core="1"><span style="font-size:20px">⭐</span><div><b>핵심 100</b><span>기출에 반복해서 나온 주제 위주 · 2026 기출 스타일 79 + 기출형 21</span></div></button>'+
+       '<button class="coreb'+(S.cfg.set==='e200'?' on':'')+'" data-set="e200"><span style="font-size:20px">🎯</span><div><b>시험 대비 200</b><span>함정·헷갈리는 부분·중요 주제 위주 · 2026 기출 비중에 맞춰 신경망 파트를 두껍게</span></div></button>'+
+       '<button class="coreb'+(S.cfg.set==='core'?' on':'')+'" data-set="core"><span style="font-size:20px">⭐</span><div><b>핵심 100</b><span>기출에 반복해서 나온 주제 위주 (200에 87문제 포함)</span></div></button>'+
+       '<button class="coreb'+(S.cfg.set==='all'?' on':'')+'" data-set="all"><span style="font-size:20px">📚</span><div><b>전체 1000문제</b><span>아래 유형 선택이 적용돼요</span></div></button>'+
      '<div class="label">파트 (여러 개 선택 가능 · 선택 안 하면 전체)</div><div class="plist" id="plist"></div>'+
      '<div class="label">출제 대상</div><div class="chips" id="src">'+
        chip('src','all','전체')+chip('src','new','안 푼 문제')+chip('src','wrong','오답노트')+chip('src','bm','북마크')+chip('src','weak','최근에 틀린 문제')+'</div>'+
      '<div class="label">유형</div><div class="chips" id="tags">'+
        ['실전','유사','변형','심화'].map(function(t){return '<button class="chip'+(S.cfg.tags.indexOf(t)>=0?' on':'')+'" data-tag="'+t+'">'+t+({실전:' (2026 기출 스타일)',유사:' (기출형)',변형:' (변형·새 유형)',심화:' (교안 밖)'}[t])+'</button>'}).join('')+'</div>'+
-       '<div class="muted" id="tagnote" style="margin-top:6px'+(S.cfg.core?'':';display:none')+'">핵심 100에서는 유형 선택을 쓰지 않아요.</div>'+
+       '<div class="muted" id="tagnote" style="margin-top:6px'+(S.cfg.set!=='all'?'':';display:none')+'">유형 선택은 전체 1000문제에서만 쓰여요.</div>'+
      '<div class="label">순서</div><div class="chips">'+chip('order','random','무작위')+chip('order','seq','번호순')+'</div>'+
      '<div class="label">문항 수</div><div class="chips">'+[10,20,30,40,50,100,0].map(function(n){return chip('count',n,n?n+'문항':'전부')}).join('')+'</div>'+
      '<div id="examopt"></div>'+
@@ -269,11 +272,9 @@ function home(){
   Array.prototype.forEach.call(document.querySelectorAll('[data-tag]'),function(b){b.onclick=function(){
     var t=b.dataset.tag,i=S.cfg.tags.indexOf(t);if(i>=0){if(S.cfg.tags.length>1)S.cfg.tags.splice(i,1)}else S.cfg.tags.push(t);save();
     b.classList.toggle('on',S.cfg.tags.indexOf(t)>=0);updAvail();}});
-  Array.prototype.forEach.call(document.querySelectorAll('[data-core]'),function(b){b.onclick=function(){
-    S.cfg.core=b.dataset.core==='1';save();
-    document.querySelectorAll('[data-core]').forEach(function(x){x.classList.toggle('on',x===b)});
-    $('tags').style.opacity=S.cfg.core?.4:1;$('tagnote').style.display=S.cfg.core?'':'none';updAvail();}});
-  $('tags').style.opacity=S.cfg.core?.4:1;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-set]'),function(b){b.onclick=function(){
+    var y=scrollY;S.cfg.set=b.dataset.set;save();home();scrollTo(0,y);}});
+  $('tags').style.opacity=S.cfg.set!=='all'?.4:1;
   $('go').onclick=start;
 }
 function modeName(m){return {instant:'바로 확인',set:'세트 + 중간 채점',exam:'시험 모드'}[m]}
@@ -300,7 +301,7 @@ function pool(){
   var c=S.cfg;
   return D.q.filter(function(q){
     if(c.parts.length&&c.parts.indexOf(q.p)<0)return false;
-    if(c.core){if(!q.h)return false}else if(c.tags.indexOf(q.t)<0)return false;
+    if(!inSet(q))return false;if(c.set==='all'&&c.tags.indexOf(q.t)<0)return false;
     var s=S.st[q.id];
     if(c.src==='new'&&s)return false;
     if(c.src==='wrong'&&!S.wr[q.id])return false;
@@ -549,10 +550,13 @@ fetch('q1000.json').then(function(r){return r.json()}).then(function(d){
   D=d;d.q.forEach(function(q){BYID[q.id]=q});d.parts.forEach(function(p){PN[p.id]=p.name});
   var dv=S.dv||1;
   if(dv<(d.v||1)){
-    (d.chg||[]).forEach(function(id){delete S.st[id];delete S.wr[id];delete S.bm[id]});
-    if(S.sess&&S.sess.items&&d.chg)S.sess.items=S.sess.items.filter(function(it){return d.chg.indexOf(it.id)<0});
-    if(S.sess&&S.sess.items&&!S.sess.items.length)S.sess=null;
-    if(dv<2&&S.cfg.tags.indexOf('실전')<0)S.cfg.tags.push('실전');
+    if(dv<2){
+      (d.chg||[]).forEach(function(id){delete S.st[id];delete S.wr[id];delete S.bm[id]});
+      if(S.sess&&S.sess.items&&d.chg)S.sess.items=S.sess.items.filter(function(it){return d.chg.indexOf(it.id)<0});
+      if(S.sess&&S.sess.items&&!S.sess.items.length)S.sess=null;
+      if(S.cfg.tags.indexOf('실전')<0)S.cfg.tags.push('실전');
+    }
+    if(dv<3){S.cfg.set='e200';delete S.cfg.core}
     S.dv=d.v;save();
   }
   if(S.sess&&S.sess.items)S.sess.items=S.sess.items.filter(function(it){return BYID[it.id]});
