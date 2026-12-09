@@ -557,6 +557,11 @@ fetch('q1000.json').then(function(r){return r.json()}).then(function(d){
       if(S.cfg.tags.indexOf('실전')<0)S.cfg.tags.push('실전');
     }
     if(dv<3){S.cfg.set='e200';delete S.cfg.core}
+    if(dv<4&&d.chg4){
+      d.chg4.forEach(function(id){delete S.st[id];delete S.wr[id];delete S.bm[id]});
+      if(S.sess&&S.sess.items)S.sess.items=S.sess.items.filter(function(it){return d.chg4.indexOf(it.id)<0});
+      if(S.sess&&S.sess.items&&!S.sess.items.length)S.sess=null;
+    }
     S.dv=d.v;save();
   }
   if(S.sess&&S.sess.items)S.sess.items=S.sess.items.filter(function(it){return BYID[it.id]});
