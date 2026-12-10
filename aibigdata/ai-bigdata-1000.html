@@ -548,7 +548,11 @@ function settings(){
     $('xbox').innerHTML='<div class="muted" style="margin:6px 0">다른 기기에서 복사한 코드를 붙여 넣으세요. 지금 기기의 기록과 합쳐져요.</div><textarea id="xta" style="width:100%;height:90px;font-size:12px;border:1.5px solid var(--line);border-radius:10px;padding:8px" placeholder="AIBD1:..."></textarea><button class="btn" id="xgo" style="margin-top:6px;width:100%">가져오기</button>';
     $('xgo').onclick=function(){
       var t=$('xta').value.trim(),o;
-      try{if(t.indexOf('AIBD1:')!==0)throw 0;o=JSON.parse(decodeURIComponent(escape(atob(t.slice(6)))))}catch(e){toast('코드가 올바르지 않아요');return}
+      var c=t.replace(/\s+/g,'');
+      if(c.indexOf('AIBDG1:')>=0){toast('기출 페이지 코드예요. 기출 페이지에서 가져오세요');return}
+      var k=c.indexOf('AIBD1:');if(k>=0)c=c.slice(k+6);else if(c.indexOf(':')>=0)c=c.slice(c.lastIndexOf(':')+1);
+      c=c.replace(/[^A-Za-z0-9+/=]/g,'');while(c.length%4)c+='=';
+      try{o=JSON.parse(decodeURIComponent(escape(atob(c))));if(!o||(!o.st&&!o.wr))throw 0}catch(e){toast('코드가 잘렸어요. [코드 복사] 버튼으로 다시 복사해 주세요');return}
       var n=0;
       Object.keys(o.st||{}).forEach(function(id){var a=o.st[id],b=S.st[id];if(!b){S.st[id]=a}else if(Array.isArray(a)&&Array.isArray(b)){S.st[id]=a.map(function(v,i){return typeof v==='number'&&typeof b[i]==='number'?Math.max(v,b[i]):v})}n++});
       Object.keys(o.wr||{}).forEach(function(id){S.wr[id]=S.wr[id]&&typeof S.wr[id]==='number'&&typeof o.wr[id]==='number'?Math.max(S.wr[id],o.wr[id]):o.wr[id]});
