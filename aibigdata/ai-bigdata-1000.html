@@ -245,15 +245,15 @@ function home(){
      '</div></div>';
   h+='<div class="card"><h2>범위</h2>'+
      '<div class="label">문제 세트</div>'+
-       '<button class="coreb'+(S.cfg.set==='e200'?' on':'')+'" data-set="e200"><span style="font-size:20px">🎯</span><div><b>시험 대비 200</b><span>함정·헷갈리는 부분·중요 주제 위주 · 2026 기출 비중에 맞춰 신경망 파트를 두껍게</span></div></button>'+
-       '<button class="coreb'+(S.cfg.set==='core'?' on':'')+'" data-set="core"><span style="font-size:20px">⭐</span><div><b>핵심 100</b><span>기출에 반복해서 나온 주제 위주 (200에 87문제 포함)</span></div></button>'+
-       '<button class="coreb'+(S.cfg.set==='all'?' on':'')+'" data-set="all"><span style="font-size:20px">📚</span><div><b>전체 1000문제</b><span>아래 유형 선택이 적용돼요</span></div></button>'+
+       '<button class="coreb'+(S.cfg.set==='e200'?' on':'')+'" data-set="e200"><span style="font-size:20px">🎯</span><div><b>'+SETN.e200+'</b><span>함정·헷갈리는 부분·중요 주제 위주 · 2026 기출 비중에 맞춰 신경망 파트를 두껍게</span></div></button>'+
+       '<button class="coreb'+(S.cfg.set==='core'?' on':'')+'" data-set="core"><span style="font-size:20px">⭐</span><div><b>핵심 100</b><span>기출에 반복해서 나온 주제 위주 (시험 대비 세트에 87문제 포함)</span></div></button>'+
+       '<button class="coreb'+(S.cfg.set==='all'?' on':'')+'" data-set="all"><span style="font-size:20px">📚</span><div><b>'+SETN.all+'문제</b><span>아래 유형 선택이 적용돼요</span></div></button>'+
      '<div class="label">파트 (여러 개 선택 가능 · 선택 안 하면 전체)</div><div class="plist" id="plist"></div>'+
      '<div class="label">출제 대상</div><div class="chips" id="src">'+
        chip('src','all','전체')+chip('src','new','안 푼 문제')+chip('src','wrong','오답노트')+chip('src','bm','북마크')+chip('src','weak','최근에 틀린 문제')+'</div>'+
      '<div class="label">유형</div><div class="chips" id="tags">'+
        ['실전','유사','변형','심화'].map(function(t){return '<button class="chip'+(S.cfg.tags.indexOf(t)>=0?' on':'')+'" data-tag="'+t+'">'+t+({실전:' (2026 기출 스타일)',유사:' (기출형)',변형:' (변형·새 유형)',심화:' (교안 밖)'}[t])+'</button>'}).join('')+'</div>'+
-       '<div class="muted" id="tagnote" style="margin-top:6px'+(S.cfg.set!=='all'?'':';display:none')+'">유형 선택은 전체 1000문제에서만 쓰여요.</div>'+
+       '<div class="muted" id="tagnote" style="margin-top:6px'+(S.cfg.set!=='all'?'':';display:none')+'">유형 선택은 전체 문제에서만 쓰여요.</div>'+
      '<div class="label">순서</div><div class="chips">'+chip('order','random','무작위')+chip('order','seq','번호순')+'</div>'+
      '<div class="label">문항 수</div><div class="chips">'+[10,20,30,40,50,100,0].map(function(n){return chip('count',n,n?n+'문항':'전부')}).join('')+'</div>'+
      '<div id="examopt"></div>'+
@@ -547,7 +547,8 @@ document.addEventListener('keydown',function(e){
 
 /* ---------- boot ---------- */
 fetch('q1000.json').then(function(r){return r.json()}).then(function(d){
-  D=d;d.q.forEach(function(q){BYID[q.id]=q});d.parts.forEach(function(p){PN[p.id]=p.name});
+  D=d;d.q.forEach(function(q){BYID[q.id]=q});
+  SETN.e200='시험 대비 '+d.q.filter(function(q){return q.e}).length;SETN.all='전체 '+d.q.length;d.parts.forEach(function(p){PN[p.id]=p.name});
   var dv=S.dv||1;
   if(dv<(d.v||1)){
     if(dv<2){
