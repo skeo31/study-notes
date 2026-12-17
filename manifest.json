@@ -82,5 +82,8 @@
     { "file": "Three.html", "title": "기말 모의고사" },
     { "file": "four.html", "title": "빈칸채우기" },
     { "file": "five.html", "title": "연관 기출 풀기 (비밀번호)" }
+  ],
+  "english": [
+    { "file": "college-english-final.html", "title": "대학영어 상급레벨 9~15주차 시험대비 정리 (퀴즈 포함)" }
   ]
 }
