@@ -1,100 +1,58 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Study Notes</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Notes · 자료실</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Noto Sans KR', sans-serif; background: #0d1117; color: #e6edf3; min-height: 100vh; padding: 40px 24px 80px; }
-  .wrap { max-width: 880px; margin: 0 auto; }
-  header { text-align: center; padding: 40px 0 50px; border-bottom: 1px solid #30404d; margin-bottom: 40px; }
-  h1 { font-size: 2.4rem; font-weight: 900; background: linear-gradient(135deg, #58a6ff, #d2a8ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-  .subtitle { color: #8b949e; margin-top: 12px; font-size: 1rem; }
-  .subject { margin-bottom: 16px; border-radius: 16px; overflow: hidden; border: 1px solid #30404d; }
-  .subject-header { display: flex; align-items: center; gap: 14px; padding: 20px 24px; cursor: pointer; background: #1e2535; user-select: none; }
-  .subject-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.95rem; color: #0d1117; font-family: 'JetBrains Mono', monospace; flex-shrink: 0; }
-  .subject-name { font-size: 1.2rem; font-weight: 700; flex: 1; color: #e6edf3; }
-  .subject-count { color: #8b949e; font-size: 0.85rem; font-family: 'JetBrains Mono', monospace; margin-right: 8px; }
-  .subject-arrow { color: #8b949e; font-size: 1rem; transition: transform 0.25s; display: inline-block; }
-  .subject.open .subject-arrow { transform: rotate(90deg); }
-  .files { display: none; flex-direction: column; gap: 10px; background: #0d1117; padding: 16px; border-top: 1px solid #30404d; }
-  .subject.open .files { display: flex; }
-  .empty { color: #8b949e; font-style: italic; padding: 8px 4px; }
-  .loading { text-align: center; color: #8b949e; padding: 40px; }
-  footer { text-align: center; margin-top: 48px; padding-top: 28px; border-top: 1px solid #30404d; color: #8b949e; font-size: 0.85rem; }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header>
-    <h1>📚 Study Notes</h1>
-    <p class="subtitle">학습 자료 모음</p>
-  </header>
-  <div id="content"><div class="loading">불러오는 중...</div></div>
-  <footer>과목을 눌러 파일 목록을 확인하세요</footer>
-</div>
-<script>
-  var SUBJECTS = [
-    { key: "stats",  name: "확률과 통계",             color: "#58a6ff", label: "ST" },
-    { key: "calc",   name: "미적분",                   color: "#ffa657", label: "CA" },
-    { key: "cprog",  name: "C 프로그래밍",             color: "#f78166", label: "C"  },
-    { key: "python", name: "고급 프로그래밍 (Python)", color: "#3fb950", label: "PY" },
-    { key: "ethics", name: "AI 윤리",                  color: "#d2a8ff", label: "AI" },
-    { key: "aibigdata", name: "인공지능과 빅데이터",     color: "#39c5cf", label: "BD" },
-    { key: "philosophy", name: "서양철학",           color: "#e3b341", label: "PH" },
-    { key: "english", name: "대학영어",               color: "#7ee787", label: "EN" }
-  ];
-
-  function makeFileCard(href, title) {
-    var a = document.createElement("a");
-    a.href = href;
-    a.style.cssText = "display:flex;align-items:center;gap:14px;padding:16px 20px;background:#1e2535;border:1px solid #30404d;border-radius:12px;text-decoration:none;color:#e6edf3;-webkit-text-fill-color:#e6edf3;";
-    var titleSpan = document.createElement("span");
-    titleSpan.textContent = title;
-    titleSpan.style.cssText = "flex:1;font-weight:500;font-size:1rem;color:#e6edf3;-webkit-text-fill-color:#e6edf3;";
-    var arrow = document.createElement("span");
-    arrow.textContent = "→";
-    arrow.style.cssText = "color:#8b949e;font-size:1rem;";
-    a.appendChild(titleSpan);
-    a.appendChild(arrow);
-    return a;
-  }
-
-  function fallback(f) { return f.replace(/\.html$/, "").replace(/[-_]+/g, " "); }
-
-  fetch("./manifest.json").then(function(r){ return r.json(); }).then(function(manifest){
-    var container = document.getElementById("content");
-    container.innerHTML = "";
-    SUBJECTS.forEach(function(subject) {
-      var files = manifest[subject.key] || [];
-      var section = document.createElement("div");
-      section.className = "subject";
-      var header = document.createElement("div");
-      header.className = "subject-header";
-      header.innerHTML =
-        '<div class="subject-icon" style="background:' + subject.color + '">' + subject.label + '</div>' +
-        '<span class="subject-name">' + subject.name + '</span>' +
-        '<span class="subject-count">' + files.length + ' files</span>' +
-        '<span class="subject-arrow">▶</span>';
-      header.onclick = function() { section.classList.toggle("open"); };
-      var filesDiv = document.createElement("div");
-      filesDiv.className = "files";
-      if (files.length === 0) {
-        filesDiv.innerHTML = '<div class="empty">아직 파일이 없습니다</div>';
-      } else {
-        files.forEach(function(item) {
-          filesDiv.appendChild(makeFileCard(subject.key + "/" + item.file, item.title || fallback(item.file)));
-        });
-      }
-      section.appendChild(header);
-      section.appendChild(filesDiv);
-      container.appendChild(section);
-    });
-  }).catch(function(){
-    document.getElementById("content").innerHTML = '<div class="empty">manifest.json을 불러오지 못했습니다.</div>';
-  });
-</script>
-</body>
-</html>
+*{box-sizing:border-box}body{margin:0;color:#192640;background:#fafbfd;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.035em}button,input{font:inherit;color:inherit;letter-spacing:inherit}button,a{cursor:pointer;touch-action:manipulation}button{background:none;border:0;padding:0}a{text-decoration:none;color:inherit}svg{display:block;flex:none}header{background:white;border-bottom:1px solid #e7ebf3}.wrap{width:min(1060px,91%);margin:auto}.bar,nav,.brand,nav button,.search,.section,.course,.row,.row a,.back{display:flex;align-items:center}.bar{justify-content:space-between;height:80px}.brand{font-size:23px;font-weight:800;letter-spacing:-1px;gap:10px}nav{gap:30px;height:100%}nav button{height:100%;gap:7px;color:#657188;font-size:15px;font-weight:600;border-bottom:3px solid transparent;padding-top:3px}nav button.active{color:#365bea;border-color:currentColor}main{padding:34px 0 80px}.hero{position:relative;isolation:isolate;border-radius:26px;background:linear-gradient(115deg,#e9efff,#e3ebff 65%,#e9e6ff);padding:42px 5%;overflow:hidden}.hero:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(#fff7 1px,transparent 1px),linear-gradient(90deg,#fff7 1px,transparent 1px);background-size:30px 30px;mask-image:linear-gradient(90deg,transparent 25%,black)}.art{position:absolute;right:3%;top:2%;height:96%;width:38%;z-index:-1}h1,h2,p{margin:0}h1{font-size:clamp(29px,3.3vw,40px);letter-spacing:-.065em;line-height:1.25}p{color:#526481;margin:9px 0 25px}.search{gap:12px;border-radius:15px;background:white;padding:0 18px;height:58px;width:57%;box-shadow:0 4px 16px #3651af12;color:#617393}.search:focus-within{outline:2px solid #4c69fb}input{min-width:0;flex:1;border:none;outline:none;color:#172542;background:none}input::placeholder{color:#7d8ba3}kbd{border:1px solid #dfe4ee;padding:2px 8px;border-radius:6px;color:#748098}.section{gap:10px;margin:34px 0 17px}h2{font-size:23px;letter-spacing:-.05em}.count{color:#536488;font-size:14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.course,.row{border:1px solid #e3e7ef;background:white;border-radius:19px;box-shadow:0 3px 6px #24355503}.course{text-align:left;gap:17px;padding:26px 22px;transition:.18s}.course:hover,.row:hover{border-color:#a6b7ff;box-shadow:0 5px 18px #2638740c}.course:hover{transform:translateY(-2px)}.tile{width:56px;height:56px;border-radius:17px;display:grid;place-items:center;flex:none}.course strong{font-size:18px;display:block;word-break:keep-all;line-height:1.35}.course small,.row small{display:block;color:#748198;margin-top:4px;font-size:14px}.course>svg{margin-left:auto;color:#92a0b5}details{margin:24px 0}summary{cursor:pointer;color:#657188;font-size:14px;margin-bottom:16px;width:fit-content}.row{padding:0 18px;margin:9px 0;gap:12px;border-radius:15px}.row a{flex:1;padding:15px 0;gap:15px;font-weight:600;overflow-wrap:anywhere}.row small{font-weight:400;margin:0 0 2px}.row .tile{width:42px;height:42px;border-radius:12px}.row button{color:#8693ad;padding:10px}.row button.on{color:#e99511}.back{margin-left:auto;color:#3858d6;font-weight:600;font-size:14px}.empty{text-align:center;padding:48px 8px;color:#68758b}.compact .art,.compact p,.compact h1{display:none}.compact{padding:18px}.compact .search{width:100%}
+@media(max-width:960px){.grid{grid-template-columns:repeat(2,1fr)}.course{padding:21px 16px;gap:13px}.course strong{font-size:16px}}
+@media(max-width:680px){.bar{height:auto;flex-direction:column;align-items:start}.brand{height:62px;font-size:21px}nav{width:100%;height:46px;justify-content:space-between;gap:0}nav button{font-size:14px;justify-content:center;flex:1;gap:5px}main{padding-top:18px}.hero{padding:25px 17px 17px;border-radius:20px}.art{width:34%;height:auto;right:0;top:4px}h1{font-size:clamp(20px,5.65vw,29px)}p{font-size:13px;margin:6px 0 23px}.search{width:100%;height:49px;padding:0 13px;gap:9px;border-radius:12px}kbd{display:none}.section{margin:23px 0 13px}h2{font-size:20px}.grid{gap:11px}.course{position:relative;display:block;padding:16px 13px;border-radius:16px}.course>svg{position:absolute;top:24px;right:12px;width:17px}.tile{width:42px;height:42px;border-radius:13px;margin-bottom:13px}.tile svg{width:25px}.course strong{font-size:clamp(14px,3.95vw,17px)}.course small{font-size:13px}.row{padding:0 9px 0 13px;gap:4px}.row a{font-size:15px;gap:10px}.row .tile{margin:0;width:34px;height:34px}.row .tile svg{width:21px}.compact{padding:10px}.row small{font-size:12px}}
+</style></head><body>
+<header><div class="wrap bar"><a class="brand" href="#home"><svg width="34" height="34" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#4164f6"/><path fill="white" d="M6 9q6-1 11 2v17q-5-3-11-2zm24 0q-6-1-11 2v17q5-3 11-2z"/><path fill="#ffd56a" d="M23 7h4v11l-2-2-2 2z"/></svg>Study Notes</a><nav></nav></div></header>
+<main class="wrap"><section class="hero">
+<svg class="art" viewBox="0 0 380 240" aria-hidden="true">
+<defs><linearGradient id="blue" x2="1" y2="1"><stop stop-color="#829aff"/><stop offset="1" stop-color="#3954ea"/></linearGradient><g id="book" stroke="#243f9c" stroke-width="2.6" stroke-linejoin="round"><path d="M40 100L174 57 287 103v27L151 177 40 133Q24 126 40 100" fill="currentColor"/><path d="M44 106l107 42 135-45q-8 13 0 23l-135 46-107-43q-12-5 0-23" fill="#fffdf6"/><path d="M151 148v24m10-17 111-38m-107 44 112-38" stroke="#bcc9e6" stroke-width="1.5"/><path d="M40 101 175 55l115 46-139 48z" fill="currentColor"/><path d="M151 149q-14 10 0 27L40 133q-16-10 0-32z" fill="currentColor"/><path d="M56 109q-11 9 0 27m8-24q-11 9 0 27" stroke="white" opacity=".7"/></g></defs>
+<ellipse cx="197" cy="200" rx="141" ry="18" fill="#c6d2fc"/>
+<use href="#book" x="27" y="42" color="#a797f5"/><use href="#book" x="44" y="10" color="#80d7ce"/><use href="#book" x="29" y="-23" color="#5473fa"/>
+<path d="M71 78 204 33l112 45-136 46z" fill="url(#blue)"/><path d="M94 88 226 42" stroke="#334dc8" stroke-width="3"/><path d="M145 77l63-21 39 16-63 21z" fill="white"/><path d="M166 77l43-14m-33 19 29-10" stroke="#95aaff" stroke-width="3"/>
+<path d="M217 122l25-9v44l-13-6-12 15z" fill="#ffcb56" stroke="#9d6224" stroke-width="2"/>
+<g transform="translate(262 173) rotate(-38)" stroke="#885125" stroke-width="2.4" stroke-linejoin="round"><path d="M0 0l23-10h97q12 10 0 20H23z" fill="#ffcf65"/><path d="M0 0l23-10V10z" fill="#ffe7c5"/><path d="M0 0l9-4v8z" fill="#253459"/><path d="M105-10h15q12 10 0 20h-15z" fill="#ff9187"/><path d="M23 3h81" stroke="#e9902d"/></g>
+<path d="M58 28q2 17 17 19-15 2-17 19-2-17-17-19 15-2 17-19M308 18q1 12 12 14-11 2-12 14-2-12-13-14 11-2 13-14" fill="#ffbe35" stroke="#ef9927" stroke-width="1.5"/><path stroke="#566de2" stroke-width="4" stroke-linecap="round" d="M30 149v17m-8-8h16M348 63v14m-7-7h14"/></svg>
+<h1>오늘은 뭘 공부할까?</h1><p id="summary">학습 자료를 불러오는 중…</p>
+<label class="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" placeholder="과목명이나 자료 제목 검색" aria-label="자료 검색"><kbd>/</kbd></label></section>
+<div id="out"></div></main><script>
+const $=s=>document.querySelector(s),q=$('#q'),out=$('#out');
+const meta={
+english:['대학영어','#3760de','#e6eeff','M3 4h18v13H10l-5 4v-4H3z M7 14l3-7 3 7M8 12h4M15 10h3m-3 3h2'],
+stats:['확률과 통계','#008b79','#dcf6ed','M3 20h18M5 17v-5h3v5m3 0V4h3v13m3 0V8h3v9'],
+calc:['미적분','#d97a1a','#fff0da','M17 3q-5-3-5 7t-5 11M4 9l4-4m-4 0 4 4m8 6h5m-2.5-2.5v5'],
+aibigdata:['인공지능과 빅데이터','#8150d8','#f0e8ff','M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3'],
+ethics:['AI 윤리','#d75378','#ffe8ef','M12 3v17M6 21h12M3 7l18-2M6 7l-4 8q4 5 8 0L6 7m12-1-4 8q4 5 8 0zM2 15h8m4-1h8'],
+philosophy:['서양철학','#4275af','#e1f1fc','M2 9l10-6 10 6H2zM5 12v6m5-6v6m4-6v6m5-6v6M3 21h18'],
+cprog:['C 프로그래밍'],python:['고급 프로그래밍 (Python)']};
+const paths={home:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',fav:'M12 2l3.1 6.5 7.1 1-5.1 5 1.2 7-6.3-3.4-6.3 3.4 1.2-7-5.1-5 7.1-1z',recent:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2',arrow:'M9 5l7 7-7 7',code:'M8 6l-6 6 6 6m8-12 6 6-6 6'};
+function icon(path,size=19,filled=false){return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="'+(filled?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg>'}
+const labels={home:'자료실',fav:'즐겨찾기',recent:'최근 기록'};
+function read(k){try{return JSON.parse(localStorage.getItem('sn:'+k)||'[]')}catch{return []}}
+let fav=read('fav'),recent=read('recent'),all=[],keys=[],loaded=false;
+function save(k,v){try{localStorage.setItem('sn:'+k,JSON.stringify(v))}catch{}}
+function route(){let h=location.hash.slice(1);return keys.includes(h)||Object.hasOwn(labels,h)?h:'home'}
+function go(k){if(route()==k)reset();else location.hash=k}
+for(const [k,name] of Object.entries(labels)){let b=document.createElement('button');b.innerHTML=icon(paths[k])+name;b.onclick=()=>go(k);b.id=k;$('nav').append(b)}
+function tile(k,sz){let [,c,b,p]=meta[k];return '<span class="tile" style="background:'+(b||'#eef1f5')+';color:'+(c||'#657188')+'">'+icon(p||paths.code,sz)+'</span>'}
+function heading(title,n,back=false){let d=document.createElement('div');d.className='section';d.innerHTML='<h2></h2><span class="count">'+n+'개</span>';d.firstChild.textContent=title;if(back){let b=document.createElement('button');b.className='back';b.textContent='← 과목 목록';b.onclick=()=>go('home');d.append(b)}out.append(d)}
+function grid(ks,parent){let d=document.createElement('div');d.className='grid';for(let k of ks){let b=document.createElement('button');b.className='course';b.innerHTML=tile(k,30)+'<span><strong></strong><small>자료 '+all.filter(x=>x.k===k).length+'개</small></span>'+icon(paths.arrow);b.querySelector('strong').textContent=meta[k][0];b.onclick=()=>go(k);d.append(b)}parent.append(d)}
+function row(x){let d=document.createElement('div');d.className='row';let a=document.createElement('a');a.href=x.url;a.innerHTML=tile(x.k,23)+'<span><small></small></span>';a.querySelector('small').textContent=meta[x.k][0];a.lastChild.append(x.title);a.onclick=()=>{recent=[x.url,...recent.filter(u=>u!==x.url)].slice(0,20);save('recent',recent)};
+let b=document.createElement('button');function star(){let on=fav.includes(x.url);b.innerHTML=icon(paths.fav,21,on);b.className=on?'on':'';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',x.title+' 즐겨찾기')}star();b.onclick=()=>{fav=fav.includes(x.url)?fav.filter(u=>u!==x.url):[x.url,...fav];save('fav',fav);if(route()==='fav'&&!q.value)render();else star()};d.append(a,b);out.append(d)}
+const norm=s=>s.toLowerCase().replace(/\s/g,'');
+function render(){if(!loaded)return;let k=route(),term=norm(q.value);out.replaceChildren();$('.hero').classList.toggle('compact',k!=='home'||!!term);for(let key in labels)$('#'+key).classList.toggle('active',key===(keys.includes(k)?'home':k));
+if(k==='home'&&!term){let active=keys.filter(k=>all.some(x=>x.k===k)),empty=keys.filter(k=>!active.includes(k));heading('과목별 자료',active.length);grid(active,out);if(empty.length){let d=document.createElement('details');d.innerHTML='<summary>자료가 없는 과목 '+empty.length+'개</summary>';grid(empty,d);out.append(d)}return}
+let list=term?all.filter(x=>norm(meta[x.k][0]+x.title+x.url).includes(term)):keys.includes(k)?all.filter(x=>x.k===k):(k==='fav'?fav:recent).map(u=>all.find(x=>x.url===u)).filter(Boolean);
+heading(term?'전체 검색 결과':labels[k]||meta[k][0],list.length,true);
+if(!list.length)out.innerHTML+= '<div class="empty">'+(term?'검색 결과가 없어. 다른 단어로 검색해 봐.':k==='fav'?'자료 옆 별을 누르면 여기에 모여.':k==='recent'?'최근에 열어본 자료가 여기에 표시돼.':'아직 등록된 자료가 없어.')+'</div>';
+if(!list.length)out.querySelector('.back').onclick=()=>go('home');list.forEach(row)}
+function reset(){q.value='';render();scrollTo(0,0)}
+onhashchange=reset;q.oninput=render;document.onkeydown=e=>{if(e.key==='/'&&document.activeElement!==q&&!e.ctrlKey&&!e.metaKey){e.preventDefault();q.focus()}if(e.key==='Escape'){q.value='';render();q.blur()}};
+fetch('./manifest.json',{cache:'no-cache'}).then(r=>r.json()).then(data=>{
+for(let k of Object.keys(data))if(!Object.hasOwn(meta,k))meta[k]=[k];
+keys=Object.keys(meta).filter(k=>Array.isArray(data[k]));for(let k of keys)for(let item of data[k])all.push({k,url:k+'/'+item.file,title:item.title||item.file});
+$('#summary').textContent='전체 '+keys.length+'과목 · 학습 자료 '+all.length+'개';loaded=true;render()
+}).catch(()=>{$('#summary').textContent='자료를 불러오지 못했어. 새로고침해 줘.'})
+</script></body></html>
