@@ -1,90 +1,82 @@
 {
   "stats": [
-    { "file": "7-genealogy-of-probability-distribution.html", "title": "4장 확률분포의 계보" },
-    { "file": "Poisson-Index-Elyang-Distribution.html", "title": "4-2 포아송분포·지수분포·이항분포" },
-    { "file": "7-Central-limit-theorn.html", "title": "4-2 중심극한원리" },
-    { "file": "7-Binary-distributions-Normal-approximation-Process-Description.html", "title": "4-2 이항분포의 정규근사 과정" },
-    { "file": "7-Normal-approximation-and-continuity-of-binomial-distributions.html", "title": "4-2 이항분포의 정규근사와 연속성" },
-    { "file": "from-binomial-to-normal.html", "title": "4-2 이항분포에서 정규분포로" },
-    { "file": "Z-Score--Standardizing-the-position-of-data-above-a-normal-distribution.html", "title": "4-2 Z점수: 정규분포 위에서 데이터의 위치 표준화하기" },
-    { "file": "chi--square-and-Rayleigh-distributions-derived-from-normal-distributions.html", "title": "4-2 정규분포에서 파생되는 카이제곱 분포와 레일리 분포" },
-    { "file": "5.1.html", "title": "5-1 모집단과 표본분포" },
-    { "file": "kge.html", "title": "5-2 k개 표본세트, 세트당 n개 요소일 때 공식 유도" },
-    { "file": "bokwon.html", "title": "5-2 복원추출 비복원추출" },
-    { "file": "5-3-1.html", "title": "5-3 여러가지 표본분포" },
-    { "file": "5-3-2.html", "title": "5-3 카이제곱분포 성질 2번(재생성)" },
-    { "file": "5-3-3.html", "title": "5-3 카이제곱분포 성질 3번 (i)과 (ii)설명" },
-    { "file": "5-4-1.html", "title": "5-4 표본평균의 차의 분포" },
-    { "file": "5-4-2.html", "title": "naive bayes classification 이산확률 복습" },
-    { "file": "5-4-3.html", "title": "naive bayes classification 연속확률 복습" },
-    { "file": "11-1.html", "title": "1장 자료의 정리와 요약" },
-    { "file": "11-2.html", "title": "1-5 변동 계수 예제" },
-    { "file": "a0.html", "title": "6-1 통계적 추정" },
-    { "file": "a.html", "title": "6-1 unbias와 consistency 비교" },
-    { "file": "b.html", "title": "6-1 구간 추정의 의미" },
-    { "file": "c.html", "title": "6-2 모평균의 추정(5.2표본평균의 분포, 5.3여러가지 표본분포 연결)" },  
-    { "file": "d.html", "title": "점추정vs구간추정(표본집단이 하나일 때)" },
-    { "file": "e.html", "title": "점추정vs구간추정(표본집단이 여럿일 때)" },
-    { "file": "f.html", "title": "6-4 모비율의 추정(5.5표본비율 분포와 연결)" },    
-    { "file": "g.html", "title": "6-6 모분산의 추정" },
-    { "file": "312.html", "title": "6-6 모분산 점추정에 대한 코멘트" },    
-    { "file": "h.html", "title": "6-7 표본크기의 결정" },    
-    { "file": "i.html", "title": "6장 총정리 추정이론과 신호처리의 연결" },
-    { "file": "7-1-1.html", "title": "7-1 가설검정" },
-    { "file": "7-2-1.html", "title": "7-1 등호 넣을 수 있는 주장을 귀무가설로 하라는 일반론 이해"} ,
-    { "file": "7-1-2.html", "title": "7-1 기각역 방법과 p-value 방법" },
-    { "file": "7-1-3.html", "title": "7-2 모평균의 검정" },
-    { "file": "7-1-4.html", "title": "7-2 모평균의 검정 예 소나탐지" },
-    { "file": "7-1-5.html", "title": "7-2 모평균의 검정" },
-    { "file": "7-1-6.html", "title": "검정이론과 탐지이론과 decision이론 비교" },
-    { "file": "7-1-7.html", "title": "1종 오류와 2종 오류와 인공지능에서 혼동행렬" },
-    { "file": "7-3-1.html", "title": "7-3 모비율의 검정" }
-    
-  ],
-  
-  "calc":[
-    { "file": "7-1.html", "title": "7.두 마이크로폰과 지향성 빔(극좌표 예시1)" },
-    { "file": "7-2.html", "title": "7.두 마이크로폰과 지향성 빔(극좌쬬 예시2)" },
-    { "file": "7-3.html", "title": "7.음수반지름" },
-    { "file": "9-1.html", "title": "9.원뿔곡선 사용 예" },
-    { "file": "10-1.html", "title": "10.convergence의 쓰임" },
-    { "file": "10-2.html", "title": "10.비교판정법 증명" },
-    { "file": "10-3.html", "title": "10.극한비교판정법 증명" },
-    { "file": "11-1-1.html", "title": "11.교대급수 합 추정을 증명(그림)" },
-    { "file": "11-2-1.html", "title": "11.비판정법 증명" },
-    { "file": "13-1.html", "title": "13.테일러 부등식 증명" },
-    { "file": "13-2.html", "title": "13.유한 차수 테일러 근사식의 오차" },
-    { "file": "13-3.html", "title": "13.테일러 전개를 이용한 근사화 예제" }
-    
+    {"file": "4-probability-distribution-family.html", "title": "4장 확률분포의 계보"},
+    {"file": "4-2-poisson-exponential-binomial.html", "title": "4-2 포아송분포·지수분포·이항분포"},
+    {"file": "4-2-central-limit-theorem.html", "title": "4-2 중심극한원리"},
+    {"file": "4-2-binomial-normal-approx-process.html", "title": "4-2 이항분포의 정규근사 과정"},
+    {"file": "4-2-binomial-normal-approx-continuity.html", "title": "4-2 이항분포의 정규근사와 연속성"},
+    {"file": "4-2-binomial-to-normal.html", "title": "4-2 이항분포에서 정규분포로"},
+    {"file": "4-2-z-score.html", "title": "4-2 Z점수: 정규분포 위에서 데이터의 위치 표준화하기"},
+    {"file": "4-2-chi-square-rayleigh.html", "title": "4-2 정규분포에서 파생되는 카이제곱 분포와 레일리 분포"},
+    {"file": "5-1-population-and-sampling-distribution.html", "title": "5-1 모집단과 표본분포"},
+    {"file": "5-2-sample-mean-variance-k-sets.html", "title": "5-2 k개 표본세트, 세트당 n개 요소일 때 공식 유도"},
+    {"file": "5-2-with-without-replacement.html", "title": "5-2 복원추출 비복원추출"},
+    {"file": "5-3-sampling-distributions.html", "title": "5-3 여러가지 표본분포"},
+    {"file": "5-3-chi-square-reproductive-property.html", "title": "5-3 카이제곱분포 성질 2번(재생성)"},
+    {"file": "5-3-chi-square-properties.html", "title": "5-3 카이제곱분포 성질 3번 (i)과 (ii)설명"},
+    {"file": "5-4-difference-of-sample-means.html", "title": "5-4 표본평균의 차의 분포"},
+    {"file": "naive-bayes-discrete.html", "title": "naive bayes classification 이산확률 복습"},
+    {"file": "naive-bayes-gaussian.html", "title": "naive bayes classification 연속확률 복습"},
+    {"file": "1-data-summary.html", "title": "1장 자료의 정리와 요약"},
+    {"file": "1-5-coefficient-of-variation.html", "title": "1-5 변동 계수 예제"},
+    {"file": "6-1-statistical-estimation.html", "title": "6-1 통계적 추정"},
+    {"file": "6-1-unbiased-vs-consistent.html", "title": "6-1 unbias와 consistency 비교"},
+    {"file": "6-1-interval-estimation.html", "title": "6-1 구간 추정의 의미"},
+    {"file": "6-2-population-mean-estimation.html", "title": "6-2 모평균의 추정(5.2표본평균의 분포, 5.3여러가지 표본분포 연결)"},
+    {"file": "point-vs-interval-single-sample.html", "title": "점추정vs구간추정(표본집단이 하나일 때)"},
+    {"file": "point-vs-interval-multiple-samples.html", "title": "점추정vs구간추정(표본집단이 여럿일 때)"},
+    {"file": "6-4-population-proportion-estimation.html", "title": "6-4 모비율의 추정(5.5표본비율 분포와 연결)"},
+    {"file": "6-6-population-variance-estimation.html", "title": "6-6 모분산의 추정"},
+    {"file": "6-6-variance-point-estimation-note.html", "title": "6-6 모분산 점추정에 대한 코멘트"},
+    {"file": "6-7-sample-size.html", "title": "6-7 표본크기의 결정"},
+    {"file": "6-summary-estimation-signal-processing.html", "title": "6장 총정리 추정이론과 신호처리의 연결"},
+    {"file": "7-1-hypothesis-testing.html", "title": "7-1 가설검정"},
+    {"file": "7-1-null-hypothesis-rule.html", "title": "7-1 등호 넣을 수 있는 주장을 귀무가설로 하라는 일반론 이해"},
+    {"file": "7-1-rejection-region-p-value.html", "title": "7-1 기각역 방법과 p-value 방법"},
+    {"file": "7-2-population-mean-test.html", "title": "7-2 모평균의 검정"},
+    {"file": "7-2-sonar-detection-example.html", "title": "7-2 모평균의 검정 예 소나탐지"},
+    {"file": "testing-detection-decision-theory.html", "title": "7-2 검정이론·탐지이론·결정이론 비교"},
+    {"file": "type1-type2-errors-confusion-matrix.html", "title": "7-2 1종 오류와 2종 오류, 인공지능의 혼동행렬"},
+    {"file": "7-3-population-proportion-test.html", "title": "7-3 모비율의 검정"}
   ],
 
-
-
-  
-
-
-
-
-
-  
+  "calc": [
+    {"file": "7-two-microphones-beam-1.html", "title": "7.두 마이크로폰과 지향성 빔(극좌표 예시1)"},
+    {"file": "7-two-microphones-beam-2.html", "title": "7.두 마이크로폰과 지향성 빔(극좌표 예시2)"},
+    {"file": "7-negative-radius.html", "title": "7.음수반지름"},
+    {"file": "9-conic-sections-applications.html", "title": "9.원뿔곡선 사용 예"},
+    {"file": "10-why-convergence.html", "title": "10.convergence의 쓰임"},
+    {"file": "10-comparison-test-proof.html", "title": "10.비교판정법 증명"},
+    {"file": "10-limit-comparison-test-proof.html", "title": "10.극한비교판정법 증명"},
+    {"file": "11-alternating-series-estimation.html", "title": "11.교대급수 합 추정을 증명(그림)"},
+    {"file": "11-ratio-test-proof.html", "title": "11.비판정법 증명"},
+    {"file": "13-taylor-inequality-proof.html", "title": "13.테일러 부등식 증명"},
+    {"file": "13-taylor-approximation-error.html", "title": "13.유한 차수 테일러 근사식의 오차"},
+    {"file": "13-taylor-approximation-examples.html", "title": "13.테일러 전개를 이용한 근사화 예제"}
+  ],
 
   "cprog": [],
+
   "python": [],
+
   "philosophy": [
-    { "file": "apology-gichul.html", "title": "점검퀴즈 (비밀번호)" },
-    { "file": "apology-of-socrates.html", "title": "소크라테스의 변명 분석노트 (비밀번호)" }
+    {"file": "apology-check-quiz.html", "title": "점검퀴즈 (비밀번호)"},
+    {"file": "apology-of-socrates.html", "title": "소크라테스의 변명 분석노트 (비밀번호)"}
   ],
+
   "aibigdata": [
-    { "file": "ai-bigdata-notes.html", "title": "인공지능과 빅데이터 분석노트 (시험범위 1~9·11주차, 그림·설명·기출 표시)" },
-    { "file": "ai-bigdata-1000.html", "title": "인공지능과 빅데이터 1000제 (해설·오답노트·중간 채점·시험 모드)" }
+    {"file": "ai-bigdata-notes.html", "title": "인공지능과 빅데이터 분석노트 (시험범위 1~9·11주차, 그림·설명·기출 표시)"},
+    {"file": "ai-bigdata-1000.html", "title": "인공지능과 빅데이터 1000제 (해설·오답노트·중간 채점·시험 모드)"}
   ],
+
   "ethics": [
-    { "file": "Three.html", "title": "기말 모의고사" },
-    { "file": "four.html", "title": "빈칸채우기" },
-    { "file": "five.html", "title": "연관 기출 풀기 (비밀번호)" }
+    {"file": "ethics-final-mock-exam.html", "title": "기말 모의고사"},
+    {"file": "ethics-fill-in-blanks.html", "title": "빈칸채우기"},
+    {"file": "ethics-past-questions.html", "title": "연관 기출 풀기 (비밀번호)"}
   ],
+
   "english": [
-    { "file": "college-english-final.html", "title": "대학영어 상급레벨 9~15주차 시험대비 정리 (퀴즈 포함)" },
-    { "file": "roleplay-tts.html", "title": "기말 롤플레이 민석 발화별 TTS 연습" }
+    {"file": "college-english-final.html", "title": "대학영어 상급레벨 9~15주차 시험대비 정리 (퀴즈 포함)"},
+    {"file": "roleplay-tts.html", "title": "기말 롤플레이 민석 발화별 TTS 연습"}
   ]
 }
