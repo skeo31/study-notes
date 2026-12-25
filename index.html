@@ -1497,8 +1497,8 @@ dialog.bookCorners button{min-height:42px;padding-inline:14px}
 /* Compact grouped list. Only a deliberate tap can schedule or delete an item. */
 #files .books.bySubject{display:block}
 #files .bookGroup{margin:20px 0 0;min-width:0}
-#files .bookGroup h3 .bookSubject{flex:none}
-#files .bookGroup h3 .bookOrigin{margin:0;min-width:0}
+#files .bookGroup h3 .bookSubject{flex:none;font-size:20px}
+#files .bookGroup h3 .bookOrigin{margin:0;min-width:0;font-size:17px}
 #files .bookGroup h3{display:flex;align-items:baseline;gap:8px;margin:0 0 8px 5px;font-size:14px;color:var(--blue);font-weight:680;line-height:1.5;overflow-wrap:anywhere}
 #files .bookGroup>div{border:1px solid var(--line);background:var(--surface);border-radius:19px;overflow:hidden}
 #files .bookGroup .book{
@@ -2187,11 +2187,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.4.8'
+const driveRevision='1.4.9'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-25',changes:['자료함 더보기에서 이름·과목·출처 수정']},
+ {version:driveRevision,date:'2026-12-25',changes:['자료함 목록의 과목명·출처 글자 크기 조정']},
+ {version:'1.4.8',date:'2026-12-25',changes:['자료함 더보기에서 이름·과목·출처 수정']},
  {version:'1.4.7',date:'2026-12-25',changes:['자료함 출처 관리에서 출처 삭제 및 연결 기록 유지']},
  {version:'1.4.6',date:'2026-12-25',changes:['자료함 목록에서 과목명 옆에 출처 표시']},
  {version:'1.4.5',date:'2026-12-25',changes:['자료함 출처 줄바꿈, 가로 4열, 이름순·최신순 정렬 및 다크 모드 형광펜 개선']},
