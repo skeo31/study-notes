@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-WW+4DF2PBM4W0ANEmtgaWP4bzXosSGd0dMl2gxlVhGQ='; base-uri 'none'; form-action 'none'">
+<title>로그인 유지 키 생성 · 수능 Notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0f4fa;color:#17253e;font:16px/1.65 system-ui,sans-serif;word-break:keep-all;padding:clamp(20px,8vh,88px) 16px}
+main{max-width:460px;margin:auto;padding:clamp(22px,5vw,36px);border:1px solid #dde4ef;background:white;border-radius:24px;box-shadow:0 12px 36px #1c355409}
+header{color:#2756b5;font-weight:700;font-size:14px}
+h1{font-size:25px;letter-spacing:-.8px;line-height:1.35;margin:16px 0 10px}
+p{margin:0;color:#495873}
+button{margin:24px 0 10px;padding:15px 10px;font:inherit;font-weight:700;line-height:1.4;cursor:pointer;color:white;background:#2354c5;width:100%;border:0;border-radius:14px}
+button:disabled{opacity:.6}
+output{display:block;font-size:14px;color:#1a4a91;min-height:46px}
+aside{font-size:14px;color:#53627c;border-top:1px solid #dde4ef;margin-top:14px;padding-top:16px}
+</style>
+</head>
+<body>
+<main>
+<header>수능 Notes · 서버 설정</header>
+<h1>로그인 유지 키 생성</h1>
+<p>이 기기에서 무작위 32바이트 키를 만들어 복사해요. 이 페이지는 키를 화면에 표시하거나 서버로 전송하지 않아요.</p>
+<button type="button" disabled>키 생성하고 복사하기</button>
+<output role="status" aria-live="polite">Cloudflare에서 <b>SESSION_KEY</b>의 Secret을 체크한 뒤 Value에 붙여넣으세요.</output>
+<aside>최초 설정할 때만 사용하세요. 운영 중인 키를 교체하면 기존 로그인 세션을 복원할 수 없어요. 키를 채팅이나 캡처로 공유하지 마세요.</aside>
+</main>
+<script>
+(() => {
+  const button = document.querySelector('button')
+  const status = document.querySelector('output')
+  if (window.top !== window.self || !window.isSecureContext || !navigator.clipboard?.writeText) {
+    status.textContent = 'Safari에서 이 페이지를 새 탭으로 열어 주세요.'
+    return
+  }
+  let key
+  button.disabled = false
+  button.onclick = async () => {
+    button.disabled = true
+    try {
+      if (!key) {
+        key = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))))
+        setTimeout(() => {
+          key = undefined
+          button.disabled = true
+          button.textContent = '복사 가능 시간 종료'
+          status.textContent = '페이지 메모리에서 키를 지웠어요. 설정을 마쳤다면 이 탭을 닫으세요.'
+        }, 180000)
+      }
+      await navigator.clipboard.writeText(key)
+      button.textContent = '같은 키 다시 복사하기'
+      status.textContent = '복사했어요. Cloudflare의 SESSION_KEY 값에 붙여넣고, 배포 후 다른 텍스트를 복사해 클립보드를 비우세요.'
+    } catch {
+      status.textContent = '복사하지 못했어요. Safari에서 직접 열고 클립보드 권한을 확인하세요.'
+    } finally {
+      button.disabled = !key
+    }
+  }
+})()
+</script>
+</body>
+</html>

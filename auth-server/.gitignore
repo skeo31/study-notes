@@ -1,0 +1,10 @@
+.dev.vars*
+.env*
+!.dev.vars.example
+.wrangler/
+node_modules/
+*.sqlite*
+*.pem
+client_secret*.json
+
+.wrangler-deploy-*.toml

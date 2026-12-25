@@ -1,0 +1,222 @@
+// Node 24. No Google account, production resources or network needed.
+import {DatabaseSync} from 'node:sqlite'
+import {readFileSync} from 'node:fs'
+import {randomBytes} from 'node:crypto'
+import assert from 'node:assert/strict'
+import {test} from 'node:test'
+import worker from './worker.mjs'
+
+const db = new DatabaseSync(':memory:')
+db.exec(readFileSync(new URL('migrations/0001_sessions.sql',import.meta.url),'utf8'))
+const DB = {prepare(sql){
+  const s=db.prepare(sql)
+  return {bind(...values){return {first:()=>s.get(...values),run:()=>({meta:s.run(...values)})}}}
+}}
+const origin='https://example.org', client='100-test.apps.googleusercontent.com'
+const env={DB,APP_ORIGIN:origin,GOOGLE_CLIENT_ID:client,GOOGLE_CLIENT_SECRET:'test-only',SESSION_KEY:randomBytes(32).toString('base64')}
+const headers={'Origin':origin,'X-Study-Notes':'1','Content-Type':'application/json'}
+const req=(action,body={},h=headers,method='POST')=>worker.fetch(new Request('https://auth.example.org/'+action,{
+  method,headers:h,body:method==='POST'?JSON.stringify({client,...body}):undefined
+}),env)
+const keyPair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify'])
+const b64=b=>Buffer.from(b).toString('base64')
+const publicKey=b64(await crypto.subtle.exportKey('raw',keyPair.publicKey))
+const login={code:'test',owner:'one',publicKey}
+const register=async()=>{const r=await req('exchange',login);assert.equal(r.status,200);return (await r.json()).id}
+async function signed(action,id) {
+  const {nonce}=await (await req('challenge',{id})).json()
+  const input=JSON.stringify(['study-notes-v1',origin,action,id,nonce])
+  const proof=b64(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},keyPair.privateKey,Buffer.from(input)))
+  return {id,nonce,proof}
+}
+let failure=false,refreshes=0
+globalThis.fetch=async(url,options)=>{
+  if(url==='https://www.googleapis.com/drive/v3/about?fields=user(permissionId)')return Response.json({user:{permissionId:'one'}})
+  assert.equal(url,'https://oauth2.googleapis.com/token')
+  assert.equal(options.headers['Content-Type'],'application/x-www-form-urlencoded')
+  const params=new URLSearchParams(options.body)
+  assert.equal(params.get('client_secret'),env.GOOGLE_CLIENT_SECRET)
+  if(params.has('refresh_token')){
+    refreshes++
+    if(failure==='network')throw Error('offline')
+    if(failure==='grant')return Response.json({error:'invalid_grant'},{status:400})
+    assert.equal(params.get('refresh_token'),refreshes===1?'secret-refresh':'rotated-refresh')
+    return Response.json({refresh_token:'rotated-refresh',access_token:'new',expires_in:3600})
+  }
+  assert.equal(params.get('redirect_uri'),origin)
+  return Response.json({access_token:'short',expires_in:3600,refresh_token:params.get('code')==='missing'?undefined:'secret-refresh'})
+}
+
+test('origin, preflight, custom header, client, account and missing offline grant',async()=>{
+  assert.equal((await req('exchange',login,{...headers,Origin:'https://wrong.example'})).status,403)
+  assert.equal((await req('exchange',login,{...headers,'X-Study-Notes':''})).status,403)
+  assert.equal((await req('exchange',login,headers,'OPTIONS')).status,204)
+  assert.equal((await req('exchange',{...login,client:'unknown'})).status,403)
+  assert.equal((await req('exchange',{...login,owner:'two'})).status,403)
+  assert.equal((await (await req('exchange',{...login,code:'missing'})).json()).error,'no_refresh')
+  assert.equal(db.prepare('SELECT count(*) AS n FROM sessions').get().n,0)
+})
+test('encrypted storage, device proof, one-time challenge, rotation, outage and revocation',async()=>{
+  const id=await register()
+  assert(!JSON.stringify(db.prepare('SELECT * FROM sessions').get()).includes('secret-refresh'))
+  const body=await signed('refresh',id)
+  assert.equal((await req('logout',body)).status,403)
+  assert.equal((await req('refresh',{...body,proof:b64(randomBytes(64))})).status,403)
+  const pair=await Promise.all([req('refresh',body),req('refresh',body)])
+  assert.deepEqual(pair.map(r=>r.status).sort(),[200,409])
+  const response=pair.find(r=>r.ok)
+  assert.equal(response.headers.get('Cache-Control'),'no-store')
+  assert.deepEqual(await response.json(),{id,owner:'one',access:'new',seconds:3600})
+  assert.equal((await req('refresh',body)).status,409)
+  assert.equal((await req('refresh',await signed('refresh',id))).status,200)
+  failure='network'
+  assert.equal((await req('refresh',await signed('refresh',id))).status,503)
+  failure='grant'
+  assert.equal((await req('refresh',await signed('refresh',id))).status,401)
+  assert.equal((await req('challenge',{id})).status,401)
+  failure=false
+})
+test('device-specific sign-out and expired session cleanup',async()=>{
+  const a=await register(),b=await register()
+  assert.equal((await req('logout',await signed('logout',a))).status,200)
+  assert.equal((await req('challenge',{id:a})).status,401)
+  assert.equal((await req('challenge',{id:b})).status,200)
+  db.prepare('UPDATE sessions SET expires=0 WHERE id=?').run(b)
+  assert.equal((await req('challenge',{id:b})).status,401)
+  await worker.scheduled({},env)
+  assert.equal(db.prepare('SELECT count(*) AS n FROM sessions').get().n,0)
+})
+
+const day=86400000
+const expiry=id=>db.prepare('SELECT expires FROM sessions WHERE id=?').get(id)?.expires
+function clock(t){
+  const start=Date.now()
+  let now=start
+  t.mock.method(Date,'now',()=>now)
+  return {start,at:days=>{now=start+days*day}}
+}
+
+test('only successful refresh rolls the 180-day window per device, including without rotation',async t=>{
+  const {start,at}=clock(t)
+  const id=await register(), idle=await register()
+  assert.equal(expiry(id),start+180*day)
+  const sealed=db.prepare('SELECT sealed FROM sessions WHERE id=?').get(id).sealed
+  let online=false
+  t.mock.method(globalThis,'fetch',async()=>{
+    if(!online)throw Error('offline')
+    return Response.json({access_token:'new',expires_in:3600})
+  })
+  at(100)
+  const body=await signed('refresh',id)
+  assert.equal((await req('refresh',{...body,proof:b64(randomBytes(64))})).status,403)
+  assert.equal(expiry(id),start+180*day)
+  assert.equal((await req('refresh',body)).status,503)
+  assert.equal(expiry(id),start+180*day)
+  online=true
+  at(179)
+  const retry=await signed('refresh',id)
+  assert.equal((await req('refresh',retry)).status,200)
+  assert.equal(expiry(id),start+359*day)
+  assert.equal(db.prepare('SELECT sealed FROM sessions WHERE id=?').get(id).sealed,sealed)
+  at(180)
+  assert.equal((await req('refresh',retry)).status,409)
+  assert.equal(expiry(id),start+359*day)
+  assert.equal((await req('challenge',{id:idle})).status,401)
+  await worker.scheduled({},env)
+  assert.equal(expiry(idle),undefined)
+  at(358)
+  assert.equal((await req('refresh',await signed('refresh',id))).status,200)
+  assert.equal(expiry(id),start+538*day)
+  at(538)
+  assert.equal((await req('challenge',{id})).status,401)
+  await worker.scheduled({},env)
+  assert.equal(expiry(id),undefined)
+})
+
+test('existing 90-day session adopts sliding expiry only on successful refresh',async t=>{
+  const {start,at}=clock(t)
+  const id=await register()
+  db.prepare('UPDATE sessions SET expires=? WHERE id=?').run(start+90*day,id)
+  at(89)
+  refreshes=0
+  assert.equal((await req('refresh',await signed('refresh',id))).status,200)
+  assert.equal(expiry(id),start+269*day)
+  at(91)
+  assert.equal((await req('logout',await signed('logout',id))).status,200)
+  assert.equal(expiry(id),undefined)
+})
+
+for(const event of ['expiry','logout']){
+  test(event+' during Google refresh cannot revive a session',async t=>{
+    const {start,at}=clock(t)
+    const id=await register()
+    at(179)
+    t.mock.method(globalThis,'fetch',async()=>{
+      if(event==='expiry')at(180)
+      else assert.equal((await req('logout',await signed('logout',id))).status,200)
+      return Response.json({access_token:'discard',expires_in:3600})
+    })
+    const r=await req('refresh',await signed('refresh',id))
+    assert.equal(r.status,event==='expiry'?401:409)
+    assert.equal(expiry(id),event==='expiry'?start+180*day:undefined)
+    assert.equal((await req('challenge',{id})).status,401)
+    await worker.scheduled({},env)
+    assert.equal(expiry(id),undefined)
+  })
+}
+
+test('Google errors are classified without reflecting private fields or creating a session',async t=>{
+  const count=()=>db.prepare('SELECT count(*) AS n FROM sessions').get().n
+  const before=count()
+  let error
+  t.mock.method(globalThis,'fetch',async()=>Response.json({error,error_description:'sensitive'}, {status:error==='invalid_client'?401:400}))
+  for(const [code,reason] of [['invalid_client','oauth_client'],['redirect_uri_mismatch','oauth_redirect'],
+    ['unauthorized_client','oauth_access'],['invalid_request','oauth_request'],['invalid_grant','consent'],['sensitive','oauth_response']]){
+    error=code
+    const r=await req('exchange',login)
+    assert.deepEqual(await r.json(),{error:reason})
+    assert.equal(r.headers.get('Cache-Control'),'no-store')
+  }
+  assert.equal(count(),before)
+})
+
+test('masked credentials and invalid session keys fail safely, whitespace is trimmed',async t=>{
+  const isolated={...env}
+  const call=()=>worker.fetch(new Request('https://auth.example.org/exchange',{
+    method:'POST',headers,body:JSON.stringify({client,...login})
+  }),isolated).then(r=>r.json())
+  let called=false
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    called=true
+    const params=new URLSearchParams(options.body)
+    assert.equal(params.get('client_secret'),'a+b&c')
+    assert.equal(params.get('code'),login.code)
+    return Response.json({error:'invalid_grant'},{status:400})
+  })
+  isolated.SESSION_KEY='bad key!'
+  assert.deepEqual(await call(),{error:'session_key'})
+  isolated.SESSION_KEY=env.SESSION_KEY
+  isolated.GOOGLE_CLIENT_SECRET='****1234'
+  assert.deepEqual(await call(),{error:'oauth_client'})
+  assert.equal(called,false)
+  isolated.GOOGLE_CLIENT_SECRET='  a+b&c  '
+  assert.deepEqual(await call(),{error:'consent'})
+  assert.equal(called,true)
+})
+
+test('Worker-compatible redirect handling rejects redirects at both Google endpoints',async t=>{
+  let redirectAt=1, calls=0
+  const before=db.prepare('SELECT count(*) AS n FROM sessions').get().n
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    assert.equal(options.redirect,'manual')
+    if(++calls===redirectAt) return Response.redirect('https://elsewhere.invalid/',302)
+    return Response.json({access_token:'only-for-google',expires_in:3600,refresh_token:'test'})
+  })
+  assert.deepEqual(await (await req('exchange',login)).json(),{error:'oauth_redirect'})
+  assert.equal(calls,1)
+  redirectAt=2
+  calls=0
+  assert.deepEqual(await (await req('exchange',login)).json(),{error:'drive'})
+  assert.equal(calls,2)
+  assert.equal(db.prepare('SELECT count(*) AS n FROM sessions').get().n,before)
+})

@@ -1,0 +1,10 @@
+{
+  "name": "study-notes-auth",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test worker.test.mjs",
+    "deploy": "node deploy.mjs"
+  },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}

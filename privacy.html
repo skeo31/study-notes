@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>개인정보처리방침 · Study Notes (수능 Notes)</title>
+<meta name="description" content="수능 Notes의 기기 저장, Google Drive 동기화, 로그인 유지와 데이터 삭제 방법을 안내합니다.">
+<link rel="icon" href="./favicon.svg">
+<link rel="stylesheet" href="./legal.css">
+</head>
+<body id="top">
+<header><a class="brand" href="./"><img alt="" src="./favicon.png" width="28" height="28">Study Notes</a><a href="./terms.html">이용약관 →</a></header>
+<main>
+<h1>개인정보처리방침</h1>
+<time datetime="2026-12-24">시행일　2026년 12월 24일</time>
+<p class="lead">Study Notes(수능 Notes)는 학습 기록을 기본적으로 이 기기의 브라우저에 저장합니다. Google Drive 동기화와 로그인 유지는 각각 선택할 수 있습니다. 로그인 없이도 학습 기능을 이용할 수 있습니다.</p>
+<nav aria-label="목차"><a href="#device">기기 저장</a><a href="#drive">Drive 동기화</a><a href="#session">로그인 유지</a><a href="#providers">외부 서비스</a><a href="#delete">연결 해제·삭제</a><a href="#contact">문의</a></nav>
+<section id="device"><h2>1. 기기에 저장하는 정보</h2>
+<p>일정과 공부 시간을 관리하고, 채점 결과를 확인하며, 자료와 필기를 다시 열 수 있도록 다음 정보를 브라우저 저장소에 보관합니다.</p>
+<ul>
+<li>목표일, 일정, 타이머 기록, 시험과 성적, OMR 답안, 오답, 메모</li>
+<li>등록한 링크, PDF와 사진, 교재·해설, 문항 범위와 필기</li>
+<li>화면·도구 설정, 복구 사본, 덮어쓴 기록, 동기화 상태와 변경 이력</li>
+</ul>
+<p>앱은 브라우저의 로컬 저장소와 IndexedDB 등을 사용합니다. 문항 분리와 답안 이미지 인식은 기기에서 처리합니다. 기록을 지우거나 브라우저가 저장 공간을 정리할 때까지 데이터가 남을 수 있습니다.</p>
+</section>
+<section id="drive"><h2>2. Google Drive를 연결할 때</h2>
+<p>사용자가 승인하면 앱은 <code>drive.appdata</code> 권한으로 해당 Google Drive의 <strong>앱 전용 공간</strong>에서 학습 기록, 자료, 필기와 사본을 조회하고 내려받거나 저장합니다. 일반 Drive 폴더의 파일을 탐색하는 권한은 요청하지 않습니다.</p>
+<p>처음 연결할 때 기기와 Drive의 기록을 병합합니다. 이후 같은 계정의 기기 간 동기화와 복구에 변경 이력과 파일 식별자를 사용합니다. 학습 내용과 파일은 브라우저와 Google Drive 사이에서 직접 전송됩니다.</p>
+<p>다른 계정의 기록이 섞이지 않도록 Google Drive의 계정 식별자(<code>permissionId</code>)를 확인합니다. 승인 후 웹 클라이언트 ID와 계정 식별자를 기기에 보관합니다. 일반 연결에서는 접근 토큰을 메모리와 탭의 세션 저장소에서 유효 기간 내에 사용합니다.</p>
+<p><strong>자동 사본 정리</strong>를 켜면 안전 검사를 통과한 오래된 기록 사본을 영구 삭제하고 최근 32개를 남기도록 동작합니다. 정리가 보류되면 더 많은 사본이 남습니다. 교재 원본과 필기 파일은 정리 대상에서 제외되므로 이전 파일이 Drive에 남을 수 있습니다.</p>
+</section>
+<section id="session"><h2>3. 이 기기에서 로그인 유지를 켤 때</h2>
+<p>수능 Notes 인증 서버(Cloudflare Workers)는 일회용 Google 승인 코드를 토큰으로 교환하고, 연결 계정을 확인한 뒤 접근 토큰을 갱신합니다. 이 권한으로 앱 전용 공간에 접근할 수 있습니다. 서버는 로그인과 계정 확인에만 권한을 사용하며 학습 파일을 보관하지 않습니다.</p>
+<ul>
+<li><strong>기기</strong>에 세션 ID와 내보낼 수 없게 만든 개인 키를 저장합니다. 로그인 유지용 접근 토큰은 메모리에서만 사용합니다.</li>
+<li><strong>서버</strong>는 Cloudflare D1에 계정 식별자, 기기 공개 키, 임의의 세션 ID, 일회용 요청값, 만료 시각과 AES-GCM으로 암호화한 Google 갱신 토큰을 저장합니다.</li>
+<li><strong>보관 기간</strong>은 최초 연결 또는 마지막 토큰 갱신 성공일부터 180일입니다. 갱신이 성공할 때마다 만료일을 다시 계산합니다. 만료된 세션은 즉시 거부하고 매일 실행하는 정리 작업으로 삭제합니다. Google의 권한 만료 등으로 더 일찍 다시 로그인해야 할 수 있습니다.</li>
+</ul>
+<p>기기 연결 중지가 성공하면 해당 서버 세션을 삭제합니다. 삭제 후에도 Cloudflare의 <a href="https://developers.cloudflare.com/d1/reference/time-travel/">데이터베이스 복구 이력</a>에 요금제에 따라 최대 7일 또는 30일 동안 이전 상태가 남을 수 있습니다.</p>
+</section>
+<section id="providers"><h2>4. 외부 서비스와 정보 이용 범위</h2>
+<p>앱은 사용자가 요청한 학습·동기화·인증 기능을 제공하고 기록을 보호하는 데 정보를 사용합니다. Google 사용자 데이터를 판매하거나 광고, 사용자 추적, 범용 AI 모델 학습에 이용하지 않습니다. Google API에서 받은 정보의 이용과 다른 서비스로의 전달에는 <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API 서비스 사용자 데이터 정책</a>의 제한적 사용 요건을 따릅니다.</p>
+<ul>
+<li><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a>는 사이트와 앱 파일을 제공하고, <a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net">jsDelivr</a>는 글꼴을 제공합니다. 접속 시 IP 주소, 브라우저 정보와 요청 시각 등이 각 제공자에게 전달될 수 있습니다.</li>
+<li><a href="https://policies.google.com/privacy?hl=ko">Google</a>은 연결 화면에서 로그인 도구를 제공하고, 승인한 경우 인증과 Drive 저장을 처리합니다.</li>
+<li><a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>는 선택한 로그인 유지 기능을 위해 위의 인증 요청과 세션 정보를 처리합니다.</li>
+</ul>
+<p>각 서비스는 인터넷을 통해 정보를 전송받으며 미국 등 해외 서버에서 처리할 수 있습니다. 각 제공자의 접속 로그와 백업 보관에는 해당 제공자의 정책이 적용됩니다. Google 연결과 로그인 유지에 동의하지 않아도 기기에서 학습할 수 있습니다.</p>
+</section>
+<section id="delete"><h2>5. 내 기록을 확인하거나 삭제하려면</h2>
+<p>앱에서 기록을 열람·수정하고 설정에서 내보낼 수 있습니다. <strong>연결을 끊어도 학습 자료는 남습니다.</strong> 모든 사본을 지우려면 아래의 저장 위치를 각각 확인하세요.</p>
+<ol>
+<li>보관할 자료가 있다면 먼저 <strong>설정 → 전체 이전 파일 만들기</strong>로 교재와 필기까지 백업하세요. JSON에는 원본 파일과 필기가 포함되지 않습니다.</li>
+<li>다른 기기에서 기록이 다시 올라가지 않도록 연결된 기기마다 <strong>설정 → Drive 연결 · 관리 → 이 기기 연결 중지</strong>를 선택하세요. 로그인 유지용 키를 지우고 서버에 해당 세션 삭제를 요청합니다. 서버 응답을 확인하지 못하면 세션이 만료될 때까지 남을 수 있습니다.</li>
+<li><a href="https://myaccount.google.com/connections">Google 계정 연결 관리</a>에서 앱의 접근 권한을 철회할 수 있습니다. 다른 기기에도 적용됩니다. Drive 사본까지 삭제하려면 웹용 Google Drive의 설정 → 앱 관리에서 해당 앱의 숨겨진 앱 데이터 삭제 옵션을 확인하세요. 삭제한 자료는 복구하기 어려울 수 있습니다.</li>
+<li>기기 사본과 계정 식별자 등을 지우려면 브라우저에서 <strong>skeo31.github.io</strong>의 사이트 데이터를 삭제하세요. 같은 주소의 다른 앱 데이터도 함께 지워질 수 있습니다. 별도로 내보낸 백업 파일은 저장한 위치에서 직접 삭제하세요.</li>
+</ol>
+</section>
+<section id="contact"><h2>6. 개인정보 문의와 방침 변경</h2>
+<p>개인정보 관련 문의와 열람·정정·삭제·처리 정지 요청은 수능 Notes 운영자에게 보내 주세요. Google 연결 이용자는 승인 화면에 표시되는 사용자 지원 이메일을 이용할 수 있습니다. 일반 문의는 <a href="https://github.com/skeo31/study-notes/issues">프로젝트 문의 게시판</a>에서 받습니다.</p>
+<p>게시판은 공개됩니다. 개인정보가 필요한 경우 비공개 연락 방법만 요청하세요. 이메일 주소, 학습 자료, 비밀번호, 인증 코드나 토큰을 게시하지 마세요.</p>
+<p>방침을 변경하면 이 페이지에 변경 내용과 시행일을 알립니다. Google 사용자 정보를 새로운 목적으로 이용할 때는 사전에 안내하고 동의를 받습니다.</p>
+</section>
+</main>
+<footer><a href="./">← 수능 Notes 홈</a><a href="./terms.html">이용약관</a><a href="#top">맨 위로 ↑</a></footer>
+</body>
+</html>

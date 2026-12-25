@@ -1,0 +1,16 @@
+name = "study-notes-auth"
+main = "worker.mjs"
+compatibility_date = "2026-01-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+APP_ORIGIN = "https://skeo31.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "study-notes-auth"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[triggers]
+crons = ["17 3 * * *"]
