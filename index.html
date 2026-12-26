@@ -4488,7 +4488,7 @@ async function openDoc(file){
   cMapUrl:new URL('./cmaps/',document.baseURI).href,cMapPacked:true})
  let doc
  try{doc=await task.promise}catch(e){await task.destroy().catch(()=>{});throw e}
- return {count:doc.numPages,check:()=>doc.getPage(1),tokens:n=>bookScanTokens(doc,n),text:async n=>{let p=await doc.getPage(n),rows=[];for(let item of (await p.getTextContent()).items){if(!item.str)continue;let y=item.transform[5],r=rows.find(a=>Math.abs(a.y-y)<3);if(!r)rows.push(r={y,items:[]});r.items.push(item)}return rows.sort((a,b)=>b.y-a.y).map(a=>a.items.sort((a,b)=>a.transform[4]-b.transform[4]).map(x=>x.str).join(' ')).join('\n')},paint:async(n,c,size=1800)=>{
+ return {count:doc.numPages,check:()=>doc.getPage(1),tokens:n=>bookScanTokens(doc,n),hasImage:n=>bookScanImage(doc,n,pdf.OPS),text:async n=>{let p=await doc.getPage(n),rows=[];for(let item of (await p.getTextContent()).items){if(!item.str)continue;let y=item.transform[5],r=rows.find(a=>Math.abs(a.y-y)<3);if(!r)rows.push(r={y,items:[]});r.items.push(item)}return rows.sort((a,b)=>b.y-a.y).map(a=>a.items.sort((a,b)=>a.transform[4]-b.transform[4]).map(x=>x.str).join(' ')).join('\n')},paint:async(n,c,size=1800)=>{
   const p=await doc.getPage(n),v=p.getViewport({scale:1}),vp=p.getViewport({scale:Math.min(size/v.width,size*26/18/v.height)})
   c.width=vp.width;c.height=vp.height
   try{await p.render({canvasContext:c.getContext('2d',{willReadFrequently:size<1800}),viewport:vp}).promise}
@@ -5924,6 +5924,14 @@ function segmentPages(pages,cols,min){
   return {n,rects:[...g.rects,...rects],group:{lo:g.lo,hi:g.hi,count:g.rects.length}}
  })
 }
+// On legible PDF pages, check for raster content before retrying a gap.
+async function bookScanImage(doc,p,ops){
+ const page=await doc.getPage(p)
+ try{
+  const {fnArray}=await page.getOperatorList()
+  return fnArray.some(op=>op===ops.paintImageXObject||op===ops.paintInlineImageXObject||op===ops.paintImageXObjectRepeat)
+ }finally{page.cleanup()}
+}
 async function bookScanTokens(doc,p){
  let page=await doc.getPage(p),v=page.getViewport({scale:1}),items=(await page.getTextContent()).items
  return items.filter(t=>t.str?.trim()).map(t=>{let [x,y]=v.convertToViewportPoint(t.transform[4],t.transform[5]);return {text:t.str,font:t.fontName,x:x/v.width,y:(y-t.height)/v.height,h:t.height/v.height,w:t.width/v.width}})
@@ -6440,7 +6448,13 @@ function textSegments(pages,cols=0,min=1,key=false){
    const len=hits.length,unique=new Set(hits.map(t=>t.n)).size
    const runs=hits.filter((t,i)=>i&&t.n===hits[i-1].n+1).length
    const restarts=hits.filter((t,i)=>i&&t.n===1&&hits[i-1].n>1).length
-   const density=len/items.length,quality=(runs+restarts*.65)/Math.max(1,len-1)
+   // Alternating scanned pages can interrupt every otherwise consistent run.
+   const bridges=kind==='plain'?0:hits.filter((t,i)=>{
+    if(!i)return false
+    const a=hits[i-1],gap=t.p-a.p-1
+    return gap>0&&t.n>a.n+1&&t.n-a.n<=gap*6+1&&info[a.p+1-info[0].p]?.tokens.length<5
+   }).length
+   const density=len/items.length,quality=(runs+restarts*.65+bridges*.65)/Math.max(1,len-1)
    const answers=hits.filter(t=>t.solution).length>len*.3, anchored=hits.filter(t=>t.anchor).length>len*.6
    const numbered=kind!=='plain'||ocr
    if(!answers&&(!numbered&&(unique<2||quality<.49||density<.34)||unique<Math.min(2,len)||len>3&&quality<.25))continue
@@ -6600,7 +6614,7 @@ function textSegments(pages,cols=0,min=1,key=false){
   const detailed=new Map(out.map(m=>[m.n,m]))
   return grid.map(t=>detailed.get(t.n)||t)
  }
- if(hasKey)out.hasKey=true
+ if(hasKey){out.hasKey=true;out.keyStart=chosen[split].start}
  return out
 }
 
@@ -6618,16 +6632,25 @@ function questionRaster(canvas){
   }
  }
  const r=Math.max(10,Math.floor(Math.min(W,H)*.019)),pts=[]
+ let firstInk=1,bodyInk=0,inkRows=0
  for(let y=0,i=0;y<H;y++){
   const u=Math.max(0,y-r),d=Math.min(H,y+r+1)
+  let rowInk=0
   for(let x=0;x<W;x++,i+=4){
    const l=Math.max(0,x-r),b=Math.min(W,x+r+1)
    const avg=(integral[d*s+b]-integral[u*s+b]-integral[d*s+l]+integral[u*s+l])/((d-u)*(b-l))
    const ink=a[i]<avg*.85-6||a[i]<42
+   if(ink&&x>W*.03&&x<W*.97)rowInk++
    if(ink&&x%4===0&&y%4===0&&x>W*.045&&x<W*.955&&y>H*.04&&y<H*.96)pts.push(x-W/2,y-H/2)
    a[i]=a[i+1]=a[i+2]=ink?0:255;a[i+3]=255
   }
+  if(y>H*.045&&y<H*.94&&rowInk>=Math.max(4,W*.004)){
+   if(++inkRows===4)firstInk=y/H
+   bodyInk+=rowInk
+  }
  }
+ // Ignore scan seams, isolated specks and page numbers in the footer.
+ if(inkRows<4||bodyInk<Math.max(40,W*H*.00004))return {empty:true}
  g.putImageData(data,0,0)
  let best=0,score=0,flat=0
  if(pts.length>350&&pts.length<W*H*.034){
@@ -6654,7 +6677,7 @@ function questionRaster(canvas){
   const x=Math.max(0,Math.min(...pts.map(v=>v[0]))),y=Math.max(0,Math.min(...pts.map(v=>v[1])))
   return [x,y,Math.min(1,Math.max(...pts.map(v=>v[0])))-x,Math.min(1,Math.max(...pts.map(v=>v[1])))-y]
  }
- return {c,box}
+ return {c,box,firstInk}
 }
 // Compare the shapes of aligned digits to locally rendered typefaces.
 // Use ink components instead of OCR words so the body language is irrelevant.
@@ -6790,7 +6813,9 @@ function questionGlyphs(c,min){
 }
 
 async function readQuestionPhoto(canvas,p,worker,min,cols){
- const {c,box}=questionRaster(canvas),W=c.width,H=c.height
+ const {c,box,empty,firstInk}=questionRaster(canvas)
+ if(empty)return {p,empty,hits:[]}
+ const W=c.width,H=c.height
  const words=[],hits=[]
  try{
   hits.push(...questionGlyphs(c,min))
@@ -6803,9 +6828,9 @@ async function readQuestionPhoto(canvas,p,worker,min,cols){
   }
   const certain=shapes.length>=2&&shapes.every((v,j)=>!j||+v.n===+shapes[j-1].n+1)&&
    columns.every(x=>x.n===columns[0].n)&&!hits.some(h=>h.weight>1.35&&h.x>.46&&h.x<.64&&columns.length===1&&h.num===+shapes.at(-1).n+1)
-  if(certain||!worker)return {p,hits,box}
+  if(certain||!worker)return {p,hits,box,firstInk}
   if(typeof worker==='function')worker=await worker()
-  if(!worker)return {p,hits,box}
+  if(!worker)return {p,hits,box,firstInk}
   const {data}=await worker.recognize(c,{}, {blocks:true})
   for(const b of data.blocks||[])for(const para of b.paragraphs||[])for(const line of para.lines||[])for(const word of line.words||[]){
    const {x0,y0,x1,y1}=word.bbox
@@ -6826,12 +6851,12 @@ async function readQuestionPhoto(canvas,p,worker,min,cols){
    if(!strong&&t.y>.92&&x>.38&&x<.62)continue
    hits.push({x,y:t.y,h:t.h,num,strong,conf:t.conf})
   }
-  return {p,hits,box}
+  return {p,hits,box,firstInk}
  }finally{c.width=0}
 }
 // Compare plausible reading orders using runs of adjacent numbers. Avoid
 // converting lists inside questions or repeated page labels into headings.
-function photoSegments(pages,cols){
+function photoSegments(pages,cols,expected=0){
  const rows=[]
  for(const {p,hits,box} of pages){
   let winner=[],max=0
@@ -6858,7 +6883,12 @@ function photoSegments(pages,cols){
      if(t.score/Math.pow(count,.3)<=max)continue
      let found=[]
      for(let k=i;k>=0;k=run[k].prev)found.unshift(run[k].w)
-     if(found.length===1&&(!t.w.strong||t.w.y>.54||t.w.y<.055&&t.w.h<.015))continue
+     if(found.length===1){
+      // Tiny strokes in running text often resemble a lone 1. Require
+      // stronger shape evidence or an OCR word before splitting the page.
+      if(!t.w.strong||t.w.weight<.65&&t.w.h<.012||t.w.y<.055&&t.w.h<.015)continue
+      if(t.w.y>.54&&t.w.num!==expected)continue
+     }
      if(found.at(-1).num===1&&found.length>1)continue
      if(!cols&&new Set(found.map(m=>col(m.x))).size<count)continue
      max=t.score/Math.pow(count,.3)
@@ -7616,6 +7646,108 @@ function marginSegments(pages,key,first){
  return parts
 }
 
+// The first crop can be a common passage. Only the question itself counts
+// as a heading. A text layer containing a footer alone is not coverage.
+const scanStart=part=>part.rects[part.group?.count||0]
+const printedNumber=part=>+(part.number||part.n)
+function scanTargets(pages,parts,key,shared,other){
+ const starts=new Set(),gaps=new Set()
+ let last
+ for(const part of parts){
+  const p=scanStart(part)[0]
+  starts.add(p)
+  if(last&&printedNumber(part)>printedNumber(last)+1){
+   const before=scanStart(last)[0]
+   if(p-before<=1){gaps.add(p);gaps.add(before)}
+  }
+  last=part
+ }
+ return pages.filter(({p,tokens})=>{
+  if(parts.keyStart&&(key?p<parts.keyStart:p>=parts.keyStart))return false
+  // Never use the same unclassified picture for both questions and answers.
+  if(shared&&!parts.keyStart&&p>=other[0]&&p<=other[1])return false
+  if(starts.has(p))return gaps.has(p)
+  return tokens.filter(t=>/[가-힣ぁ-んァ-ン一-鿿]{2,}|[a-z]{5,}/i.test(t.text)).length<20
+ }).map(pg=>({...pg,checkImage:starts.has(pg.p)||pg.tokens.some(t=>/[가-힣a-z]{4,}/i.test(t.text))}))
+}
+
+// PDF text takes precedence over an OCR echo. Resolve reading order before
+// assigning units, so e.g. printed 1,2 and scanned 1,2 remain separate.
+function mergePhotoPages(pages,parts,photos,cols,notices,label){
+ const byPage=new Map(),images=new Map(photos.map(v=>[v.p,v])),text=new Set(parts)
+ for(const part of parts){
+  const p=scanStart(part)[0]
+  if(!byPage.has(p))byPage.set(p,[])
+  byPage.get(p).push(part)
+ }
+ const result=[],missed=[],carried=[],ignored=[]
+ let previous,cursor=0
+ for(const {p,tokens} of pages){
+  if(parts.keyStart&&((p<parts.keyStart)!==(scanStart(parts[0])[0]<parts.keyStart)))continue
+  const photo=images.get(p),native=byPage.get(p)||[]
+  cursor+=native.length
+  const next=parts[cursor]
+  const expected=previous&&next&&printedNumber(previous)+2===printedNumber(next)?printedNumber(previous)+1:0
+  const detected=photo&&!photo.empty?photoSegments([photo],cols,expected):[]
+  const rows=native.slice()
+  for(const [j,part] of detected.entries()){
+   const [,x,y,w]=scanStart(part),n=printedNumber(part)
+   const sameColumn=r=>Math.abs(scanStart(r)[1]-x)<.4*w
+   if(native.some(r=>printedNumber(r)===n||sameColumn(r)&&Math.abs(scanStart(r)[2]-y)<.035))continue
+   let index=rows.findIndex(r=>sameColumn(r)?scanStart(r)[2]>y:scanStart(r)[1]>x)
+   if(index<0)index=rows.length
+   const before=rows[index-1]||previous,after=rows[index]||next
+   const lo=before&&printedNumber(before),hi=after&&printedNumber(after)
+   const following=detected[j+1]||after
+   const reset=n===1&&lo>=2&&following&&printedNumber(following)===2
+   if(!reset&&(lo===n||hi===n||text.size&&(lo>n||hi>lo&&n>hi))){
+    ignored.push(p);continue
+   }
+   if(before?.group&&n>lo&&n<=before.group.hi){
+    part.group={...before.group}
+    part.rects.unshift(...before.rects.slice(0,part.group.count))
+   }
+   rows.splice(index,0,part)
+  }
+  if(photo){
+   // Drop a spurious text-layer continuation before inserting the real cut.
+   if(previous&&!native.length)previous.rects=previous.rects.filter((r,i)=>i<(previous.group?.count||0)||r[0]!==p)
+   if(photo.empty||!rows.length&&detected.length)continue
+   if(!rows.length)missed.push(p)
+  }
+  const first=rows[0]&&scanStart(rows[0])
+  if(previous&&(photo||!text.has(previous))&&!rows[0]?.group&&!previous.rects.some(r=>r[0]===p)){
+   const end=first?.[2]??1
+   const content=photo?photo.firstInk<end-.025:tokens.some(t=>t.y>.055&&t.y<Math.min(.925,end-.025))
+   if(content&&end>.14&&(!first||first[1]<.1)){
+    previous.rects.push([p,0,0,first?.[3]||1,end])
+    carried.push(p)
+   }
+  }
+  for(const part of rows){
+   const [,x,y,w]=scanStart(part)
+   if(previous&&(!text.has(part)||!text.has(previous))){
+    // Cut a previously inferred multi-page range at the new heading.
+    previous.rects=previous.rects.filter(([page,l,t],i)=>i<(previous.group?.count||0)||page<p||
+     page===p&&(l<x-w*.4||Math.abs(l-x)<w*.4&&t<y))
+    const last=previous.rects.at(-1)
+    if(last?.[0]===p&&Math.abs(last[1]-x)<w*.4&&last[2]<y&&last[2]+last[4]>y)last[4]=y-last[2]
+   }
+   result.push(part)
+   previous=part
+  }
+ }
+ const report=(pages,title)=>{
+  const list=[...new Set(pages)]
+  if(list.length)notices.push(label+' '+title+' · '+list.slice(0,10).join(', ')+(list.length>10?' 외 '+(list.length-10)+'쪽':'')+'.')
+ }
+ report(missed,'번호를 못 읽은 쪽')
+ report(ignored,'중복 또는 순서를 확인할 쪽')
+ report(carried,'앞 문항에 이어 붙인 쪽')
+ if(!result.some(v=>!text.has(v)))return parts
+ return numberQuestionRuns(result.map(v=>({...v,n:String(printedNumber(v))})))
+}
+
 async function scanQuestions(){
  const b=bookState,output=[],msg=$('#qprogress'),m=bookM()
  if(b.running)return
@@ -7660,26 +7792,28 @@ async function scanQuestions(){
      output.push(found)
      continue
     }
+    let parts=[],targets
     if(mode==='auto'){
      for(let p=start;p<=end;p++){
       if(stopped())return
       progress('번호 확인 중',p)
       const cached=cache.get(p)||{}
-      if(!cached.tokens)cached.tokens=d.tokens?await d.tokens(p):[]
+      if(!cached.tokens){
+       try{cached.tokens=d.tokens?await d.tokens(p):[]}
+       catch{cached.tokens=[];notices.push(label+' '+p+'쪽의 텍스트를 읽지 못했어요.')}
+      }
       if(shared)cache.set(p,cached)
       pages.push({p,tokens:cached.tokens})
       if(p%4===0)await pause()
      }
      if(stopped())return
-     let parts=textSegments(pages,cols,min,!!i)
+     parts=textSegments(pages,cols,min,!!i)
      if(parts.length){
       const recovered=recoverPageLabels(parts,pages,min)
       if(recovered.length)notices.push(label+' 번호 위치로 추가 확인 · '+recovered.join(', ')+'번')
       if(parts.hasKey&&!useKey&&$('#qwithkey'))notices.push('뒤쪽에 해설이 있어요. ‘같은 자료 안에서 해설 찾기’를 켜고 다시 분석하면 함께 볼 수 있어요.')
-      output.push(parts)
-      continue
      }
-     if(min===1&&cols!==3&&pages.length>=3){
+     if(!parts.length&&min===1&&cols!==3&&pages.length>=3){
       const images=[]
       for(const {p} of pages){
        if(stopped())return
@@ -7689,6 +7823,7 @@ async function scanQuestions(){
         await d.paint(p,c,1220)
         if(stopped())return
         cached.image=scanPrintedPage(c,p)
+        if(shared)cache.set(p,cached)
        }
        images.push(cached.image)
        await pause()
@@ -7702,16 +7837,20 @@ async function scanQuestions(){
        continue
       }
      }
-     // Re-reading dense, legible prose as English OCR can turn Korean
-     // paragraphs, checklists and running headers into fictitious numbers.
-     // Users can still force the image pass for artwork in text documents.
-     const prose=pages.every(pg=>pg.tokens.filter(t=>/[가-힣ぁ-んァ-ン一-鿿]{2,}|[a-z]{5,}/.test(t.text)).length>=20)
-     if(!ocr||prose){output.push([]);continue}
+     const other=[+$('#qstart'+(1-i))?.value,+$('#qend'+(1-i))?.value]
+     targets=ocr?scanTargets(pages,parts,!!i,shared,other):[]
+     if(!targets.length){
+      if(ocr&&shared&&!parts.keyStart&&other[1]>=start&&other[0]<=end)
+       notices.push('문제와 해설의 쪽 범위가 겹쳐 사진 분석을 생략했어요. 범위를 나눠 주세요.')
+      output.push(parts);continue
+     }
+    }else{
+     if(i&&shared&&+$('#qend0').value>=start&&+$('#qstart0').value<=end)
+      throw Error('본문과 해설이 섞여 있어요. 문제의 마지막 쪽과 해설의 시작 쪽을 따로 지정하세요.')
+     for(let p=start;p<=end;p++)pages.push({p,tokens:[]})
+     targets=pages
     }
-    if(i&&shared&&+$('#qend0').value>=start&&+$('#qstart0').value<=end)
-     throw Error('본문과 해설이 섞여 있어요. 문제의 마지막 쪽과 해설의 시작 쪽을 따로 지정하세요.')
     if(stopped())return
-    progress('사진의 번호 읽는 중',start)
     const getWorker=async()=>{
      if(stopped())return
      if(worker)return worker
@@ -7721,21 +7860,28 @@ async function scanQuestions(){
      await worker.setParameters({tessedit_pageseg_mode:'11'})
      if(!stopped())return worker
     }
-    const photos=[]
-    for(let p=start;p<=end;p++){
+    const photos=[],failed=[]
+    for(const {p,checkImage} of targets){
      if(stopped())return
      progress('사진의 번호 읽는 중',p)
-     await d.paint(p,c,1560)
-     if(stopped())return
-     photos.push(await readQuestionPhoto(c,p,getWorker,min,cols))
+     try{
+      if(checkImage&&d.hasImage&&!await d.hasImage(p))continue
+      if(stopped())return
+      await d.paint(p,c,1560)
+      if(stopped())return
+      photos.push(await readQuestionPhoto(c,p,getWorker,min,cols))
+     }catch(e){
+      if(mode!=='auto')throw e
+      failed.push(p)
+     }
      await pause()
     }
-    const results=photoSegments(photos,cols)
-    const found=new Set(results.map(t=>t.rects[0][0]))
-    const omitted=photos.filter(t=>!found.has(t.p)).map(t=>t.p)
-    if(omitted.length)notices.push(label+'에서 번호를 못 읽은 쪽 · '+omitted.slice(0,10).join(', ')+(omitted.length>10?' 외 '+(omitted.length-10)+'쪽':'')+'.')
-    notices.push(label+'의 사진 인식 결과에서 누락된 번호와 잘린 부분을 확인하세요.')
-    output.push(results)
+    if(stopped())return
+    if(failed.length===targets.length&&!parts.length)throw Error(label+' 사진을 분석하지 못했어요. OCR 연결과 페이지 범위를 확인하세요.')
+    if(failed.length)notices.push(label+' 사진 분석 실패 · '+failed.slice(0,10).join(', ')+'쪽. 인식된 결과만 유지했어요.')
+    const scanned=photos.filter(v=>!v.empty).length
+    if(scanned)notices.push(label+' 사진 분석 '+scanned+'쪽 · 누락된 번호와 잘린 부분을 확인하세요.')
+    output.push(mergePhotoPages(pages,parts,photos,cols,notices,label))
    }finally{c.width=0}
   }
   if(stopped())return
