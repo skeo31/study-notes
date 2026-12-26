@@ -20,26 +20,29 @@ ${code}
 return {scanQuestions,savePairs,bookScanImage,bookScanTokens,combineScan}
 `)
 // t = PDF text, i/R = raster labels in left/right columns, c/b = continuation,
-// d = prose, f = footer, g = passage, k = solution header. Empty = blank.
+// v = alternate font, q/n = Q and No. prefixes, d = prose, f = footer, g = passage, k = solution header. Empty = blank.
 async function fixture(spec,side,trace,opt,api) {
  const pdf=await PDFDocument.create(),font=await pdf.embedFont(StandardFonts.HelveticaBold)
+ const alt=await pdf.embedFont(StandardFonts.TimesRoman)
  for(const layout of spec.split('/')){
   const pg=pdf.addPage([600,800])
   const canvas=createCanvas(1200,1600),g=canvas.getContext('2d')
-  g.scale(2,2);g.fillStyle='white';g.fillRect(0,0,600,800);g.fillStyle='black'
+  g.scale(2,2)
+  if(!opt.overlay){g.fillStyle='white';g.fillRect(0,0,600,800)}
+  g.fillStyle='black'
   let raster=false
   for(const item of layout.split(',').filter(Boolean)){
    const k=item[0],[num,pos]=item.slice(1).split('@'),x=k==='R'?335:48,y=Number(pos)||124
    function line(s,x,y,size=14){
     if('icR'.includes(k)){raster=true;g.font='bold '+size+'px Arial';g.fillText(s,x,y)}
-    else pg.drawText(s,{x,y:800-y,font,size})
+    else pg.drawText(s,{x,y:800-y,font:k==='v'?alt:font,size})
    }
    if(k==='f')line(num,280,774,10)
    else if(k==='b'||k==='c')for(let j=0;j<4;j++)line('Continued discussion of the previous exercise.',x,y+j*28)
    else if(k==='d')for(let j=0;j<24;j++)line('This passage explains the history of human civilization.',x,96+j*24)
    else if(k==='g')line('[1~2] Read the passage.',x,y)
    else if(k==='k')line('Solutions',x,y)
-   else {line(num+'.',x,y,23);line('Choose the correct answer.',x+60,y,12);line('Compare the following values.',x+38,y+43,12)}
+   else {line(k==='n'?'No. '+num:k==='q'?'Q'+num:num+'.',x,y,23);line('Choose the correct answer.',x+60,y,12);line('Compare the following values.',x+38,y+43,12)}
   }
   if(raster)pg.drawImage(await pdf.embedPng(canvas.toBuffer('image/png')),{width:600,height:800})
  }
@@ -47,7 +50,7 @@ async function fixture(spec,side,trace,opt,api) {
  lib.GlobalWorkerOptions.workerSrc=path.resolve('pdf.worker.min.js')
  const standardFontDataUrl=path.dirname(require.resolve('pdfjs-dist/package.json'))+'/standard_fonts/'
  const doc=await lib.getDocument({data:await pdf.save(),standardFontDataUrl,isEvalSupported:false}).promise
- return {count:doc.numPages,hasImage:n=>api.bookScanImage(doc,n,lib.OPS),tokens:n=>api.bookScanTokens(doc,n),destroy:()=>doc.destroy(),
+ return {count:doc.numPages,hasImage:n=>api.bookScanImage(doc,n,lib.OPS),tokens:async n=>{const ts=await api.bookScanTokens(doc,n);return opt.tokens?opt.tokens(ts,n):ts},destroy:()=>doc.destroy(),
   async paint(p,c,size){
    trace.current=side+':'+p;trace.paint.push(trace.current)
    const page=await doc.getPage(p),viewport=page.getViewport({scale:size/600})
@@ -96,6 +99,27 @@ async function check(spec,nums,ocr,opt={}){
 }
 async function main(){
  const all=[1,2,3],one=['0:2'],spec='t1/i2/t3'
+ const fonts=await check('t1/v2/t3/v4/t5',[1,2,3,4,5],[])
+ assert.deepEqual(fonts.rows.map(v=>v.q.map(r=>r[0])),[[1],[2],[3],[4],[5]])
+ await check('t1,q2@340,t3@555',all,[])
+ await check('n1/n2/n3',all,[])
+ await check('t1/t2/t3',all,[],{tokens:(ts,n)=>ts.map(t=>t.text===n+'.'?{...t,text:'문항 '+n}:t)})
+ await check('t1/t2/t3',all,[],{tokens:(ts,n)=>ts.map(t=>t.text===n+'.'?{...t,text:'문제 · ００'+n}:t),min:3})
+ const overlay={overlay:true}
+ await check('t1/t2,i3@560',all,null,overlay)
+ await check('i1,t2@460/t3',all,null,overlay)
+ await check('t1,i2@380',[1,2],[],overlay)
+ await check('t1,i2@320,i3@545',all,null,overlay)
+ await check('t1,i9@380',[1],[],overlay)
+ const right=await check('t1,R2',[1,2],null,overlay)
+ assert.equal(right.rows[0].q[0][3],.5)
+ assert.equal(right.rows[1].q[0][1],.5)
+ const units=await check('t1/t2/i1/i2/t3',[1,2,1,2,3],['0:3','0:4'])
+ assert.deepEqual(units.rows.map(v=>v.unit),[1,1,2,2,2])
+ const tail=await check('t1/b/t2/b',[1,2],[])
+ assert.deepEqual(tail.rows[1].q.map(r=>r[0]),[3,4])
+ const last=await check('t1/c,i2@570',[1,2],one)
+ assert.equal(last.rows[0].q[1][4],last.rows[1].q[0][2])
  const a=await check(spec,all,one)
  assert.deepEqual(a.trace.paint,one)
  assert.deepEqual(a.rows.map(r=>r.q.map(x=>x[0])),[[1],[2],[3]])

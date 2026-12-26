@@ -2239,11 +2239,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.4.11'
+const driveRevision='1.4.12'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-25',changes:['좁은 화면의 자료함 검색을 돋보기로 줄이고 출처·정렬을 테두리 없이 한 줄에 배치']},
+ {version:driveRevision,date:'2026-12-27',changes:['텍스트와 스캔이 섞인 교재에서 필요한 쪽만 추가 분석하고, 번호 서식 변경·단원 반복·여러 쪽에 걸친 문항 인식 개선']},
+ {version:'1.4.11',date:'2026-12-25',changes:['좁은 화면의 자료함 검색을 돋보기로 줄이고 출처·정렬을 테두리 없이 한 줄에 배치']},
  {version:'1.4.10',date:'2026-12-25',changes:['자료함 목록의 글자 크기·학습 버튼 정리, 상단과 행 높이를 줄여 더 많은 자료 표시']},
  {version:'1.4.9',date:'2026-12-25',changes:['자료함 목록의 과목명·출처 글자 크기 조정']},
  {version:'1.4.8',date:'2026-12-25',changes:['자료함 더보기에서 이름·과목·출처 수정']},
@@ -6357,7 +6358,7 @@ function textSegments(pages,cols=0,min=1,key=false){
   for(const t of tokens){
    let {x,y,h}=t,s=clean(t.text)
    if(!s||x<0||x>.97||y<.005||y>.98||h<.003||h>.1)continue
-   if(!/^(?:\d|[\[【(（※＊*]|문|해설|정답|풀이|유제|예제|다음|단답형|선택형|객관식|주관식|question|problem|q|answer|solution|level|chapter|part|read|passage|exercises?)/i.test(s))continue
+   if(!/^(?:\d|[\[【(（※＊*]|문|해설|정답|풀이|유제|예제|다음|단답형|선택형|객관식|주관식|question|problem|q|no[.\s]|answer|solution|level|chapter|part|read|passage|exercises?)/i.test(s))continue
    const row=Math.round((y+.6*h)*200)
    let near=[]
    for(let j=row-Math.ceil(h*100);j<=row+Math.ceil(h*100);j++)
@@ -6377,7 +6378,7 @@ function textSegments(pages,cols=0,min=1,key=false){
    if(/^(?:[※＊*])?확인사항|^※.*(?:표기|답안지)|^(단답형|선택형|객관식|주관식|level|chapter|part\d|유제|exercises?)/i.test(line))events.push({p,x,y,h,stop:true})
    if(/^(?:정답(?:및|과)?(?:해설|풀이)?|해설|solutions?|answerkey)$/i.test(s.replace(/\s/g,'')))labels.push(t)
    if(/^\[\d{2,}-\d{2,}\]$/.test(s))anchors.push(t)
-   const prefix=/^(?:문제?|예제|유제|해설|정답|풀이|question|problem|q|answer|solution)\.?\s*/i
+   const prefix=/^(?:문[제항]?|예제|유제|해설|정답|풀이|question|problem|q|no|answer|solution)\s*[.:·]?\s*/i
    const tagged=prefix.test(s)
    if(tagged&&s.replace(prefix,'')===''&&gap<.025&&/^\d/.test(clean(next.text)))s+=clean(next.text)
    // Some PDF producers emit every glyph in '12.' separately.
@@ -6420,8 +6421,18 @@ function textSegments(pages,cols=0,min=1,key=false){
  }
  // A corrupt hidden OCR layer can invent word-like labels and omit real ones.
  const noisy=total>3000&&!hangul&&encoded.size<=5&&noise/total>.002
+ // Keep font-specific hypotheses, but also test a consistent row of
+ // marked numbers across font changes (e.g. "1.", "Q2", "3.").
+ const mixed=[]
+ for(const [id,groups] of styles)for(const {items,h} of groups){
+  if(items[0].kind==='plain')continue
+  let band=mixed.find(b=>Math.abs(h-b.h)<.12*b.h)
+  if(!band)mixed.push(band={h,items:[],sources:new Set()})
+  for(const t of items)band.items.push(t)
+  band.sources.add(id)
+ }
  const choices=[]
- for(const groups of styles.values())for(const {items,h} of groups){
+ for(const groups of [...styles.values(),mixed.filter(b=>b.sources.size>1)])for(const {items,h,sources} of groups){
   const {kind,font,ocr}=items[0]
   let best
   for(let count of (cols?[cols]:[1,2,3])){
@@ -6455,6 +6466,12 @@ function textSegments(pages,cols=0,min=1,key=false){
     return gap>0&&t.n>a.n+1&&t.n-a.n<=gap*6+1&&info[a.p+1-info[0].p]?.tokens.length<5
    }).length
    const density=len/items.length,quality=(runs+restarts*.65+bridges*.65)/Math.max(1,len-1)
+   if(sources){
+    // A mixed style needs actual aligned neighbours, not just a number
+    // in a smaller worked example, caption or running header.
+    if(quality<.8||len<2||hits.some(t=>t.y<.025||t.y>.92))continue
+    if(!hits.some((t,i)=>i&&t.n===hits[i-1].n+1&&(t.font!==hits[i-1].font||t.kind!==hits[i-1].kind)))continue
+   }
    const answers=hits.filter(t=>t.solution).length>len*.3, anchored=hits.filter(t=>t.anchor).length>len*.6
    const numbered=kind!=='plain'||ocr
    if(!answers&&(!numbered&&(unique<2||quality<.49||density<.34)||unique<Math.min(2,len)||len>3&&quality<.25))continue
@@ -6812,13 +6829,15 @@ function questionGlyphs(c,min){
  return hits
 }
 
-async function readQuestionPhoto(canvas,p,worker,min,cols){
+async function readQuestionPhoto(canvas,p,worker,min,cols,edge){
  const {c,box,empty,firstInk}=questionRaster(canvas)
  if(empty)return {p,empty,hits:[]}
  const W=c.width,H=c.height
  const words=[],hits=[]
  try{
   hits.push(...questionGlyphs(c,min))
+  // Decorative images on complete text pages should not trigger OCR.
+  if(edge&&!hits.some(t=>edge.includes(t.num)&&t.strong&&t.weight>.65))return null
   const shapes=photoSegments([{p,hits,box}],cols)
   const columns=[]
   for(const {rects} of shapes){
@@ -6828,9 +6847,9 @@ async function readQuestionPhoto(canvas,p,worker,min,cols){
   }
   const certain=shapes.length>=2&&shapes.every((v,j)=>!j||+v.n===+shapes[j-1].n+1)&&
    columns.every(x=>x.n===columns[0].n)&&!hits.some(h=>h.weight>1.35&&h.x>.46&&h.x<.64&&columns.length===1&&h.num===+shapes.at(-1).n+1)
-  if(certain||!worker)return {p,hits,box,firstInk}
+  if(certain||!worker)return {p,hits,box,firstInk,edge}
   if(typeof worker==='function')worker=await worker()
-  if(!worker)return {p,hits,box,firstInk}
+  if(!worker)return {p,hits,box,firstInk,edge}
   const {data}=await worker.recognize(c,{}, {blocks:true})
   for(const b of data.blocks||[])for(const para of b.paragraphs||[])for(const line of para.lines||[])for(const word of line.words||[]){
    const {x0,y0,x1,y1}=word.bbox
@@ -6851,7 +6870,7 @@ async function readQuestionPhoto(canvas,p,worker,min,cols){
    if(!strong&&t.y>.92&&x>.38&&x<.62)continue
    hits.push({x,y:t.y,h:t.h,num,strong,conf:t.conf})
   }
-  return {p,hits,box,firstInk}
+  return {p,hits,box,firstInk,edge}
  }finally{c.width=0}
 }
 // Compare plausible reading orders using runs of adjacent numbers. Avoid
@@ -7650,8 +7669,8 @@ function marginSegments(pages,key,first){
 // as a heading. A text layer containing a footer alone is not coverage.
 const scanStart=part=>part.rects[part.group?.count||0]
 const printedNumber=part=>+(part.number||part.n)
-function scanTargets(pages,parts,key,shared,other){
- const starts=new Set(),gaps=new Set()
+function scanTargets(pages,parts,key,shared,other,canProbe){
+ const starts=new Set(),gaps=new Set(),edges=new Map()
  let last
  for(const part of parts){
   const p=scanStart(part)[0]
@@ -7662,13 +7681,20 @@ function scanTargets(pages,parts,key,shared,other){
   }
   last=part
  }
+ // A missing first/last label has no pair of neighbours to signal a gap.
+ // Probe only a PDF boundary with room for another label and raster content.
+ if(canProbe&&parts.length){
+  const first=parts[0],last=parts.at(-1),a=scanStart(first),b=scanStart(last)
+  if(a[0]===pages[0].p&&a[2]>.24&&printedNumber(first)>1)edges.set(a[0],[printedNumber(first)-1])
+  if(b[0]===pages.at(-1).p&&b[2]<.78)edges.set(b[0],[...(edges.get(b[0])||[]),printedNumber(last)+1])
+ }
  return pages.filter(({p,tokens})=>{
   if(parts.keyStart&&(key?p<parts.keyStart:p>=parts.keyStart))return false
   // Never use the same unclassified picture for both questions and answers.
   if(shared&&!parts.keyStart&&p>=other[0]&&p<=other[1])return false
-  if(starts.has(p))return gaps.has(p)
+  if(starts.has(p))return gaps.has(p)||edges.has(p)
   return tokens.filter(t=>/[가-힣ぁ-んァ-ン一-鿿]{2,}|[a-z]{5,}/i.test(t.text)).length<20
- }).map(pg=>({...pg,checkImage:starts.has(pg.p)||pg.tokens.some(t=>/[가-힣a-z]{4,}/i.test(t.text))}))
+ }).map(pg=>({...pg,edge:gaps.has(pg.p)?null:edges.get(pg.p),checkImage:starts.has(pg.p)||pg.tokens.some(t=>/[가-힣a-z]{4,}/i.test(t.text))}))
 }
 
 // PDF text takes precedence over an OCR echo. Resolve reading order before
@@ -7687,18 +7713,24 @@ function mergePhotoPages(pages,parts,photos,cols,notices,label){
   const photo=images.get(p),native=byPage.get(p)||[]
   cursor+=native.length
   const next=parts[cursor]
-  const expected=previous&&next&&printedNumber(previous)+2===printedNumber(next)?printedNumber(previous)+1:0
+  const expected=previous&&(!next||printedNumber(previous)+2===printedNumber(next))?printedNumber(previous)+1:0
   const detected=photo&&!photo.empty?photoSegments([photo],cols,expected):[]
   const rows=native.slice()
   for(const [j,part] of detected.entries()){
    const [,x,y,w]=scanStart(part),n=printedNumber(part)
+   if(photo.edge&&!detected.some((v,k)=>photo.edge.includes(printedNumber(v))&&n-printedNumber(v)===j-k))continue
    const sameColumn=r=>Math.abs(scanStart(r)[1]-x)<.4*w
    if(native.some(r=>printedNumber(r)===n||sameColumn(r)&&Math.abs(scanStart(r)[2]-y)<.035))continue
    let index=rows.findIndex(r=>sameColumn(r)?scanStart(r)[2]>y:scanStart(r)[1]>x)
    if(index<0)index=rows.length
    const before=rows[index-1]||previous,after=rows[index]||next
    const lo=before&&printedNumber(before),hi=after&&printedNumber(after)
-   const following=detected[j+1]||after
+   let following=detected[j+1]||rows[index]
+   if(n===1&&lo>=2&&!following){
+    // A restarted unit can have one scanned question per page.
+    const adjacent=images.get(p+1)
+    following=byPage.get(p+1)?.[0]||(adjacent&&!adjacent.empty&&photoSegments([adjacent],cols)[0])
+   }
    const reset=n===1&&lo>=2&&following&&printedNumber(following)===2
    if(!reset&&(lo===n||hi===n||text.size&&(lo>n||hi>lo&&n>hi))){
     ignored.push(p);continue
@@ -7716,7 +7748,10 @@ function mergePhotoPages(pages,parts,photos,cols,notices,label){
    if(!rows.length)missed.push(p)
   }
   const first=rows[0]&&scanStart(rows[0])
-  if(previous&&(photo||!text.has(previous))&&!rows[0]?.group&&!previous.rects.some(r=>r[0]===p)){
+  const tail=!rows.length&&!next&&p===previous?.rects.at(-1)?.[0]+1&&tokens.length<20&&
+   tokens.filter(t=>t.y>.06&&t.y<.42&&/[가-힣a-z]{3,}/i.test(t.text)).length>=2&&
+   !tokens.some(t=>/^(?:정답|해설|목차|부록|단원|chapter|solutions?|answers?)/i.test(t.text.trim()))
+  if(previous&&(photo||!text.has(previous)||tail)&&!rows[0]?.group&&!previous.rects.some(r=>r[0]===p)){
    const end=first?.[2]??1
    const content=photo?photo.firstInk<end-.025:tokens.some(t=>t.y>.055&&t.y<Math.min(.925,end-.025))
    if(content&&end>.14&&(!first||first[1]<.1)){
@@ -7731,7 +7766,11 @@ function mergePhotoPages(pages,parts,photos,cols,notices,label){
     previous.rects=previous.rects.filter(([page,l,t],i)=>i<(previous.group?.count||0)||page<p||
      page===p&&(l<x-w*.4||Math.abs(l-x)<w*.4&&t<y))
     const last=previous.rects.at(-1)
-    if(last?.[0]===p&&Math.abs(last[1]-x)<w*.4&&last[2]<y&&last[2]+last[4]>y)last[4]=y-last[2]
+    if(last?.[0]===p){
+     // A raster heading can reveal a right column the PDF text layer lacked.
+     if(last[1]+w*.4<x&&last[1]+last[3]>x)last[3]=x-last[1]
+     else if(Math.abs(last[1]-x)<w*.4&&last[2]<y&&last[2]+last[4]>y)last[4]=y-last[2]
+    }
    }
    result.push(part)
    previous=part
@@ -7838,7 +7877,7 @@ async function scanQuestions(){
       }
      }
      const other=[+$('#qstart'+(1-i))?.value,+$('#qend'+(1-i))?.value]
-     targets=ocr?scanTargets(pages,parts,!!i,shared,other):[]
+     targets=ocr?scanTargets(pages,parts,!!i,shared,other,!!d.hasImage):[]
      if(!targets.length){
       if(ocr&&shared&&!parts.keyStart&&other[1]>=start&&other[0]<=end)
        notices.push('문제와 해설의 쪽 범위가 겹쳐 사진 분석을 생략했어요. 범위를 나눠 주세요.')
@@ -7861,7 +7900,7 @@ async function scanQuestions(){
      if(!stopped())return worker
     }
     const photos=[],failed=[]
-    for(const {p,checkImage} of targets){
+    for(const {p,checkImage,edge} of targets){
      if(stopped())return
      progress('사진의 번호 읽는 중',p)
      try{
@@ -7869,7 +7908,8 @@ async function scanQuestions(){
       if(stopped())return
       await d.paint(p,c,1560)
       if(stopped())return
-      photos.push(await readQuestionPhoto(c,p,getWorker,min,cols))
+      const photo=await readQuestionPhoto(c,p,getWorker,min,cols,edge)
+      if(photo)photos.push(photo)
      }catch(e){
       if(mode!=='auto')throw e
       failed.push(p)
