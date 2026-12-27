@@ -30,13 +30,16 @@ function app(at='2026-12-28T11:00:00'){
  const $=s=>({'nav':dock,'nav .timerTrigger':trigger,'#quickStudy':bar,'dialog[open]':dialog,'#timer .instantKeys':{},'#timer .hero':panel})[s]
  const document={hidden:true,querySelectorAll:()=>[],addEventListener:(name,fn)=>{if(name==='keydown')key=fn},
   createElement(){
+   const on={}
    // innerHTML writes read back as text, as they do in a browser.
    const text=()=>({textContent:'',set innerHTML(v){this.textContent=v.replace(/<[^>]*>/g,'')}})
    const fields={select:{selectedOptions:[]},'.subjectDot':{style:{setProperty:noop}},'.dockFold':{focus},
     '.primary':text(),'label span':{},'.netTime':text(),'.sessionTime':{},'.railSession':text(),'.railNet':{}}
-   return {setAttribute:noop,querySelector:s=>fields[s],remove(){bar=null}}
+   return {setAttribute:noop,contains:()=>true,addEventListener:(type,fn)=>{on[type]=fn},send:type=>on[type](),querySelector:s=>fields[s],remove(){bar=null}}
   }}
- const api=Function('Date','move','document','$','noop',`
+ let idle
+ const later=(fn,ms)=>{assert.equal(ms,5000);return idle=fn},cancel=fn=>{if(idle===fn)idle=null}
+ const api=Function('setTimeout','clearTimeout','Date','move','document','$','noop',`
   const timerFocus={hidden:true},subjects={0:'국어',1:'수학'}
   const save=noop,reconcileSubject=noop,timerPage=noop,retryLocal=noop,errors=noop,mountNetWidget=noop
   const refreshLogPanel=noop,updateNetCaption=noop,updateWeekWidget=noop
@@ -47,8 +50,9 @@ function app(at='2026-12-28T11:00:00'){
   timerOrder=[0,1,6];timerSubjects={...subjects,6:'휴식'};timerColors=defaultColors
   return {D,openDockTimer,closeDockTimer,chooseTimerSubject,toggle,
    advance:n=>{move(n);tick()},routine:()=>{setTimerStage(D,...D.queue[0],0,Date.now());tick()}}
- `)(Clock,ms=>now+=ms,document,$,noop)
+ `)(later,cancel,Clock,ms=>now+=ms,document,$,noop)
  return {...api,dock,trigger,get bar(){return bar},get focused(){return focused},field:s=>bar.querySelector(s),
+  idle(){const fn=idle;idle=null;fn?.()},
   escape(open=false){dialog=open;key({key:'Escape',preventDefault:noop})}}
 }
 test('no permanent bar, one instance on demand, Escape respects open dialogs and restores focus',()=>{
@@ -123,4 +127,19 @@ test('vertical and horizontal clocks remain in sync across hour boundaries',()=>
  assert.equal(a.field('.sessionTime').textContent,'01:02:03')
  assert.equal(a.field('.railNet').textContent,'누적\n1:02')
  assert.equal(a.field('.netTime').textContent,'누적 01:02:03')
+})
+test('an untouched mini timer returns to the menu, while any action keeps it open',()=>{
+ const a=app()
+ a.openDockTimer();a.idle()
+ assert.ok(!a.bar)
+ assert.equal(a.focused,a.trigger)
+ for(const type of ['pointerdown','keydown','click','change']){
+  a.openDockTimer();a.bar.send(type);a.idle()
+  assert.ok(a.bar,type)
+  a.closeDockTimer()
+ }
+ a.openDockTimer();a.closeDockTimer();a.openDockTimer()
+ const bar=a.bar
+ a.idle()
+ assert.ok(bar&&!a.bar)
 })
