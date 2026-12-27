@@ -187,6 +187,10 @@ async function checkRail(browser){
    return el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1
   }))
  }
+ const clockPositions=()=>mini.locator('.railSession,.railNet').evaluateAll(nodes=>nodes.map(node=>{
+  const {left,top,width}=node.getBoundingClientRect()
+  return [left+width/2,top]
+ }))
  for(const [width,height,side] of [[466,678,'right'],[469,669,'left'],[469,669,'right'],[951,669,'right']]){
   await page.setViewportSize({width,height})
   await page.evaluate(side=>{
@@ -200,15 +204,18 @@ async function checkRail(browser){
   await mini.waitFor()
   assert.deepEqual(await position(),before)
   await checkControls()
+  const stopped=await clockPositions()
   await mini.locator('.primary').click()
   await mini.locator('.railSession').waitFor()
   assert.deepEqual(await position(),before)
+  assert.deepEqual(await clockPositions(),stopped)
   await checkControls()
   await mini.locator('.dockFold').click()
   assert.deepEqual(await position(),before)
   await trigger.press('Shift+Enter')
   assert.equal(await mini.locator('select').isDisabled(),true)
   await mini.locator('.primary').click()
+  assert.deepEqual(await clockPositions(),stopped)
   await page.keyboard.press('Escape')
   assert.equal(await mini.count(),0)
   assert.equal(new URL(page.url()).hash,'')

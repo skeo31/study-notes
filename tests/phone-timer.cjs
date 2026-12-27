@@ -38,7 +38,7 @@ function app(at='2026-12-28T11:00:00'){
    return {setAttribute:noop,contains:()=>true,addEventListener:(type,fn)=>{on[type]=fn},send:type=>on[type](),querySelector:s=>fields[s],remove(){bar=null}}
   }}
  let idle
- const later=(fn,ms)=>{assert.equal(ms,3000);return idle=fn},cancel=fn=>{if(idle===fn)idle=null}
+ const later=(fn,ms)=>idle={fn,due:now+ms},cancel=id=>{if(idle===id)idle=null}
  const api=Function('setTimeout','clearTimeout','Date','move','document','$','noop',`
   const timerFocus={hidden:true},subjects={0:'국어',1:'수학'}
   const save=noop,reconcileSubject=noop,timerPage=noop,retryLocal=noop,errors=noop,mountNetWidget=noop
@@ -52,7 +52,7 @@ function app(at='2026-12-28T11:00:00'){
    advance:n=>{move(n);tick()},routine:()=>{setTimerStage(D,...D.queue[0],0,Date.now());tick()}}
  `)(later,cancel,Clock,ms=>now+=ms,document,$,noop)
  return {...api,dock,trigger,get bar(){return bar},get focused(){return focused},field:s=>bar.querySelector(s),
-  idle(){const fn=idle;idle=null;fn?.()},
+  wait(ms){now+=ms;if(idle&&now>=idle.due){const {fn}=idle;idle=null;fn()}},
   escape(open=false){dialog=open;key({key:'Escape',preventDefault:noop})}}
 }
 test('no permanent bar, one instance on demand, Escape respects open dialogs and restores focus',()=>{
@@ -128,19 +128,29 @@ test('vertical and horizontal clocks remain in sync across hour boundaries',()=>
  assert.equal(a.field('.railNet').textContent,'누적\n1:02')
  assert.equal(a.field('.netTime').textContent,'누적 01:02:03')
 })
-test('an untouched mini timer returns to the menu, while any action keeps it open',()=>{
+test('the vertical clock reserves two lines for the total even when stopped',()=>{
+ const css=part('@container duo-rail', '#studyGuide[open]')
+ const rule=css.match(/#quickStudy \.railNet\{([^}]+)\}/)[1]
+ const px=key=>Number(rule.match(new RegExp(key+':([0-9.]+)px'))?.[1])
+ assert.equal(px('min-height'),2*px('line-height'))
+})
+test('the mini timer folds after 2.5 seconds unless used',()=>{
  const a=app()
- a.openDockTimer();a.idle()
+ a.openDockTimer();a.wait(2499)
+ assert.ok(a.bar)
+ a.wait(1)
  assert.ok(!a.bar)
  assert.equal(a.focused,a.trigger)
  for(const type of ['pointerdown','keydown','click','change']){
-  a.openDockTimer();a.bar.send(type);a.idle()
+  a.openDockTimer();a.wait(2400);a.bar.send(type);a.wait(3000)
   assert.ok(a.bar,type)
   a.closeDockTimer()
  }
- a.openDockTimer();a.closeDockTimer();a.openDockTimer()
+ a.openDockTimer();a.wait(2000);a.closeDockTimer();a.openDockTimer()
  const bar=a.bar
- a.idle()
+ a.wait(500)
+ assert.equal(a.bar,bar)
+ a.wait(2000)
  assert.ok(bar&&!a.bar)
 })
 test('the running dock and mini timer share a 1.5px band with and without glass',()=>{
