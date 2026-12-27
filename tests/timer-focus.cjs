@@ -37,7 +37,7 @@ async function check(browser,mode){
  await trigger.click({delay:650})
  await mini.waitFor()
  assert.equal(new URL(page.url()).hash,'')
- assert.equal(await mini.locator('.primary').textContent(),'▶ 시작')
+ assert.equal(await mini.locator('.primary').textContent(),'시작')
  assert.ok(await mini.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
  await mini.locator('.dockFold').click()
  assert.equal(await mini.count(),0)

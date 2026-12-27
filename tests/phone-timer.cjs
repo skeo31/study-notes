@@ -30,8 +30,10 @@ function app(at='2026-12-28T11:00:00'){
  const $=s=>({'nav':dock,'nav .timerTrigger':trigger,'#quickStudy':bar,'dialog[open]':dialog,'#timer .instantKeys':{},'#timer .hero':panel})[s]
  const document={hidden:true,querySelectorAll:()=>[],addEventListener:(name,fn)=>{if(name==='keydown')key=fn},
   createElement(){
+   // innerHTML writes read back as text, as they do in a browser.
+   const text=()=>({textContent:'',set innerHTML(v){this.textContent=v.replace(/<[^>]*>/g,'')}})
    const fields={select:{selectedOptions:[]},'.subjectDot':{style:{setProperty:noop}},'.dockFold':{focus},
-    '.primary':{},'label span':{},'.netTime':{},'.sessionTime':{},'.railSession':{},'.railNet':{}}
+    '.primary':text(),'label span':{},'.netTime':text(),'.sessionTime':{},'.railSession':text(),'.railNet':{}}
    return {setAttribute:noop,querySelector:s=>fields[s],remove(){bar=null}}
   }}
  const api=Function('Date','move','document','$','noop',`
@@ -75,7 +77,7 @@ test('session continues when folded and reopens on the same subject, stop logs o
  a.toggle();a.advance(9000)
  assert.equal(a.field('select'),picker)
  assert.ok(picker.disabled)
- assert.equal(a.field('.primary').textContent,'■ 정지')
+ assert.equal(a.field('.primary').textContent,'정지')
  a.chooseTimerSubject(0)
  assert.equal(a.D.track,1)
  a.closeDockTimer();a.advance(6000)
@@ -83,14 +85,14 @@ test('session continues when folded and reopens on the same subject, stop logs o
  a.openDockTimer()
  assert.equal(a.field('.sessionTime').textContent,'00:00:15')
  assert.equal(a.field('.railSession').textContent,'00시\n00분\n15초')
- assert.equal(a.field('.railNet').textContent,'누적\n00시\n00분\n15초')
+ assert.equal(a.field('.railNet').textContent,'누적\n0:00')
  assert.equal(a.field('.netTime').textContent,'누적 00:00:15')
  a.toggle();a.advance(2000)
  assert.equal(a.field('.sessionTime').textContent,'')
- assert.equal(a.field('.railSession').textContent,'')
- assert.equal(a.field('.railNet').textContent,'누적\n00시\n00분\n15초')
+ assert.equal(a.field('.railSession').textContent,'00시\n00분\n15초')
+ assert.equal(a.field('.railNet').textContent,'누적')
  assert.equal(a.field('.netTime').textContent,'누적 00:00:15')
- assert.equal(a.field('.primary').textContent,'▶ 시작')
+ assert.equal(a.field('.primary').textContent,'시작')
  assert.ok(!a.field('select').disabled)
  assert.deepEqual(a.D.logs.map(x=>[x.j,x.t]),[[1,15]])
 })
@@ -102,23 +104,23 @@ test('routine transitions update the same controls and exclude rest from net tim
  assert.equal(a.field('label span').textContent,'휴식')
  assert.equal(a.field('.sessionTime').textContent,'00:00:03')
  assert.equal(a.field('.railSession').textContent,'00시\n00분\n03초')
- assert.equal(a.field('.railNet').textContent,'누적\n00시\n01분\n00초')
+ assert.equal(a.field('.railNet').textContent,'누적\n0:01')
  assert.equal(a.field('.netTime').textContent,'누적 00:01:00')
  a.advance(57000)
  assert.equal(a.bar,bar)
- assert.equal(a.field('.primary').textContent,'▶ 시작')
+ assert.equal(a.field('.primary').textContent,'시작')
  assert.equal(a.field('.netTime').textContent,'누적 00:01:00')
  assert.deepEqual(a.D.logs.map(x=>[x.j,x.t]),[[0,60],[6,60]])
 })
 test('vertical and horizontal clocks remain in sync across hour boundaries',()=>{
  const a=app()
  a.openDockTimer()
- assert.equal(a.field('.railSession').textContent,'')
- assert.equal(a.field('.railNet').textContent,'누적\n00시\n00분\n00초')
+ assert.equal(a.field('.railSession').textContent,'00시\n00분\n00초')
+ assert.equal(a.field('.railNet').textContent,'누적')
  a.toggle()
  a.advance(3723000)
  assert.equal(a.field('.railSession').textContent,'01시\n02분\n03초')
  assert.equal(a.field('.sessionTime').textContent,'01:02:03')
- assert.equal(a.field('.railNet').textContent,'누적\n01시\n02분\n03초')
+ assert.equal(a.field('.railNet').textContent,'누적\n1:02')
  assert.equal(a.field('.netTime').textContent,'누적 01:02:03')
 })
