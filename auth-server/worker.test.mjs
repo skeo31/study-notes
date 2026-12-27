@@ -319,6 +319,25 @@ test('invalid configuration requests are not cached and trailing client ID white
   assert.deepEqual(await (await config('{}',{GOOGLE_CLIENT_ID:' '+client+' '})).json(),{client})
 })
 
+test('login configuration checks deployment bindings without opening a session or calling Google',async t=>{
+  const network=t.mock.method(globalThis,'fetch',()=>{ throw Error('Unexpected network call') })
+  const prepare=t.mock.method(DB,'prepare',()=>{ throw Error('Unexpected database query') })
+  const config=bindings=>worker.fetch(new Request('https://auth.example.org/config',{
+    method:'POST',headers,body:'{}'
+  }),bindings)
+  for (const [binding,error] of [['DB','setup'],['GOOGLE_CLIENT_SECRET','setup'],['SESSION_KEY','session_key']]) {
+    const r=await config({...env,[binding]:undefined})
+    assert.equal(r.status,503)
+    assert.deepEqual(await r.json(),{error})
+    assert.equal(r.headers.get('Cache-Control'),'no-store')
+  }
+  const ready=await config(env)
+  assert.equal(ready.status,200)
+  assert.deepEqual(await ready.json(),{client})
+  assert.equal(prepare.mock.callCount(),0)
+  assert.equal(network.mock.callCount(),0)
+})
+
 test('public health marker returns only deployment metadata and never requires configured bindings',async()=>{
   const url='https://auth.example.org/health'
   for (const config of [env,{}]) {
