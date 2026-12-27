@@ -38,7 +38,7 @@ function app(initial={},at='2026-12-31T23:59:30.750'){
   let focusDate=day,reportDay=day,j=0,f=0,r=0,snapshot,submit
   const goal={style:{}},noop=()=>{},document={hidden:true,querySelectorAll:s=>s==='.goalPct'||s==='.fill'?[goal]:[]},timerFocus={hidden:true}
   const $=()=>null,alert=noop,go=noop,list=()=>[],colorOK=c=>/^#[0-9a-f]{6}$/i.test(c)
-  const mountNetWidget=noop,refreshLogPanel=noop,timerPage=noop,retryLocal=noop,errors=noop,home=noop,updateNetCaption=noop,updateWeekWidget=noop
+  const mountNetWidget=noop,refreshLogPanel=noop,timerPage=noop,retryLocal=noop,errors=noop,home=noop,syncRunBand=noop,updateNetCaption=noop,updateWeekWidget=noop
   const popup=(_,html,handler)=>submit=handler
   function save(){
    stampChanges(D,snapshot)

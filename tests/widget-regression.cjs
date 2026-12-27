@@ -26,7 +26,7 @@ function app(at){
   const D={day,logs:[],queue:[[0,'독서',1],[6,'휴식',1]],auto:true,goal:360}
   let focusDate=day,reportDay=day
   const noop=()=>{},save=noop,reconcileSubject=noop,retryLocal=noop,timerPage=noop,errors=noop,home=noop,
-   refreshLogPanel=noop,updateNetCaption=noop,updateWeekWidget=noop,timerFocus={hidden:true}
+   refreshLogPanel=noop,syncRunBand=noop,updateNetCaption=noop,updateWeekWidget=noop,timerFocus={hidden:true}
   const document={hidden:true,querySelectorAll:()=>[]},nodes={},box={open:false}
   const focused={dataset:{date:day}}
   document.activeElement=focused

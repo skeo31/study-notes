@@ -25,7 +25,7 @@ function app(at='2026-12-28T11:00:00'){
  }
  let bar,focused,dialog=false,key
  const noop=()=>{},focus=function(){focused=this},trigger={focus}
- const dock={querySelector:()=>trigger,append:node=>bar=node}
+ const dock={colors:[],style:{setProperty:(k,v)=>dock.colors.push(v)},toggleAttribute:(k,v)=>dock.running=v,querySelector:()=>trigger,append:node=>bar=node}
  const panel={querySelector:()=>({}),querySelectorAll:()=>[]}
  const $=s=>({'nav':dock,'nav .timerTrigger':trigger,'#quickStudy':bar,'dialog[open]':dialog,'#timer .instantKeys':{},'#timer .hero':panel})[s]
  const document={hidden:true,querySelectorAll:()=>[],addEventListener:(name,fn)=>{if(name==='keydown')key=fn},
@@ -47,7 +47,7 @@ function app(at='2026-12-28T11:00:00'){
   ${code}
   let reportDay=day,focusDate=day
   const D={day,track:0,goal:360,logs:[],start:0,queue:[[0,'독서',1],[6,'휴식',1]],auto:true}
-  timerOrder=[0,1,6];timerSubjects={...subjects,6:'휴식'};timerColors=defaultColors
+  timerOrder=[0,1,6];timerSubjects={...subjects,6:'휴식'};timerColors={...defaultColors,6:'#bdc9d5'}
   return {D,openDockTimer,closeDockTimer,chooseTimerSubject,toggle,
    advance:n=>{move(n);tick()},routine:()=>{setTimerStage(D,...D.queue[0],0,Date.now());tick()}}
  `)(later,cancel,Clock,ms=>now+=ms,document,$,noop)
@@ -142,4 +142,22 @@ test('an untouched mini timer returns to the menu, while any action keeps it ope
  const bar=a.bar
  a.idle()
  assert.ok(bar&&!a.bar)
+})
+test('the subject band follows start, routine rest, folding and stop',()=>{
+ const a=app()
+ a.openDockTimer();a.advance(1000)
+ assert.ok(!a.dock.running)
+ a.toggle()
+ assert.ok(a.dock.running)
+ assert.equal(a.dock.colors.at(-1),'#f7cf40')
+ a.closeDockTimer();a.advance(1000)
+ assert.ok(a.dock.running)
+ a.toggle()
+ assert.ok(!a.dock.running)
+ a.routine()
+ assert.equal(a.dock.colors.at(-1),'#f7cf40')
+ a.advance(63000)
+ assert.equal(a.dock.colors.at(-1),'#bdc9d5')
+ a.advance(57000)
+ assert.ok(!a.dock.running)
 })
