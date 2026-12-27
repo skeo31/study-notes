@@ -2239,11 +2239,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.4.14'
+const driveRevision='1.5.0'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-27',changes:['학습 기록의 과목과 시작 시각 수정 지원']},
+ {version:driveRevision,date:'2026-12-27',changes:['Google 계정으로 로그인하면 Drive 자동 동기화 및 로그인 유지']},
+ {version:'1.4.14',date:'2026-12-27',changes:['학습 기록의 과목과 시작 시각 수정 지원']},
  {version:'1.4.13',date:'2026-12-27',changes:['시간대별 기록에서 학습 기록 이름 변경 지원']},
  {version:'1.4.12',date:'2026-12-27',changes:['텍스트와 스캔이 섞인 교재에서 필요한 쪽만 추가 분석하고, 번호 서식 변경·단원 반복·여러 쪽에 걸친 문항 인식 개선']},
  {version:'1.4.11',date:'2026-12-25',changes:['좁은 화면의 자료함 검색을 돋보기로 줄이고 출처·정렬을 테두리 없이 한 줄에 배치']},
@@ -10306,7 +10307,7 @@ async function serverAuth(action,body){
  const result=await r.json()
  if(!r.ok){
   const messages={account:'처음 연결한 Google 계정을 선택하세요',client:'인증 서버의 클라이언트 ID와 달라요',
-   consent:'Google Drive 권한을 다시 승인하세요',no_refresh:'장기 권한을 받지 못했어요. 일반 연결을 사용하세요',
+   consent:'Google Drive 권한을 다시 승인하세요',no_refresh:'로그인 유지 권한을 받지 못했어요. Google 계정에서 앱 연결을 확인하세요',
    oauth_client:'Google이 서버 인증을 거부했어요. Cloudflare의 GOOGLE_CLIENT_SECRET을 확인하세요.',
    oauth_redirect:'Google 로그인 주소가 달라요. 승인된 원본과 서버 설정을 확인하세요.',
    oauth_access:'Google에서 이 웹 클라이언트의 접근을 허용하지 않았어요.',
@@ -10384,7 +10385,7 @@ async function exchangeDriveCode(code,client){
   if(!data.id||!data.owner||rememberedSession())throw Error('다른 탭에서 연결이 변경됐어요')
   await authorizeDrive(data.access,Date.now()+(data.seconds-60)*1000,client,false,
    {id:data.id,owner:data.owner,key:keys.privateKey})
- }catch(e){badge(e.status?e.message:'로그인 유지 실패 · 일반 연결 가능',true)}
+ }catch(e){badge(e.status?e.message:'로그인 유지 실패 · 네트워크와 기기 저장 설정을 확인하세요',true)}
  finally{
   if(data?.id&&rememberedSession()!==data.id){
    await sessionKeyStore(data.id,null).catch(()=>{})
@@ -10416,35 +10417,54 @@ function loadGoogle(){
  if(window.google?.accounts?.oauth2||$('#gis'))return
  let script=document.createElement('script');script.id='gis';script.src='https://accounts.google.com/gsi/client';script.async=true;script.onerror=()=>{script.remove();badge('Google 연결 확인',true)};document.head.append(script)
 }
-function driveActions(){
+let publicDriveClient='',preparingDrive=false
+const validDriveClient=id=>typeof id==='string'&&/^\d+-[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(id)
+function loginClient(){
+ return owner&&validDriveClient(clientId)?clientId:publicDriveClient
+}
+// Resolve config and GIS before the tap so Safari can open the popup synchronously.
+async function prepareDriveLogin(){
+ if(preparingDrive||!driveAuthOrigin||rememberedSession())return
+ preparingDrive=true
+ try{
+  loadGoogle()
+  if(!loginClient()){
+   const {client}=await serverAuth('config',{})
+   if(!validDriveClient(client))throw Error('config')
+   publicDriveClient=client
+  }
+  for(let i=0;i<100&&!window.google?.accounts?.oauth2&&$('#gis');i++)await new Promise(resolve=>setTimeout(resolve,100))
+ }catch{}finally{
+  preparingDrive=false
+  if($('#driveLogin'))driveActions(true)
+ }
+}
+function driveActions(finished=false){
  const panel=$('#driveActions')
  if(!panel)return
- const remember=driveAuthOrigin?btn('이 기기에서 로그인 유지','connectDrive(true)')+
-  '<small>개인 기기에서만 사용하세요. 수능 Notes 인증 서버에 Google 갱신 토큰을 암호화해 보관해요. 처음 연결하거나 인증 갱신에 성공한 날부터 180일간 유효해요. Google 정책에 따라 더 일찍 다시 연결해야 할 수 있어요.</small>':''
  if(rememberedSession()){
   panel.innerHTML='<small>'+(active?'이 기기에서 로그인 유지 중':'로그인 유지 설정됨 · 연결 대기 중')+' · 연결을 중지해도 학습 기록은 남아요.</small>'+
    (active?btn('지금 동기화','sync()','primary'):btn('다시 연결 시도','authRetryAt=0;renewDrive()','primary'))+
    btn('이 기기 연결 중지','disconnectDrive()')+(active?retentionInfo():'')
   return
  }
- if(active){
-  if(remember)loadGoogle()
-  panel.innerHTML=remember+btn('지금 동기화','sync()','primary')+btn('이 기기 연결 중지','disconnectDrive()')+'<small>연결을 중지해도 기기와 Drive의 기록은 남아요.</small>'+retentionInfo()
-  return
- }
- loadGoogle()
- panel.innerHTML=(owner&&clientId?'<p>이 기기에 저장한 클라이언트 ID를 사용해요. 처음 연결한 Google 계정을 선택하세요. 일반 연결은 세션이 끝나거나 접근 권한이 만료되면 다시 연결해야 해요.</p>':
-  '<label>웹 클라이언트 ID<input id="clientid" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="…apps.googleusercontent.com"></label>'+
-  '<small>Google 인증 플랫폼 → 클라이언트에서 웹 클라이언트 ID만 복사하세요. 연결을 승인하면 이 기기에만 ID를 저장해요. 보안 비밀번호나 JSON 파일은 입력하지 마세요.</small>'+
-  '<small>Google Cloud의 승인된 JavaScript 원본에 '+esc(location.origin)+' 주소를 등록하세요.</small>')+
-  btn(owner?'Google 계정 다시 연결':'Google 계정 연결','connectDrive()','primary')+remember
+ const ready=loginClient()&&window.google?.accounts?.oauth2
+ const login=ready?btn(active?'Google로 로그인 유지':'Google 계정으로 로그인','connectDrive()','primary'):
+  finished?'<small>로그인을 준비하지 못했어요. 네트워크와 인증 서버 연결을 확인하세요.</small>'+btn('다시 시도','driveActions()'):
+  '<small role="status">Google 로그인 준비 중…</small>'
+ panel.innerHTML=(driveAuthOrigin?'<div id="driveLogin">'+login+'</div>'+
+  '<small>'+(owner?'처음 연결한 Google 계정을 선택하세요. ':'')+'로그인하면 이 기기의 기록과 파일을 Drive와 자동 동기화하고 로그인을 유지해요. 개인 기기에서만 사용하세요.</small>'+
+  '<small>인증 서버에 갱신 토큰을 암호화해 보관해요. 인증 갱신 시 180일씩 연장되며 Google 정책에 따라 다시 로그인이 필요할 수 있어요.</small>':
+  '<small>Google 로그인은 수능 Notes 공식 사이트에서 이용하세요.</small>')+
+  (active?btn('지금 동기화','sync()')+btn('이 기기 연결 중지','disconnectDrive()')+retentionInfo():'')
+ if(!ready&&!finished&&driveAuthOrigin)prepareDriveLogin()
 }
 function cloudInfo(){
  if(active&&Date.now()>=expires){
   endDriveSession()
   if(rememberedSession())renewDrive()
  }
- popup('Google Drive 동기화',`<div class="drivePanel"><h3 id="syncstate" role="status">${esc($('#cloud').textContent)}</h3><p>일정, 타이머, 성적, OMR, 오답, 메모, 교재와 필기를 Drive 앱 전용 공간에 저장해요. 기기마다 같은 클라이언트 ID와 Google 계정을 사용하세요.</p>${policyLinks}<div id="driveActions"></div><small>처음 연결하면 두 곳의 기록을 합쳐요. 같은 항목은 한 기기에서만 편집하고 동기화가 끝난 뒤 다른 기기에서 열어 주세요.</small>${btn('백업 설정','settings()')}</div>`)
+ popup('Google Drive 동기화',`<div class="drivePanel"><h3 id="syncstate" role="status">${esc($('#cloud').textContent)}</h3><p>일정, 타이머, 성적, OMR, 오답, 메모, 교재와 필기를 Drive 앱 전용 공간에 저장해요. 기기마다 같은 Google 계정으로 로그인하세요.</p>${policyLinks}<div id="driveActions"></div><small>처음 연결하면 두 곳의 기록을 합쳐요. 같은 항목은 한 기기에서만 편집하고 동기화가 끝난 뒤 다른 기기에서 열어 주세요.</small>${btn('백업 설정','settings()')}</div>`)
  driveActions()
 }
 function endDriveSession(){
@@ -10510,7 +10530,7 @@ async function authorizeDrive(t,until,client,resuming=false,session=null){
   const id=user?.permissionId
   if(!id||owner&&owner!==id||session&&session.owner!==id)throw Error('기존 Google 계정으로 연결하세요')
   if(!owner){
-   if(!confirm('이 기기의 학습 기록과 원본 파일을 선택한 Google Drive에 동기화할까요?'))return badge('Drive 연결')
+   if(!session?.key&&!confirm('이 기기의 학습 기록과 원본 파일을 선택한 Google Drive에 동기화할까요?'))return badge('Drive 연결')
    if(!await checkpoint('Google Drive 첫 연결 전'))throw Error('기기 복구 사본 저장 실패')
   }
   if(!driveReady()||(localStorage.getItem(ownerKey)||'')!==owner)throw Error('기기의 저장 상태를 확인하고 다시 연결하세요')
@@ -10540,29 +10560,20 @@ async function authorizeDrive(t,until,client,resuming=false,session=null){
   badge(e instanceof TypeError?'네트워크 연결을 확인하세요':e.message,true)
  }finally{authBusy=false}
 }
-function connectDrive(remember=false){
- if(authBusy||busy||active&&!remember||rememberedSession()||remember&&!driveAuthOrigin)return
+function connectDrive(){
+ if(authBusy||busy||rememberedSession()||!driveAuthOrigin)return
  if(!driveReady())return alert('기기의 저장 상태를 확인한 뒤 다시 연결하세요.')
- const id=owner&&clientId?clientId:$('#clientid')?.value.replace(/\s/g,'')
- if(!/^\d+-[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(id))return alert('.apps.googleusercontent.com으로 끝나는 웹 클라이언트 ID 전체를 붙여 넣으세요.')
+ const id=loginClient()
+ if(!validDriveClient(id))return driveActions()
  if((localStorage.getItem(ownerKey)||'')!==owner)return alert('다른 탭에서 연결 상태가 바뀌었어요. 새로고침해 주세요.')
  if(!window.google?.accounts?.oauth2){loadGoogle();return alert('Google 로그인 준비 중이에요. 잠시 후 다시 눌러 주세요.')}
  authBusy=true
- if(remember){
-  try{
+ try{
    google.accounts.oauth2.initCodeClient({client_id:id,scope:driveScope,include_granted_scopes:false,
     ux_mode:'popup',select_account:true,callback:r=>exchangeDriveCode(r.code,id),
     error_callback:()=>{authBusy=false;badge('Google 연결 취소됨',true)}
    }).requestCode()
-  }catch{authBusy=false;badge('Google 연결 재시도',true)}
-  return
- }
- try{google.accounts.oauth2.initTokenClient({client_id:id,scope:driveScope,include_granted_scopes:false,prompt:'select_account',callback:async r=>{
- if(!r.access_token||!google.accounts.oauth2.hasGrantedAllScopes(r,driveScope)){
-  authBusy=false;return badge(r.error==='access_denied'?'Drive 연결 취소됨':'Drive 권한 확인',true)
- }
- await authorizeDrive(r.access_token,Date.now()+(r.expires_in-45)*1000,id)
- },error_callback:e=>{authBusy=false;badge(e.type==='popup_failed_to_open'?'팝업을 허용하고 다시 연결하세요':'Google 연결 재시도',true)}}).requestAccessToken()}catch{authBusy=false;badge('로그인 다시 시도',true)}
+ }catch{authBusy=false;badge('Google 연결 재시도',true)}
 }
 async function driveCreate(name,data,props={},id){
  let boundary='notes'+uid()
