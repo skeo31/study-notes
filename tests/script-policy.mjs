@@ -25,4 +25,15 @@ if(process.argv.includes('--write')){
   assert.equal(policy.split('script-src-elem ').length,2)
   assert.match(policy,/base-uri 'none'; object-src 'none';/)
  })
+ test('notice and timer updates keep the existing network, frame and form restrictions',()=>{
+  const directives=new Map(policy.split(';').map(rule=>{
+   const [name,...allowed]=rule.trim().split(/\s+/)
+   return [name,allowed]
+  }))
+  assert.deepEqual(directives.get('default-src'),["'self'"])
+  assert.deepEqual(directives.get('frame-src'),['https://accounts.google.com'])
+  assert.deepEqual(directives.get('form-action'),["'self'",'https://accounts.google.com'])
+  assert.deepEqual(directives.get('connect-src'),["'self'",'blob:','data:','https://accounts.google.com',
+   'https://www.googleapis.com','https://*.googleusercontent.com','https://study-notes-auth.minseok7807.workers.dev'])
+ })
 }

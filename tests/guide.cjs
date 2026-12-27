@@ -63,6 +63,9 @@ test('first landing, temporary dismissal, browser opt-out and manual Settings ac
  await a.launch()
  assert.ok(a.dialog?.open)
  assert.match(a.dialog.markup,/다시 보지 않기/)
+ assert.match(a.dialog.markup,/주요 변경점.*미니 타이머.*0\.5초간 길게.*접어도 측정은 계속.*짧게 누르면 학습 타이머/s)
+ assert.match(a.dialog.markup,/Google Drive 연결하기.*설정 → Drive 연결 · 관리.*Google 계정으로 로그인.*권한.*✓ 동기화됨.*같은 계정.*지금 동기화/s)
+ assert.doesNotMatch(a.dialog.markup,/<(?:form|input)[^>]+(?:email|password)/)
  assert.match(a.dialog.markup,/Safari에서 홈 화면에 추가하기.*주소창 왼쪽.*가로줄 메뉴.*공유.*홈 화면에 추가.*웹 앱으로 열기.*추가/s)
  assert.match(html,/id="guideOpen" type="button"[^>]+onclick="openGuide\(\)"/)
  a.dialog.close()
@@ -177,4 +180,18 @@ test('storage write failure cannot misrepresent the opt-out',()=>{
  local.full=true;input.checked=true;input.onchange()
  assert.equal(input.checked,false)
  assert.match(small.textContent,/저장하지 못했어요/)
+})
+
+test('a storage warning dismisses the guide and releases the video',async()=>{
+ for(const id of ['tab','local','broken']){
+  const a=app()
+  await a.launch()
+  const video=a.media.video,warning={}
+  const $=sel=>sel==='#safety'?{querySelector:()=>warning}:sel==='#studyGuide'?a.dialog:{open:false}
+  const notice=Function('$','timerFocus',section('function notice(id,message)', 'function safeGet(k)')+'\nreturn notice')($,{hidden:true})
+  notice(id,'저장 상태 확인')
+  assert.ok(!a.dialog)
+  assert.equal(warning.textContent,'저장 상태 확인')
+  assert.ok(video.paused&&video.removed)
+ }
 })

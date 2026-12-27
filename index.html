@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Notes · 2028 수능</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-KkrNCOPAw8/vDrA5t6WSTrdP9RDhMUTiJBcsggndj/0='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-Fr0KUC211LkHDgJW/aSfse+FXG+OCvOsqvZxeHfDYLE='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
 <meta name="description" content="Study Notes(수능 Notes)는 일정과 공부 시간, 교재 필기, OMR 채점과 오답을 관리하는 학습 앱입니다. 기기에 저장하고 선택한 경우 Google Drive와 동기화합니다.">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-notes/apple-touch-icon.png?v=notebook-1">
 <link rel="icon" type="image/png" sizes="48x48" href="/study-notes/favicon.png?v=notebook-1">
@@ -650,10 +650,9 @@ body dialog .closeIcon svg{display:block;overflow:visible;border-radius:0}
 @media screen{
 html{--pageScrollTop:80px;scroll-padding-top:var(--pageScrollTop)}
 body{padding-top:calc(62px + env(safe-area-inset-top));padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-body nav,#quickStudy{position:fixed;inset:calc(10px + env(safe-area-inset-top)) auto auto max(12px,calc((100vw - 1222px)/2));display:flex;flex-direction:row;align-items:center;gap:0;padding:4px;margin:0;width:min(510px,100vw - 24px);max-width:none;border:1px solid var(--line);border-radius:60px;background:color-mix(in srgb,var(--surface) 90%,transparent);box-shadow:0 3px 14px #1420390d;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:9;overflow:visible}
-body nav a,body nav a.active{width:auto;flex:1;justify-content:center;padding:0;min-height:42px;border-radius:40px;font-size:clamp(11px,3.2vw,15px)}
-body nav a svg{display:none}
-#quickStudy{inset:auto auto calc(14px + env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);width:min(410px,100vw - 24px);justify-content:space-between;padding:6px 6px 6px 12px}
+body nav{position:fixed;inset:calc(10px + env(safe-area-inset-top)) auto auto max(12px,calc((100vw - 1222px)/2));display:flex;flex-direction:row;align-items:center;gap:0;padding:4px;margin:0;width:min(510px,100vw - 24px);max-width:none;border:1px solid var(--line);border-radius:60px;background:color-mix(in srgb,var(--surface) 90%,transparent);box-shadow:0 3px 14px #1420390d;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:9;overflow:visible}
+body nav :is(a,button:where(.timerTrigger)),body nav :is(a,button:where(.timerTrigger)).active{width:auto;flex:1;justify-content:center;padding:0;min-height:42px;border-radius:40px;font-size:clamp(11px,3.2vw,15px)}
+body nav :is(a,button:where(.timerTrigger)) svg{display:none}
 #quickStudy select{border:none;background:transparent;width:clamp(80px,24vw,104px);font-size:14px;padding:0 2px;font-weight:600}
 #quickStudy label{display:flex;align-items:center;margin:0}
 #quickStudy .subjectDot{margin:0}
@@ -665,7 +664,7 @@ body nav a svg{display:none}
 #home .toolbar .tools button:nth-child(-n+3){display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 4px;line-height:1;font-size:14px;min-width:34px}
 #home .toolbar .tools button:nth-child(2){min-width:70px}
 @media(min-width:1100px){body{padding-inline:34px}}
-@media(prefers-reduced-transparency:reduce){body nav,#quickStudy{background:var(--surface)}}
+@media(prefers-reduced-transparency:reduce){body nav{background:var(--surface)}}
 }
 @media screen{
  main article>.row:first-child h2 .sym{display:none}
@@ -675,7 +674,7 @@ body nav a svg{display:none}
  #omr .sticky,#omr .omrDesk>.card:last-child{top:calc(68px + env(safe-area-inset-top))}
 }
 @media screen and (min-width:920px) and (min-height:420px){
- body:has(#home:target),body:not(:has(article:target)){height:100dvh;overflow:hidden;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+ body:has(#home:target),body:not(:has(article:target)){height:100dvh;overflow:hidden;padding-bottom:calc(0px + env(safe-area-inset-bottom))}
  body main:has(#home:target),body main:not(:has(article:target)){height:100%;display:flex;flex-direction:column}
  main #home:target,main:not(:has(article:target)) #home{display:flex;flex-direction:column;min-height:0;flex:1}
  #home .desk{min-height:0;flex:1;grid-template-rows:minmax(0,1fr)}
@@ -694,10 +693,10 @@ body nav a svg{display:none}
  #home .dateHead .hero .goalEdit{color:var(--secondary)}
 }
 @media screen and (min-width:920px) and (min-height:420px){
- main #home:target,main:not(:has(article:target)) #home{width:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,26vw,364px);grid-template-rows:auto minmax(0,1fr);column-gap:18px}
+ main #home:target,main:not(:has(article:target)) #home{width:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,26vw,364px);grid-template-rows:minmax(0,1fr);column-gap:18px}
  #home .desk{display:contents}
- #home .desk>aside{grid-column:2;grid-row:1/3;padding-top:12px}
- #home .desk>section{grid-column:1;grid-row:2}
+ #home .desk>aside{grid-column:2;grid-row:1;padding-top:12px}
+ #home .desk>section{grid-column:1;grid-row:1}
  #home .dateHead{grid-column:1;grid-row:1;margin:12px 2px 16px}
 }
 @media screen and (max-width:919px){
@@ -706,11 +705,10 @@ body nav a svg{display:none}
 }
 @media screen and (max-width:359px){#home .dateHead .hero .track{order:5;flex-basis:100%}}
 @media screen and (min-width:920px) and (min-height:420px){
- body:has(#home:target),body:not(:has(article:target)){padding-bottom:0}
  #home .desk>section:has(.week){display:flex;flex-direction:column}
  body main #home .desk .card.calendarBox:has(.week){display:flex;flex-direction:column;flex:1;min-height:0;margin-bottom:0;padding:0;border:0;box-shadow:none}
- #home .calendarBox .scroll{flex:1;min-height:0;max-height:none;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
- #home .desk>aside,#home .desk>section:not(:has(.week)){padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+ #home .calendarBox .scroll{flex:1;min-height:0;max-height:none;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+ #home .desk>aside,#home .desk>section:not(:has(.week)){padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 }
 @media screen{
  body main article:not(#home)>.row:first-child h2,body main #home .dateHead h1{font-size:clamp(30px,3.6vw,42px);line-height:1.22;letter-spacing:-.04em;font-weight:720}
@@ -734,7 +732,7 @@ body nav a svg{display:none}
 }
 #home .desk .dateHead{order:-9}
 @media screen and (min-width:920px) and (min-height:420px){
- #home .desk>section{grid-row:1/3;padding-top:0;overflow-anchor:none}
+ #home .desk>section{padding-top:0;overflow-anchor:none}
  #home .desk>section:has(.week){display:block}
  /* The sticky grip must cover the very bottom of the weekly scrollport. */
  #home .desk>section:not(.nestedWeek):has(.calendarBox .week){padding-bottom:0}
@@ -746,16 +744,6 @@ body nav a svg{display:none}
  #home .desk>section:has(.week) .toolbar{top:0}
  #home .calendarBox .calResize{position:sticky;bottom:0;z-index:5;background:var(--canvas);height:calc(44px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px)}
  #home .week>button{top:0}
-}
-@media screen{
- #quickStudy{left:auto;right:max(12px,env(safe-area-inset-right));transform:none;width:min(344px,100vw - 24px)}
- #quickStudy select{width:86px}
- #quickStudy button{padding-inline:12px;white-space:nowrap}
-}
-@media screen and (min-width:920px) and (min-height:420px){
- body main #home:target,body main:not(:has(article:target)) #home{grid-template-rows:minmax(0,1fr) auto}
- #home .desk>aside{grid-row:1/-1;--timer-room:calc(80px + env(safe-area-inset-bottom,0px));padding-bottom:var(--timer-room);scroll-padding-bottom:var(--timer-room)}
- #home #quickStudy{position:static;grid-area:2/2;width:100%;margin:8px 0 calc(14px + env(safe-area-inset-bottom))}
 }
 #home .toolbar .filters button.on{background:#305bb5;color:#fff;font-weight:700;box-shadow:none}
 body main #home .desk .card.calendarBox{padding:0;margin:0 0 14px;border:0;box-shadow:none;overflow:visible}
@@ -1132,7 +1120,6 @@ dialog#dockCheck{
    padding-top:calc(6px + var(--duo-top));padding-right:max(var(--duo-rail),env(safe-area-inset-right,0px))
   }
   .ios-duo body:has(#timer:target){padding-top:calc(16px + var(--duo-top))}
-  /* The quick timer floats over the right column only. */
   .ios-duo #home .desk>section:not(:has(.week)){padding-bottom:calc(14px + env(safe-area-inset-bottom))}
   .ios-duo #home .desk>section:has(.strip) .dayTasks:last-child{margin-bottom:0}
  }
@@ -1169,16 +1156,16 @@ dialog#dockCheck{
    flex-direction:column;gap:4px;width:52px;padding:3px;border-radius:28px;transition:none;
    border-color:color-mix(in srgb,var(--ink) 10%,transparent);box-shadow:0 3px 14px #1420390a,0 1px 3px #14203906
   }
-  .ios-duo body nav a{
+  .ios-duo body nav :is(a,button:where(.timerTrigger)){
    flex:none;width:44px;height:44px;border-radius:50%;filter:none;
    color:color-mix(in srgb,var(--ink) 68%,var(--secondary));transition:background-color .14s
   }
-  .ios-duo body nav a span{display:none}
-  .ios-duo body nav a svg{display:block;width:22px;height:22px;margin:0;color:inherit;stroke-width:1.85}
-  .ios-duo body nav a.active{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,var(--surface))}
-  .ios-duo body nav a.active .solid{fill:currentColor}
-  .ios-duo body nav a.active .detail{stroke:var(--surface)}
-  .ios-duo body nav a:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+  .ios-duo body nav :is(a,button:where(.timerTrigger)) span{display:none}
+  .ios-duo body nav :is(a,button:where(.timerTrigger)) svg{display:block;width:22px;height:22px;margin:0;color:inherit;stroke-width:1.85}
+  .ios-duo body nav :is(a,button:where(.timerTrigger)).active{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,var(--surface))}
+  .ios-duo body nav :is(a,button:where(.timerTrigger)).active .solid{fill:currentColor}
+  .ios-duo body nav :is(a,button:where(.timerTrigger)).active .detail{stroke:var(--surface)}
+  .ios-duo body nav :is(a,button:where(.timerTrigger)):focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
   .ios-duo #omr .sticky,.ios-duo #omr .omrDesk>.card:last-child{top:var(--duo-top)}
   .ios-duo body dialog:is(#box,#dockCheck,#studyGuide)[open]{
    top:var(--duo-top);max-height:calc(100dvh - 32px - var(--duo-top) - env(safe-area-inset-bottom))
@@ -1186,13 +1173,12 @@ dialog#dockCheck{
  }
  @media (width:466px), (468px <= width <= 470px){
   .ios-duo body{padding-top:var(--duo-top);padding-inline:var(--duo-start) var(--duo-end)}
-  /* Keep the timer in its own row so the last card can scroll fully into view. */
   .ios-duo body:is(:has(#home:target),:not(:has(article:target))){
    height:100dvh;padding-bottom:calc(14px + env(safe-area-inset-bottom));overflow:hidden
   }
   .ios-duo main:is(:has(#home:target),:not(:has(article:target))){height:100%;display:flex;flex-direction:column}
   .ios-duo main #home:target,.ios-duo main:not(:has(article:target)) #home{
-   display:grid;grid-template: minmax(0,1fr) auto / minmax(0,1fr);gap:10px;flex:1;min-height:0
+   display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);gap:0;flex:1;min-height:0
   }
   .ios-duo #home .desk{overflow-y:auto;padding-inline:2px}
   .ios-duo #home .desk .dateHead{margin:12px 0 6px;row-gap:4px}
@@ -1200,7 +1186,6 @@ dialog#dockCheck{
   .ios-duo #home .desk .dayTasks{padding-block:12px}
   .ios-duo #home .desk textarea{display:block}
   .ios-duo #home .desk aside>.card:last-child{margin-bottom:2px}
-  .ios-duo #home #quickStudy{position:static;width:100%}
   .ios-duo #errors .reviewNotice,.ios-duo #safety:not(:empty){left:var(--duo-start);transform:none;max-width:var(--duo-content)}
   .ios-duo body dialog:is(#box,#dockCheck,#studyGuide)[open]{
    margin-inline:var(--duo-start) auto;max-width:var(--duo-content)
@@ -1948,18 +1933,15 @@ html:has(#reader[open]>.studyDesk){overflow:hidden;overscroll-behavior:none}
  #omr .omrDesk:has(.mark>.answerRow:nth-child(12)){grid-template-columns:minmax(0,1fr) clamp(330px,30%,410px)}
 }
 @media screen and (height < 420px){
- #home #quickStudy{position:static;margin:8px auto;transform:none;max-width:100%}
  #home:target,main:not(:has(article:target)) #home{display:flex;flex-direction:column}
- #home #quickStudy{order:-1}
 }
 @media screen and (width < 920px) and (min-height:420px){
  body:is(:has(#home:target),:not(:has(article:target))){height:100dvh;overflow:hidden;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
  body main:is(:has(#home:target),:not(:has(article:target))){height:100%;display:flex;flex-direction:column}
  body main:is(:has(#home:target),:not(:has(article:target))) footer{display:none}
- body main #home:target,body main:not(:has(article:target)) #home{display:grid;grid-template:minmax(0,1fr) auto / minmax(0,1fr);flex:1;min-height:0;gap:8px}
- #home .desk{grid-area:1/1/-1/2;overflow-y:auto;min-height:0;--timer-room:68px;padding-bottom:var(--timer-room);scroll-padding-block:12px var(--timer-room)}
+ body main #home:target,body main:not(:has(article:target)) #home{display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);flex:1;min-height:0;gap:0}
+ #home .desk{grid-area:1/1;overflow-y:auto;min-height:0;padding-bottom:6px;scroll-padding-block:12px}
  #home .desk .card{flex-shrink:0}
- #home #quickStudy{grid-area:2/1;align-self:end;position:static;width:min(100%,460px);margin:0 auto;transform:none}
 }
 /* Shared controls. Retain the separate standalone Duo geometry. */
 @media screen{
@@ -1967,9 +1949,9 @@ html:has(#reader[open]>.studyDesk){overflow:hidden;overscroll-behavior:none}
  @media(prefers-color-scheme:dark){
   :root{--brand:#2864c7;--blue:#93beff;--accent:#203655;--action:#f1f3f5;--actionText:#17191e;--warning:#ffba65;--danger:#ff9095;--success:#67dba1}
  }
- html body nav a,html body nav a.active{min-height:var(--tap)}
- html body nav a.active{background:var(--accent);color:var(--blue)}
- html body main article button.primary,html body #box button.primary,html body #timer .hero button.primary,html body #home #quickStudy button.primary{background:var(--action);color:var(--actionText)}
+ html body nav :is(a,button:where(.timerTrigger)),html body nav :is(a,button:where(.timerTrigger)).active{min-height:var(--tap)}
+ html body nav :is(a,button:where(.timerTrigger)).active{background:var(--accent);color:var(--blue)}
+ html body main article button.primary,html body #box button.primary,html body #timer .hero button.primary,html body nav #quickStudy button.primary{background:var(--action);color:var(--actionText)}
  html body main article :is(.row,.toolbar,.filters,.tools,.hero,.reviewMeta,.reviewSide,.scoreTop,.markTools,.line,.bookActions,.todo,.reviewNotice) button,
  html body main article select,html body #box :is(button,select){min-height:var(--tap);min-width:var(--tap)}
  html body main article>.filters{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;max-width:100%}
@@ -1990,7 +1972,6 @@ html:has(#reader[open]>.studyDesk){overflow:hidden;overscroll-behavior:none}
  #netCaption{color:var(--secondary);font-size:15px;font-weight:600}
  #netCaption strong{color:var(--ink);font-size:inherit;font-variant-numeric:tabular-nums}
  /* One material per floating control group. Leave the cards and reading surfaces opaque. */
- #home #quickStudy{height:58px;flex-shrink:0;border-radius:999px;overflow:hidden}
  :root{
   --glass-base:255 255 255;--glass-unit:.034;--glass-lift:.048;--glass-edge:#ffffffb5;
   --glass-rim:inset 0 1px 1px #fffc,inset 0 -1px 1px #223b5614,0 0 0 1px #1527420c;
@@ -2007,7 +1988,7 @@ html:has(#reader[open]>.studyDesk){overflow:hidden;overscroll-behavior:none}
  }
  /* Popover text and tools over a page need a denser backing than the dock. */
  dialog#bookMenu,#reader :is(.readMenu,.deskMenu,.inkDock),#omr .omrJump{--glass-strength:.64}
- :is(body>nav,#home #quickStudy,dialog#bookMenu,#reader .readMenu,#reader .deskMenu,#reader .inkDock,#omr .omrJump,#box .glassSample){
+ :is(body>nav,dialog#bookMenu,#reader .readMenu,#reader .deskMenu,#reader .inkDock,#omr .omrJump,#box .glassSample){
   background:var(--surface);border-color:var(--glass-edge);box-shadow:var(--glass-rim),var(--glass-depth);
   @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
    /* Level 10 matches the original timer's base tint. The slider changes transmission, never text opacity. */
@@ -2024,13 +2005,13 @@ html:has(#reader[open]>.studyDesk){overflow:hidden;overscroll-behavior:none}
    -webkit-backdrop-filter:none;backdrop-filter:none
   }
  }
- #home #quickStudy .netTime{color:color-mix(in srgb,var(--secondary) calc(60% - 6% * var(--clear-step,0)),var(--ink))}
- html:root body>nav a:not(.active){color:color-mix(in srgb,var(--secondary) calc(44% - 4.4% * var(--clear-step,0)),var(--ink))}
- html:root body>nav a.active{background:color-mix(in srgb,var(--blue) 12%,var(--surface))}
- html.ios-duo body>nav a.active{background:color-mix(in srgb,var(--ink) 9%,var(--surface))}
+ nav #quickStudy .netTime{color:color-mix(in srgb,var(--secondary) calc(60% - 6% * var(--clear-step,0)),var(--ink))}
+ html:root body>nav :is(a,button:where(.timerTrigger)):not(.active){color:color-mix(in srgb,var(--secondary) calc(44% - 4.4% * var(--clear-step,0)),var(--ink))}
+ html:root body>nav :is(a,button:where(.timerTrigger)).active{background:color-mix(in srgb,var(--blue) 12%,var(--surface))}
+ html.ios-duo body>nav :is(a,button:where(.timerTrigger)).active{background:color-mix(in srgb,var(--ink) 9%,var(--surface))}
  @media(prefers-reduced-motion:no-preference){
-  html:root body>nav a{transition:background-color .16s,transform .16s ease-out}
-  html:root body>nav a:active{transform:scale(.96)}
+  html:root body>nav :is(a,button:where(.timerTrigger)){transition:background-color .16s,transform .16s ease-out}
+  html:root body>nav :is(a,button:where(.timerTrigger)):active{transform:scale(.96)}
  }
  #box .glassWell{
   margin:10px 0 6px;padding:9px;border-radius:32px;
@@ -2068,10 +2049,6 @@ html:has(#reader[open]>.studyDesk){overflow:hidden;overscroll-behavior:none}
 }
 @media screen and (height<420px) and (orientation:landscape){
  html:not(.ios-duo) body{--leftGap:max(12px,var(--leftSafe));--rightGap:max(12px,var(--rightSafe));--room:calc(100vw - var(--leftGap) - var(--rightGap))}
- @media(min-width:744px){
-  html:not(.ios-duo) body:is(:has(#home:target),:not(:has(article:target))) nav{width:min(510px,calc(var(--room) - 294px))}
-  html:not(.ios-duo) #home #quickStudy{position:fixed;inset:calc(4px + env(safe-area-inset-top)) var(--rightGap) auto auto;width:282px;margin:0;transform:none}
- }
  #home .desk .dateHead{display:flex;align-items:center;justify-content:space-between;margin:6px 0}
  #home .desk .dateHead .hero{width:auto;flex:none}
  body main #home .dateHead h1{font-size:24px}
@@ -2555,7 +2532,6 @@ html body :is(#home,#timer) .logActions button::after{content:"";position:absolu
 }
 .hero .runningName{flex:0 1 auto}
 #timerFocus .focusSubject i{flex:none}
-#home #quickStudy label span{display:block;max-width:4em;line-height:44px;text-overflow:ellipsis;overflow:hidden}
 #files .bookGroup h3 .bookSubject{max-width:100%;flex:0 1 auto;overflow-wrap:anywhere}
 #files .bookGroup h3{flex-wrap:wrap}
 #files .bookSubject,#omr .examTop small,.reviewMeta>span{overflow-wrap:anywhere}
@@ -2613,13 +2589,6 @@ html body :is(#home,#timer) .logActions button::after{content:"";position:absolu
   /* These two split views already pad their individual scrolling panels. */
   html:not(.ios-duo) body>main:is(:has(#home:target,#timer:target),:not(:has(article:target))){padding-bottom:0}
  }
- @media (min-width:744px) and (height<420px){
-  /* Anchor the quick timer to the same grid as the menu, outside the scrolling content. */
-  html:not(.ios-duo) body:is(:has(#home:target),:not(:has(article:target)))>nav{
-   width:min(510px,100% - var(--phone-left) - var(--phone-right) - 294px)
-  }
-  html:not(.ios-duo) #home #quickStudy{position:absolute;top:max(4px,var(--phone-top));right:var(--phone-right)}
- }
  html:not(.ios-duo) #omr .omrDesk{--jumpTop:0px}
  html:not(.ios-duo) #omr .sticky,html:not(.ios-duo) #omr .omrDesk>.card:last-child{top:0}
  html:not(.ios-duo) #timer>.grid>section>.row:first-child{margin-block:2px 8px;padding-top:0}
@@ -2642,7 +2611,7 @@ html body :is(#home,#timer) .logActions button::after{content:"";position:absolu
  html:not(.ios-duo) #timerFocus .focusBottom{grid-area:4/1}
  html:not(.ios-duo) #timerFocus:has(#focusMessage:not(:empty)) .focusGoal{visibility:hidden}
 }
-/* Give phone navigation its own bottom row, below the home timer.
+/* Give phone navigation its own bottom row.
    Landscape, tablets and the Duo retain their existing dock geometry. */
 @media screen and (orientation:portrait) and (width<600px){
  html.bar-phone:not(.ios-duo){--pageScrollTop:4px;--dock-gap:max(8px,env(safe-area-inset-bottom,0px))}
@@ -2658,23 +2627,9 @@ html body :is(#home,#timer) .logActions button::after{content:"";position:absolu
  html.bar-phone:not(.ios-duo) body>nav{
   grid-area:2/1;position:static;justify-self:center;width:min(510px,100% - 24px);margin:0;transition:none
  }
- /* Preserve the two 44px controls and both live time fields as the bar contracts. */
- html.bar-phone:not(.ios-duo) #home.quickCompact #quickStudy{
-  width:min(264px,100%);height:48px;padding:1px 2px 1px 10px
- }
- html.bar-phone:not(.ios-duo) #home.quickCompact #quickStudy label{gap:5px;font-size:12px;min-width:44px}
- html.bar-phone:not(.ios-duo) #home.quickCompact #quickStudy label span{min-width:0;width:4em}
- html.bar-phone:not(.ios-duo) #home.quickCompact #quickStudy .sessionTime{font-size:17px}
- html.bar-phone:not(.ios-duo) #home.quickCompact #quickStudy .sessionTime:empty+.netTime{font-size:13px}
- html.bar-phone:not(.ios-duo) #home.quickCompact #quickStudy button{font-size:13px;padding-inline:8px}
- @media (prefers-reduced-motion:no-preference){
-  html.bar-phone:not(.ios-duo) #home #quickStudy{transition:width .22s ease,height .22s ease,padding .22s ease}
-  html.bar-phone:not(.ios-duo) #home #quickStudy :is(label,.sessionTime,.netTime,button){transition:font-size .2s ease,padding .2s ease,gap .2s ease}
- }
  html.bar-phone:not(.ios-duo) #omr .omrDesk{--jumpTop:0px}
  html.bar-phone:not(.ios-duo) #omr .sticky,html.bar-phone:not(.ios-duo) #omr .omrDesk>.card:last-child{top:0}
  html.bar-phone:not(.ios-duo) :is(#safety:not(:empty),#errors .reviewNotice){bottom:calc(var(--dock-gap) + 62px)}
- html.bar-phone:not(.ios-duo) main:is(:has(#home:target),:not(:has(article:target))) #safety:not(:empty){bottom:calc(var(--dock-gap) + 128px)}
 }
 /* Match headings by level, regardless of which column hosts a widget. */
 @media screen{
@@ -2734,6 +2689,64 @@ html body :is(#home,#timer) .logActions button::after{content:"";position:absolu
 }
 :is(#home,#timer) .reportHead>.row:has(.reportPicker[data-weekly="true"]){flex-wrap:wrap}
 /* The player opens over Settings without replacing its form or changing the active page. */
+/* The dock keeps its slot and single glass surface while its controls change. */
+@media screen{
+ body>nav .timerTrigger{
+  display:flex;align-items:center;min-width:0;white-space:nowrap;background:none;border:0;box-shadow:none;
+  line-height:normal;color:var(--blue);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation
+ }
+ body>nav .timerTrigger>*{pointer-events:none}
+ body>nav .timerTrigger svg{padding:0;border-radius:0;background:transparent;stroke-linecap:round;overflow:visible;flex:none}
+ body>nav .timerTrigger.active{font-weight:650}
+ body>nav:has(>#quickStudy){container-type:inline-size}
+ body>nav:has(>#quickStudy)>:not(#quickStudy){display:none}
+ #quickStudy{
+  display:grid;grid-template-columns:44px minmax(0,1fr) auto minmax(0,1fr);gap:6px;
+  align-items:center;width:100%;min-width:0;height:44px
+ }
+ #quickStudy .dockFold{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);padding:0;width:44px}
+ #quickStudy .dockFold svg{display:block;width:21px;height:21px;padding:0;margin:0}
+ #quickStudy label{min-width:0;justify-self:start;max-width:100%;margin-left:2px;gap:6px}
+ #quickStudy label .subjectDot,#quickStudy label::after{flex:none}
+ #quickStudy label span{display:block;min-width:0;max-width:5em;line-height:44px;text-overflow:ellipsis;overflow:hidden}
+ #quickStudy .primary{justify-self:end;min-width:0;padding-inline:clamp(10px,4cqi,20px)}
+ @container (width < 364px){
+  #quickStudy{grid-template-columns:44px minmax(0,1fr) auto auto;gap:7px}
+  #quickStudy label{gap:4px;font-size:13px}
+  #quickStudy .primary{font-size:13px;padding-inline:10px}
+  #quickStudy .sessionTime{font-size:17px}
+  #quickStudy .sessionTime:empty+.netTime{font-size:13px}
+ }
+ @container (width < 300px){
+  #quickStudy{gap:4px}
+  #quickStudy .primary{padding-inline:7px}
+  #quickStudy .netTime{font-size:11px}
+  #quickStudy .sessionTime:empty+.netTime{font-size:12px}
+ }
+ @media(prefers-reduced-motion:no-preference){
+  #quickStudy{animation:dockReveal .18s ease-out}
+  @keyframes dockReveal{from{opacity:0;transform:scale(.97)}}
+ }
+ /* A vertical rail opens into a horizontal capsule at its lower end. */
+ @media (width:466px), (468px <= width <= 470px), (950px <= width <= 952px){
+  html.ios-duo body>nav:has(>#quickStudy){
+   --bar-width:min(420px,100vw - 40px);
+   inset:auto calc(20px + var(--duo-left) * (100vw - var(--bar-width) - 40px)) var(--dock-bottom) auto;
+   flex-direction:row;width:var(--bar-width);height:54px;padding:4px;overflow:visible;gap:0
+  }
+  html.ios-duo body:has(>nav>#quickStudy) #safety:not(:empty){bottom:calc(86px + env(safe-area-inset-bottom))}
+  @media (width < 920px){
+   html.ios-duo body:has(>nav>#quickStudy) #home .desk{
+    padding-bottom:calc(84px + env(safe-area-inset-bottom));scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))
+   }
+  }
+  @media (min-width:920px) and (min-height:420px){
+   html.ios-duo body:has(>nav>#quickStudy) :is(#home .desk>aside,#timer>.grid>aside,#timer>.grid:has(>aside:empty)>section){
+    padding-bottom:calc(84px + env(safe-area-inset-bottom));scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))
+   }
+  }
+ }
+}
 #studyGuide[open]{
  --room:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
  display:grid;grid-template-columns:minmax(0,1fr);gap:10px;
@@ -2745,17 +2758,20 @@ html body :is(#home,#timer) .logActions button::after{content:"";position:absolu
 #studyGuide .guideTitle,#studyGuide .guideFoot{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #guideTitle{font-size:19px;line-height:1.25;margin:0;letter-spacing:-.03em;word-break:keep-all}
 #guideTitle span{font-size:12px;font-weight:500;letter-spacing:0;color:var(--secondary);white-space:nowrap}
+#studyGuide .guideUpdate{margin:0 0 10px;padding:10px 13px;border-radius:13px;background:var(--accent);font-size:14px;line-height:1.48;word-break:keep-all}
+#studyGuide .guideUpdate strong{display:block;margin-bottom:3px;font-size:14px;color:var(--blue)}
+#studyGuide .guideUpdate p{margin:0;font:inherit;color:var(--ink)}
 #studyGuide .guideTabs{display:flex;padding:3px;gap:2px;background:var(--soft);border-radius:13px}
 #studyGuide .guideTabs button{flex:1 1 auto;min-height:36px;padding:3px 4px;white-space:nowrap;font-size:14px;background:none;color:var(--secondary)}
 #studyGuide .guideTabs [aria-pressed=true]{color:var(--ink);background:var(--surface);box-shadow:0 1px 4px #0e1a3524}
 #studyGuide .guideNotice{margin:9px 1px 0;font-size:14px;line-height:1.5;color:var(--secondary);word-break:keep-all}
-#studyGuide .guideSafari{background:transparent;box-shadow:none;margin:6px 0 0;padding:0;border:0;font-size:14px;line-height:1.55;word-break:keep-all}
-#studyGuide .guideSafari summary{color:var(--blue);padding:6px 0;cursor:pointer;font-size:inherit;font-weight:600}
-#studyGuide .guideSafari ol{padding:10px 12px 10px 32px;background:var(--soft);border-radius:12px;margin:2px 0 0}
-#studyGuide .guideSafari li+li{margin-top:5px}
-#studyGuide .guideSafari svg{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.26em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#studyGuide .guideHelp{background:transparent;box-shadow:none;margin:6px 0 0;padding:0;border:0;font-size:14px;line-height:1.55;word-break:keep-all}
+#studyGuide .guideHelp summary{color:var(--blue);padding:6px 0;cursor:pointer;font-size:inherit;font-weight:600}
+#studyGuide .guideHelp ol{padding:10px 12px 10px 32px;background:var(--soft);border-radius:12px;margin:2px 0 0}
+#studyGuide .guideHelp li+li{margin-top:5px}
+#studyGuide .guideHelp svg{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.26em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #studyGuide select{width:auto;min-height:40px;margin:0;padding:0 7px;font-size:14px;font-weight:600;border-radius:11px;color:var(--blue);background:var(--soft);border:0}
-#studyGuide video{display:block;width:100%;aspect-ratio:16/9;max-height:max(120px,calc(var(--room) - 280px));object-fit:contain;background:#101b31;border-radius:13px}
+#studyGuide video{display:block;width:100%;aspect-ratio:16/9;max-height:max(120px,calc(var(--room) - 394px));object-fit:contain;background:#101b31;border-radius:13px}
 #studyGuide [hidden]{display:none}
 #studyGuide .guideError{padding:20px 12px;background:var(--soft);border-radius:13px;text-align:center;font-size:14px;word-break:keep-all}
 #studyGuide .guideError button{display:block;margin:10px auto 0;background:var(--surface)}
@@ -3036,13 +3052,13 @@ if(navigator.standalone===true){
  touch3x.addEventListener('change',locatePane)
  // A drag in automatic mode is local to this pane, never a saved preference.
  dock.addEventListener('touchstart',e=>{
-  swipe=inDuoSplit()&&e.touches.length===1?e.touches[0]:null
+  swipe=!dock.querySelector('#quickStudy')&&inDuoSplit()&&e.touches.length===1?e.touches[0]:null
  },{passive:true})
  dock.addEventListener('touchcancel',()=>{swipe=null})
  dock.addEventListener('touchend',e=>{
   const start=swipe
   swipe=null
-  if(!start||!inDuoSplit()||e.touches.length)return
+  if(!start||!inDuoSplit()||dock.querySelector('#quickStudy')||e.touches.length)return
   const end=e.changedTouches[0]
   if(!end||start.identifier!==end.identifier)return
   const dx=end.clientX-start.clientX,dy=end.clientY-start.clientY
@@ -3056,11 +3072,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.6.11'
+const driveRevision='1.6.12'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-28',changes:['첫 방문 시 대학생용·고등학생용·설정 안내 영상 표시','영상 배속 조절과 다시 보지 않기, Safari 홈 화면 추가 방법 안내']},
+ {version:driveRevision,date:'2026-12-28',changes:['홈 하단 타이머를 독바에 통합. 타이머를 0.5초간 길게 눌러 미니 타이머 열기','첫 방문 공지에 미니 타이머 사용법과 Google Drive 연결 방법 추가']},
+ {version:'1.6.11',date:'2026-12-28',changes:['첫 방문 시 대학생용·고등학생용·설정 안내 영상 표시','영상 배속 조절과 다시 보지 않기, Safari 홈 화면 추가 방법 안내']},
  {version:'1.6.10',date:'2026-12-28',changes:['회색 배경에서 상단 버튼이 잘 보이도록 밝기와 테두리 조정','홈 사진과 펼친 편집 메뉴를 한 카드로 연결']},
  {version:'1.6.9',date:'2026-12-28',changes:['홈과 학습 타이머에서 학습 루틴 높이 조절','홈 사진을 누르면 변경·편집 메뉴 표시','유리 투명도 범위를 0~30으로 확대','달력 일정 추가 버튼의 기호와 좌우 여백 정렬','자정과 루틴 종료 시 열린 순공 달력 갱신','Drive 로그인 응답과 동기화 중 변경 확인 강화, 백업 복원 전 교체 건수 표시']},
  {version:'1.6.8',date:'2026-12-28',changes:['라이트 모드에 연회색 배경과 흰색 기본 달력 카드 적용','독바·홈 타이머·자료 메뉴·필기 도구·OMR 이동 바의 유리 효과와 기기별 투명도 조절','홈과 학습 타이머에 순공 달력 위젯 추가','홈에서도 시간대별 기록, 과목별·학습 리포트와 학습 루틴 지원','사진 편집에서 자르기, 높이 조절, 원본 복원과 삭제 지원','주간 달력 손잡이 아래로 눈금이 비치는 현상 수정','루틴 추가·이름 변경·삭제를 루틴 편집에 통합','전체화면의 현재 시각을 한글로 표시']},
@@ -3483,7 +3500,7 @@ function saveTargetSetting(v){
  return true
 }
 function settings(){popup('설정',('<div class="syncMenu"><div><b>동기화</b><small id="syncstate">'+esc($('#cloud')?.textContent||'기기에 저장')+'</small></div>'+btn(typeof googleFetch==='function'?'Drive 연결 · 관리':'기기 동기화','cloudInfo()','primary')+'</div>')+subjectSettingsButton()+
-  '<button id="guideOpen" type="button" aria-haspopup="dialog" onclick="openGuide()">스터디 노트 사용법<small>영상 보기 ›</small></button><hr>'+
+  '<button id="guideOpen" type="button" aria-haspopup="dialog" onclick="openGuide()">스터디 노트 사용법<small>공지·영상 보기 ›</small></button><hr>'+
   '<div class="targetFields">'+field('목표 이름',`<input required name="targetName" id="targetName" maxlength="24" placeholder="예) 자격증 시험" value="${esc(D.targetName||'수능')}">`)+
   field('목표일','<input required type=date name=d value="'+esc(D.target)+'">')+'</div>'+sectionSaveButton('target','목표')+menuSetting()+widgetSetting()+timerWidgetSetting()+glassSetting()+splitDockSetting()+'<hr><h3>백업</h3><small>기기를 옮길 땐 원본 파일과 필기가 포함된 전체 이전 파일을 저장하세요. JSON에는 학습 기록과 자료 목록만 담겨요. JSON을 복원해도 이 기기에 있는 필기는 유지돼요. 두 백업 파일 모두 암호화되지 않으니 개인 저장 공간에 보관하세요.</small>'+tools(btn('전체 이전 파일 만들기','exportPack(this)')+btn('JSON 내보내기','backup()')+btn('기기 복구 기록','recoveryList()')+btn('덮어쓴 기록','overwriteList()'))+'<hr><h3>복원</h3><small>백업에 없는 자료·시험 이력·성적·오답은 유지하고 같은 항목은 백업 시점으로 돌려요. 일정과 타이머 기록은 교체돼요.</small><input type=file aria-label="백업 파일 선택" accept=".json,.notes" onchange="restore(this)">'+(D.demo?btn('예시 기록 삭제','clearDemo()'):'')+releaseNotes(),v=>{
   const ok=saveTargetSetting(v)&&saveGlassSetting(v)&&['widget','timerWidget','menu'].every(section=>saveLayout(section,v))
@@ -4363,8 +4380,12 @@ function nav(){
  $('nav').innerHTML=join(layouts.menu.order.filter(v=>layouts.menu.visible[v]!==false).map(v=>{
   const [name,icon]=navItems[v]
   const action=v==='settings'?`role="button" aria-haspopup="dialog" onclick="event.preventDefault();settings()" onkeydown="if(event.key===' '){event.preventDefault();settings()}"`:''
-  return `<a href="#${v}" aria-label="${name}" ${v===p?'class="active" aria-current="page"':''} ${action}><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linejoin="round">${icon}</svg><span>${name}</span></a>`
+  const content=`<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linejoin="round">${icon}</svg><span>${name}</span>`
+  if(v==='timer')return `<button type="button" class="timerTrigger${p===v?' active':''}" ${v===p?'aria-current="page"':''} aria-label="${name}" title="길게 눌러 미니 타이머 열기" aria-keyshortcuts="Shift+Enter" onclick="location.hash='timer'">${content}</button>`
+  return `<a href="#${v}" aria-label="${name}" ${v===p?'class="active" aria-current="page"':''} ${action}>${content}</a>`
  }))
+ const trigger=$('nav').querySelector?.('.timerTrigger')
+ if(trigger)bindTimerHold(trigger,openDockTimer)
  if(p==='files')warmPDF()
  if(p==='home'&&home.pending)home()
  if(p==='home')$('#home .desk')?.scrollTo(0,0)
@@ -4372,6 +4393,85 @@ function nav(){
  scrollTo(0,0)
 }
 onhashchange=nav
+// Keep the gesture on a native button. Safari must not preview a link on hold.
+function bindTimerHold(button,open){
+ const doc=button.ownerDocument,win=doc?.defaultView
+ let press
+ function cancel(){
+  if(!press)return
+  clearTimeout(press.timer)
+  press.controller.abort()
+  press=null
+ }
+ // Reflow can put a different control under the finger before touchend.
+ // Discard that release, but never a new tap or a keyboard activation.
+ function guardRelease(){
+  const controller=new AbortController(),options={capture:true,signal:controller.signal}
+  const target=doc||button
+  const reset=()=>controller.abort()
+  target.addEventListener('pointerdown',reset,options)
+  target.addEventListener('click',e=>{
+   reset()
+   if(e.detail===0&&!e.pointerType)return
+   e.preventDefault()
+   e.stopImmediatePropagation()
+  },options)
+  const expire=()=>setTimeout(reset,700)
+  target.addEventListener('pointerup',expire,{...options,once:true})
+  target.addEventListener('pointercancel',expire,{...options,once:true})
+  win?.addEventListener('blur',reset,options)
+ }
+ button.addEventListener('contextmenu',e=>e.preventDefault())
+ button.addEventListener('keydown',e=>{
+  if(e.shiftKey&&e.key==='Enter'){
+   e.preventDefault()
+   cancel()
+   if(!e.repeat)open()
+  }
+ })
+ button.addEventListener('pointerdown',e=>{
+  cancel()
+  if(!e.isPrimary||e.button!==0)return
+  const controller=new AbortController(),opts={capture:true,signal:controller.signal}
+  press={controller,timer:setTimeout(()=>{
+   cancel()
+   if(!button.isConnected||doc?.hidden||button.closest?.('[inert]'))return
+   guardRelease()
+   open()
+  },500)}
+  button.setPointerCapture?.(e.pointerId)
+  const target=doc||button
+  target.addEventListener('pointermove',move=>{
+   if(move.pointerId!==e.pointerId||Math.hypot(move.clientX-e.clientX,move.clientY-e.clientY)>10){
+    cancel()
+    guardRelease()
+   }
+  },opts)
+  for(const type of ['pointerup','pointercancel','lostpointercapture','visibilitychange'])target.addEventListener(type,cancel,opts)
+  doc?.addEventListener('pointerdown',()=>{cancel();guardRelease()},opts)
+  win?.addEventListener('blur',cancel,opts)
+ })
+}
+function openDockTimer(){
+ const dock=$('nav')
+ if(dock.inert||$('#quickStudy')||!dock.querySelector('.timerTrigger'))return
+ const bar=quickStudyBar()
+ dock.append(bar)
+ syncDockTimer(bar,total())
+ bar.querySelector('.dockFold').focus({preventScroll:true})
+}
+function closeDockTimer(){
+ const bar=$('#quickStudy')
+ if(!bar)return
+ bar.remove()
+ $('nav .timerTrigger')?.focus({preventScroll:true})
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!e.defaultPrevented&&$('#quickStudy')&&!$('nav').inert&&!$('dialog[open]')){
+  e.preventDefault()
+  closeDockTimer()
+ }
+})
 // Plans stay on their individual dates. Slot 7 identifies one occurrence, slot 8 its series.
 function planDates(start,repeat,until,interval,days){
  if(!/^\d{4}-\d\d-\d\d$/.test(start))return {error:'시작일을 확인해 주세요.'}
@@ -4829,31 +4929,6 @@ function updateNetCaption(net){
  const percent=D.goal>0?Math.floor(net*100/(D.goal*60)):0
  caption.querySelector('strong').textContent=percent+'%'
 }
-// Follow the user's scroll direction, not the initial position of a restored timetable.
-const phoneTimerPortrait=matchMedia('(orientation:portrait) and (width<600px)')
-phoneTimerPortrait.addEventListener('change',()=>mountPhoneTimerMotion(true))
-function mountPhoneTimerMotion(reset){
- mountPhoneTimerMotion.controller?.abort()
- const page=$('#home'),root=document.documentElement
- const enabled=phoneTimerPortrait.matches&&root.classList.contains('bar-phone')&&!root.classList.contains('ios-duo')
- if(reset||!enabled)page.classList.remove('quickCompact')
- if(!enabled)return
- const controller=mountPhoneTimerMotion.controller=new AbortController()
- const positions=new Map()
- const offset=el=>Math.max(0,Math.min(el.scrollTop,el.scrollHeight-el.clientHeight))
- for(const el of page.querySelectorAll('.desk,.calendarBox .scroll')){
-  positions.set(el,offset(el))
-  el.addEventListener('scroll',()=>{
-   if(!el.clientHeight)return
-   const y=offset(el),start=positions.get(el),compact=page.classList.contains('quickCompact')
-   // Ignore iOS rubber-banding and the 10px scroll adjustment from our own resize.
-   if(compact?y<=1||start-y>=22:y-start>=32){
-    page.classList.toggle('quickCompact',!compact)
-    for(const node of positions.keys())positions.set(node,offset(node))
-   }else positions.set(el,compact?Math.max(start,y):Math.min(start,y))
-  },{passive:true,signal:controller.signal})
- }
-}
 function quickStudy(){
  const panel=$('#home .hero')
  const detail=panel.querySelector('.row>button')
@@ -4865,7 +4940,6 @@ function quickStudy(){
  summary.append(caption)
  panel.replaceChildren(summary,detail)
  $('#home .dateHead').append(panel)
- $('#home').append(quickStudyBar())
  if(!showWidget('calendar'))return
  const buttons=$('#home .toolbar .tools').children
  for(const i of [0,2]){
@@ -4876,16 +4950,36 @@ function quickStudy(){
 }
 function chooseTimerSubject(value){
  if(D.start||!timerOrder.includes(+value))return
- D.track=+value;D.label='';D.limit=0;D.nextRoutine=-1;draw()
+ D.track=+value;D.label='';D.limit=0;D.nextRoutine=-1;refreshClock()
 }
 function quickStudyBar(){
  const bar=document.createElement('div')
  bar.id='quickStudy'
-
- bar.innerHTML='<label>'+subjectDot(D.track,timerColors)+'<select aria-label="학습 과목" onchange="chooseTimerSubject(this.value)" '+(D.start?'disabled':'')+'>'+timerOptions(D.track)+'</select></label><span class="quickTimes"><span class="sessionTime"></span><span class="netTime"></span></span>'+btn(D.start?'■ 정지':'▶ 시작','toggle()','primary')
- const pickEl=bar.querySelector('select')
- pickEl.insertAdjacentHTML('beforebegin','<span aria-hidden=true>'+esc(pickEl.selectedOptions[0].text)+'</span>')
+ bar.setAttribute('role','group')
+ bar.setAttribute('aria-label','미니 타이머')
+ bar.innerHTML=`<button type="button" class="dockFold" aria-label="미니 타이머 접기" title="메뉴로 돌아가기" onclick="closeDockTimer()"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <label><i class="subjectDot"></i><span aria-hidden="true"></span><select aria-label="학습 과목" onchange="chooseTimerSubject(this.value)"></select></label>
+  <span class="quickTimes"><span class="sessionTime"></span><span class="netTime"></span></span>
+  <button type="button" class="primary" onclick="toggle()"></button>`
  return bar
+}
+function syncDockTimer(bar,net){
+ // Preserve focus, the open picker, and the same start/stop control on each tick.
+ if(bar.track!==D.track||bar.subjects!==timerSubjects){
+  const pick=bar.querySelector('select')
+  pick.innerHTML=timerOptions(D.track)
+  bar.querySelector('label span').textContent=pick.selectedOptions[0]?.text||logSubject(D.track)
+  bar.querySelector('.subjectDot').style.setProperty('--subject',timerColors[D.track]||timerColors[7])
+  bar.track=D.track
+  bar.subjects=timerSubjects
+ }
+ if(bar.running!==!!D.start){
+  bar.running=!!D.start
+  bar.querySelector('select').disabled=bar.running
+  bar.querySelector('.primary').textContent=bar.running?'■ 정지':'▶ 시작'
+ }
+ bar.querySelector('.sessionTime').textContent=D.start?clock(elapsed()):''
+ bar.querySelector('.netTime').textContent='누적 '+clock(net)
 }
 const calendarWide=matchMedia('(min-width:920px) and (min-height:420px)')
 const calendarScroll={mode:null,weekY:null,left:0,right:0,lift:0}
@@ -5388,7 +5482,6 @@ function home(){
   el.scrollTop=initialY
   el.onscroll=()=>{if(el.clientHeight)view.weekY=Math.max(0,el.scrollTop)}
  }
- mountPhoneTimerMotion(changed)
  tick()
 }
 function trendPreview(){
@@ -5524,7 +5617,8 @@ function advanceTimer(d,now=Date.now()){
 }
 function refreshClock(){
  reconcileSubject()
- if(location.hash!=='#timer'||!$('#timer .instantKeys'))return draw()
+ // Using the dock on another page must not rebuild OMR, file lists or editors.
+ if(!$('#timer .instantKeys')){timerPage();home();save();tick();return}
  const panel=$('#timer .hero')
  panel.querySelectorAll('.instantKeys button').forEach((b,i)=>b.setAttribute('aria-pressed',String(timerOrder[i]===D.track)))
  panel.querySelector('.runningName').textContent=logSubject(D.track)
@@ -5537,7 +5631,11 @@ function refreshClock(){
  const rank=$('#timer .rankTitle')?.closest('.card')
  if(rank)rank.outerHTML=selfRank()
  mountNetWidget('timer')
- home();save();tick()
+ mountNetWidget('home')
+ refreshLogPanel(true,'#home')
+ const homeRank=$('#home .rankTitle')?.closest('.card')
+ if(homeRank)homeRank.outerHTML=selfRank()
+ save();tick()
 }
 function toggle(){
  const wasRunning=!!D.start,short=wasRunning&&Date.now()-D.start<5000
@@ -5609,7 +5707,6 @@ function tick(){
   if($('#box')?.open)$('#box .studyMonth')?.refreshStudyMonth?.()
   if(dateChanged){errors();home()}
   else{
-   if($('#quickStudy'))$('#quickStudy').replaceWith(quickStudyBar())
    mountNetWidget('home')
    refreshLogPanel(true,'#home')
    const rank=$('#home .rankTitle')?.closest('.card')
@@ -5623,11 +5720,8 @@ function tick(){
  updateNetCaption(net)
  updateWeekWidget(net)
  if(!timerFocus.hidden)renderTimerFocus(net)
- const times=$('#quickStudy .quickTimes')
- if(times){
-  times.querySelector('.sessionTime').textContent=D.start?clock(elapsed()):''
-  times.querySelector('.netTime').textContent='누적 '+clock(net)
- }
+ const bar=$('#quickStudy')
+ if(bar)syncDockTimer(bar,net)
  document.querySelectorAll('.clock').forEach(x=>x.textContent=clock(net))
  const percent=D.goal>0?net*100/(60*D.goal):0
  document.querySelectorAll('.fill').forEach(x=>x.style.width=Math.min(100,percent)+'%')
@@ -6316,8 +6410,8 @@ function subjectReportData(){
  return {summaryHtml,results,periodLabel,rangeLabel}
 }
 function timerPage(updateReport=false){
- if(updateReport&&!$('#timer .reportResults')&&!$('#home .reportResults'))return
  $('#timer').style.setProperty('--running-subject',timerColors[D.track] || timerColors[7])
+ if(updateReport&&!$('#timer .reportResults')&&!$('#home .reportResults'))return
  const {summaryHtml,results,periodLabel,rangeLabel}=subjectReportData()
  // Both copies share the selected period. Leave date controls mounted on Safari.
  for(const scope of updateReport?['#home','#timer']:['#home']){
@@ -13616,7 +13710,10 @@ function notice(id,message){
   host.append(item)
  }
  item.textContent=message
- if(!timerFocus.hidden&&['local','tab','broken'].includes(id))showTimerStorageAlert()
+ if(['local','tab','broken'].includes(id)){
+  $('#studyGuide')?.close()
+  if(!timerFocus.hidden)showTimerStorageAlert()
+ }
  if((id==='local'||id==='tab')&&$('#box').open){
   let w=$('#box .saveWarning')
   if(!w){w=document.createElement('p');w.className='saveWarning';w.role='alert';$('#box form')?.prepend(w)}
@@ -14814,11 +14911,23 @@ function openGuide(){
  ]
  dialog.innerHTML=`<div class="guideTitle"><h2 id="guideTitle">스터디 노트 사용법 <span>· elevenlabs.io</span></h2>${closeIcon()}</div>
   <div class="guideTools">
+   <div class="guideUpdate">
+    <strong>주요 변경점 · 미니 타이머</strong>
+    <p>홈 하단 타이머가 독바로 옮겨졌어요. <b>타이머(시계 아이콘)를 0.5초간 길게 누르면</b> 현재 화면에서 과목을 고르고 측정할 수 있어요. ×로 접어도 측정은 계속돼요. 짧게 누르면 학습 타이머로 이동해요.</p>
+   </div>
    <div class="guideTabs" role="group" aria-label="영상 선택">
     ${choices.map(([key,name])=>`<button type="button" data-guide="${key}">${name}</button>`).join('')}
    </div>
    <p class="guideNotice" aria-live="polite"></p>
-   <details class="guideSafari">
+   <details class="guideHelp guideDrive">
+    <summary>Google Drive 연결하기</summary>
+    <ol>
+     <li>개인 기기에서 이 안내를 닫고 <b>설정 → Drive 연결 · 관리</b>를 여세요.</li>
+     <li><b>Google 계정으로 로그인</b>을 누르고 계정을 선택한 뒤 요청한 권한을 허용하세요. 동기화 확인창이 뜨면 내용을 확인하고 승인하세요.</li>
+     <li>처음 연결하면 기기와 Drive의 기록을 합쳐요. 설정의 동기화 상태가 <b>✓ 동기화됨</b>으로 바뀐 뒤 다른 기기에서도 같은 계정으로 연결하세요. 필요하면 <b>지금 동기화</b>를 누르세요.</li>
+    </ol>
+   </details>
+   <details class="guideHelp guideSafari">
     <summary>Safari에서 홈 화면에 추가하기</summary>
     <ol>
      <li>Safari에서 스터디 노트를 열고 주소창 왼쪽의 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h12M4 18h8"/></svg> <b>가로줄 메뉴</b>를 누르세요.</li>

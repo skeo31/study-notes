@@ -21,6 +21,7 @@ async function check(browser,mode){
  await page.route('**/*',r=>r.request().resourceType()==='document'
   ?r.fulfill({contentType:'text/html',body}):r.abort())
  await page.addInitScript(mode=>{
+  localStorage.setItem('studyNotes:guideHidden','1')
   for(const name of ['requestFullscreen','webkitRequestFullscreen','webkitRequestFullScreen']){
    Element.prototype[name]=mode==='unavailable'?undefined:()=>Promise.reject(new TypeError('Denied'))
   }
@@ -29,8 +30,19 @@ async function check(browser,mode){
  const at=seconds=>page.clock.setFixedTime(new Date(start+seconds*1000))
  await at(0)
  await page.goto('https://study.example/')
- await page.waitForSelector('#quickStudy')
- await page.evaluate(()=>go('timer'))
+ const trigger=page.locator('nav .timerTrigger')
+ await trigger.waitFor()
+ const mini=page.locator('nav #quickStudy')
+ assert.equal(await page.locator('#quickStudy').count(),0)
+ await trigger.click({delay:650})
+ await mini.waitFor()
+ assert.equal(new URL(page.url()).hash,'')
+ assert.equal(await mini.locator('.primary').textContent(),'▶ 시작')
+ assert.ok(await mini.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+ await mini.locator('.dockFold').click()
+ assert.equal(await mini.count(),0)
+ await trigger.click()
+ await page.waitForURL('**/#timer')
  const overlay=page.locator('#timerFocus')
  const state=()=>page.evaluate(()=>[D.start,D.track,D.limit,D.nextRoutine,D.logs])
  async function open(){

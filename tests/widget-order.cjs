@@ -157,10 +157,10 @@ test('timer cards do not change columns when a hidden report is temporarily reve
  assert.deepEqual(columns(['split','logs','rank']).timerColumns(render),['','LR'])
  assert.deepEqual(columns(['logs','subjects','split']).timerColumns(render),['LS',''])
 })
-test('glass is confined to the capsule and the last card can scroll clear of the timer',()=>{
- assert.match(src,/#home #quickStudy\{[^}]*height:58px;[^}]*border-radius:999px;overflow:hidden/)
- assert.match(src,/#home \.desk>aside\{grid-row:1\/-1;[^}]*scroll-padding-bottom:var\(--timer-room\)/)
- assert.match(src,/#home \.desk\{grid-area:1\/1\/-1\/2;[^}]*padding-bottom:var\(--timer-room\)/)
+test('mini timer uses the existing dock, with extra scroll space only while the Duo rail is expanded',()=>{
+ assert.doesNotMatch(src,/#home #quickStudy|--timer-room|quickCompact/)
+ assert.match(src,/body>nav:has\(>#quickStudy\)>:not\(#quickStudy\)\{display:none/)
+ assert.match(src,/html\.ios-duo body:has\(>nav>#quickStudy\)[^{]*\{[^}]*scroll-padding-bottom:/)
 })
 
 test('light canvas and opaque calendar retain the scrolling surface',()=>{
@@ -171,7 +171,8 @@ test('light canvas and opaque calendar retain the scrolling surface',()=>{
 test('dock, timer, popovers and tools share accessible glass without filtering content cards',()=>{
  const css=src.slice(src.indexOf('/* One material per floating'),src.indexOf(' #quickStudy .quickTimes{flex-direction'))
  const group=css.match(/:is\(body>nav,([^)]*)\)\{/)[1].split(',')
- for(const key of ['#home #quickStudy','dialog#bookMenu','#reader .inkDock','#reader .deskMenu','#reader .readMenu','#omr .omrJump','#box .glassSample'])assert.ok(group.includes(key))
+ assert.doesNotMatch(group.join(','),/#quickStudy/,'avoid filtering the dock twice')
+ for(const key of ['dialog#bookMenu','#reader .inkDock','#reader .deskMenu','#reader .readMenu','#omr .omrJump','#box .glassSample'])assert.ok(group.includes(key))
  assert.doesNotMatch(css,/\.card|opacity:/)
  assert.match(css,/-webkit-backdrop-filter:var\(--glass-filter\);backdrop-filter:var\(--glass-filter\)/)
  assert.match(css,/--clear-step:clamp\(0,var\(--glass-level,13\) - 20,10\)/)

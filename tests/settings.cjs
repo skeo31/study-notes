@@ -248,7 +248,7 @@ function test(){
  }
  fail=''
  click('menu');pending('target','widget','timerWidget');assert.equal(location.hash,'#home')
- assert.deepEqual(Array.from(dock.innerHTML.matchAll(/href="#(\w+)"/g),m=>m[1]),['timer','home','files','score','errors','settings'])
+ assert.deepEqual(Array.from(dock.innerHTML.matchAll(/href="#(\w+)"|class="timerTrigger\b/g),m=>m[1]||'timer'),['timer','home','files','score','errors','settings'])
  assert.deepEqual(D,initial);assert.ok(showWidget('memo'))
  click('target');pending('widget','timerWidget')
  assert.deepEqual(JSON.parse(store.get('goal')),{targetName:'다음 시험',target:'2028-02-29'})
@@ -340,7 +340,7 @@ function test(){
  toggle('menu-errors');pending('menu')
  assert.ok(el('menu-errors').checked);assert.match(notice.textContent,/하나 이상/)
  click('menu');pending();assert.equal(location.hash,'#errors')
- assert.deepEqual(Array.from(dock.innerHTML.matchAll(/href="#(\w+)"/g),m=>m[1]),['settings','errors'])
+ assert.deepEqual(Array.from(dock.innerHTML.matchAll(/href="#(\w+)"|class="timerTrigger\b/g),m=>m[1]||'timer'),['settings','errors'])
  const stored=store.get(menuPrefKey)
  assert.equal(saveLayout('menu',{}),false)
  assert.equal(store.get(menuPrefKey),stored)

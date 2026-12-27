@@ -1,62 +1,106 @@
-// Trigger the real Home scroll and orientation handlers against independent scroll panes.
+// Exercise the real mini timer with a fixed clock and isolated DOM controls.
 const assert=require('node:assert/strict')
 const {test}=require('node:test')
 const src=require('node:fs').readFileSync(process.argv[2]||'index.html','utf8')
-const start=src.indexOf('const phoneTimerPortrait='),end=src.indexOf('function quickStudy(){',start)
-assert(start>=0&&end>start)
-function app({phone=true,duo=false,portrait=true}={}){
- const media=Object.assign(new EventTarget(),{matches:portrait}),classes=new Set()
- const root={classList:{contains:k=>k==='bar-phone'?phone:k==='ios-duo'&&duo}}
- function panel(y){
-  const node=Object.assign(new EventTarget(),{scrollTop:y,clientHeight:400,scrollHeight:1400})
-  node.scrollTo=v=>{node.scrollTop=v;node.dispatchEvent(new Event('scroll'))}
-  return node
- }
- const desk=panel(0),week=panel(360)
- const home={querySelectorAll:()=>[desk,week],classList:{
-  remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle(k,on){if(on)classes.add(k);else classes.delete(k)}
- }}
- const mount=Function('matchMedia','document','$',src.slice(start,end)+'\nreturn mountPhoneTimerMotion')(
-  ()=>media,{documentElement:root},()=>home)
- mount(true)
- return {desk,week,mount,compact:()=>classes.has('quickCompact'),
-  rotate:v=>{media.matches=v;media.dispatchEvent(new Event('change'))}}
+function part(a,b){
+ const i=src.indexOf(a),j=src.indexOf(b,i)
+ assert(i>=0&&j>i,a)
+ return src.slice(i,j)
 }
-test('scroll down shrinks, scroll up expands, slight motion and elastic edges are ignored',()=>{
- const a=app()
- for(const y of [-40,0,12,20,28])a.desk.scrollTo(y)
- assert.ok(!a.compact())
- a.desk.scrollTo(35);assert.ok(a.compact())
- a.desk.scrollTo(1100);a.desk.scrollTo(1000);a.desk.scrollTo(990)
- assert.ok(a.compact())
- a.desk.scrollTo(963);assert.ok(!a.compact())
- a.desk.scrollTo(1000);assert.ok(a.compact())
- a.desk.scrollTo(0);assert.ok(!a.compact())
-})
-test('restored timetable, independent panes, redraw and period switch',()=>{
- const a=app()
- a.week.scrollTo(360);assert.ok(!a.compact())
- a.week.scrollTo(420);assert.ok(a.compact())
- a.mount(false);assert.ok(a.compact())
- a.week.scrollTo(380);assert.ok(!a.compact())
- a.desk.scrollTo(60);assert.ok(a.compact())
- a.mount(true);assert.ok(!a.compact())
-})
-test('tablet, Duo and landscape stay expanded, rotation restores full size',()=>{
- for(const options of [{phone:false},{duo:true},{portrait:false}]){
-  const a=app(options)
-  a.desk.scrollTo(100);a.week.scrollTo(500);assert.ok(!a.compact())
+const code=[
+ part('const defaultSubjects=', 'let D={target:'),
+ part('const uid=()=>crypto.randomUUID(),join=', 'function init(){'),
+ part('function openDockTimer()', '// Plans stay on their individual dates.'),
+ part('function chooseTimerSubject(', 'const calendarWide='),
+ part('let timerNoticePending=false','function setAutoAdvance('),
+ part('function tick(){\n const dateChanged','// The live timer reads'),
+ part('let timerSubjects={}', 'function addStudyLog('),
+ part('function logBegin(', 'function logEnd(')
+].join('\n')
+function app(at='2026-12-28T11:00:00'){
+ let now=Date.parse(at)
+ class Clock extends Date{
+  constructor(...args){super(...(args.length?args:[now]))}
+  static now(){return now}
  }
+ let bar,focused,dialog=false,key
+ const noop=()=>{},focus=function(){focused=this},trigger={focus}
+ const dock={querySelector:()=>trigger,append:node=>bar=node}
+ const panel={querySelector:()=>({}),querySelectorAll:()=>[]}
+ const $=s=>({'nav':dock,'nav .timerTrigger':trigger,'#quickStudy':bar,'dialog[open]':dialog,'#timer .instantKeys':{},'#timer .hero':panel})[s]
+ const document={hidden:true,querySelectorAll:()=>[],addEventListener:(name,fn)=>{if(name==='keydown')key=fn},
+  createElement(){
+   const fields={select:{selectedOptions:[]},'.subjectDot':{style:{setProperty:noop}},'.dockFold':{focus},
+    '.primary':{},'label span':{},'.netTime':{},'.sessionTime':{}}
+   return {setAttribute:noop,querySelector:s=>fields[s],remove(){bar=null}}
+  }}
+ const api=Function('Date','move','document','$','noop',`
+  const timerFocus={hidden:true},subjects={0:'국어',1:'수학'}
+  const save=noop,reconcileSubject=noop,timerPage=noop,retryLocal=noop,errors=noop,mountNetWidget=noop
+  const refreshLogPanel=noop,updateNetCaption=noop,updateWeekWidget=noop
+  const home=()=>{throw Error('unnecessary home redraw')}
+  ${code}
+  let reportDay=day,focusDate=day
+  const D={day,track:0,goal:360,logs:[],start:0,queue:[[0,'독서',1],[6,'휴식',1]],auto:true}
+  timerOrder=[0,1,6];timerSubjects={...subjects,6:'휴식'};timerColors=defaultColors
+  return {D,openDockTimer,closeDockTimer,chooseTimerSubject,toggle,
+   advance:n=>{move(n);tick()},routine:()=>{setTimerStage(D,...D.queue[0],0,Date.now());tick()}}
+ `)(Clock,ms=>now+=ms,document,$,noop)
+ return {...api,dock,trigger,get bar(){return bar},get focused(){return focused},field:s=>bar.querySelector(s),
+  escape(open=false){dialog=open;key({key:'Escape',preventDefault:noop})}}
+}
+test('no permanent bar, one instance on demand, Escape respects open dialogs and restores focus',()=>{
  const a=app()
- a.desk.scrollTo(120);assert.ok(a.compact())
- a.rotate(false);a.desk.scrollTo(250);assert.ok(!a.compact())
- a.rotate(true);a.desk.scrollTo(300);assert.ok(a.compact())
+ assert.ok(!a.bar)
+ a.openDockTimer()
+ const bar=a.bar
+ assert.equal(bar.id,'quickStudy')
+ assert.equal(a.focused,a.field('.dockFold'))
+ a.openDockTimer();a.escape(true)
+ assert.equal(a.bar,bar)
+ a.escape()
+ assert.ok(!a.bar)
+ assert.equal(a.focused,a.trigger)
 })
-test('motion is opt-in, timer fields and touch targets remain mounted',()=>{
- assert.match(src,/mountPhoneTimerMotion\(changed\)/)
- const css=src.slice(src.indexOf('@media screen and (orientation:portrait) and (width<600px)'),src.indexOf('</head>'))
- assert.match(css,/html\.bar-phone:not\(\.ios-duo\) #home\.quickCompact #quickStudy\{[^}]*height:48px/)
- assert.match(css,/prefers-reduced-motion:no-preference[^]*?#quickStudy\{transition:width/)
- assert.doesNotMatch(css,/quickCompact[^{}]*\{[^}]*(display:none|visibility:hidden)/)
- assert.match(src,/#quickStudy \.quickTimes,#quickStudy label span,#quickStudy button\{[^}]*height:44px/)
+test('hidden menu and inert dock cannot open the timer',()=>{
+ const a=app()
+ a.dock.inert=true;a.openDockTimer();assert.ok(!a.bar)
+ a.dock.inert=false;a.dock.querySelector=()=>null;a.openDockTimer();assert.ok(!a.bar)
+})
+test('session continues when folded and reopens on the same subject, stop logs only once',()=>{
+ const a=app()
+ a.openDockTimer();a.chooseTimerSubject('1')
+ assert.equal(a.field('label span').textContent,'수학')
+ const picker=a.field('select')
+ a.toggle();a.advance(9000)
+ assert.equal(a.field('select'),picker)
+ assert.ok(picker.disabled)
+ assert.equal(a.field('.primary').textContent,'■ 정지')
+ a.chooseTimerSubject(0)
+ assert.equal(a.D.track,1)
+ a.closeDockTimer();a.advance(6000)
+ assert.equal(a.D.logs.length,0)
+ a.openDockTimer()
+ assert.equal(a.field('.sessionTime').textContent,'00:00:15')
+ assert.equal(a.field('.netTime').textContent,'누적 00:00:15')
+ a.toggle();a.advance(2000)
+ assert.equal(a.field('.sessionTime').textContent,'')
+ assert.equal(a.field('.netTime').textContent,'누적 00:00:15')
+ assert.equal(a.field('.primary').textContent,'▶ 시작')
+ assert.ok(!a.field('select').disabled)
+ assert.deepEqual(a.D.logs.map(x=>[x.j,x.t]),[[1,15]])
+})
+test('routine transitions update the same controls and exclude rest from net time',()=>{
+ const a=app()
+ a.openDockTimer();a.routine()
+ const bar=a.bar
+ a.advance(63000)
+ assert.equal(a.field('label span').textContent,'휴식')
+ assert.equal(a.field('.sessionTime').textContent,'00:00:03')
+ assert.equal(a.field('.netTime').textContent,'누적 00:01:00')
+ a.advance(57000)
+ assert.equal(a.bar,bar)
+ assert.equal(a.field('.primary').textContent,'▶ 시작')
+ assert.equal(a.field('.netTime').textContent,'누적 00:01:00')
+ assert.deepEqual(a.D.logs.map(x=>[x.j,x.t]),[[0,60],[6,60]])
 })
