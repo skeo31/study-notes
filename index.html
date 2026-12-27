@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Notes · 2028 수능</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-azd4auJ1pJtpvN6QYAfX6LdTvPD5hjjSXn+yJcd2Hsw='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-HpQCyIMLyvI3na4xGE8zdzKVAP6vFaZczcIiHlUY4dY='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
 <meta name="description" content="Study Notes(수능 Notes)는 일정과 공부 시간, 교재 필기, OMR 채점과 오답을 관리하는 학습 앱입니다. 기기에 저장하고 선택한 경우 Google Drive와 동기화합니다.">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-notes/apple-touch-icon.png?v=notebook-1">
 <link rel="icon" type="image/png" sizes="48x48" href="/study-notes/favicon.png?v=notebook-1">
@@ -3113,11 +3113,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.6.17'
+const driveRevision='1.6.18'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-28',changes:['세로 미니 타이머를 시작하거나 정지해도 시·분·초와 누적 글자 위치 유지','미니 타이머를 열고 조작하지 않을 때 독바로 돌아가는 시간을 2.5초로 단축']},
+ {version:driveRevision,date:'2026-12-28',changes:['화면 크기가 바뀌어도 홈 사진 확대 시 자르기 비율 유지','자정을 넘는 일정을 각 날짜에 나눠 표시하고 원본 일정 하나로 관리','열린 순공 달력과 이번 주 순공 합계를 바로 갱신','화면 이동 후 다시 연 미니 타이머가 일찍 접히는 문제 수정','기록 편집 시 기존 중복 시간 재합산 방지 및 5초 미만 일괄 정리에서 시간·과목을 수정한 기록 보호']},
+ {version:'1.6.17',date:'2026-12-28',changes:['세로 미니 타이머를 시작하거나 정지해도 시·분·초와 누적 글자 위치 유지','미니 타이머를 열고 조작하지 않을 때 독바로 돌아가는 시간을 2.5초로 단축']},
  {version:'1.6.16',date:'2026-12-28',changes:['측정 중 독바와 미니 타이머의 과목 색 테두리를 3px에서 1.5px로 조정','학습 타이머를 두 열로 볼 때 오른쪽 위젯이 좌우로 밀리는 문제 수정']},
  {version:'1.6.15',date:'2026-12-28',changes:['미니 타이머를 연 뒤 3초 동안 아무것도 누르지 않으면 독바로 자동 복귀','타이머가 도는 동안 독바와 미니 타이머 둘레에 과목 색 띠 표시']},
  {version:'1.6.14',date:'2026-12-28',changes:['미니 타이머의 시간과 시작·정지 버튼을 더 크고 굵게 표시','세로 미니 타이머에서 공부 중에는 현재 시간을 크게, 오늘 누적을 아래에 작게 표시','미니 타이머의 과목 옆 화살표 제거']},
@@ -4508,8 +4509,11 @@ function openDockTimer(){
  syncDockTimer(bar,total())
  bar.querySelector('.dockFold').focus({preventScroll:true})
  // Only an untouched mini timer folds automatically. The first action keeps it open.
- dockIdle=setTimeout(()=>closeDockTimer(bar.contains(document.activeElement)),2500)
- for(const type of ['pointerdown','keydown','click','change'])bar.addEventListener(type,()=>clearTimeout(dockIdle),{once:true})
+ const idle=dockIdle=setTimeout(()=>{
+  // A navigation can replace this bar and open another before the deadline.
+  if($('#quickStudy')===bar)closeDockTimer(bar.contains(document.activeElement))
+ },2500)
+ for(const type of ['pointerdown','keydown','click','change'])bar.addEventListener(type,()=>clearTimeout(idle),{once:true})
 }
 function closeDockTimer(refocus=true){
  const bar=$('#quickStudy')
@@ -4544,7 +4548,7 @@ function planDates(start,repeat,until,interval,days){
  }
  return dates.length?{dates}:{error:'기간 안에 선택한 요일이 없어요.'}
 }
-function plan(i=-1,d=focusDate,time='09:00'){
+function plan(i=-1,d=focusDate,time='09:00',shown=d){
  const editing=i>=0,x=editing?byDay(d)[i]:[time,'',60,false,true,activeSubjectIds[0]??6,'']
  if(!x)return
  const series=typeof x[8]==='string'&&x[8]
@@ -4735,7 +4739,8 @@ function plan(i=-1,d=focusDate,time='09:00'){
    for(const [,row] of targets())markRemoved('plans',{id:row[7]},changes)
   }
   if(!commitRecords(changes))return showError('저장하지 못했어요. 저장 공간과 다른 탭의 변경 사항을 확인해 주세요.')
-  focusDate=focus
+  // Editing the continuation needn't take the user back to the preceding date.
+  focusDate=editing&&shown!==d&&focus===d&&(remove||planSegments(shown).some(e=>e.x[7]===x[7]))?shown:focus
   return true
  }
 }
@@ -4841,27 +4846,56 @@ function slot(e,d){
 function dayStrip(){
  return '<div class="strip">'+join([...weekdays].map((s,i)=>{
  let d=shift(focusDate,i-weekday(focusDate))
- return btn(s+'<b>'+Number(d.slice(-2))+'</b><i style="opacity:'+Number(!!byDay(d).length)+'"></i>',"dayPick('"+d+"')",d===focusDate?'on':d===day?'current':'')
+ return btn(s+'<b>'+Number(d.slice(-2))+'</b><i style="opacity:'+Number(!!planSegments(d).length)+'"></i>',"dayPick('"+d+"')",d===focusDate?'on':d===day?'current':'')
  }))+'</div>'
 }
 function nowLineY(){
  const now=new Date()
  return (now.getHours()*60+now.getMinutes())*hourHeight()/60
 }
-// Both sides of midnight edit the same original occurrence.
-function weekEvents(d){
- // A minimum touch target must never spill beyond the next full hour at low zoom.
- const hour=hourHeight(),events=[],px=hour/60,min=Math.min(23,hour,Math.max(16,hour/2))
+// Plans last at most 24 hours. Clip their display only, keeping one editable occurrence.
+function planSegments(d=focusDate){
+ const segments=[]
  for(const origin of [shift(d,-1),d]){
   byDay(origin).forEach((x,i)=>{
-   const minutes=Number(x[0].slice(0,2))*60+Number(x[0].slice(3,5))-(origin===d?0:1440)
-   const start=Math.max(0,minutes),end=Math.min(1440,minutes+Number(x[2]))
-   if(end<=start)return
-   events.push({x,i,origin,y:start*px,h:Math.min((1440-start)*px,Math.max(min,(end-start)*px)),
-    label:origin===d?x[0]:'전날 '+x[0]+'부터'})
+   const offset=Number(x[0].slice(0,2))*60+Number(x[0].slice(3,5))-(origin===d?0:1440)
+   const start=Math.max(0,offset),minutes=Math.min(1440,offset+Number(x[2]))-start
+   // An exact midnight ending has no continuation. Keep old zero-minute entries editable.
+   if(origin!==d&&minutes<=0)return
+   segments.push({x,i,origin,start,minutes,label:origin===d?x[0]:'전날 '+x[0]+'부터'})
   })
  }
- events.sort((a,b)=>a.y-b.y)
+ return segments.sort((a,b)=>a.start-b.start)
+}
+function firstWeekHour(d){
+ const monday=shift(d,-weekday(d))
+ let first=7*60
+ for(let i=0;i<7&&first>0;i++){
+  const entry=planSegments(shift(monday,i))[0]
+  if(entry)first=Math.min(first,entry.start)
+ }
+ return Math.floor(first/60)
+}
+function planRef({x,i,origin},d){
+ return `data-plan-id="${esc(x[7]??'')}" data-origin="${origin}" data-index="${i}" data-plan-day="${d}"`
+}
+function actOnPlan(control,action){
+ const {planId,origin,index,planDay:d}=control.closest('[data-plan-id]').dataset
+ // A sync may have reordered the original date's rows since the card was rendered.
+ const entry=planSegments(d).find(e=>e.origin===origin&&(planId?String(e.x[7]??'')===planId:e.i===+index))
+ if(!entry)return home()
+ if(action==='complete')return completePlan(entry.i,control,origin)
+ if(action==='start')return startTask(entry.i,origin,origin===d?undefined:entry.minutes)
+ plan(entry.i,origin,undefined,d)
+}
+function weekEvents(d){
+ // A minimum touch target must never spill beyond the next full hour at low zoom.
+ const hour=hourHeight(),px=hour/60,min=Math.min(23,hour,Math.max(16,hour/2))
+ const events=planSegments(d).filter(e=>e.minutes>0)
+ for(const event of events){
+  event.y=event.start*px
+  event.h=Math.min((1440-event.start)*px,Math.max(min,event.minutes*px))
+ }
  let lanes=[],group=[]
  for(let ev of events){
  if(lanes.every(v=>v<=ev.y+1e-8)){lanes=[];group=[]}
@@ -4880,26 +4914,38 @@ function timetable(){
  '<div class="time">'+join(Array.from({length:23},(_,i)=>'<span style="top:'+(i+1)*hour+'px">'+pad(i+1)+':00</span>'))+'</div>'+
  join(ds.map(d=>{
  const events=weekEvents(d)
- return `<div data-day="${d}" class="slots ${focusDate===d?'chosen':''}" onclick="slot(event,'${d}')">${d===day?'<i class="now" style="top:'+top+'px"></i>':''}${join(events.map(ev=>{const {x,i,origin,label}=ev;return `<button title="${esc(label+' '+x[1])}" class="event" style="${weekEventStyle(ev)}" onclick="plan(${i},'${origin}')">${x[3]?'✓ ':''}${esc(x[1])}${sm(esc(label))}</button>`}))}</div>`
+ return `<div data-day="${d}" class="slots ${focusDate===d?'chosen':''}" onclick="slot(event,'${d}')">${d===day?'<i class="now" style="top:'+top+'px"></i>':''}${join(events.map(ev=>{const {x,label}=ev;return `<button title="${esc(label+' '+x[1])}" class="event" style="${weekEventStyle(ev)}" ${planRef(ev,d)} onclick="actOnPlan(this,'edit')">${x[3]?'✓ ':''}${esc(x[1])}${sm(esc(label))}</button>`}))}</div>`
  }))+'</div></div>'
 }
-function completePlan(i,box){
- const list=byDay().slice(),old=list[i]
+function completePlan(i,box,origin=focusDate){
+ const list=byDay(origin).slice(),old=list[i]
  if(!old)return
  const row=list[i]=old.slice()
  row[3]=box.checked
- if(!commitRecords({plans:{...D.plans,[focusDate]:list}})){box.checked=old[3];return}
+ if(!commitRecords({plans:{...D.plans,[origin]:list}})){box.checked=old[3];return}
  draw()
 }
-function agenda(){
- return join(byDay().map((x,i)=>{
- let k=D.m.findIndex(m=>m.id===x[6])
- return `<div class="todo" style="--c:${colors[x[5]]||'#717783'}"><input type=checkbox aria-label="완료" ${x[3]?'checked':''} onchange="completePlan(${i},this)"><button onclick="plan(${i})">${esc(x[1])}${sm(x[0]+' · '+(esc(subjects[x[5]]||'기타'))+' · '+x[2]+'분'+(x[8]?' · 반복':''))}</button>${k>=0?btn('책', 'readBook('+k+')'):''}<button aria-label="타이머 시작" onclick="startTask(${i})">▷</button></div>`
+function agenda(entries=planSegments()){
+ return join(entries.map(entry=>{
+ const {x,origin,minutes,label}=entry,k=D.m.findIndex(m=>m.id===x[6])
+ const continues=origin===focusDate&&minutes<Number(x[2])
+ const timerMinutes=origin===focusDate?Number(x[2]):minutes
+ return `<div class="todo" style="--c:${colors[x[5]]||'#717783'}" ${planRef(entry,focusDate)}><input type=checkbox aria-label="완료" ${x[3]?'checked':''} onchange="actOnPlan(this,'complete')"><button onclick="actOnPlan(this,'edit')">${esc(x[1])}${sm(esc(label)+' · '+esc(subjects[x[5]]||'기타')+' · '+minutes+'분'+(continues?' · 다음 날 계속':'')+(x[8]?' · 반복':''))}</button>${k>=0?btn('책', 'readBook('+k+')'):''}<button aria-label="타이머 시작" title="${timerMinutes}분 타이머 시작" onclick="actOnPlan(this,'start')">▷</button></div>`
  }))
+}
+function dayPlanCard(title,calendar){
+ const entries=planSegments(),done=entries.filter(e=>e.x[3]).length
+ const minutes=entries.reduce((sum,e)=>sum+e.minutes,0)
+ const header=head(title,calendar?'':btn('＋ 일정 추가','plan()','plain'))
+ const body=entries.length?
+  row(sm(done+' / '+entries.length+' 완료'),sm('계획 '+minutes+'분'))+
+  '<div class="track"><div style="width:'+100*done/entries.length+'%"></div></div>'+agenda(entries):
+  '<small>예정된 일정이 없어요.</small>'
+ return '<div class="card dayTasks">'+header+body+'</div>'
 }
 // Only reorder the previews. The editor and timer use the original indexes.
 function calendarTasks(d){
- return byDay(d).slice().sort((a,b)=>Number(!!a[3])-Number(!!b[3]))
+ return planSegments(d).map(e=>e.x).sort((a,b)=>Number(!!a[3])-Number(!!b[3]))
 }
 function calendarDots(d,tasks){
  return tasks.length?`<span class="calDots" aria-hidden="true" data-date="${d}"></span>`:''
@@ -5376,7 +5422,7 @@ function miniMonth(first=focusDate.slice(0,7)+'-01'){
   <div class="miniMonthHead"><h2 aria-live="polite">${y}년 ${m}월</h2>${move(-1,'이전 달')}<button type="button" class="plain" aria-label="미니 달력 오늘" onclick="pickMiniDate(day)">오늘</button>${move(1,'다음 달')}</div>
   <div class="miniDays">${join([...weekdays].map(w=>'<span>'+w+'</span>'))}
    ${'<i></i>'.repeat(weekday(first))}${join(Array.from({length:days},(_,i)=>{
-    const d=month+'-'+pad(i+1),tasks=byDay(d)
+    const d=month+'-'+pad(i+1),tasks=calendarTasks(d)
     return `<button type="button" aria-pressed="${focusDate===d}" ${d===day?'aria-current="date"':''} aria-label="${m}월 ${i+1}일 · 일정 ${tasks.length}개" onclick="pickMiniDate('${d}')"><b>${i+1}</b>${calendarDots(d,tasks)}</button>`
    }))}</div>
  </div>`
@@ -5424,17 +5470,25 @@ function weekWidget(){
 function updateWeekWidget(net){
  const widget=$('#home .weekWidget')
  if(!widget||!widget.offsetWidth)return
- const key=day+'/'+Math.floor(net/60)
- if(key===widget.dataset.minute)return
- const first=shift(day,-weekday(day)),logs=D.logs.filter(x=>x.j!==6&&x.d>=first&&x.d<day)
- const amounts=countedDurations(logs),values=Array(7).fill(0)
- for(const x of logs)values[weekday(x.d)]+=amounts.get(x)??x.t
  const current=weekday(day)
+ let week=widget.weekHistory
+ if(!week||week.day!==day||week.logs!==D.logs||week.count!==D.logs.length){
+  const first=shift(day,-current),values=Array(7).fill(0)
+  for(const [d,t] of studyByDay(D.logs.filter(x=>x.d>=first&&x.d<day)))values[weekday(d)]=t
+  week=widget.weekHistory={day,logs:D.logs,count:D.logs.length,values,prior:values.reduce((a,b)=>a+b,0)}
+ }
+ // Seconds left over from past days can advance the weekly total before today's bar.
+ const totalMinutes=Math.floor((week.prior+net)/60)
+ if(week.total!==totalMinutes){
+  week.total=totalMinutes
+  widget.querySelector('.weekTotal').textContent=goalText(totalMinutes)
+ }
+ const minute=Math.floor(net/60)
+ if(week.minute===minute)return
+ week.minute=minute
+ const values=week.values
  values[current]=net
  const peak=Math.max(60,...values)
- const sum=values.reduce((a,b)=>a+b,0)
- widget.dataset.minute=key
- widget.querySelector('.weekTotal').textContent=goalText(Math.floor(sum/60))||'0분'
  widget.querySelector('.weekBars').innerHTML=join(values.map((t,i)=>{
   const time=i>current?'':Math.floor(t/3600)+':'+pad(Math.floor(t/60)%60)
   return `<div ${i===current?'aria-current="date"':''} aria-label="${weekdays[i]}요일 ${time||'예정'}">
@@ -5471,14 +5525,13 @@ function home(){
  const anchor=previous?.previousElementSibling?.classList.contains('card')?
   previous.querySelector('.toolbar').getBoundingClientRect().top:null
  view.mode=periodIx
- let a=byDay(),done=a.filter(x=>x[3]).length,n=(Date.parse(D.target)-Date.parse(day))/864e5
+ let n=(Date.parse(D.target)-Date.parse(day))/864e5
  let dates=focusDate.split('-').map(Number),label=dates[1]+'월 '+dates[2]+'일 '+weekdays[weekday(focusDate)]+'요일'
  let title=(i,t)=>'<span class="withIcon">'+deskIcon(i)+t+'</span>'
- let plans='<div class="card dayTasks">'+head(title(0,focusDate===day?'오늘 할 일':dates[1]+'월 '+dates[2]+'일 할 일'),calendar?'':btn('＋ 일정 추가','plan()','plain'))+(a.length?row(sm(done+' / '+a.length+' 완료'),sm('계획 '+a.reduce((p,x)=>p+Number(x[2]),0)+'분'))+'<div class="track"><div style="width:'+100*done/a.length+'%"></div></div>'+agenda():'<small>예정된 일정이 없어요.</small>')+'</div>'
+ const plans=showWidget('tasks')?dayPlanCard(title(0,focusDate===day?'오늘 할 일':dates[1]+'월 '+dates[2]+'일 할 일'),calendar):''
  let info=showWidget('recent')&&D.m.length?card(head(title(1,'최근 등록'),btn('＋ 등록','newBook()','plain'))+join(D.m.slice(0,3).map((m,i)=>line(btn(bookNameSpan(m),'readBook('+i+')','grow plain')+sm(esc(subjects[m.j])))))):''
  let notes=card(head(title(5,'하루 메모'),sm(label))+`<textarea placeholder="오늘 꼭 기억할 한 가지" oninput="D.diary['${focusDate}']=this.value;save()">${esc(D.diary[focusDate]||'')}</textarea>`)
  let scores=showWidget('scores')&&(D.e.length||D.attempts?.length)?card(head(title(4,'최근 성적'),btn('추이 보기 ›',"go('score')",'plain'))+join(subjectRows.map(({id:i,name:s})=>{let e=list(i).at(-1);return e?line(btn(subjectDot(i)+esc(s)+' · '+esc(e.n),'pick('+i+')','grow plain')+strong((e.scaled?'환산 ':'')+esc(e.v)+'점')+chip('1컷 '+show(e))):''}))):''
- if(!showWidget('tasks'))plans=''
  if(!showWidget('memo'))notes=''
  const mini=showWidget('mini')?miniMonth():''
  const bar=calendarToolbar()
@@ -5513,7 +5566,6 @@ function home(){
   tabY=Math.max(0,barEl.parentElement.getBoundingClientRect().top-anchor+pane.scrollTop)
   if(!calendarWide.matches)pane.scrollTop=tabY
  }
- const initialY=view.weekY??Math.max(0,Math.min(7,...Array.from({length:7},(_,i)=>byDay(shift(focusDate,i-weekday(focusDate)))[0]).filter(Boolean).map(x=>+x[0].slice(0,2)))*hourHeight()-14)
  if(calendarWide.matches){
   right.scrollTop=view.right
   right.onscroll=()=>{if(right.clientHeight&&calendarWide.matches)view.right=Math.max(0,right.scrollTop)}
@@ -5548,7 +5600,7 @@ function home(){
  if(el){
   bindWeekScroll(el)
   bindWeekZoom(el)
-  el.scrollTop=initialY
+  el.scrollTop=view.weekY??Math.max(0,firstWeekHour(focusDate)*hourHeight()-14)
   el.onscroll=()=>{if(el.clientHeight)view.weekY=Math.max(0,el.scrollTop)}
  }
  tick()
@@ -5581,7 +5633,7 @@ const elapsed=()=>D.start?timerSeconds(D,Math.min(Date.now(),timerDeadline(D))):
 // contribute each second once. Explicitly confirmed manual entries stay additive.
 function countedDurations(rows){
  const amounts=new Map(),ends=new Map()
- const measured=rows.filter(x=>!x.manual&&!x.allowOverlap&&(x.timerRun||x._sid?.startsWith('timer:')))
+ const measured=rows.filter(automaticLog)
  measured.sort((x,y)=>logBegin(x)-logBegin(y)||(x.timerRun||0)-(y.timerRun||0)||String(x._sid).localeCompare(String(y._sid)))
  for(const x of measured){
   const key=x.d+(x.j===6?'/rest':'/study'),start=logBegin(x),end=start+x.t
@@ -5590,6 +5642,9 @@ function countedDurations(rows){
   ends.set(key,Math.max(covered,end))
  }
  return amounts
+}
+function automaticLog(x){
+ return !x.manual&&!x.allowOverlap&&(x.timerRun||x._sid?.startsWith('timer:'))
 }
 function total(){
  const rows=D.logs.filter(x=>x.d===day&&x.j!==6)
@@ -5746,11 +5801,11 @@ function play(i){
  begin(stage[0],stage[1],stage[2],i)
 }
 function begin(k,n='',min=0,seq=-1){advanceTimer(D);updateTimerDay();if(D.start&&D.track===k&&!n&&!min&&!D.label&&!D.limit)return;stopWatch();setTimerStage(D,k,n,min,seq,Date.now());refreshClock();retryLocal()}
-function startTask(i){
- const x=byDay()[i]
+function startTask(i,origin=focusDate,remaining){
+ const x=byDay(origin)[i]
  if(!x)return
- const minutes=+x[2]
- if(!validTimerMinutes(minutes))return alert('일정의 소요 시간을 1~1440분 사이의 정수로 수정해 주세요.')
+ const minutes=remaining??Number(x[2])
+ if(!validTimerMinutes(Number(x[2]))||!validTimerMinutes(minutes))return alert('일정의 소요 시간을 1~1440분 사이의 정수로 수정해 주세요.')
  begin(subjects[x[5]]?x[5]:7,x[1],minutes)
  go('timer')
 }
@@ -5773,7 +5828,6 @@ function tick(){
   reconcileSubject();D.day=day;save();retryLocal()
   // Leave OMR inputs, PDF selection and open editors mounted at rollover.
   timerPage()
-  if($('#box')?.open)$('#box .studyMonth')?.refreshStudyMonth?.()
   if(dateChanged){errors();home()}
   else{
    mountNetWidget('home')
@@ -6088,6 +6142,8 @@ function netWidget(){
 function mountNetWidget(owner){
  const panel=$('#'+owner+' .studyMonth')
  if(panel)bindStudyMonth(panel,netMonths[owner]||day,owner)
+ // The detail dialog can stay open even when both inline calendars are hidden.
+ if($('#box')?.open)$('#box .studyMonth')?.refreshStudyMonth?.()
 }
 function studyCalendar(anchor=day){
  popup('순공 달력',studyMonthPanel())
@@ -6103,17 +6159,19 @@ function studyMonthPanel(){
  </div>`
 }
 function bindStudyMonth(panel,anchor,owner){
- let month=anchor.slice(0,7)
- // An open dialog can outlive a routine stage or midnight. Reuse its month
- // and restore focus if the calendar grid replaces the active date.
- if(!owner)panel.refreshStudyMonth=()=>{
-  const selected=panel.contains(document.activeElement)&&document.activeElement?.dataset?.date
-  render()
-  if(selected)panel.querySelector('[data-date="'+selected+'"]')?.focus({preventScroll:true})
- }
- function render(){
+ let month=anchor.slice(0,7),lastView
+ if(!owner)panel.refreshStudyMonth=()=>render(true)
+ function render(refresh=false){
   const first=month+'-01',last=reportMonthEnd(month),m=Number(month.slice(5))
   const sums=studyByDay(D.logs.filter(x=>x.d>=first&&x.d<=last))
+  // Home and timer can redraw together. Replace the open grid only once,
+  // and only if something in the displayed month changed.
+  if(!owner){
+   const view=JSON.stringify([month,day,D.goal,...sums])
+   if(view===lastView)return
+   lastView=view
+  }
+  const selected=refresh&&panel.contains(document.activeElement)&&document.activeElement?.dataset?.date
   const times=[...sums.values()].filter(t=>t>0),sum=times.reduce((a,b)=>a+b,0)
   panel.querySelector('h3').textContent=month.slice(0,4)+'년 '+m+'월'
   panel.querySelector('.studyMonthTotal').innerHTML=`<strong>${clock(sum)}</strong><span>공부한 날 ${times.length}일</span>`
@@ -6125,6 +6183,7 @@ function bindStudyMonth(panel,anchor,owner){
     return `<button type="button" data-date="${d}" aria-label="${m}월 ${i+1}일 · 순공 ${clock(t)}" ${d===day?'aria-current="date"':''} ${d>day?'disabled':''}
      class="${t?'hasStudy':''}" style="${i?'':'grid-column:'+(weekday(first)+1)+';'}--tint:${tint}%"><span>${i+1}</span><b>${time}</b></button>`
    }))
+  if(selected)panel.querySelector('[data-date="'+selected+'"]')?.focus({preventScroll:true})
  }
  panel.onclick=e=>{
   const button=e.target.closest('button')
@@ -6224,11 +6283,20 @@ function editLogEnd(i){
  const updated={...x,label,j}
  if(timeChanged){
   // Check only newly covered portions, including a move with unchanged duration.
-  const occupied=(a,b)=>a<b&&(D.logs.some(y=>y!==x&&y.d===x.d&&logBegin(y)<b&&logBegin(y)+y.t>a)||
-   (D.start&&D.start<day+b*1000))
-  const overlaps=occupied(start,Math.min(end,oldStart))||occupied(Math.max(start,oldEnd),end)
-  if(overlaps&&!confirm('다른 기록과 시간이 겹쳐요. 중복으로 합산되는데도 저장할까요?'))return false
-  if(overlaps)updated.allowOverlap=true
+  const others=D.logs.filter(y=>y!==x&&y.d===x.d&&y.t>0)
+  const intersects=(y,a,b)=>a<b&&logBegin(y)<b&&logBegin(y)+y.t>a
+  const added=y=>intersects(y,start,Math.min(end,oldStart))||intersects(y,Math.max(start,oldEnd),end)
+  const live=D.start&&D.start<day+end*1000&&(end>oldEnd||start<oldStart&&D.start<day+oldStart*1000)
+  if(live||others.some(added)){
+   // A whole-row overlap override would count previously excluded minutes again.
+   const measured=others.filter(y=>automaticLog(y)&&(y.j===6)===(j===6))
+   const keep=automaticLog(x)&&(x.j===6)===(j===6)&&
+    measured.some(y=>intersects(y,Math.max(start,oldStart),Math.min(end,oldEnd)))
+   const message=keep?'다른 기록과 시간이 겹쳐요. 자동 측정끼리 겹친 시간은 한 번만 계산하고, 직접 추가한 기록은 따로 더해요. 저장할까요?':
+    '다른 기록과 시간이 겹쳐요. 중복으로 합산되는데도 저장할까요?'
+   if(!confirm(message))return false
+   if(!keep&&automaticLog(x)&&(measured.some(added)||live&&(D.track===6)===(j===6)))updated.allowOverlap=true
+  }
   if(start!==oldStart)updated.time=clock(start)
   updated.t=t
  }
@@ -6268,13 +6336,13 @@ function removeTimeLogs(match){
  return commitRecords({logs:D.logs.filter(x=>!match(x)),removed})
 }
 function briefLog(x){
- if(x.manual||x.split||x.t>=5)return false
+ if(x.manual||x.edited||x.split||x.t>=5)return false
  // Preserve date fragments from the first midnight-aware version as well.
  return !(x._sid?.startsWith('timer:')&&(logBegin(x)===0||logBegin(x)+x.t>=86399))
 }
 function clearBriefLogs(from,to){
  let match=x=>x.d>=from&&x.d<=to&&briefLog(x),n=D.logs.filter(match).length
- if(!n||!confirm((from===to?from:from+' ~ '+to)+' 기간의 5초 미만 자동 기록 '+n+'건을 삭제할까요? 직접 추가한 기록은 남아요.'))return
+ if(!n||!confirm((from===to?from:from+' ~ '+to)+' 기간의 5초 미만 자동 기록 '+n+'건을 삭제할까요? 직접 추가하거나 시간·과목을 수정한 기록은 남아요.'))return
  if(removeTimeLogs(match))draw()
 }
 const logModes=['일간','주간','월간']
@@ -6594,35 +6662,46 @@ function editHomePhoto(image,prior,save){
  }
  if(!ready)return
  const preview=find('canvas'),height=find('.photoHeight'),zoom=find('.photoZoom')
- const width=Math.max(1,image.closest('#homePhotoWidget').clientWidth)
- const max=Math.floor(parseFloat(getComputedStyle(image).maxHeight))||360
- const original=Math.max(1,Math.min(max,Math.round(width*image.naturalHeight/image.naturalWidth)))
- height.min=Math.min(56,original)
- height.max=max
+ const natural=image.naturalWidth/image.naturalHeight
  let crop=prior.crop?{...prior.crop}:null,rect
+ // The slider shows a rounded, capped display height. Only a deliberate height
+ // change should convert that value back to a crop ratio.
+ function syncHeight(){
+  const widget=$('#homePhotoWidget'),width=widget?.clientWidth
+  if(!width)return
+  const size=Math.max(1,Math.round(width/(crop?.ratio??natural)))
+  height.min=Math.max(1,Math.min(56,Math.round(width/natural),size))
+  height.max=Math.floor(parseFloat(getComputedStyle(widget.querySelector('img')).maxHeight))||360
+  height.value=Math.min(size,Number(height.max))
+  height.nextElementSibling.textContent=height.value+'px'
+ }
  function render(){
   rect=paintPhoto(preview,image,crop)
-  height.value=crop?Math.round(width/crop.ratio):original
   zoom.value=Math.round((crop?.zoom||1)*100)
-  height.nextElementSibling.textContent=height.value+'px'
   zoom.nextElementSibling.textContent=zoom.value+'%'
   if(crop){
    crop.x=(rect.x+rect.w/2)/image.naturalWidth
    crop.y=(rect.y+rect.h/2)/image.naturalHeight
   }
  }
- function adjust(){
-  crop={x:crop?.x??.5,y:crop?.y??.5,ratio:width/Number(height.value),zoom:Number(zoom.value)/100}
+ function adjust(change){
+  crop={x:.5,y:.5,ratio:natural,zoom:1,...crop,...change}
   render()
  }
  function shift(dx,dy){
-  if(!crop)adjust()
+  if(!crop)return
   crop.x-=dx*rect.w/image.naturalWidth
   crop.y-=dy*rect.h/image.naturalHeight
   render()
  }
- height.oninput=zoom.oninput=adjust
- find('.photoReset').onclick=()=>{crop=null;render()}
+ height.oninput=()=>{
+  const width=$('#homePhotoWidget')?.clientWidth
+  if(!width)return
+  adjust({ratio:width/Number(height.value)})
+  height.nextElementSibling.textContent=height.value+'px'
+ }
+ zoom.oninput=()=>adjust({zoom:Number(zoom.value)/100})
+ find('.photoReset').onclick=()=>{crop=null;syncHeight();render()}
  preview.onkeydown=e=>{
   const move={ArrowLeft:[-.04,0],ArrowRight:[.04,0],ArrowUp:[0,-.04],ArrowDown:[0,.04]}[e.key]
   if(move){e.preventDefault();shift(...move)}
@@ -6645,7 +6724,7 @@ function editHomePhoto(image,prior,save){
   pointers.set(e.pointerId,e)
   if(pointers.size===2){
    zoom.value=Math.round(initialZoom*span()/initialSpan)
-   adjust()
+   zoom.oninput()
   }else{
    const b=preview.getBoundingClientRect()
    if(b.width&&b.height)shift((e.clientX-before.clientX)/b.width,(e.clientY-before.clientY)/b.height)
@@ -6657,6 +6736,12 @@ function editHomePhoto(image,prior,save){
   box.close()
   save({bytes:prior.bytes,revision:uid(),crop})
  }
+ // Rotation can rebuild the home columns. Measure the new widget after layout
+ // while continuing to draw from the image that was opened for editing.
+ const resize=()=>requestAnimationFrame(()=>{if(box.open&&preview.isConnected)syncHeight()})
+ window.addEventListener('resize',resize)
+ box.addEventListener('close',()=>window.removeEventListener('resize',resize),{once:true})
+ syncHeight()
  render()
 }
 async function mountPhotoWidget(message=''){

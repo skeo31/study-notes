@@ -37,8 +37,8 @@ function app(at='2026-12-28T11:00:00'){
     '.primary':text(),'label span':{},'.netTime':text(),'.sessionTime':{},'.railSession':text(),'.railNet':{}}
    return {setAttribute:noop,contains:()=>true,addEventListener:(type,fn)=>{on[type]=fn},send:type=>on[type](),querySelector:s=>fields[s],remove(){bar=null}}
   }}
- let idle
- const later=(fn,ms)=>idle={fn,due:now+ms},cancel=id=>{if(idle===id)idle=null}
+ const pending=new Set()
+ const later=(fn,ms)=>{const id={fn,due:now+ms};pending.add(id);return id},cancel=id=>pending.delete(id)
  const api=Function('setTimeout','clearTimeout','Date','move','document','$','noop',`
   const timerFocus={hidden:true},subjects={0:'국어',1:'수학'}
   const save=noop,reconcileSubject=noop,timerPage=noop,retryLocal=noop,errors=noop,mountNetWidget=noop
@@ -52,7 +52,7 @@ function app(at='2026-12-28T11:00:00'){
    advance:n=>{move(n);tick()},routine:()=>{setTimerStage(D,...D.queue[0],0,Date.now());tick()}}
  `)(later,cancel,Clock,ms=>now+=ms,document,$,noop)
  return {...api,dock,trigger,get bar(){return bar},get focused(){return focused},field:s=>bar.querySelector(s),
-  wait(ms){now+=ms;if(idle&&now>=idle.due){const {fn}=idle;idle=null;fn()}},
+  wait(ms){now+=ms;for(const id of pending)if(now>=id.due){pending.delete(id);id.fn()}},
   escape(open=false){dialog=open;key({key:'Escape',preventDefault:noop})}}
 }
 test('no permanent bar, one instance on demand, Escape respects open dialogs and restores focus',()=>{
@@ -158,6 +158,21 @@ test('the running dock and mini timer share a 1.5px band with and without glass'
  assert.match(css,/body nav\{[^{}]*border:1px solid var\(--line\)/)
  assert.match(css,/body>nav\[data-running\]\{[^{}]*--glass-edge:var\(--band\);--glass-rim:inset 0 0 0 0?\.5px var\(--band\)/)
  assert.match(css,/body>nav\[data-running\]\{outline:1\.5px solid var\(--band\);outline-offset:-1\.5px\}/)
+})
+test('a stale timeout cannot fold a new mini timer after the navigation bar was rebuilt',()=>{
+ for(const used of [false,true]){
+  const a=app()
+  a.openDockTimer()
+  a.wait(1800)
+  a.bar.remove() // nav() replaces all its children on page changes.
+  a.openDockTimer()
+  const current=a.bar
+  if(used)current.send('pointerdown')
+  a.wait(700)
+  assert.equal(a.bar,current)
+  a.wait(1800)
+  assert.equal(a.bar,used?current:null)
+ }
 })
 test('the subject band follows start, routine rest, folding and stop',()=>{
  const a=app()

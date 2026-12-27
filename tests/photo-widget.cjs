@@ -1,21 +1,28 @@
 // Exercise photo lifecycle and IndexedDB revision checks without a user photo.
 const assert=require('node:assert/strict')
+const {getEventListeners}=require('node:events')
+const viewport=new EventTarget()
 const src=require('node:fs').readFileSync(process.argv[2]||'index.html','utf8')
 const start=src.indexOf('const homePhotoKey='),end=src.indexOf('let db,view=[],bookIndex',start)
 assert(start>=0&&end>start)
 let stored,root,revision=0,paused,proceed,refuse=false,confirmed=false,box
 function canvas(){
- return {clientWidth:320,style:{setProperty(){}},setPointerCapture(){},
+ return {clientWidth:320,isConnected:true,style:{setProperty(){}},setPointerCapture(){},
   getBoundingClientRect(){return {width:320,height:320*this.height/this.width}},
   getContext(){return {drawImage:(_,x,y,w,h)=>{this.rect=[x,y,w,h]}}}}
 }
+// Like an HTML range input, clamp assignments even when the user has not dragged it.
+function slider(min=0,max=100){
+ return {min,max,nextElementSibling:{},get value(){return String(this.number)},
+  set value(v){this.number=Math.min(this.max,Math.max(this.min,Math.round(v)))}}
+}
 function popup(title,html){
  assert.equal(title,'사진 편집')
- const controls={canvas:canvas(),'.photoHeight':{nextElementSibling:{}},'.photoZoom':{nextElementSibling:{}},
+ const controls={canvas:canvas(),'.photoHeight':slider(),'.photoZoom':slider(100,400),
   '.photoReset':{},'.photoRemove':{}}
  const form={querySelector:s=>controls[s]}
- box={html,open:true,close(){this.open=false},querySelector:s=>s==='form'?form:controls[s],
-  submit(){form.onsubmit({preventDefault(){}});assert(!this.open)}}
+ box=Object.assign(new EventTarget(),{html,open:true,close(){this.open=false;this.dispatchEvent(new Event('close'))},
+  querySelector:s=>s==='form'?form:controls[s],submit(){form.onsubmit({preventDefault(){}});assert(!this.open)}})
  return controls
 }
 const urls=new Set(),blobs=new Map(),urlAPI={
@@ -23,8 +30,9 @@ const urls=new Set(),blobs=new Map(),urlAPI={
  revokeObjectURL(url){URL.revokeObjectURL(url);urls.delete(url);blobs.delete(url)}
 }
 const env={
+ window:viewport,requestAnimationFrame:fn=>fn(),
  URL:urlAPI,key:'qa',uid:()=>String(++revision),confirm:()=>confirmed,popup,$:s=>s==='#box'?box:root,
- getComputedStyle:()=>({maxHeight:'360px',paddingInlineStart:'12px',paddingInlineEnd:'12px'}),
+ getComputedStyle:img=>({maxHeight:img.maxHeight+'px',paddingInlineStart:'12px',paddingInlineEnd:'12px'}),
  bookPhotoRaster:async({file,turn},size)=>{
   assert.equal(turn,0);assert.equal(size,1280)
   if(paused)await paused
@@ -54,15 +62,16 @@ const env={
 }
 const app=Function(...Object.keys(env),src.slice(start,end)+';return {photoWidget,mountPhotoWidget,homePhotoBytes,replaceHomePhoto}')(...Object.values(env))
 const file=name=>new File([new Uint8Array([255,216,255,224])],name,{type:'image/jpeg'})
-async function mount(){
+async function mount(width=320,maxHeight=360){
  if(root)root.isConnected=false
  const controls={'.photoView':{style:{setProperty(k,v){this[k]=v}},setAttribute(k,v){this[k]=v}},
   '.photoPanel':{hidden:true},input:{click(){this.picked=true}},small:{},'.photoAdd':{},'.photoTools':{},'.photoChange':{},'.photoEdit':{},canvas:canvas(),img:{
-  naturalWidth:960,naturalHeight:720,clientWidth:320,
+  naturalWidth:960,naturalHeight:720,clientWidth:width,maxHeight,
   async decode(){this.content=await blobs.get(this.src).text()},removeAttribute(){this.src=''}
  }}
- root={isConnected:true,clientWidth:320,querySelector:s=>controls[s],querySelectorAll:()=>['.photoView','.photoAdd','.photoChange','.photoEdit'].map(s=>controls[s])}
- controls.img.closest=selector=>{assert.equal(selector,'#homePhotoWidget');return root}
+ root={isConnected:true,clientWidth:width,querySelector:s=>controls[s],querySelectorAll:()=>['.photoView','.photoAdd','.photoChange','.photoEdit'].map(s=>controls[s])}
+ const owner=root
+ controls.img.closest=selector=>{assert.equal(selector,'#homePhotoWidget');return owner}
  controls.img.parentElement=controls.canvas.parentElement=controls['.photoView']
  await app.mountPhotoWidget()
  return controls
@@ -143,6 +152,59 @@ async function cropChecks(c){
  assert.deepEqual(stored,other)
  return c
 }
+async function responsiveCropChecks(){
+ const bytes=structuredClone(stored.bytes)
+ let c=await mount(300),editor=edit(c)
+ editor.height.value=200;editor.height.oninput()
+ box.submit();await settle()
+ assert.equal(stored.crop.ratio,1.5)
+ c=await mount(600)
+ editor=edit(c)
+ assert.equal(editor.height.nextElementSibling.textContent,'360px')
+ editor.zoom.value=125;editor.zoom.oninput()
+ assert.deepEqual(editor.preview.rect,[96,104,768,512])
+ box.submit();await settle()
+ assert.equal(stored.crop.ratio,1.5)
+ editor=edit(c)
+ const point=(pointerId,clientX)=>({pointerId,button:0,clientX,clientY:0})
+ editor.preview.onpointerdown(point(1,0))
+ editor.preview.onpointerdown(point(2,100))
+ editor.preview.onpointermove(point(2,160))
+ editor.preview.onpointerup(point(2,160))
+ editor.preview.onpointerup(point(1,0))
+ assert.deepEqual(editor.preview.rect,[240,200,480,320])
+ box.submit();await settle()
+ assert.equal(stored.crop.ratio,1.5)
+ assert.equal(stored.crop.zoom,2)
+
+ // A rotation rebuilds the widget with new bounds while the same editor stays open.
+ editor=edit(c)
+ c=await mount(301,240)
+ viewport.dispatchEvent(new Event('resize'))
+ assert.equal(editor.height.nextElementSibling.textContent,'201px')
+ assert.equal(Number(editor.height.max),240)
+ editor.zoom.value=125;editor.zoom.oninput()
+ assert.deepEqual(editor.preview.rect,[96,104,768,512])
+ editor.height.value=150;editor.height.oninput()
+ box.submit();await settle()
+ assert.equal(stored.crop.ratio,301/150)
+ assert.equal(stored.crop.zoom,1.25)
+ assert.equal(getEventListeners(viewport,'resize').length,0)
+
+ // With no crop, the original ratio survives both the height cap and panning.
+ c=await mount(600,300)
+ editor=edit(c)
+ editor.reset.onclick()
+ editor.preview.onkeydown({key:'ArrowRight',preventDefault(){}})
+ assert.deepEqual(editor.preview.rect,[0,0,960,720])
+ editor.zoom.value=125;editor.zoom.oninput()
+ assert.deepEqual(editor.preview.rect,[96,72,768,576])
+ editor.reset.onclick()
+ box.submit();await settle()
+ assert.equal(stored.crop,null)
+ assert.deepEqual(stored.bytes,bytes)
+ return mount()
+}
 async function run(){
  assert.match(app.photoWidget(),/이 기기의 브라우저/)
  assert.match(app.photoWidget(),/사진 변경.*사진 편집/)
@@ -175,6 +237,7 @@ async function run(){
  c=await mount();await settle()
  assert.equal(c.img.content,'new')
  c=await cropChecks(c)
+ c=await responsiveCropChecks()
  refuse=true
  load(c,'failed');await settle()
  assert.equal(c.img.content,'new')
@@ -194,6 +257,6 @@ async function run(){
  c=await mount()
  assert.ok(c['.photoView'].hidden&&!c['.photoPanel'].hidden&&!c['.photoTools'].hidden)
  assert.match(c.small.textContent,/열 수 없어요/)
- console.log('PASS image types, change, height, pinch, drag, crop, reset, redraw, stale revision, write failure, removal and URL cleanup')
+ console.log('PASS image types, change, height, pinch, drag, crop, reset, rotation, zoom across widget sizes, redraw, stale revision, write failure, removal and URL cleanup')
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

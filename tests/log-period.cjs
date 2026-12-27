@@ -14,8 +14,7 @@ const code=[
  part('const logView=', 'function total('),
  part('function updateTimerDay()', 'function recordTimerThrough('),
  part('function openTodayReport()', 'function studyByDay('),
- part('function addStudyLog()', 'function editLogEnd('),
- part('function briefLog(', '// Fullscreen is a view'),
+ part('function addStudyLog()', '// Fullscreen is a view'),
  part('function subjectReportCard(', '// A compound IndexedDB key')
 ].join('\n')
 function app(logs=[],supportsMonth=true){
@@ -27,7 +26,10 @@ function app(logs=[],supportsMonth=true){
  const document={createElement:()=>supportsMonth?{}:{get type(){return 'text'},set type(v){}}}
  return Function('D','document','Date','advance',code+`
   let focusDate=day,statsIx=0,markup,submit,failed=false
-  const sectionLabel=String,timerOptions=()=>'',logSubject=String,subjectRows=[],timerSubjects={},timerColors={}
+  const sectionLabel=String,timerOptions=()=>'',logSubject=String,subjectRows=[],timerSubjects={},timerColors={},timerOrder=[0,1,6,7]
+  const prompts=[],confirm=msg=>{prompts.push(msg);return !failed}
+  const FormData=class{constructor(form){return Object.entries(form.values)}}
+  const edit={elements:{label:{}},append(){},values:{j:0,begin:'10:30',beginSec:'0',end:'11:30',sec:'0',label:''}}
   const mountLogResize=()=>{},commitRecords=v=>!failed&&Object.assign(D,v)
   const button=()=>({classList:{toggle(){}},setAttribute(k,v){this[k]=v},focus(){this.focused=true}})
   const tabs=[button(),button(),button()],moves=[button(),button(),button()]
@@ -38,10 +40,11 @@ function app(logs=[],supportsMonth=true){
   const elements={'#box':box,'#box .logPeriod':panel,'#timer .logPanel':list,'#timer .logItems':{},
    '#timer .logPeriodButton':periodButton,'#timer':{style:{setProperty(){}}},'#timer .reportDay':reportInput,
    '#timer .reportPeriodButton':reportButton,'#timer .reportShort':compact,
-   '#timer .reportResults':results,'#timer .reportSummary':{},'#logWarning':{}}
+   '#timer .reportResults':results,'#timer .reportSummary':{},'#logWarning':{},'#box form':edit,'#newDuration':{}}
   const $=s=>elements[s],popup=(_,html,fn)=>{box.open=true;markup=html;submit=fn}
   return {D,elements,studyPeriod,chooseLogPeriod,logPanel,logView,box,input,hint,list,results,periodButton,
-   reportInput,reportButton,compact,subjectReportCard,
+   reportInput,reportButton,compact,subjectReportCard,briefLog,prompts,
+   changeLog:(i,fields)=>{editLogEnd(i);return submit({...edit.values,...fields})},
    changeReportDay,statsMode,report:()=>[statsIx,reportDay],addStudyLog,markup:()=>markup,submit:v=>submit(v),
    fail:v=>failed=v,midnight:()=>{advance();updateTimerDay()},
    tab:i=>tabs[i].onclick(),step:n=>moves[n+1].onclick(),set:v=>{input.value=v;input.onchange()},
@@ -102,6 +105,33 @@ test('manual entry uses the selected day, writes both dates together, and keeps 
  assert.equal(b.logView.anchor,'2027-01-01');assert.deepEqual(b.report(),[0,'2024-01-01'])
 })
 
+test('extending an automatic record does not restore a previously excluded overlap',()=>{
+ const d='2026-12-30'
+ const first={d,j:0,time:'10:00',t:3600,timerRun:1},second={d,j:1,time:'10:30',t:3600,timerRun:2}
+ const next={d,j:1,time:'11:30',t:600,manual:true}
+ for(const last of [next,{...next,manual:false,timerRun:3}]){
+  const a=app([first,second,last])
+  a.changeLog(1,{j:1,end:'11:35'})
+  assert.equal(a.prompts.length,1)
+  assert.equal(a.D.logs[1].t,3900)
+  a.changeReportDay({type:'date',value:d})
+  assert.match(a.elements['#timer .reportSummary'].innerHTML,last.manual?/01:45:00/:/01:40:00/)
+ }
+ const b=app([first,{...second,time:'11:00',t:1800}])
+ b.changeLog(1,{begin:'10:50',j:1})
+ assert.equal(b.D.logs[1].allowOverlap,true)
+ assert.equal(b.prompts.length,1)
+})
+test('automatic records shortened by the user are protected from bulk cleanup',()=>{
+ const row={d:'2026-12-30',j:0,time:'10:30',t:600,timerRun:1}
+ const a=app([row])
+ a.changeLog(0,{end:'10:30',sec:'4'})
+ assert.equal(a.D.logs[0].t,4)
+ assert.equal(a.briefLog(a.D.logs[0]),false)
+ assert.equal(a.briefLog({...row,t:4}),true)
+ assert.equal(a.briefLog({...row,t:4,split:true}),false)
+ assert.equal(a.briefLog({...row,t:4,manual:true}),false)
+})
 test('subject report title, dropdown and direct date picker stay together and independent of recorded logs',()=>{
  const a=app()
  const card=a.subjectReportCard('summary','rows')

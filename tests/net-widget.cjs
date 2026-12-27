@@ -18,7 +18,7 @@ const code=[
 ].join('\n')
 function panel(){
  const nodes={}
- return {querySelector:k=>nodes[k]??={},
+ return {querySelector:k=>nodes[k]??={},contains:()=>false,
   step(n){this.click({step:String(n)})},
   click(dataset){this.onclick({target:{closest:()=>({dataset})}})},
   title:()=>nodes.h3.textContent,
@@ -29,14 +29,37 @@ function fixture(){
  const panels={home:panel(),timer:panel(),box:panel()}
  return Function('panels',code+`
   day='2026-12-31'
-  const D={logs:[],goal:360},popup=()=>{},sectionLabel=s=>s
+  const D={logs:[],goal:360},document={activeElement:null},popup=()=>box.open=true,sectionLabel=s=>s
   let reportDay,mode,route,closed=0
+  const box={open:false,close(){this.open=false;closed++}}
   const go=x=>route=x,statsMode=x=>mode=x,requestAnimationFrame=f=>f()
-  const $=s=>s==='#box'?{close(){closed++}}:s.endsWith(' .studyMonth')?panels[s.split(' ')[0].slice(1)]:null
+  const $=s=>s==='#box'?box:s.endsWith(' .studyMonth')?panels[s.split(' ')[0].slice(1)]:null
   mountNetWidget('home');mountNetWidget('timer')
   return {D,netWidget,studyCalendar,mountNetWidget,panels,report:()=>[reportDay,mode,route,closed],rollover:()=>day='2027-01-01'}
  `)(panels)
 }
+test('either widget refreshes the selected detail month and leaves a closed dialog alone',()=>{
+ const app=fixture(),{home,timer,box}=app.panels
+ app.D.logs.push({d:'2026-12-30',time:'09:00',j:0,t:1800})
+ app.studyCalendar()
+ assert.match(box.total(),/00:30:00/)
+ app.D.logs.push({d:'2026-12-30',time:'10:00',j:1,t:1500})
+ app.mountNetWidget('home')
+ assert.match(home.total(),/00:55:00/)
+ assert.equal(box.total(),home.total())
+ assert.equal(box.days(),home.days())
+ box.step(-1)
+ app.D.logs.push({d:'2026-11-12',time:'09:00',j:1,t:1200})
+ app.mountNetWidget('timer')
+ assert.equal(timer.title(),'2026년 12월')
+ assert.equal(box.title(),'2026년 11월')
+ assert.match(box.total(),/00:20:00/)
+ box.click({date:'2026-11-12'})
+ assert.deepEqual(app.report(),['2026-11-12',0,'timer',1])
+ app.D.logs=[]
+ app.mountNetWidget('timer')
+ assert.match(box.total(),/00:20:00/)
+})
 test('home and timer months survive redraw independently of the modal and of rollover',()=>{
  const app=fixture(),{home,timer,box}=app.panels
  assert.match(app.netWidget(),/순공 달력/)
@@ -67,6 +90,29 @@ test('fully refreshed widgets share completed net time, date accessibility and d
   p.click({date:'2026-12-30'})
   assert.deepEqual(app.report(),['2026-12-30',0,'timer',0])
  }
+})
+test('the weekly total advances at the sum of whole seconds, even when today is below a minute',()=>{
+ const nodes={},widget={dataset:{},offsetWidth:300,querySelector:k=>nodes[k]??={}}
+ const D={logs:[
+  {d:'2026-12-30',time:'09:00',j:0,t:59,timerRun:1},
+  {d:'2026-12-30',time:'09:00',j:1,t:29,timerRun:2},
+  {d:'2026-12-30',time:'11:00',j:6,t:900},
+  {d:'2026-12-27',time:'09:00',j:0,t:600}
+ ]}
+ const update=Function('D','widget',code+'\n'+part('const goalText=', 'function timerHero(')+
+  part('function updateWeekWidget(', 'function reviewWidget(')+
+  `const $=()=>widget;return (seconds,d='2026-12-31')=>{day=d;updateWeekWidget(seconds)}`)(D,widget)
+ const label=()=>nodes['.weekTotal'].textContent
+ update(0);assert.equal(label(),'0분')
+ update(1);assert.equal(label(),'1분')
+ update(60);assert.equal(label(),'1분')
+ assert.match(nodes['.weekBars'].innerHTML,/목요일 0:01/)
+ update(61);assert.equal(label(),'2분')
+ D.logs.push({d:'2026-12-31',time:'23:59',j:0,t:60})
+ update(1,'2027-01-01');assert.equal(label(),'2분')
+ D.logs=D.logs.map(x=>x.d==='2026-12-31'?{...x,t:120}:x)
+ update(1,'2027-01-01');assert.equal(label(),'3분')
+ update(1,'2027-01-04');assert.equal(label(),'0분')
 })
 test('old layouts get the new card on the right without shifting the old split',()=>{
  const load=Function('localStorage',part('const menuLabels=', 'function showWidget(')+'\nreturn layouts')

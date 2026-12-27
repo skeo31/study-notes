@@ -11,19 +11,24 @@ const today='2026-12-28',yesterday='2026-12-27'
 class Clock extends Date{
  constructor(...args){super(...(args.length?args:[2026,11,28,10,15]))}
 }
-const build=Function('D','Date','safeGet',[
+const build=Function('D','Date','safeGet','selected',[
  part('const defaultSubjects=', 'let D={target:'),
  part('const uid=()=>crypto.randomUUID(),join=', 'function init()'),
- 'const focusDate=day,colors=defaultColors,cell={},edits=[],plan=(...p)=>edits.push(p)',
- part('const weekScaleKey=', 'function completePlan('),
- part('function calendarTasks(', 'function deskIcon('),
+ 'const focusDate=selected||day,colors=defaultColors,cell={},edits=[],plan=(...p)=>edits.push(p)',
+ 'const subjects=defaultSubjects,sectionLabel=s=>s,timers=[],begin=(...args)=>timers.push(args),go=()=>{},draw=()=>{},home=()=>{},alert=()=>{}',
+ 'const commitRecords=changes=>!D.rejectSave&&Object.assign(D,changes)',
+ part('const weekScaleKey=', 'function deskIcon('),
+ part('function miniMonth(', 'function moveMiniMonth('),
+ part('const validTimerMinutes=', 'const validTimerStage='),
+ part('function startTask(', 'function subjectShortcuts('),
  part('function relativePeriod(', 'function updateNetCaption('),
  'let periodIx=1',
  `const stored={},localStorage={setItem:(k,v)=>stored[k]=v}
  return {bar(mode){periodIx=mode;return calendarToolbar()},hourHeight,nowLineY,weekEvents,timetable,monthBoard,calendarTasks,paintCalendarDots,edits,stored,colors,bindWeekZoom,
+  D,timers,dayPlanCard,planSegments,actOnPlan,dayStrip,miniMonth,firstWeekHour,
   tap(y,child=false){slot({target:child?{}:cell,currentTarget:cell,offsetY:y},day)}}`
 ].join('\n'))
-const app=(scale,plans={})=>build({plans},Clock,()=>String(scale))
+const app=(scale,plans={},selected)=>build({plans,m:[]},Clock,()=>String(scale),selected)
 const task=(time,name,minutes,done=false,subject=0)=>[time,name,minutes,done,'',subject]
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} vs ${b}`)
 const scales=[20,21.5,25,30,33.3,33.4,39.9,40,50,60,74.3,75,85,100,125,135.8,150]
@@ -198,8 +203,76 @@ test('a cross-midnight event is clipped to each day and keeps its original edit 
   near(end.y,0)
   near(end.h,1.25*hour)
   assert.deepEqual([end.origin,end.i],[yesterday,1])
-  assert.match(a.timetable(),/onclick="plan\(1,'2026-12-27'\)"/)
+  assert.match(a.timetable(),/data-origin="2026-12-27" data-index="1" data-plan-day="2026-12-28" onclick="actOnPlan\(this,'edit'\)"/)
+  assert.equal(a.firstWeekHour(today),0)
  }
+})
+test('the new year continuation is one occurrence in every view and contributes only its own minutes',()=>{
+ const dec='2026-12-31',jan='2027-01-01'
+ const plans={[dec]:[['23:30','야간','60',false,true,1,'book','night','weekly']]}
+ const before=structuredClone(plans),first=app(100,plans,dec),second=app(100,plans,jan)
+ for(const a of [first,second]){
+  assert.match(a.dayPlanCard('할 일',true),/0 \/ 1 완료.*계획 30분.*야간.*30분.*반복/)
+  assert.equal(a.planSegments()[0].x,plans[dec][0])
+  assert.equal(a.planSegments()[0].minutes,30)
+ }
+ assert.match(first.dayPlanCard('할 일',true),/다음 날 계속/)
+ assert.match(second.dayPlanCard('할 일',true),/전날 23:30부터/)
+ assert.match(second.dayStrip(),/dayPick\('2027-01-01'\).*?금<b>1<\/b><i style="opacity:1"/)
+ assert.match(second.miniMonth(),/1월 1일 · 일정 1개/)
+ assert.match(second.monthBoard(),/aria-label="1일 · 1개 일정"[^>]*>.*?야간/)
+ assert.equal(second.weekEvents(jan)[0].minutes,30)
+ const el={dataset:{date:jan},closest:()=>null,style:{setProperty(){}}}
+ second.paintCalendarDots(el,48)
+ assert.equal(el.innerHTML,'<i style="--tint:'+second.colors[1]+'"></i>')
+ assert.deepEqual(plans,before)
+})
+test('a midnight ending does not add a task, while a full day starting at 23:59 contributes one and 1439 minutes',()=>{
+ const plans={[yesterday]:[task('23:30','끝','30'),task('00:00','종일',1440)]}
+ const a=app(100,plans)
+ assert.deepEqual(a.planSegments(),[])
+ assert.deepEqual(a.weekEvents(today),[])
+ assert.deepEqual(a.calendarTasks(today),[])
+ assert.match(a.dayPlanCard('할 일',true),/예정된 일정이 없어요/)
+ assert.match(a.miniMonth(),/12월 28일 · 일정 0개/)
+ plans[yesterday].push(task('23:59','하루',1440))
+ assert.equal(a.planSegments(yesterday).at(-1).minutes,1)
+ assert.equal(a.planSegments().length,1)
+ assert.equal(a.planSegments()[0].minutes,1439)
+})
+test('edit, completion and timer target the original occurrence across reordering without changing a repeat',()=>{
+ const prev=['23:15','야간',120,false,true,1,'','first','group']
+ const next=[...prev];next[7]='second'
+ const plans={[yesterday]:[prev],[today]:[next,task('01:00','다른 일정',15,true)]}
+ const a=app(100,plans)
+ assert.deepEqual(a.planSegments().map(e=>[e.x[1],e.minutes]),[['야간',75],['다른 일정',15],['야간',45]])
+ assert.match(a.dayPlanCard('할 일',true),/1 \/ 3 완료.*계획 135분/)
+ const click={checked:true,dataset:{planId:'first',origin:yesterday,index:'0',planDay:today},closest(){return this}}
+ plans[yesterday].unshift(task('12:00','신규',20))
+ a.actOnPlan(click,'edit')
+ assert.deepEqual(a.edits,[[1,yesterday,undefined,today]])
+ a.actOnPlan(click,'start')
+ assert.deepEqual(a.timers,[[1,'야간',75]])
+ a.actOnPlan(click,'complete')
+ assert.equal(a.D.plans[yesterday][1][3],true)
+ assert.equal(a.D.plans[yesterday][1][2],120)
+ assert.equal(a.D.plans[yesterday][0][3],false)
+ assert.equal(a.D.plans[today][0][3],false)
+ assert.equal(a.D.plans[today].length,2)
+ assert.match(a.dayPlanCard('할 일',true),/2 \/ 3 완료/)
+ a.D.rejectSave=true
+ click.checked=false
+ a.actOnPlan(click,'complete')
+ assert.equal(click.checked,true)
+ assert.equal(a.D.plans[yesterday][1][3],true)
+ click.dataset.planDay=yesterday
+ a.actOnPlan(click,'start')
+ assert.deepEqual(a.timers.at(-1),[1,'야간',120])
+ a.D.plans[yesterday].splice(1,1)
+ a.actOnPlan(click,'start')
+ a.actOnPlan(click,'edit')
+ assert.equal(a.timers.length,2)
+ assert.equal(a.edits.length,1)
 })
 test('overlapping events share the column and a later event gets the full width',()=>{
  const plans={[today]:[task('08:15','alpha',90),task('09:00','beta',120),task('13:00','gamma',60)]}
