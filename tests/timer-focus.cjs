@@ -157,8 +157,75 @@ async function check(browser,mode){
  await page.close()
  console.log('PASS fullscreen '+mode+', close/reopen, midnight, automatic breaks, rotation, storage warnings')
 }
+async function checkRail(browser){
+ const page=await browser.newPage({timezoneId:'Asia/Seoul',viewport:{width:466,height:678},reducedMotion:'reduce'})
+ page.setDefaultTimeout(5000)
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ await page.route('**/*',r=>r.request().resourceType()==='document'
+  ?r.fulfill({contentType:'text/html',body:html}):r.abort())
+ await page.addInitScript(()=>localStorage.setItem('studyNotes:guideHidden','1'))
+ await page.goto('https://study.example/')
+ const dock=page.locator('body>nav'),trigger=dock.locator('.timerTrigger'),mini=dock.locator('#quickStudy')
+ await trigger.waitFor()
+ const position=()=>dock.evaluate(el=>{
+  const {left,bottom,width,height}=el.getBoundingClientRect()
+  return {left,bottom,width,height,padding:getComputedStyle(document.querySelector('#home .desk')).paddingBottom}
+ })
+ const checkControls=async()=>{
+  assert.equal(await mini.locator('.quickTimes').isVisible(),false)
+  assert.equal(await mini.locator('.railTimes').isVisible(),true)
+  assert.ok(await mini.evaluate(el=>{
+   const box=el.getBoundingClientRect()
+   let y=box.top
+   for(const child of el.children){
+    const r=child.getBoundingClientRect()
+    if(!r.width)continue
+    if(r.left<box.left-.5||r.right>box.right+.5||r.top<y-.5||r.bottom>box.bottom+.5)return false
+    y=r.bottom
+   }
+   return el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1
+  }))
+ }
+ for(const [width,height,side] of [[466,678,'right'],[469,669,'left'],[469,669,'right'],[951,669,'right']]){
+  await page.setViewportSize({width,height})
+  await page.evaluate(side=>{
+   document.documentElement.classList.add('ios-duo')
+   saveDockSide(side)
+  },side)
+  const before=await position()
+  assert.equal(before.width,52)
+  assert.equal(before.left<width/2,side==='left')
+  await trigger.click({delay:650})
+  await mini.waitFor()
+  assert.deepEqual(await position(),before)
+  await checkControls()
+  await mini.locator('.primary').click()
+  await mini.locator('.railSession').waitFor()
+  assert.deepEqual(await position(),before)
+  await checkControls()
+  await mini.locator('.dockFold').click()
+  assert.deepEqual(await position(),before)
+  await trigger.press('Shift+Enter')
+  assert.equal(await mini.locator('select').isDisabled(),true)
+  await mini.locator('.primary').click()
+  await page.keyboard.press('Escape')
+  assert.equal(await mini.count(),0)
+  assert.equal(new URL(page.url()).hash,'')
+ }
+ await trigger.press('Shift+Enter')
+ await page.setViewportSize({width:430,height:932})
+ await mini.locator('.quickTimes').waitFor()
+ assert.equal(await mini.locator('.railTimes').isVisible(),false)
+ assert.deepEqual(errors,[])
+ await page.close()
+ console.log('PASS Duo rail sides, timer, close/reopen and return to horizontal layout')
+}
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
- try{for(const mode of ['unavailable','blocked'])await check(browser,mode)}
+ try{
+  await checkRail(browser)
+  for(const mode of ['unavailable','blocked'])await check(browser,mode)
+ }
  finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

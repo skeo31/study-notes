@@ -157,10 +157,16 @@ test('timer cards do not change columns when a hidden report is temporarily reve
  assert.deepEqual(columns(['split','logs','rank']).timerColumns(render),['','LR'])
  assert.deepEqual(columns(['logs','subjects','split']).timerColumns(render),['LS',''])
 })
-test('mini timer uses the existing dock, with extra scroll space only while the Duo rail is expanded',()=>{
+test('mini timer follows the dock without repositioning the Duo rail or shifting the page',()=>{
  assert.doesNotMatch(src,/#home #quickStudy|--timer-room|quickCompact/)
  assert.match(src,/body>nav:has\(>#quickStudy\)>:not\(#quickStudy\)\{display:none/)
- assert.match(src,/html\.ios-duo body:has\(>nav>#quickStudy\)[^{]*\{[^}]*scroll-padding-bottom:/)
+ assert.doesNotMatch(src,/--bar-width|body:has\(>nav>#quickStudy\)|\.ios-duo body>nav:has\(>#quickStudy\)/)
+ assert.match(src,/\.ios-duo body nav\{[^}]*container-name:duo-rail;[^}]*flex-direction:column;[^}]*width:52px/)
+ const rail=src.slice(src.indexOf('@container duo-rail'),src.indexOf('#studyGuide[open]'))
+ assert.match(rail,/#quickStudy\{[^}]*grid-template-columns:minmax\(0,1fr\);[^}]*height:332px/)
+ assert.match(rail,/\.quickTimes\{display:none\}/)
+ assert.match(rail,/\.railTimes\{\s*display:grid;/)
+ assert.match(rail,/\.primary\{[^}]*width:44px;/)
 })
 
 test('light canvas and opaque calendar retain the scrolling surface',()=>{

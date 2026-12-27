@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Notes · 2028 수능</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-eA6DUFWdU4d/+wgQjo/eOIwIp3cqpT8MEQbfde/aK84='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-UY4gEUB0dgRLVgbgtQRhWygn2Cesyif2csmPnT485mM='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
 <meta name="description" content="Study Notes(수능 Notes)는 일정과 공부 시간, 교재 필기, OMR 채점과 오답을 관리하는 학습 앱입니다. 기기에 저장하고 선택한 경우 Google Drive와 동기화합니다.">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-notes/apple-touch-icon.png?v=notebook-1">
 <link rel="icon" type="image/png" sizes="48x48" href="/study-notes/favicon.png?v=notebook-1">
@@ -1150,6 +1150,7 @@ dialog#dockCheck{
   .ios-duo #reader>.row:has(.closeIcon){top:-8px}
   .ios-duo body::before{display:none}
   .ios-duo body nav{
+   container-name:duo-rail;
    --dock-bottom:max(24px,12px + env(safe-area-inset-bottom));
    inset:auto calc(22px + var(--duo-left) * (100vw - 96px)) var(--dock-bottom) auto;
    max-height:calc(100dvh - var(--dock-bottom) - var(--duo-top) - 12px);overflow-y:auto;justify-content:flex-start;
@@ -2727,24 +2728,42 @@ html body :is(#home,#timer) .logActions button::after{content:"";position:absolu
   #quickStudy{animation:dockReveal .18s ease-out}
   @keyframes dockReveal{from{opacity:0;transform:scale(.97)}}
  }
- /* A vertical rail opens into a horizontal capsule at its lower end. */
- @media (width:466px), (468px <= width <= 470px), (950px <= width <= 952px){
-  html.ios-duo body>nav:has(>#quickStudy){
-   --bar-width:min(420px,100vw - 40px);
-   inset:auto calc(20px + var(--duo-left) * (100vw - var(--bar-width) - 40px)) var(--dock-bottom) auto;
-   flex-direction:row;width:var(--bar-width);height:54px;padding:4px;overflow:visible;gap:0
+ #quickStudy .railTimes{display:none}
+ /* Keep the same side, bottom anchor and footprint as the seven-button rail. */
+ @container duo-rail (width < 80px){
+  #quickStudy{
+   flex:none;grid-template-columns:minmax(0,1fr);grid-template-rows:44px 52px minmax(0,1fr) 44px;
+   justify-items:center;gap:6px;height:332px
   }
-  html.ios-duo body:has(>nav>#quickStudy) #safety:not(:empty){bottom:calc(86px + env(safe-area-inset-bottom))}
-  @media (width < 920px){
-   html.ios-duo body:has(>nav>#quickStudy) #home .desk{
-    padding-bottom:calc(84px + env(safe-area-inset-bottom));scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))
-   }
+  #quickStudy label{
+   display:grid;grid-template-columns:1fr 1fr;grid-template-rows:10px auto;align-content:center;
+   justify-self:center;gap:5px 6px;width:44px;height:52px;margin:0;overflow:clip
   }
-  @media (min-width:920px) and (min-height:420px){
-   html.ios-duo body:has(>nav>#quickStudy) :is(#home .desk>aside,#timer>.grid>aside,#timer>.grid:has(>aside:empty)>section){
-    padding-bottom:calc(84px + env(safe-area-inset-bottom));scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))
-   }
+  #quickStudy label .subjectDot{grid-area:1/1;justify-self:end}
+  #quickStudy label::after{grid-area:1/2;justify-self:start}
+  #quickStudy label:has(select:disabled)::after{display:none}
+  #quickStudy label:has(select:disabled) .subjectDot{grid-column:1/-1;justify-self:center}
+  #quickStudy label span{
+   grid-column:1/-1;grid-row:2;width:100%;height:auto;text-align:center;white-space:normal;
+   font-size:12px;line-height:15px;overflow-wrap:anywhere;word-break:break-all;text-wrap:balance;
+   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2
   }
+  #quickStudy .quickTimes{display:none}
+  #quickStudy .railTimes{
+   display:grid;justify-items:center;gap:9px;text-align:center;white-space:pre;
+   font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:-.025em;color:var(--ink)
+  }
+  #quickStudy .railSession{font-size:16px;line-height:23px}
+  #quickStudy .railSession:empty{display:none}
+  #quickStudy .railNet{font-size:12px;line-height:17px;color:var(--secondary)}
+  #quickStudy .railSession:not(:empty)+.railNet{border-top:1px solid var(--line);padding-top:8px}
+  #quickStudy .railSession:empty+.railNet{font-size:16px;line-height:24px;color:var(--ink)}
+  #quickStudy .primary{justify-self:center;width:44px;padding:0;font-size:0;border-radius:50%}
+  #quickStudy .primary::before{
+   content:"";width:15px;height:17px;margin-left:3px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)
+  }
+  #quickStudy:has(select:disabled) .primary::before{height:15px;margin:0;clip-path:none;border-radius:3px}
+  #quickStudy :is(button:focus-visible,label:focus-within){outline:2px solid var(--blue);outline-offset:-2px}
  }
 }
 #studyGuide[open]{
@@ -3072,11 +3091,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.6.12'
+const driveRevision='1.6.13'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-28',changes:['홈 하단 타이머를 독바에 통합. 타이머를 0.5초간 길게 눌러 미니 타이머 열기','첫 방문 공지에 미니 타이머 사용법과 Google Drive 연결 방법 추가']},
+ {version:driveRevision,date:'2026-12-28',changes:['세로 독바의 시계 아이콘을 길게 누르면 그 자리에서 세로 미니 타이머로 전환']},
+ {version:'1.6.12',date:'2026-12-28',changes:['홈 하단 타이머를 독바에 통합. 타이머를 0.5초간 길게 눌러 미니 타이머 열기','첫 방문 공지에 미니 타이머 사용법과 Google Drive 연결 방법 추가']},
  {version:'1.6.11',date:'2026-12-28',changes:['첫 방문 시 대학생용·고등학생용·설정 안내 영상 표시','영상 배속 조절과 다시 보지 않기, Safari 홈 화면 추가 방법 안내']},
  {version:'1.6.10',date:'2026-12-28',changes:['회색 배경에서 상단 버튼이 잘 보이도록 밝기와 테두리 조정','홈 사진과 펼친 편집 메뉴를 한 카드로 연결']},
  {version:'1.6.9',date:'2026-12-28',changes:['홈과 학습 타이머에서 학습 루틴 높이 조절','홈 사진을 누르면 변경·편집 메뉴 표시','유리 투명도 범위를 0~30으로 확대','달력 일정 추가 버튼의 기호와 좌우 여백 정렬','자정과 루틴 종료 시 열린 순공 달력 갱신','Drive 로그인 응답과 동기화 중 변경 확인 강화, 백업 복원 전 교체 건수 표시']},
@@ -4961,8 +4981,12 @@ function quickStudyBar(){
  bar.innerHTML=`<button type="button" class="dockFold" aria-label="미니 타이머 접기" title="메뉴로 돌아가기" onclick="closeDockTimer()"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <label><i class="subjectDot"></i><span aria-hidden="true"></span><select aria-label="학습 과목" onchange="chooseTimerSubject(this.value)"></select></label>
   <span class="quickTimes"><span class="sessionTime"></span><span class="netTime"></span></span>
+  <span class="railTimes"><span class="railSession"></span><span class="railNet"></span></span>
   <button type="button" class="primary" onclick="toggle()"></button>`
  return bar
+}
+function railClock(time){
+ return time.replace(':','시\n').replace(':','분\n')+'초'
 }
 function syncDockTimer(bar,net){
  // Preserve focus, the open picker, and the same start/stop control on each tick.
@@ -4979,8 +5003,11 @@ function syncDockTimer(bar,net){
   bar.querySelector('select').disabled=bar.running
   bar.querySelector('.primary').textContent=bar.running?'■ 정지':'▶ 시작'
  }
- bar.querySelector('.sessionTime').textContent=D.start?clock(elapsed()):''
- bar.querySelector('.netTime').textContent='누적 '+clock(net)
+ const session=D.start?clock(elapsed()):'',sum=clock(net)
+ bar.querySelector('.sessionTime').textContent=session
+ bar.querySelector('.netTime').textContent='누적 '+sum
+ bar.querySelector('.railSession').textContent=session?railClock(session):''
+ bar.querySelector('.railNet').textContent='누적\n'+railClock(sum)
 }
 const calendarWide=matchMedia('(min-width:920px) and (min-height:420px)')
 const calendarScroll={mode:null,weekY:null,left:0,right:0,lift:0}
@@ -14914,7 +14941,7 @@ function openGuide(){
   <div class="guideTools">
    <div class="guideUpdate">
     <strong>주요 변경점 · 미니 타이머</strong>
-    <p>홈 하단 타이머가 독바로 옮겨졌어요. <b>타이머(시계 아이콘)를 0.5초간 길게 누르면</b> 현재 화면에서 과목을 고르고 측정할 수 있어요. ×로 접어도 측정은 계속돼요. 짧게 누르면 학습 타이머로 이동해요.</p>
+    <p>홈 하단 타이머가 독바로 옮겨졌어요. <b>타이머(시계 아이콘)를 0.5초간 길게 누르면</b> 독바가 그 자리에서 미니 타이머로 바뀌어요. 세로 독바는 세로로, 가로 독바는 가로로 열려요. 과목을 고르고 ▶를 누르면 시작돼요. ×로 접어도 측정은 계속돼요. 짧게 누르면 학습 타이머로 이동해요.</p>
    </div>
    <div class="guideTabs" role="group" aria-label="영상 선택">
     ${choices.map(([key,name])=>`<button type="button" data-guide="${key}">${name}</button>`).join('')}
