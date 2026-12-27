@@ -37,7 +37,7 @@
 - **이 기기 연결 중지**를 누르면 기기의 키와 서버 세션을 삭제합니다. 서버 삭제를 확인할 수 없으면 안내가 표시됩니다. 전체 계정의 승인 해제가 필요하면 [Google 계정의 연결 관리](https://myaccount.google.com/connections)를 이용하세요. 다른 기기에도 영향을 줄 수 있습니다.
 - 로그인 유지 기간은 기기별로 최초 연결 또는 마지막 Google 토큰 갱신 성공 시점부터 180일입니다. 계속 갱신하면 최초 연결 후 180일이 지나도 유지됩니다. 기존 세션은 유효 기간 안에 갱신에 성공하면 새 기준을 적용합니다. 오프라인 사용, 인증 요청값 조회, 갱신 실패로는 연장되지 않습니다. Google이 권한을 취소하거나 브라우저 저장소가 지워지면 더 일찍 재연결해야 합니다. 외부 앱이 Google의 Testing 상태이면 이 권한의 갱신 토큰은 보통 7일 후 만료됩니다. 배포 상태를 바꾸기 전에 대상 사용자와 Google의 검증 요건을 확인하세요.
 - 갱신 토큰이 발급되지 않으면 새 연결은 완료되지 않습니다. 장기 연결을 다시 승인하려면 먼저 모든 기기의 저장 상태를 확인하고 Google 계정에서 기존 앱 승인을 해제한 뒤 재연결하세요. 앱 전용 데이터를 삭제하는 옵션은 선택하지 마세요.
-- 서버 중단 시 앱에서 로그인 유지를 중지한 다음 기존 방식으로 다시 연결할 수 있습니다. 운영 종료 시에는 먼저 세션을 정리하고 앱의 서버 주소를 비우세요.
+- 서버 중단 중에도 기기 저장 기능을 사용할 수 있습니다. 새 기기 로그인과 인증 갱신은 서버 복구 후 다시 시도하세요. 일시적인 장애가 발생했을 때 세션을 지우거나 재발급할 필요는 없습니다.
 
 ## 보관 범위와 운영
 
@@ -52,9 +52,17 @@ Node.js 24에서 `node --test worker.test.mjs`로 가상 Google 응답과 메모
 ```sh
 npm install
 npx wrangler login
-npx wrangler d1 create study-notes-auth
-# 같은 계정에 이미 데이터베이스를 만들었다면 위의 create 명령은 생략합니다.
+# 기존 서비스를 갱신할 때는 연결된 계정과 D1 이름을 확인합니다.
+npx wrangler whoami
+npx wrangler d1 list
+# 최초 설치 시에만 같은 계정에 D1이 없는 경우 다음 명령을 사용합니다.
+# npx wrangler d1 create study-notes-auth
 npm run deploy
+```
+
+최초 설치 시에만 아래 명령으로 누락된 비밀값을 등록하세요. 이미 설정한 `SESSION_KEY`를 새 값으로 교체하면 기존 로그인 세션의 갱신 토큰을 읽을 수 없게 됩니다.
+
+```sh
 npx wrangler secret put GOOGLE_CLIENT_ID
 npx wrangler secret put GOOGLE_CLIENT_SECRET
 npx wrangler secret put SESSION_KEY

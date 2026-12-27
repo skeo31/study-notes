@@ -24,7 +24,7 @@ PDF.js 4.10.38, Tesseract.js 6.0.1, Tesseract.js-core 6.0.0, 영어 인식 데�
 저장소 루트에서 Node.js 24로 실행합니다. 브라우저 이벤트와 Google 응답은 모의 입력을 사용하며 실제 계정이나 학습 자료에 접근하지 않습니다.
 
 ```sh
-node --test auth-server/worker.test.mjs tests/auth-integration.mjs
+node --test auth-server/worker.test.mjs tests/auth-integration.mjs tests/sync-check.mjs
 node tests/storage-check.cjs
 node tests/app-test.cjs
 ```
