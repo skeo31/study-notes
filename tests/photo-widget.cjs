@@ -153,6 +153,11 @@ async function run(){
  let c=await mount()
  assert.ok(c['.photoView'].hidden&&!c['.photoPanel'].hidden&&!c['.photoAdd'].hidden)
  assert.match(app.photoWidget(),/class="photoView"[^>]*aria-expanded="false"[^>]*hidden>[\s\S]*?<canvas[^>]*><\/canvas>\s*<\/button>\s*<div class="photoPanel" id="photoPanel" hidden>/)
+ // The expanded card owns the outline and both the original and crop meet the panel flush.
+ assert.match(src,/#homePhotoWidget\.card:has\(>\.photoPanel:not\(\[hidden\]\)\)\{background:var\(--surface\)/)
+ assert.match(src,/#homePhotoWidget \.photoView\[aria-expanded=true\]\{border-bottom-left-radius:0;border-bottom-right-radius:0\}/)
+ assert.match(src,/#homePhotoWidget \.photoView :is\(img,canvas\)\{border-radius:inherit\}/)
+ assert.doesNotMatch(src,/\.photoPanel\{[^}]*(?:margin|border-radius|background):|\.photoView[^{]*\+\.photoPanel\{[^}]*margin-top:/)
  load(c,'old');await settle()
  assert.equal(c.img.content,'old')
  checkPhoto(c)

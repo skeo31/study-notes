@@ -52,6 +52,13 @@ test('report height follows content and uses its own preference; the header is o
  assert.equal(log.style.height,'220px')
  assert.match(src,/class="reportHead".*class="reportSummary".*<\/div><\/div><div class="reportBody"><div class="reportResults">/)
 })
+test('secondary page actions use a contrasting surface without resizing primary buttons',()=>{
+ const style=part('main article>.row:first-child button.mini,#timer #timerFocusOpen{','#timerFocusClose{width:')
+ assert.match(style,/background:var\(--surface\);box-shadow:inset 0 0 0 1px var\(--border2\)/)
+ assert.match(style,/prefers-color-scheme:dark\)\{background:var\(--soft\)/)
+ assert.match(style,/:hover:not\(:disabled\)\{background:var\(--accent\)/)
+ assert.doesNotMatch(style,/\.primary|(?:padding|border|width|height):/)
+})
 test('the calendar, log and library actions keep their existing typography and tap targets',()=>{
  const rules=part('/* Keep the existing type sizes', '#home .desk .miniMonth{')
  assert.ok(rules.includes('html body :is(#home,#timer) .logActions button{'))
