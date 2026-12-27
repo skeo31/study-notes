@@ -220,3 +220,16 @@ test('Worker-compatible redirect handling rejects redirects at both Google endpo
   assert.equal(calls,2)
   assert.equal(db.prepare('SELECT count(*) AS n FROM sessions').get().n,before)
 })
+
+test('first visit obtains only the public client ID on the configured site',async()=>{
+  const request=(originValue)=>new Request('https://auth.example.org/config',{method:'POST',headers:{...headers,Origin:originValue},body:'{}'})
+  const r=await worker.fetch(request(origin),env)
+  assert.equal(r.status,200)
+  assert.deepEqual(await r.json(),{client})
+  assert.equal(r.headers.get('Cache-Control'),'no-store')
+  assert.equal(r.headers.get('Access-Control-Allow-Origin'),origin)
+  assert.equal((await req('config',{},headers,'OPTIONS')).status,204)
+  assert.equal((await req('config',{},headers,'GET')).ok,false)
+  assert.equal((await worker.fetch(request('https://other.example'),env)).ok,false)
+  assert.equal((await worker.fetch(request(origin),{...env,GOOGLE_CLIENT_ID:'invalid'})).status,503)
+})

@@ -125,7 +125,7 @@ async function session(env,action,input) {
 
 async function route(req,env) {
   const action = new URL(req.url).pathname.slice(1)
-  if (!['exchange','challenge','refresh','logout'].includes(action)) return reject('missing',404)
+  if (!['config','exchange','challenge','refresh','logout'].includes(action)) return reject('missing',404)
   if (req.method==='OPTIONS') return new Response(null,{status:204})
   if (req.method!=='POST' || req.headers.get('X-Study-Notes')!=='1' ||
       req.headers.get('Content-Type')!=='application/json') return invalid()
@@ -146,6 +146,10 @@ async function route(req,env) {
   text+=decoder.decode()
   let input
   try { input=JSON.parse(text) } catch { return invalid() }
+  if (action==='config') {
+    if (!/^\d+-[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(env.GOOGLE_CLIENT_ID)) return reject('setup',503)
+    return reply({client:env.GOOGLE_CLIENT_ID})
+  }
   if (input?.client!==env.GOOGLE_CLIENT_ID) return reject('client',403)
   return action==='exchange' ? exchange(env,input) : session(env,action,input)
 }
