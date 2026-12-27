@@ -56,12 +56,14 @@ const app=Function(...Object.keys(env),src.slice(start,end)+';return {photoWidge
 const file=name=>new File([new Uint8Array([255,216,255,224])],name,{type:'image/jpeg'})
 async function mount(){
  if(root)root.isConnected=false
- const controls={input:{click(){this.picked=true}},small:{},'.photoAdd':{},'.photoTools':{},'.photoChange':{},'.photoEdit':{},canvas:canvas(),img:{
+ const controls={'.photoView':{style:{setProperty(k,v){this[k]=v}},setAttribute(k,v){this[k]=v}},
+  '.photoPanel':{hidden:true},input:{click(){this.picked=true}},small:{},'.photoAdd':{},'.photoTools':{},'.photoChange':{},'.photoEdit':{},canvas:canvas(),img:{
   naturalWidth:960,naturalHeight:720,clientWidth:320,
   async decode(){this.content=await blobs.get(this.src).text()},removeAttribute(){this.src=''}
  }}
- root={isConnected:true,clientWidth:344,querySelector:s=>controls[s],querySelectorAll:()=>['.photoAdd','.photoChange','.photoEdit'].map(s=>controls[s])}
- controls.img.parentElement=controls.canvas.parentElement=root
+ root={isConnected:true,clientWidth:320,querySelector:s=>controls[s],querySelectorAll:()=>['.photoView','.photoAdd','.photoChange','.photoEdit'].map(s=>controls[s])}
+ controls.img.closest=selector=>{assert.equal(selector,'#homePhotoWidget');return root}
+ controls.img.parentElement=controls.canvas.parentElement=controls['.photoView']
  await app.mountPhotoWidget()
  return controls
 }
@@ -72,6 +74,23 @@ function edit(c){
  assert.match(box.html,/사진 삭제/)
  return {preview:box.querySelector('canvas'),zoom:box.querySelector('.photoZoom'),height:box.querySelector('.photoHeight'),
   reset:box.querySelector('.photoReset'),remove:box.querySelector('.photoRemove')}
+}
+function checkPhoto(c){
+ const view=c['.photoView'],panel=c['.photoPanel']
+ assert.equal(view.hidden,false)
+ assert.equal(view.disabled,false)
+ assert.ok(c['.photoAdd'].hidden)
+ assert.equal(view['aria-expanded'],'false')
+ assert.ok(panel.hidden)
+ view.onclick()
+ assert.equal(view['aria-expanded'],'true')
+ assert.ok(!panel.hidden&&!c['.photoTools'].hidden)
+ assert.match(c.small.textContent,/이 기기의 브라우저/)
+ view.onclick()
+ assert.ok(panel.hidden)
+ view.onclick();view.onkeydown({key:'Escape'})
+ assert.ok(panel.hidden)
+ view.onclick()
 }
 async function cropChecks(c){
  const before=structuredClone(stored)
@@ -98,10 +117,12 @@ async function cropChecks(c){
  assert.notEqual(stored.revision,before.revision)
  assert.deepEqual(stored.bytes,before.bytes)
  assert.ok(c.img.hidden&&!c.canvas.hidden)
+ checkPhoto(c)
  assert.deepEqual(c.canvas.rect,preview.rect)
  const cropped=structuredClone(stored)
  c=await mount(); await settle()
  assert.deepEqual(c.canvas.rect,preview.rect)
+ checkPhoto(c)
  const again=edit(c)
  assert.deepEqual(again.preview.rect,preview.rect)
  again.reset.onclick()
@@ -130,8 +151,11 @@ async function run(){
   await assert.rejects(app.homePhotoBytes(bad))
  const load=(c,name)=>{c.input.files=[file(name)];c.input.onchange()}
  let c=await mount()
+ assert.ok(c['.photoView'].hidden&&!c['.photoPanel'].hidden&&!c['.photoAdd'].hidden)
+ assert.match(app.photoWidget(),/class="photoView"[^>]*aria-expanded="false"[^>]*hidden>[\s\S]*?<canvas[^>]*><\/canvas>\s*<\/button>\s*<div class="photoPanel" id="photoPanel" hidden>/)
  load(c,'old');await settle()
  assert.equal(c.img.content,'old')
+ checkPhoto(c)
  const prior=structuredClone(stored)
  assert(prior.bytes instanceof ArrayBuffer)
  c['.photoChange'].onclick()
@@ -150,6 +174,7 @@ async function run(){
  load(c,'failed');await settle()
  assert.equal(c.img.content,'new')
  assert.match(c.small.textContent,/저장 공간/)
+ assert.ok(!c['.photoPanel'].hidden)
  refuse=false
  const {remove}=edit(c)
  remove.onclick();await settle()
@@ -159,6 +184,11 @@ async function run(){
  assert.ok(!box.open)
  assert.equal(stored,undefined)
  assert(!c['.photoAdd'].hidden)
+ assert.ok(!c['.photoPanel'].hidden&&c['.photoView'].hidden)
+ stored={revision:'broken',bytes:new ArrayBuffer(0)}
+ c=await mount()
+ assert.ok(c['.photoView'].hidden&&!c['.photoPanel'].hidden&&!c['.photoTools'].hidden)
+ assert.match(c.small.textContent,/열 수 없어요/)
  console.log('PASS image types, change, height, pinch, drag, crop, reset, redraw, stale revision, write failure, removal and URL cleanup')
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

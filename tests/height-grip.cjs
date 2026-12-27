@@ -159,3 +159,36 @@ test('edge extension of a month accounts for all rows',()=>{
  assert.equal(a.outer.scrollTop,10+(a.size()-before)*5)
  a.up(570)
 })
+
+test('routine grip persists independent home and timer heights, clamps to content and resets',()=>{
+ const storage=new Map(),window=new EventTarget()
+ const document={createElement:()=>({firstElementChild:{setAttribute(k,v){this[k]=v},classList:{toggle(){}}}})}
+ const mount=factory(document,window,{setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},k=>storage.get(k))
+ const panel=()=>({isConnected:true,offsetWidth:300,firstElementChild:{offsetHeight:640},style:{},after(bar){this.bar=bar}})
+ const home=panel(),timer=panel()
+ const boards={'#home .routineBody':home,'#timer .routineBody':timer}
+ class Observer{observe(){} disconnect(){}}
+ const resize=Function('$','ResizeObserver','mountHeightControl','key','innerHeight',
+  src.slice(src.indexOf('function mountReportResize('),src.indexOf('function weekCaption('))+';return mountPanelResize')
+  (s=>boards[s],Observer,mount,'sn',800)
+ const show=scope=>resize(scope,'routine','학습 루틴',54)
+ const press=(board,key)=>board.bar.firstElementChild.onkeydown({key,preventDefault(){}})
+ show('#home')
+ show('#timer')
+ assert.match(home.bar.innerHTML,/aria-label="학습 루틴 높이"/)
+ assert.equal(home.style.height,'430px')
+ press(home,'Home')
+ assert.equal(home.style.height,'64px')
+ assert.equal(storage.get('sn:home:routineHeight'),'64')
+ assert.equal(timer.style.height,'430px')
+ press(timer,'End')
+ assert.equal(storage.get('sn:routineHeight'),'640')
+ timer.firstElementChild.offsetHeight=200
+ show('#timer')
+ assert.equal(timer.style.height,'200px')
+ show('#home')
+ assert.equal(home.style.height,'64px')
+ press(home,'Enter')
+ assert.equal(home.style.height,'430px')
+ assert.equal(storage.has('sn:home:routineHeight'),false)
+})

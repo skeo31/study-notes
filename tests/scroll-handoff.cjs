@@ -114,3 +114,11 @@ test('wide mode gives the grid an independent viewport and never moves the headi
  assert.ok(src.includes('if(wide&&el){\n  left.scrollTop=changed?0:view.weekOuter||0'))
  assert.ok(!src.includes('view.weekY=y-lift'))
 })
+
+test('a stage reorder gesture cannot pan the routine or the outer surface',()=>{
+ const a=surface(80,40)
+ a.inner.closest=s=>s==='.orderHandle'?a.inner:null
+ a.begin()
+ assert(!a.move(130))
+ assert.deepEqual(a.pos(),[80,40])
+})

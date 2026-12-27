@@ -45,7 +45,7 @@ async function run(){
  }
  async function roundTrip(page){
   await page.evaluate(async()=>{
-   owner='mock';localStorage.setItem(ownerKey,owner);active=true;token='mock';expires=Date.now()+3600000
+   owner='mock';localStorage.setItem(ownerKey,owner);localStorage.setItem(clientKey,clientId);active=true;token='mock';expires=Date.now()+3600000
    try{
     await sync()
     if(!version||changed||!lastOk||!same(baseDoc,D))throw Error($('#cloud').textContent)

@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Notes · 2028 수능</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-IYxfQuFbxyahXmiHwHBc+PhSYI9wzDUk1725OKs0iPc='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
 <meta name="description" content="Study Notes(수능 Notes)는 일정과 공부 시간, 교재 필기, OMR 채점과 오답을 관리하는 학습 앱입니다. 기기에 저장하고 선택한 경우 Google Drive와 동기화합니다.">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-notes/apple-touch-icon.png?v=notebook-1">
 <link rel="icon" type="image/png" sizes="48x48" href="/study-notes/favicon.png?v=notebook-1">
@@ -349,8 +349,9 @@ nav a.active,nav a.active svg{color:color-mix(in srgb,var(--navink,var(--blue)) 
 :is(#home,#timer) .briefLogs{width:100%;font-size:13px;margin:0 0 12px;background:color-mix(in srgb,var(--attention) 10%,var(--surface));color:var(--attention)}
 .logItems{max-height:430px;overflow:auto}
 :is(#home,#timer) .logItems>p{margin:0;padding:8px 0;font-size:14px;line-height:1.45;color:var(--secondary)}
-:is(#home,#timer) .card:has(>.logResize,>.reportResize){padding-bottom:4px}
-:is(#home,#timer) .reportBody{min-height:0;overflow:auto;overflow-anchor:none}
+:is(#home,#timer) .card:has(>.logResize,>.reportResize,>.routineResize){padding-bottom:4px}
+.routineContents{display:flow-root}
+:is(#home,#timer) :is(.reportBody,.routineBody){min-height:0;overflow:auto;overflow-anchor:none}
 :is(#home,#timer) .reportResults{display:flow-root}
 #logWarning{color:var(--attention)}
 #timer>.row:first-child .tools button{padding-inline:10px}
@@ -780,6 +781,12 @@ body main #home .desk .card.calendarBox{padding:0;margin:0 0 14px;border:0;box-s
 
 /* Device-only home photo */
 #homePhotoWidget [hidden]{display:none!important}
+#home #homePhotoWidget.card{padding:0;box-shadow:none;border:0;background:transparent}
+#homePhotoWidget .photoView{display:block;padding:0;border:0;width:100%;max-width:calc(clamp(184px,55vh,360px) * var(--ratio));margin:auto;background:transparent;border-radius:inherit;overflow:hidden;touch-action:manipulation}
+#homePhotoWidget .photoView:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#homePhotoWidget .photoView :is(img,canvas){border-radius:inherit}
+#homePhotoWidget .photoPanel{padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-radius:inherit}
+#homePhotoWidget .photoView:not([hidden])+.photoPanel{margin-top:6px}
 #homePhotoWidget .row{min-height:42px;margin-top:-5px;margin-bottom:8px}
 #homePhotoWidget h2{display:flex;align-items:center;gap:8px;margin:0}
 #homePhotoWidget h2 svg{color:var(--secondary)}
@@ -1983,14 +1990,14 @@ html:has(#reader[open]>.studyDesk){overflow:hidden;overscroll-behavior:none}
  /* One material per floating control group. Leave the cards and reading surfaces opaque. */
  #home #quickStudy{height:58px;flex-shrink:0;border-radius:999px;overflow:hidden}
  :root{
-  --glass-base:255 255 255;--glass-unit:.034;--glass-edge:#ffffffb5;
+  --glass-base:255 255 255;--glass-unit:.034;--glass-lift:.048;--glass-edge:#ffffffb5;
   --glass-rim:inset 0 1px 1px #fffc,inset 0 -1px 1px #223b5614,0 0 0 1px #1527420c;
   --glass-depth:0 3px 14px #15264014,0 1px 3px #1526400a;
   --glass-light:linear-gradient(155deg,#ffffff59,transparent 32%,transparent 72%,#ffffff40)
  }
  @media(prefers-color-scheme:dark){
   :root{
-   --glass-base:25 27 32;--glass-unit:.024;--glass-edge:#ffffff26;
+   --glass-base:25 27 32;--glass-unit:.024;--glass-lift:-.022;--glass-edge:#ffffff26;
    --glass-rim:inset 0 1px 1px #ffffff24,inset 0 -1px 1px #ffffff0a,0 0 0 1px #0002;
    --glass-depth:0 4px 16px #0004,0 1px 3px #0002;
    --glass-light:linear-gradient(155deg,#ffffff12,transparent 32%,transparent 72%,#ffffff09)
@@ -2002,17 +2009,21 @@ html:has(#reader[open]>.studyDesk){overflow:hidden;overscroll-behavior:none}
   background:var(--surface);border-color:var(--glass-edge);box-shadow:var(--glass-rim),var(--glass-depth);
   @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
    /* Level 10 matches the original timer's base tint. The slider changes transmission, never text opacity. */
-   --veil:calc(1 - var(--glass-level,13) * var(--glass-unit) * var(--glass-strength,1));
+   /* Keep saved 0–20 levels unchanged. Above 20, reveal more shape while tempering very dark/light backdrops. */
+   --clear-step:clamp(0,var(--glass-level,13) - 20,10);
+   --transmission:calc(var(--glass-level,13) - var(--clear-step) * .55);
+   --veil:calc(1 - var(--transmission) * var(--glass-unit) * var(--glass-strength,1));
+   --glass-filter:blur(calc(18px - 1.2px * var(--clear-step) * var(--glass-strength,1))) saturate(calc(165% - 3% * var(--clear-step))) contrast(calc(1 - .064 * var(--clear-step))) brightness(calc(1 + var(--glass-lift) * var(--clear-step)));
    background:var(--glass-light),rgb(var(--glass-base) / var(--veil));
-   -webkit-backdrop-filter:blur(18px) saturate(165%);backdrop-filter:blur(18px) saturate(165%)
+   -webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter)
   }
   @media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
    background:var(--surface);border-color:var(--line);box-shadow:none;
    -webkit-backdrop-filter:none;backdrop-filter:none
   }
  }
- #home #quickStudy .netTime{color:color-mix(in srgb,var(--secondary) 60%,var(--ink))}
- html:root body>nav a:not(.active){color:color-mix(in srgb,var(--secondary) 44%,var(--ink))}
+ #home #quickStudy .netTime{color:color-mix(in srgb,var(--secondary) calc(60% - 6% * var(--clear-step,0)),var(--ink))}
+ html:root body>nav a:not(.active){color:color-mix(in srgb,var(--secondary) calc(44% - 4.4% * var(--clear-step,0)),var(--ink))}
  html:root body>nav a.active{background:color-mix(in srgb,var(--blue) 12%,var(--surface))}
  html.ios-duo body>nav a.active{background:color-mix(in srgb,var(--ink) 9%,var(--surface))}
  @media(prefers-reduced-motion:no-preference){
@@ -2424,7 +2435,8 @@ html body #home .calendarBox .toolbar .tools button:nth-child(2){min-width:70px;
 html body #home .calendarBox .toolbar .tools button:nth-child(2) span{overflow:hidden;text-overflow:ellipsis}
 html body #home .calendarBox .toolbar .tools button:not(.primary)::after{content:"";position:absolute;inset:-5px}
 html body #home .calendarBox .toolbar .tools button:nth-child(2)::after{inset-inline:0}
-html body #home .calendarBox .toolbar .tools button.primary{margin:0;padding-inline:10px;gap:3px}
+html body #home .calendarBox .toolbar .tools button.primary{margin:0;padding-inline:10px 11px;gap:5px}
+#home .calendarBox .toolbar .tools button.primary svg{flex:none}
 @media(hover:none){
  html body #home .calendarBox .toolbar .tools button:not(.primary):hover:not(:active){background:transparent;filter:none}
 }
@@ -2432,15 +2444,16 @@ html body #home .calendarBox .toolbar .tools button.primary{margin:0;padding-inl
  html body #home .calendarBox .toolbar .tools:first-child button:is(:first-child,:nth-child(3)){margin-inline:0}
  html body #home .calendarBox .toolbar .tools button:not(.primary)::after{inset-inline:0}
  html body #home .calendarBox .toolbar .tools button:nth-child(2){min-width:44px;max-width:66px}
- html body #home .calendarBox .toolbar .tools button.primary{padding-inline:6px}
+ html body #home .calendarBox .toolbar .tools button.primary{padding-inline:8px 9px}
 }
 @container calendar-bar (width<354px){
  html body #home .calendarBox .toolbar .tools:first-child button:is(:first-child,:nth-child(3)){width:30px;min-width:30px}
  html body #home .calendarBox .toolbar .tools button:nth-child(2){max-width:54px}
- html body #home .calendarBox .toolbar .tools button.primary{padding-inline:4px}
+ html body #home .calendarBox .toolbar .tools button.primary{padding-inline:6px 7px;gap:4px}
 }
-@container calendar-bar (width<318px){
+@container calendar-bar (width<322px){
  html body #home .calendarBox .toolbar .tools button.primary span{display:none}
+ html body #home .calendarBox .toolbar .tools button.primary{padding-inline:0;min-width:44px}
 }
 @container calendar-bar (width<272px){
  html body #home .calendarBox .toolbar .tools:first-child button:is(:first-child,:nth-child(3)){width:24px;min-width:24px}
@@ -2742,7 +2755,7 @@ const policyLinks=studyInfo.querySelector('.policyLinks').outerHTML
 const $=s=>document.querySelector(s),pages=['home','score','files','errors','plan'],titles=['홈','성적','eBook','오답','플래너'],paths=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M3 3V21H21M7 15L11 10L15 13L21 5','M3 5H10L12 8H21V20H3Z','M5 3H19V21L12 17L5 21ZM9 8H15M9 12H13','M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21M8 15L11 18L16 13'];
 const defaultSubjects=['국어','수학','영어','통합사회','통합과학','한국사'];
 const card=s=>'<div class="card">'+s+'</div>',row=(a,b)=>'<div class="row">'+a+b+'</div>',chip=(s,c='')=>'<span class="chip '+c+'">'+s+'</span>',btn=(s,f,c='mini')=>'<button type=button class="'+c+'" onclick="'+f+'">'+s+'</button>',sign=n=>(n>0?'+':'')+n,stat=(k,v,h)=>'<a class="stat" href="#'+h+'"><small>'+k+'</small><b>'+v+'</b></a>',grid=s=>'<div class="cards">'+s+'</div>',filters=(arr,i,fn)=>'<div class="filters">'+arr.map((s,j)=>btn(s,fn+'('+j+')',i===j?'on':'').replace('<button ','<button aria-pressed="'+(i===j)+'" ')).join('')+'</div>';
-const defaultColors=['#f7cf40','#a7db61','#ff8b77','#c5abfa','#7dcefa','#aa7652'],reasons=['개념 부족','발상 부족','독해 오류','판단 오류','계산 실수','시간 부족','집중력 저하','미응시'],steps=[1,3,7,14,30],key='sn:csat28:v1',max=j=>j<3||j>=8?100:50,abs=j=>j===2||j===5,esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),date=(n=0)=>{let d=new Date();d.setDate(d.getDate()+n);return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)},source=['이감','시대인재','평가원','교육청','EBS','기타'],opt=a=>a.map(x=>'<option>'+esc(x)+'</option>').join(''),head=(x,y='')=>row('<h2>'+sectionLabel(x)+'</h2>',y),sm=x=>'<small>'+x+'</small>',field=(x,y)=>'<label>'+x+y+'</label>',gap=e=>e.c.length?e.v-e.c[0]:null,show=e=>gap(e)==null?'—':sign(gap(e)),grade=e=>{let i=e.c.findIndex(x=>e.v>=x);return i>=0?i+1:e.c.length===8?9:null},base=(j,v)=>Array.from({length:abs(j)?8:4},(_,i)=>v-i*(j===2?10:j===5?5:j<2?7:4))
+const defaultColors=['#f7cf40','#a7db61','#ff8b77','#c5abfa','#7dcefa','#aa7652'],reasons=['개념 부족','발상 부족','독해 오류','판단 오류','계산 실수','시간 부족','집중력 저하','미응시'],steps=[1,3,7,14,30],key='sn:csat28:v1',max=j=>j<3||j>=8?100:50,abs=j=>j===2||j===5,esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;"),date=(n=0)=>{let d=new Date();d.setDate(d.getDate()+n);return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)},source=['이감','시대인재','평가원','교육청','EBS','기타'],opt=a=>a.map(x=>'<option>'+esc(x)+'</option>').join(''),head=(x,y='')=>row('<h2>'+sectionLabel(x)+'</h2>',y),sm=x=>'<small>'+x+'</small>',field=(x,y)=>'<label>'+x+y+'</label>',gap=e=>e.c.length?e.v-e.c[0]:null,show=e=>gap(e)==null?'—':sign(gap(e)),grade=e=>{let i=e.c.findIndex(x=>e.v>=x);return i>=0?i+1:e.c.length===8?9:null},base=(j,v)=>Array.from({length:abs(j)?8:4},(_,i)=>v-i*(j===2?10:j===5?5:j<2?7:4))
 let day=date()
 let D={target:'2027-11-18',e:[],m:[],w:[],plans:{},t:0,start:0,day,demo:false},j=0,f=0,r=0,src='',ms='',query='',mode=0,count=3
 
@@ -2992,11 +3005,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.6.8'
+const driveRevision='1.6.9'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-28',changes:['라이트 모드에 연회색 배경과 흰색 기본 달력 카드 적용','독바·홈 타이머·자료 메뉴·필기 도구·OMR 이동 바의 유리 효과와 기기별 투명도 조절','홈과 학습 타이머에 순공 달력 위젯 추가','홈에서도 시간대별 기록, 과목별·학습 리포트와 학습 루틴 지원','사진 편집에서 자르기, 높이 조절, 원본 복원과 삭제 지원','주간 달력 손잡이 아래로 눈금이 비치는 현상 수정','루틴 추가·이름 변경·삭제를 루틴 편집에 통합','전체화면의 현재 시각을 한글로 표시']},
+ {version:driveRevision,date:'2026-12-28',changes:['홈과 학습 타이머에서 학습 루틴 높이 조절','홈 사진을 누르면 변경·편집 메뉴 표시','유리 투명도 범위를 0~30으로 확대','달력 일정 추가 버튼의 기호와 좌우 여백 정렬','자정과 루틴 종료 시 열린 순공 달력 갱신','Drive 로그인 응답과 동기화 중 변경 확인 강화, 백업 복원 전 교체 건수 표시']},
+ {version:'1.6.8',date:'2026-12-28',changes:['라이트 모드에 연회색 배경과 흰색 기본 달력 카드 적용','독바·홈 타이머·자료 메뉴·필기 도구·OMR 이동 바의 유리 효과와 기기별 투명도 조절','홈과 학습 타이머에 순공 달력 위젯 추가','홈에서도 시간대별 기록, 과목별·학습 리포트와 학습 루틴 지원','사진 편집에서 자르기, 높이 조절, 원본 복원과 삭제 지원','주간 달력 손잡이 아래로 눈금이 비치는 현상 수정','루틴 추가·이름 변경·삭제를 루틴 편집에 통합','전체화면의 현재 시각을 한글로 표시']},
  {version:'1.6.7',date:'2026-12-28',changes:['홈 하단 타이머에 캡슐 모양 유리 효과 적용','홈과 학습 타이머 위젯 편집에서 구분선을 옮겨 좌우 열 지정. 기본 달력은 왼쪽 열 유지','주간 시간표를 20%까지 축소 가능']},
  {version:'1.6.6',date:'2026-12-28',changes:['설정에서 메뉴와 위젯 목록을 펼쳐 편집하고 설정 외에 원하는 메뉴를 하나 이상 표시','주간 시간표의 자정 눈금 글자 제거, 달력 버튼 줄 여백과 과목 선택 버튼 높이 조정','과목별 리포트에 주차 이름과 실제 날짜 범위 표시','자료별 이름 색상 설정과 기본색 복원','Duo 전체 화면 복귀 시 상단 여백 보정']},
  {version:'1.6.5',date:'2026-12-28',changes:['메뉴·홈 위젯·학습 타이머 위젯의 표시와 순서 설정','홈 달력 상단 버튼을 한 줄로 정리하고 주간 시간표에 두 손가락 확대·축소와 양방향 스크롤 연결 추가','위젯 제목과 아이콘 간격 통일, 기간과 날짜 선택을 제목 옆에 배치','학습 루틴 편집과 순서 이동 추가, 순서 저장 시 스크롤 위치 유지 및 카드 높이 조절 중 자동 스크롤','성적 추이 제목 옆에 출처 선택 배치, 과목 버튼과 범례 정리']},
@@ -3210,20 +3224,20 @@ function showWidget(key){return layouts.widget.visible[key]===true}
 function sectionSaveButton(section,title){
  return `<button type="button" class="primary" data-save-section="${section}" aria-label="${title} 저장" hidden>저장</button>`
 }
-const glassPrefKey='studyNotes:glassLevel:v1',defaultGlass=13
+const glassPrefKey='studyNotes:glassLevel:v1',defaultGlass=13,maxGlass=30
 function glassValue(raw){
  const n=Number(raw)
- return raw!=null&&String(raw).trim()!==''&&Number.isInteger(n)&&n>=0&&n<=20?n:defaultGlass
+ return raw!=null&&String(raw).trim()!==''&&Number.isInteger(n)&&n>=0&&n<=maxGlass?n:defaultGlass
 }
 let glassLevel=defaultGlass
 try{glassLevel=glassValue(localStorage.getItem(glassPrefKey))}catch{}
 document.documentElement.style.setProperty('--glass-level',String(glassLevel))
 function glassSetting(){
- return `<hr><div class="menuHeading"><h3>리퀴드 글래스</h3><small>이 기기</small>
+ return `<hr><div class="menuHeading"><h3>Liquid Glass</h3><small>이 기기</small>
   <button type="button" id="glassReset" aria-label="투명도 기본값">기본값</button></div>
   <div class="glassWell"><div class="glassSample" id="glassSample">
    <span id="glassLabel">투명도</span>
-   <input type="range" name="glass" id="glassSlider" aria-labelledby="glassLabel" min="0" max="20" step="1" value="${glassLevel}">
+   <input type="range" name="glass" id="glassSlider" aria-labelledby="glassLabel" min="0" max="${maxGlass}" step="1" value="${glassLevel}">
    <output id="glassReadout" for="glassSlider">${glassLevel}</output>
   </div></div><small>기기의 손쉬운 사용 설정에 따라 불투명하게 표시돼요.</small>${sectionSaveButton('glass','투명도')}`
 }
@@ -3671,6 +3685,36 @@ function checkTransfer(data){
  if(data.removed!=null&&(!map(data.removed)||Object.values(data.removed).some(flags=>
   !map(flags)||Object.values(flags).some(v=>typeof v!=='boolean'))))throw Error()
 }
+function validQuestionRecord(q){
+ const rects=a=>Array.isArray(a)&&a.every(r=>Array.isArray(r)&&r.length===5&&r.every(Number.isFinite)&&Number.isSafeInteger(r[0])&&r[0]>0&&r[3]>0&&r[4]>0)
+ return q&&(typeof q.n==='string'||Number.isInteger(q.n))&&/^\d{1,5}$/.test(q.n)&&+q.n>0&&
+  rects(q.q)&&rects(q.a)&&Array.isArray(q.f)&&q.f.length===3&&q.f.every(b=>typeof b==='boolean')&&
+  (q.memo==null||typeof q.memo==='string')
+}
+function checkRestore(data,recovery){
+ if(data.version!==undefined&&![0,1,2].includes(data.version))
+  throw Object.assign(Error('지원하지 않는 백업 버전이에요. 앱 버전과 백업 파일을 확인하세요.'),{backupFormat:true})
+ // Only legacy exports could store a daily total in place of the log list.
+ // A missing list must not generate deletion markers for all current logs.
+ if(!recovery){
+  if((data.version||Object.hasOwn(data,'logs'))&&!Array.isArray(data.logs))
+   throw Object.assign(Error('백업에서 타이머 기록 목록을 확인할 수 없어 복원을 중단했어요.'),{backupFormat:true})
+  if(!Number.isSafeInteger(data.t)||data.t<0||!data.version&&!realDate(data.day))throw Error()
+ }
+ const books=new Map(D.m.map(m=>[recordKey('m',m),m]))
+ for(const m of data.m){
+  const here=books.get(recordKey('m',m))
+  if(here&&!!here.local!==!!m.local)throw bookMismatch()
+  if(m.qs!=null){
+   if(!Array.isArray(m.qs))throw Error()
+   for(const q of m.qs){
+    if(Array.isArray(q?.f)&&!q.f.length)q.f=[false,false,false]
+    if(!validQuestionRecord(q))throw Error()
+   }
+  }
+ }
+ uniqueIndex(data.m.flatMap(m=>m.qs||[]),q=>q.id)
+}
 // Question IDs also link reviews. A backup predating a new crop is not a
 // deletion request. Restore matched questions, retaining later additions.
 function restoreBookQuestions(book,here,reviews){
@@ -3729,13 +3773,15 @@ async function restoreData(load,el,recovery=false){
  restoring=true;assetsBusy++
  try{
   let {data,books}=await load()
-  validateData(data);checkTransfer(data)
+  validateData(data);checkTransfer(data);checkRestore(data,recovery)
   if(!el.isConnected||!box.open)return
   const continuing=!recovery&&keepTimerProgress(data,transferRun(data))
   const note=recovery?'기존 일정과 타이머는 유지돼요.':continuing?
    '백업할 때 진행 중이던 타이머는 이 기기의 진행 및 종료 기록을 유지해요. 나머지 일정과 시간은 백업 내용으로 교체돼요.':
    '일정과 타이머 기록은 백업 내용으로 교체돼요.'
-  if(!confirm(countRecords(data)+'\n이 기록을 복원할까요?\n같은 항목은 사본으로 되돌리고, 사본에 없는 자료·문항·시험 이력·성적·오답은 유지해요. '+note))return
+  const counts=d=>Object.values(d.plans).reduce((n,rows)=>n+rows.length,0)
+  const changes=recovery?'':'\n일정 '+counts(D)+'건 → '+counts(data)+'건 · 타이머 기록 '+D.logs.length+'건 → '+((data.logs?.length||0)+(!data.version&&data.t?1:0))+'건'
+  if(!confirm(countRecords(data)+changes+'\n이 기록을 복원할까요?\n같은 항목은 사본으로 되돌리고, 사본에 없는 자료·문항·시험 이력·성적·오답은 유지해요. '+note))return
   const sourceSnapshot=data
   const sources=[...new Set([...(D.customSources||[]),...(data.customSources||[])])]
   if(recovery){
@@ -3816,7 +3862,7 @@ async function restoreData(load,el,recovery=false){
   added=[];old=null;box.close();notice('broken','')
  }catch(error){
   if(old){D=old.data;broken=old.broken;draw()}
-  alert(error?.bookMismatch?error.message:failedSave?'복원을 중단했어요. 저장 공간, 다른 탭의 변경 및 브라우저 권한을 확인하세요.':'기록 형식이 올바르지 않아 복원을 중단했어요.')
+  alert(error?.bookMismatch||error?.backupFormat?error.message:failedSave?'복원을 중단했어요. 저장 공간, 다른 탭의 변경 및 브라우저 권한을 확인하세요.':'기록 형식이 올바르지 않아 복원을 중단했어요.')
  }finally{
   if(added.length)await Promise.allSettled(added.map(undoImport))
   assetsBusy--;restoring=false
@@ -4716,7 +4762,7 @@ function relativePeriod(){
 function calendarToolbar(){
  const dates=tools(btn('‹','moveCal(-1)')+btn('<span>'+relativePeriod()+'</span>','moveCal(0)')+btn('›','moveCal(1)'))
  const tabs=filters(['일간','주간','월간'],2-periodIx,'calTab')
- const add=tools('<button type="button" class="primary" aria-label="일정 추가" onclick="plan()">＋<span>일정 추가</span></button>')
+ const add=tools('<button type="button" class="primary" aria-label="일정 추가" onclick="plan()"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 1v8M1 5h8"/></svg><span>일정 추가</span></button>')
  return '<div class="toolbar">'+dates+tabs+add+'</div>'
 }
 function updateNetCaption(net){
@@ -4946,7 +4992,7 @@ function bindWeekScroll(inner){
  }
  inner.addEventListener('touchstart',e=>{
   stop()
-  if(e.touches.length!==1)return
+  if(e.touches.length!==1||e.target.closest?.('.orderHandle'))return
   const outer=parent()
   if(!outer||inner.scrollHeight<=inner.clientHeight)return
   const {identifier,clientX,clientY}=e.touches[0]
@@ -5050,21 +5096,27 @@ function mountCalendarResize(week,wide=calendarWide.matches){
 // The summary and date picker stay visible. Observe the unbounded inner
 // results, since changing periods can also change the set of subjects.
 function mountReportResize(scope='#timer'){
- mountReportResize[scope]?.disconnect()
- const board=$(scope+' .reportBody')
+ mountPanelResize(scope,'report','과목별 리포트',36)
+}
+function mountPanelResize(scope,kind,label,step){
+ const id=scope+kind
+ mountPanelResize[id]?.disconnect()
+ delete mountPanelResize[id]
+ const board=$(scope+' .'+kind+'Body')
  if(!board)return
  const results=board.firstElementChild
  const measure=mountHeightControl(board,{
-  name:'reportResize',label:'과목별 리포트',pref:key+(scope==='#home'?':home':'')+':reportHeight',step:36,
+  name:kind+'Resize',label,pref:key+(scope==='#home'?':home':'')+':'+kind+'Height',step,
   bounds(){
    const max=Math.max(92,results.offsetHeight)
    return {min:64,max,normal:Math.min(max,430,Math.max(152,Math.floor(innerHeight*.55)))}
   },
   apply(size){board.style.height=size+'px'}
  })
- mountReportResize[scope]=new ResizeObserver(measure)
- mountReportResize[scope].observe(results)
- mountReportResize[scope].observe($(scope))
+ const observer=mountPanelResize[id]=new ResizeObserver(measure)
+ observer.observe(results)
+ observer.observe($(scope))
+ return board
 }
 function mountLogResize(scope='#timer'){
  const board=$(scope+' .logItems')
@@ -5222,13 +5274,14 @@ function home(){
   subjects:report?subjectReportCard(report.summaryHtml,report.results):'',
   rank:showWidget('rank')?selfRank():'',routine:showWidget('routine')?routineCard():''},periodIx)
  let timer=hero().replace('오늘 순공',deskIcon(6)+'오늘 순공')
+ const routineY=routineOffset('#home')
  $('#home').innerHTML=`<div class="dateHead"><div><small>${dates[0]}년　·　${esc(D.targetName||'수능')} <span>${n?'D'+sign(-n):'D-DAY'}</span></small><h1>${periodIx===1?weekCaption(focusDate):periodIx?label:dates[1]+'월 일정'}</h1></div></div><div class="desk"><section class="${columns.nested?'nestedWeek':''}">${columns.first}</section><aside>${timer}${columns.second}</aside></div>`
  quickStudy()
  mountNetWidget('home')
  if(report)syncReportPicker(report.periodLabel,'#home')
  mountLogResize('#home')
  mountReportResize('#home')
- mountRoutineOrder('#home')
+ mountRoutine('#home',routineY)
  if(showWidget('photo'))mountPhotoWidget()
  const el=$('#home .scroll'),left=$('#home .desk>section'),right=$('#home .desk>aside')
  const date=$('#home .dateHead'),barEl=$('#home .toolbar')
@@ -5499,6 +5552,7 @@ function tick(){
   reconcileSubject();D.day=day;save();retryLocal()
   // Leave OMR inputs, PDF selection and open editors mounted at rollover.
   timerPage()
+  if($('#box')?.open)$('#box .studyMonth')?.refreshStudyMonth?.()
   if(dateChanged){errors();home()}
   else{
    if($('#quickStudy'))$('#quickStudy').replaceWith(quickStudyBar())
@@ -5581,8 +5635,9 @@ function refreshRoutineCard(){
  for(const scope of ['#timer','#home']){
   const card=$(scope+' .routineCard')
   if(!card?.isConnected)continue
+  const top=routineOffset(scope)
   card.innerHTML=routineContent()
-  mountRoutineOrder(scope)
+  mountRoutine(scope,top)
  }
 }
 // Keep the other widgets and their scroll surfaces mounted. The scrolling
@@ -5679,7 +5734,17 @@ function queueAdd(index=-1){
    return commitRecords(routineChanges({queue}))
   })
 }
-function mountRoutineOrder(scope='#timer'){
+function routineOffset(scope){
+ const board=$(scope+' .routineBody')
+ return board?.dataset.preset===(D.activeRoutine||'')?board.scrollTop:0
+}
+function mountRoutine(scope,top){
+ const board=mountPanelResize(scope,'routine','학습 루틴',54)
+ if(board){
+  board.dataset.preset=D.activeRoutine||''
+  board.scrollTop=top
+  bindWeekScroll(board)
+ }
  const list=$(scope+' .routineStages')
  if(!list||D.queue.length<2)return
  const original=D.queue,preset=D.activeRoutine
@@ -5691,7 +5756,11 @@ function mountRoutineOrder(scope='#timer'){
   if(!commitRecords(routineChanges({queue})))return false
   const focused=list.contains(document.activeElement)
   refreshRoutineCard()
-  if(focused)$(scope+' .routineStages')?.children[to]?.querySelector('.orderHandle')?.focus({preventScroll:true})
+  if(focused){
+   const handle=$(scope+' .routineStages')?.children[to]?.querySelector('.orderHandle')
+   handle?.focus({preventScroll:true})
+   handle?.scrollIntoView({block:'nearest'})
+  }
   return true
  })
 }
@@ -5712,7 +5781,8 @@ function routineContent(){
   <button type="button" class="stageControl" aria-label="${esc(n)} 순서 삭제" onclick="removeRoutine(${k})"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5"/></svg></button>
   ${D.queue.length>1?orderHandle((k+1)+'번째 '+n):''}</div>`))
  const auto=`<label><input type="checkbox" ${D.auto?'checked':''} onchange="if(!setAutoAdvance(this.checked))this.checked=!!D.auto"> 다음 순서 자동 시작</label>`
- return title+picker+'<div class="routineStages">'+stages+'</div>'+btn('＋ 순서 추가','queueAdd()','mini addStage')+auto
+ const contents=picker+'<div class="routineStages">'+stages+'</div>'+btn('＋ 순서 추가','queueAdd()','mini addStage')+auto
+ return title+'<div class="routineBody"><div class="routineContents">'+contents+'</div></div>'
 }
 function openTodayReport(){
  reportDay=day
@@ -5816,6 +5886,13 @@ function studyMonthPanel(){
 }
 function bindStudyMonth(panel,anchor,owner){
  let month=anchor.slice(0,7)
+ // An open dialog can outlive a routine stage or midnight. Reuse its month
+ // and restore focus if the calendar grid replaces the active date.
+ if(!owner)panel.refreshStudyMonth=()=>{
+  const selected=panel.contains(document.activeElement)&&document.activeElement?.dataset?.date
+  render()
+  if(selected)panel.querySelector('[data-date="'+selected+'"]')?.focus({preventScroll:true})
+ }
  function render(){
   const first=month+'-01',last=reportMonthEnd(month),m=Number(month.slice(5))
   const sums=studyByDay(D.logs.filter(x=>x.d>=first&&x.d<=last))
@@ -6199,6 +6276,7 @@ function timerPage(updateReport=false){
   $(scope+' .reportSummary').innerHTML=summaryHtml
  }
  if(updateReport)return
+ const routineY=routineOffset('#timer')
  const paneY=Array.from(document.querySelectorAll('#timer>.grid>*'),el=>el.scrollTop)
  const [first,rest]=timerColumns({logs:logPanel,subjects:()=>subjectReportCard(summaryHtml,results),rank:selfRank,routine:routineCard,net:netWidget})
  $('#timer').innerHTML=`<div class="grid"><section>${head('학습 타이머',timerFocusButton)}${timerHero()}${first}</section><aside>${rest}</aside></div>`
@@ -6206,7 +6284,7 @@ function timerPage(updateReport=false){
  mountLogResize()
  mountReportResize()
  mountNetWidget('timer')
- mountRoutineOrder()
+ mountRoutine('#timer',routineY)
  document.querySelectorAll('#timer>.grid>*').forEach((el,i)=>el.scrollTop=paneY[i]||0)
 }
 
@@ -6217,13 +6295,17 @@ const homePhotoKey=['homePhoto',key]
 let homePhotoRead=0,homePhotoSaving=''
 function photoWidget(){
  return `<div class="card" id="homePhotoWidget">
+  <button type="button" class="photoView" aria-expanded="false" aria-controls="photoPanel" aria-label="홈 사진 옵션" hidden>
+   <img hidden alt="홈에 추가한 사진"><canvas hidden role="img" aria-label="홈에 추가한 사진"></canvas>
+  </button>
+  <div class="photoPanel" id="photoPanel" hidden>
   <div class="row"><h2><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="m3 17 5-4 3 2 5-5 5 5"/></svg>사진</h2>
    <div class="photoTools" hidden><button type="button" class="plain photoChange" aria-label="사진 변경">변경</button><button type="button" class="plain photoEdit" aria-label="사진 편집">편집</button></div>
   </div>
   <input hidden type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif,image/gif" aria-label="홈 사진 선택">
-  <img hidden alt="홈에 추가한 사진"><canvas hidden role="img" aria-label="홈에 추가한 사진"></canvas>
   <button type="button" class="photoAdd" disabled>＋ 사진 추가</button>
   <small role="status">이 기기의 브라우저에만 저장돼요.</small>
+  </div>
  </div>`
 }
 async function homePhotoBytes(file){
@@ -6294,7 +6376,7 @@ function editHomePhoto(image,prior,save){
  }
  if(!ready)return
  const preview=find('canvas'),height=find('.photoHeight'),zoom=find('.photoZoom')
- const width=Math.max(1,image.parentElement.clientWidth-parseFloat(getComputedStyle(image.parentElement).paddingInlineStart)-parseFloat(getComputedStyle(image.parentElement).paddingInlineEnd))
+ const width=Math.max(1,image.closest('#homePhotoWidget').clientWidth)
  const max=Math.floor(parseFloat(getComputedStyle(image).maxHeight))||360
  const original=Math.max(1,Math.min(max,Math.round(width*image.naturalHeight/image.naturalWidth)))
  height.min=Math.min(56,original)
@@ -6364,13 +6446,23 @@ async function mountPhotoWidget(message=''){
  if(!root)return
  const read=++homePhotoRead,current=()=>read===homePhotoRead&&root.isConnected
  const find=s=>root.querySelector(s),status=find('small'),input=find('input'),add=find('.photoAdd'),image=find('img')
- const controls=root.querySelectorAll('button')
+ const controls=root.querySelectorAll('button'),view=find('.photoView'),panel=find('.photoPanel')
+ function expand(open){
+  panel.hidden=!open
+  view.setAttribute('aria-expanded',String(open))
+ }
+ view.onclick=()=>{
+  expand(panel.hidden)
+  if(!panel.hidden)panel.scrollIntoView?.({block:'nearest'})
+ }
+ view.onkeydown=e=>{if(e.key==='Escape')expand(false)}
  controls.forEach(b=>b.disabled=true)
- if(homePhotoSaving){status.textContent=homePhotoSaving;return}
+ if(homePhotoSaving){status.textContent=homePhotoSaving;expand(true);return}
  let prior
  try{prior=await deviceStore(homePhotoKey)}
  catch{
   if(!current())return
+  expand(true)
   status.textContent='사진을 읽을 수 없어요. 브라우저의 저장 권한을 확인하세요.'
   add.hidden=false;add.textContent='다시 시도';add.disabled=false;add.onclick=()=>mountPhotoWidget()
   return
@@ -6409,6 +6501,7 @@ async function mountPhotoWidget(message=''){
    if(!current())return
    image.hidden=!!prior.crop
    if(prior.crop){paintPhoto(frame,image,prior.crop);frame.hidden=false}
+   view.style.setProperty('--ratio',String(prior.crop?frame.width/frame.height:image.naturalWidth/image.naturalHeight))
   }catch{
    if(!current())return
    image.hidden=true;image.removeAttribute('src')
@@ -6417,8 +6510,10 @@ async function mountPhotoWidget(message=''){
  }else{
   image.hidden=true;image.removeAttribute('src')
  }
- controls.forEach(b=>b.disabled=false)
+ view.hidden=image.hidden&&frame.hidden
  status.textContent=message||'이 기기의 브라우저에만 저장돼요.'
+ expand(view.hidden||!!message)
+ controls.forEach(b=>b.disabled=false)
 }
 
 let db,view=[],bookIndex
@@ -13199,7 +13294,8 @@ async function migrateLocal(){
  const next=copy(D),events=[],doc=D,raw=lastRaw,account=owner
  migrateScores(next,events)
  const count=await storeOverwrites(events,account)
- if(!currentTab()||doc!==D||lastRaw!==raw||!archiveOwner(account))throw Error('기기 변경 · 동기화 재시도')
+ if(!stored||restoring||!currentTab()||doc!==D||lastRaw!==raw||!archiveOwner(account)||
+    (booted&&(editing()||inkDrafts.size)))throw Error('기기 변경 · 동기화 재시도')
  D=next
  if(booted)drawIncoming()
  announceOverwrites(count)
@@ -13687,11 +13783,15 @@ async function serverAuth(action,body){
    session_key:'서버의 SESSION_KEY 설정을 확인하세요.',session_store:'서버에서 로그인 정보를 저장하지 못했어요. D1을 확인하세요.',
    retry:'다른 요청이 먼저 처리됐어요. 다시 시도하세요.',unavailable:'인증 서버에서 요청을 처리하지 못했어요. 다시 시도하세요.',
    expired:'로그인 유지 기간이 끝났어요. 다시 연결하세요',invalid:'기기 인증을 확인할 수 없어요',setup:'인증 서버 설정 확인'}
-  throw Object.assign(Error(messages[result.error]||'로그인 유지 실패 · 서버 응답 '+r.status),{reason:result.error,status:r.status})
+  const reason=typeof result.error==='string'&&Object.hasOwn(messages,result.error)?result.error:''
+  throw Object.assign(Error(messages[reason]||'로그인 유지 실패 · 서버 응답 '+r.status),{reason,status:r.status})
  }
  return result
 }
 // A non-exportable private key lives separately from books, snapshots and Drive.
+const validSessionId=id=>typeof id==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)
+const validDriveOwner=id=>typeof id==='string'&&/^[!-~]{1,256}$/.test(id)
+const validDriveAccess=access=>typeof access==='string'&&/^[!-~]{1,8192}$/.test(access)
 async function sessionKeyStore(id,value){
  const db=await new Promise((ok,no)=>{
   const r=indexedDB.open('studyNotes-device-auth',1)
@@ -13711,7 +13811,10 @@ async function sessionKeyStore(id,value){
  }finally{db.close()}
 }
 async function signedAuth(action,id,client,privateKey,retry=true){
+ if(!validSessionId(id)||!validDriveClient(client))throw Object.assign(Error('기기 인증 정보를 확인하세요'),{reason:'invalid'})
  const {nonce}=await serverAuth('challenge',{id,client})
+ // The Worker appends its lease expiry while a refresh is in progress.
+ if(typeof nonce!=='string'||!validSessionId(nonce.replace(/:\d{13}$/,'')))throw Error('인증 요청 확인 필요')
  const msg=JSON.stringify(['study-notes-v1',location.origin,action,id,nonce])
  const signature=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},privateKey,new TextEncoder().encode(msg))
  try{return await serverAuth(action,{id,client,nonce,proof:sessionBytes(signature)})}
@@ -13721,9 +13824,12 @@ async function signedAuth(action,id,client,privateKey,retry=true){
   throw e
  }
 }
-function clearRemembered(id){
+function detachRemembered(id){
  try{if(rememberedSession()===id)localStorage.removeItem(deviceSessionKey)}catch{}
  if(deviceSession===id)deviceSession=''
+}
+function clearRemembered(id){
+ detachRemembered(id)
  return sessionKeyStore(id,null).catch(()=>{})
 }
 function waitForDrive(){
@@ -13732,9 +13838,8 @@ function waitForDrive(){
  badge('Drive 연결 대기 중')
 }
 function validAuthResult(data){
- return !!data&&typeof data.id==='string'&&/^[a-f0-9-]{36}$/i.test(data.id)&&
-  typeof data.owner==='string'&&!!data.owner&&typeof data.access==='string'&&!!data.access&&
-  Number.isSafeInteger(data.seconds)&&data.seconds>60
+ return !!data&&validSessionId(data.id)&&validDriveOwner(data.owner)&&validDriveAccess(data.access)&&
+  Number.isSafeInteger(data.seconds)&&data.seconds>60&&data.seconds<=86400
 }
 async function renewDrive(){
  const id=rememberedSession()
@@ -13755,8 +13860,9 @@ async function renewDrive(){
   await authorizeDrive(data.access,Date.now()+(data.seconds-60)*1000,clientId,true,{id,owner})
  }catch(e){
   if(rememberedSession()!==id)return
-  if(e.reason==='expired'){
-   await clearRemembered(id);endDriveSession();badge(e.message,true)
+  if(e.reason==='expired'||e.reason==='invalid'){
+   const clearing=clearRemembered(id)
+   endDriveSession();await clearing;badge(e.message,true)
   }else if(e.status===403||['account','oauth_client','oauth_redirect','oauth_access','session_key','setup'].includes(e.reason)){
    endDriveSession();badge(e.message,true)
   }else waitForDrive()
@@ -13783,10 +13889,11 @@ async function exchangeDriveCode(code,client){
 }
 async function stopRemembering(id){
  retryDriveSession=false;authRetryAt=authFailures=0;authBusy=true
+ // Disable this tab and notify other tabs before waiting for IndexedDB or the network.
+ detachRemembered(id);endDriveSession()
  try{
   const key=await sessionKeyStore(id)
   await clearRemembered(id)
-  endDriveSession()
   if(!key)throw Error()
   await signedAuth('logout',id,clientId,key)
   badge('Drive 연결 중지됨')
@@ -13876,18 +13983,22 @@ function disconnectDrive(){
  endDriveSession();badge('Drive 연결')
 }
 async function googleFetch(route,opts={},access=token){
- if(!access||(access===token&&Date.now()>=expires)){
+ if(!validDriveAccess(access)||(access===token&&Date.now()>=expires)){
   endDriveSession()
   if(rememberedSession())retryDriveSession=true
   throw Error('Drive 재연결 필요')
  }
- if(!/^(?:upload\/)?drive\/v3\//.test(route))throw Error('Drive 요청 경로 확인 필요')
- if(access===token&&(!active||safeGet(ownerKey)!==owner||deviceSession&&rememberedSession()!==deviceSession)){
+ const path=typeof route==='string'?route.split('?',1)[0]:'',method=opts.method||'GET'
+ const file=/^drive\/v3\/files\/[A-Za-z0-9_-]+$/.test(path)
+ const allowed=method==='GET'&&(path==='drive/v3/about'||path==='drive/v3/files'||file)||
+  method==='POST'&&path==='upload/drive/v3/files'||(method==='PATCH'||method==='DELETE')&&file
+ if(!allowed||/[\s#\\]/.test(route))throw Error('Drive 요청 경로 확인 필요')
+ if(access===token&&(!active||safeGet(ownerKey)!==owner||safeGet(clientKey)!==clientId||deviceSession&&rememberedSession()!==deviceSession)){
   endDriveSession()
   throw Error('다른 탭에서 연결 상태가 변경됐어요')
  }
  let r=await fetch(googleBase+route,{...opts,headers:{...opts.headers,Authorization:'Bearer '+access},
-  credentials:'omit',referrerPolicy:'no-referrer',redirect:route.endsWith('?alt=media')?'follow':'error',cache:'no-store',signal:opts.signal||AbortSignal.timeout(60000)})
+  credentials:'omit',referrerPolicy:'no-referrer',redirect:method==='GET'&&file&&route===path+'?alt=media'?'follow':'error',cache:'no-store',signal:opts.signal||AbortSignal.timeout(60000)})
  if(r.status===401){
   if(access===token){
    endDriveSession()
@@ -13921,7 +14032,7 @@ async function authorizeDrive(t,until,client,resuming=false,session=null){
  retryDriveSession=false
  authBusy=true
  try{
-  if(!t||!Number.isFinite(until)||until<=Date.now()||!client)throw Error('Drive 재연결 필요')
+  if(!validDriveAccess(t)||!Number.isFinite(until)||until<=Date.now()||until>Date.now()+86400000||!validDriveClient(client))throw Error('Drive 재연결 필요')
   badge('Google 계정 확인 중…')
   // Only use the candidate token for identity verification until the owner matches.
   const response=await googleFetch('drive/v3/about?fields=user(permissionId)',{},t).catch(e=>{
@@ -13931,7 +14042,7 @@ async function authorizeDrive(t,until,client,resuming=false,session=null){
   })
   const {user}=await response.json()
   const id=user?.permissionId
-  if(!id||owner&&owner!==id||session&&session.owner!==id)throw Error('기존 Google 계정으로 연결하세요')
+  if(!validDriveOwner(id)||owner&&owner!==id||session&&session.owner!==id)throw Error('기존 Google 계정으로 연결하세요')
   if(!owner){
    if(!session?.key&&!confirm('이 기기의 학습 기록과 원본 파일을 선택한 Google Drive에 동기화할까요?'))return badge('Drive 연결')
    if(!await checkpoint('Google Drive 첫 연결 전'))throw Error('기기 복구 사본 저장 실패')
@@ -13979,12 +14090,26 @@ function connectDrive(){
  if((safeGet(ownerKey)||'')!==owner)return alert('다른 탭에서 연결 상태가 바뀌었어요. 새로고침해 주세요.')
  if(!window.google?.accounts?.oauth2){loadGoogle();return alert('Google 로그인 준비 중이에요. 잠시 후 다시 눌러 주세요.')}
  authBusy=true
+ // A closed or timed-out popup must not complete a later login attempt.
+ let pending=true
+ const timeout=setTimeout(()=>finish(null,'시간이 지나 Google 연결을 취소했어요. 다시 로그인하세요.'),300000)
+ function finish(response,message){
+  if(!pending)return
+  pending=false;clearTimeout(timeout)
+  const code=response?.code
+  if(!message&&!response?.error&&typeof code==='string'&&/^[!-~]{1,4096}$/.test(code)){
+   if(!busy&&driveReady()&&!rememberedSession()&&loginClient()===id&&
+      (safeGet(ownerKey)||'')===owner&&(safeGet(clientKey)||'')===clientId)return exchangeDriveCode(code,id)
+   message='기기 상태가 바뀌었어요. 새로고침한 뒤 다시 연결하세요.'
+  }
+  authBusy=false;badge(message||'Google 연결 취소됨',true)
+ }
  try{
    google.accounts.oauth2.initCodeClient({client_id:id,scope:driveScope,include_granted_scopes:false,
-    ux_mode:'popup',select_account:true,callback:r=>exchangeDriveCode(r.code,id),
-    error_callback:e=>{authBusy=false;badge(e?.type==='popup_failed_to_open'?'팝업을 허용한 뒤 다시 로그인하세요':'Google 연결 취소됨',true)}
+    ux_mode:'popup',select_account:true,callback:r=>finish(r),
+    error_callback:e=>finish(null,e?.type==='popup_failed_to_open'?'팝업을 허용한 뒤 다시 로그인하세요':'Google 연결 취소됨')
    }).requestCode()
- }catch{authBusy=false;badge('Google 연결 재시도',true)}
+ }catch{finish(null,'Google 연결 재시도')}
 }
 async function driveCreate(name,data,props={},id){
  let boundary='notes'+uid()
@@ -13992,7 +14117,11 @@ async function driveCreate(name,data,props={},id){
  return (await (await googleFetch('upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body})).json()).id
 }
 async function driveList(name,known,signal){
- const match=Array.isArray(name)?"("+name.map(n=>"name='"+n+"'").join(" or ")+")":"name='"+name+"'"
+ const literal=n=>{
+  if(typeof n!=='string'||!n||/[\x00-\x1f\x7f]/.test(n))throw Error('Drive 파일 이름 확인 필요')
+  return "name='"+n.replaceAll('\\','\\\\').replaceAll("'","\\'")+"'"
+ }
+ const match=Array.isArray(name)?"("+name.map(literal).join(" or ")+")":literal(name)
  const params=new URLSearchParams({spaces:'appDataFolder',q:'trashed=false and '+match,fields:'nextPageToken,incompleteSearch,files(id,name,appProperties,createdTime)',orderBy:'createdTime desc',pageSize:1000})
  const account=owner
  const files=[],seen=new Set()
@@ -14215,10 +14344,8 @@ async function missingQuestions(graph,root,prior,progress){
   for(const m of doc.m)for(const q of m.qs||[]){
    if(!needs.has(q.id))continue
    const row=wanted.get(q.id)
-   const rects=a=>Array.isArray(a)&&a.every(r=>Array.isArray(r)&&r.length===5&&r.every(Number.isFinite)&&Number.isSafeInteger(r[0])&&r[0]>0&&r[3]>0&&r[4]>0)
-   if(!m.local||m.id!==row.book.id||row.n!==+q.n||!/^\d{1,5}$/.test(q.n)||row.n<1||found.has(q.id)||
-      !rects(q.q)||!rects(q.a)||!Array.isArray(q.f)||q.f.length!==3||q.f.some(b=>typeof b!=='boolean')||
-      q.memo!=null&&typeof q.memo!=='string'||[0,1].some(i=>m.cloudFiles?.[i]&&m.cloudFiles[i].id!==row.book.cloudFiles?.[i]?.id)||
+   if(!m.local||m.id!==row.book.id||row.n!==+q.n||found.has(q.id)||!validQuestionRecord(q)||
+      [0,1].some(i=>m.cloudFiles?.[i]&&m.cloudFiles[i].id!==row.book.cloudFiles?.[i]?.id)||
       row.item&&!sameContent(row.item,q))conflict(row.book.n+'의 '+row.n+'번 문항이 사본마다 다르거나 연결을 확인할 수 없어요.')
    row.item=q
    found.add(q.id)
@@ -14529,7 +14656,7 @@ async function api(path,body,tag,events=[],receipt={}){
   if(body)throw Error('자료 전송 경로 확인 필요')
   return drivePart(path)
  }
- const account=owner,access=token
+ const account=owner,access=token,raw=lastRaw
  const ids=await heads(!!body),current=ids.join(',')||'new',parents=driveHistory.parents
  if(account!==owner||access!==token||!archiveOwner(account))throw Error('기존 Google 계정으로 연결하세요')
  const files=new Map(driveHistory.files.map(f=>[f.id,f]))
@@ -14541,7 +14668,9 @@ async function api(path,body,tag,events=[],receipt={}){
   validateData(baseDoc)
  }
  if(body){
-  if(tag!==current)return new Response(null,{status:409})
+  // Listing may take several requests. Recheck our local snapshot before publishing.
+  checkUploadState()
+  if(raw!==lastRaw||assetsBusy||inkDrafts.size||tag!==current)return new Response(null,{status:409})
   let id=await driveCreate(headName,body,{...Object.fromEntries(ids.map((id,i)=>['p'+i,id])),notesVersion:driveRevision})
   if(!id)throw Error('Drive 저장 확인 필요')
   return new Response('ok',{headers:{'x-version':id}})
@@ -14678,6 +14807,9 @@ const chunk=4*1024*1024
 // Reserve one Drive ID per chunk before sending bytes. Keep the reservation
 // in IndexedDB across reloads; never put device-local retries in synced JSON.
 const uploadKey=(m,slot)=>'upload:'+JSON.stringify([owner,m.id,slot])
+function checkUploadState(){
+ if(!stored||restoring||!currentTab())throw Error('기기 저장 상태 확인 필요')
+}
 async function uploadBlob(file,key,revision=''){
  const n=Math.max(1,Math.ceil(file.size/chunk))
  if(n>=10000)throw Error('자료 크기 확인 필요')
@@ -14685,12 +14817,14 @@ async function uploadBlob(file,key,revision=''){
  if(!ticket||ticket.revision!==revision||ticket.size!==file.size){
   const ids=[]
   while(ids.length<n){
+   checkUploadState()
    const count=Math.min(100,n-ids.length)
    const res=await googleFetch('drive/v3/files/generateIds?space=appDataFolder&count='+count)
    const batch=(await res.json()).ids
    if(!Array.isArray(batch)||batch.length!==count)throw Error('Drive 파일 번호 확인 필요')
    ids.push(...batch)
   }
+  checkUploadState()
   ticket={id:uid(),size:file.size,revision,ids}
   await deviceStore(key,ticket)
  }
@@ -14698,6 +14832,7 @@ async function uploadBlob(file,key,revision=''){
  if(!/^[a-f0-9-]{36}$/.test(id)||!Array.isArray(ids)||ids.length!==n||new Set(ids).size!==n||
     !ids.every(x=>typeof x==='string'&&/^[A-Za-z0-9_-]+$/.test(x)))throw Error('Drive 파일 번호 확인 필요')
  for(let i=0;i<n;i++){
+  checkUploadState()
   badge(`자료 전송 ${i+1}/${n}`)
   const part=file.slice(i*chunk,(i+1)*chunk)
   try{
@@ -14710,6 +14845,7 @@ async function uploadBlob(file,key,revision=''){
     throw Error('Drive 원본 불일치 · 전송 중지')
   }
  }
+ checkUploadState()
  return {id,n,name:file.name||'note.json',type:file.type,size:file.size}
 }
 async function readBlob(meta,load){
@@ -15048,10 +15184,16 @@ async function sync(){
 
 // Decode and validate the entire transfer before confirmation. No storage writes here.
 async function unpack(f){
- if(!f.name.toLowerCase().endsWith('.notes'))return {data:JSON.parse(await f.text())}
- const len=Number(await f.slice(0,12).text())
+ const read=async blob=>{
+  if(blob.size>transferMetaLimit)throw Error()
+  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await blob.arrayBuffer()))
+ }
+ if(!f.name.toLowerCase().endsWith('.notes'))return {data:await read(f)}
+ const header=await f.slice(0,12).text()
+ if(!/^\d{12}$/.test(header))throw Error()
+ const len=Number(header)
  if(!Number.isSafeInteger(len)||len<10||len>transferMetaLimit||12+len>f.size)throw Error()
- const {data,files,inks}=JSON.parse(await f.slice(12,12+len).text())
+ const {data,files,inks}=await read(f.slice(12,12+len))
  if(!Array.isArray(files)||!inks||typeof inks!=='object'||Array.isArray(inks))throw Error()
  let offset=12+len,books=new Map(),usedInk=new Set()
  for(const m of data.m)if(m.local){

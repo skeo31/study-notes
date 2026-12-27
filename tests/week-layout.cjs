@@ -242,10 +242,11 @@ test('navigation, period tabs and add button share a single responsive row in lo
  for(const [mode,label] of ['이번 달','이번 주','오늘'].entries()){
   const html=a.bar(mode)
   assert.match(html,new RegExp('moveCal\\(-1\\).*'+label+'.*moveCal\\(1\\).*일간.*주간.*월간.*일정 추가'))
-  assert.ok(html.includes('aria-label="일정 추가"'))
+  assert.match(html,/aria-label="일정 추가"[^>]*><svg aria-hidden="true" width="10"[^>]*>.*?<\/svg><span>일정 추가<\/span>/)
+  assert.match(src,/button\.primary\{padding-inline:6px 7px;gap:4px\}/)
   assert.equal(html.match(/<button/g).length,7)
  }
  assert.match(src,/#home \.desk \.calendarBox>\.toolbar\{\s*display:grid;grid-template-columns:1fr auto 1fr;/)
- assert.match(src,/@container calendar-bar \(width<318px\)\{\s*[^}]*\.primary span\{display:none\}/)
+ assert.match(src,/@container calendar-bar \(width<322px\)\{\s*[^}]*\.primary span\{display:none\}/)
  assert.match(src,/#home \.desk \.calendarBox>\.toolbar\{border-top:1px solid var\(--line\)/)
 })

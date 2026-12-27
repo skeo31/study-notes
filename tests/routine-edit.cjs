@@ -28,11 +28,12 @@ function app({empty=false,withHome=false}={}){
  const homePane={scrollTop:610},homeCard=withHome?{isConnected:true,parentElement:homePane,offsetWidth:320}:null
  const homeList=withHome?{isConnected:true,contains:()=>false}:null
  const auto={},homeAuto={}
+ const body={dataset:{},scrollTop:0},homeBody=withHome?{dataset:{},scrollTop:0}:null
  const box=Object.assign(new EventTarget(),{
   showModal(){this.open=true},close(){this.open=false;this.dispatchEvent(new Event('close'))},
   querySelector:s=>s==='form'?form:null
  })
- const $=s=>({'#box':box,'#home .routineCard':homeCard,'#home .routineStages':homeList,
+ const $=s=>({'#timer .routineBody':body,'#home .routineBody':homeBody,'#box':box,'#home .routineCard':homeCard,'#home .routineStages':homeList,
   '#home .routineCard input[type=checkbox]':homeAuto,'#timer .routineCard input[type=checkbox]':auto,'#timer .routineCard':card,'#timer .routineStages':list,
   '#box .addPreset':add,'#box .removePreset':del,'#box [name=routineName]':name})[s]
  const api=Function('D','$','window','requestAnimationFrame','setTimeout',code+`
@@ -43,6 +44,7 @@ function app({empty=false,withHome=false}={}){
   const uid=()=>'new'+(++id)
   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),copy=structuredClone
   const orderHandle=()=>'<button class="orderHandle">=</button>'
+  const mountPanelResize=(scope,kind)=>$(scope+' .'+kind+'Body'),bindWeekScroll=()=>{}
   const bindOrderList=(list,fn)=>{list.move=fn}
   const validTimerMinutes=m=>Number.isInteger(m)&&m>0
   const draw=()=>{throw Error('must not redraw all widgets')}
@@ -53,7 +55,7 @@ function app({empty=false,withHome=false}={}){
   return {selectedRoutine,queueAdd,removeRoutine,setAutoAdvance,editRoutineName,
    fail:v=>fail=v,confirm:v=>yes=v}
  `)(D,$,window,fn=>frames.push(fn),fn=>timeouts.push(fn))
- return {...api,homePane,homeCard,homeList,auto,homeAuto,page,pane,window,viewport,card,list,box,add,del,name,timeouts,D,
+ return {...api,body,homeBody,homePane,homeCard,homeList,auto,homeAuto,page,pane,window,viewport,card,list,box,add,del,name,timeouts,D,
   submit:target=>form.onsubmit({preventDefault(){},target}),
   flush:()=>frames.splice(0).forEach(fn=>fn())}
 }
@@ -220,4 +222,18 @@ test('home routine edits keep both queues and switches in sync and restore the v
  assert.equal(a.pane.scrollTop,120)
  assert.match(a.card.innerHTML,/저녁 공부/)
  assert.equal(a.homeCard.innerHTML,a.card.innerHTML)
+})
+
+test('each routine keeps its scroll position across edits and starts at the top upon switching',()=>{
+ const a=app({withHome:true})
+ assert.match(a.card.innerHTML,/루틴 편집.*class="routineBody".*class="routinePicker"/)
+ a.body.scrollTop=119
+ a.homeBody.scrollTop=54
+ assert.ok(a.homeList.move(0,2))
+ assert.equal(a.body.scrollTop,119)
+ assert.equal(a.homeBody.scrollTop,54)
+ a.editRoutineName()
+ a.submit({routineName:'다음'})
+ assert.equal(a.body.scrollTop,0)
+ assert.equal(a.homeBody.scrollTop,0)
 })
