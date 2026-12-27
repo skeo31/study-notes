@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Notes · 2028 수능</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-Gb4NgO8LfmRQP5l3q7v6BHq4df2L0NZewrGA2XbVs88='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-KkrNCOPAw8/vDrA5t6WSTrdP9RDhMUTiJBcsggndj/0='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
 <meta name="description" content="Study Notes(수능 Notes)는 일정과 공부 시간, 교재 필기, OMR 채점과 오답을 관리하는 학습 앱입니다. 기기에 저장하고 선택한 경우 Google Drive와 동기화합니다.">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-notes/apple-touch-icon.png?v=notebook-1">
 <link rel="icon" type="image/png" sizes="48x48" href="/study-notes/favicon.png?v=notebook-1">
@@ -547,7 +547,7 @@ body dialog#box>form{
  flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;
  padding:10px clamp(12px,3vw,18px) 18px;background:transparent;border-radius:0;scroll-padding:12px
 }
-body dialog:is(#box,#reader,#dockCheck) button.closeIcon{
+body dialog:is(#box,#reader,#dockCheck,#studyGuide) button.closeIcon{
  background:transparent;border:0;box-shadow:none;color:var(--ink);
  display:inline-grid;place-items:center;flex:none;width:44px;height:44px;
  padding:0;margin:0;border-radius:50%;cursor:pointer
@@ -1031,7 +1031,8 @@ body main #home .desk .card.calendarBox{padding:0;margin:0 0 14px;border:0;box-s
 @media(max-width:460px){#box .targetFields{grid-template-columns:minmax(0,1fr)}}
 #home .dateHead>div:first-child{min-width:0;max-width:100%;overflow-wrap:anywhere}
 #home .dateHead small span{white-space:nowrap}
-#box #manageSubjects{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 14px;margin:10px 0 0;background:var(--soft);color:var(--ink);font-size:15px;font-weight:500;text-align:left}
+#box #manageSubjects,#box #guideOpen{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 14px;margin:10px 0 0;background:var(--soft);color:var(--ink);font-size:15px;font-weight:500;text-align:left}
+#guideOpen small{margin-left:auto;color:var(--blue)}
 #manageSubjects .subjectLabel{flex:1}
 #manageSubjects small,#box .subjectEdit,#box .subjectRestore{color:var(--blue)}
 #manageSubjects i,.subjectRow i{display:block;flex:none;border-radius:50%;background:var(--swatch);box-shadow:inset 0 0 0 1px #8885}
@@ -1179,7 +1180,7 @@ dialog#dockCheck{
   .ios-duo body nav a.active .detail{stroke:var(--surface)}
   .ios-duo body nav a:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
   .ios-duo #omr .sticky,.ios-duo #omr .omrDesk>.card:last-child{top:var(--duo-top)}
-  .ios-duo body dialog:is(#box,#dockCheck)[open]{
+  .ios-duo body dialog:is(#box,#dockCheck,#studyGuide)[open]{
    top:var(--duo-top);max-height:calc(100dvh - 32px - var(--duo-top) - env(safe-area-inset-bottom))
   }
  }
@@ -1201,7 +1202,7 @@ dialog#dockCheck{
   .ios-duo #home .desk aside>.card:last-child{margin-bottom:2px}
   .ios-duo #home #quickStudy{position:static;width:100%}
   .ios-duo #errors .reviewNotice,.ios-duo #safety:not(:empty){left:var(--duo-start);transform:none;max-width:var(--duo-content)}
-  .ios-duo body dialog:is(#box,#dockCheck)[open]{
+  .ios-duo body dialog:is(#box,#dockCheck,#studyGuide)[open]{
    margin-inline:var(--duo-start) auto;max-width:var(--duo-content)
   }
  }
@@ -2732,6 +2733,47 @@ html body :is(#home,#timer) .logActions button::after{content:"";position:absolu
  min-width:clamp(82px,calc(100cqi - 196px),114px);white-space:nowrap
 }
 :is(#home,#timer) .reportHead>.row:has(.reportPicker[data-weekly="true"]){flex-wrap:wrap}
+/* The player opens over Settings without replacing its form or changing the active page. */
+#studyGuide[open]{
+ --room:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
+ display:grid;grid-template-columns:minmax(0,1fr);gap:10px;
+ width:min(680px,calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+ max-width:none;max-height:var(--room);padding:10px clamp(12px,3vw,18px);
+ background:var(--surface);color:var(--ink);border-radius:22px;box-shadow:0 14px 62px #08162a2e;
+ overflow:auto;overscroll-behavior:contain
+}
+#studyGuide .guideTitle,#studyGuide .guideFoot{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#guideTitle{font-size:19px;line-height:1.25;margin:0;letter-spacing:-.03em;word-break:keep-all}
+#guideTitle span{font-size:12px;font-weight:500;letter-spacing:0;color:var(--secondary);white-space:nowrap}
+#studyGuide .guideTabs{display:flex;padding:3px;gap:2px;background:var(--soft);border-radius:13px}
+#studyGuide .guideTabs button{flex:1 1 auto;min-height:36px;padding:3px 4px;white-space:nowrap;font-size:14px;background:none;color:var(--secondary)}
+#studyGuide .guideTabs [aria-pressed=true]{color:var(--ink);background:var(--surface);box-shadow:0 1px 4px #0e1a3524}
+#studyGuide .guideNotice{margin:9px 1px 0;font-size:14px;line-height:1.5;color:var(--secondary);word-break:keep-all}
+#studyGuide .guideSafari{background:transparent;box-shadow:none;margin:6px 0 0;padding:0;border:0;font-size:14px;line-height:1.55;word-break:keep-all}
+#studyGuide .guideSafari summary{color:var(--blue);padding:6px 0;cursor:pointer;font-size:inherit;font-weight:600}
+#studyGuide .guideSafari ol{padding:10px 12px 10px 32px;background:var(--soft);border-radius:12px;margin:2px 0 0}
+#studyGuide .guideSafari li+li{margin-top:5px}
+#studyGuide .guideSafari svg{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.26em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#studyGuide select{width:auto;min-height:40px;margin:0;padding:0 7px;font-size:14px;font-weight:600;border-radius:11px;color:var(--blue);background:var(--soft);border:0}
+#studyGuide video{display:block;width:100%;aspect-ratio:16/9;max-height:max(120px,calc(var(--room) - 280px));object-fit:contain;background:#101b31;border-radius:13px}
+#studyGuide [hidden]{display:none}
+#studyGuide .guideError{padding:20px 12px;background:var(--soft);border-radius:13px;text-align:center;font-size:14px;word-break:keep-all}
+#studyGuide .guideError button{display:block;margin:10px auto 0;background:var(--surface)}
+#studyGuide label{display:flex;align-items:center;gap:7px;min-height:44px;margin:0;font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer}
+#studyGuide input{margin:0;accent-color:var(--blue)}
+#studyGuide small{font-size:13px;color:var(--secondary);word-break:keep-all}
+#studyGuide .guideFoot{flex-wrap:wrap}
+@media(max-width:480px),(max-height:460px){
+ #studyGuide .guideTabs button{font-size:13px}
+ #studyGuide .guideFoot small{order:1;width:100%;font-size:12px}
+ #guideTitle{font-size:17px}
+ #studyGuide .guideNotice{font-size:13px}
+}
+@media(min-width:500px) and (max-height:460px){
+ #studyGuide[open]{width:min(920px,calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));grid-template-columns:258px minmax(0,1fr);grid-template-rows:auto auto auto;align-items:center;gap:6px 12px}
+ #studyGuide .guideMedia{grid-column:2;grid-row:1/4}
+ #studyGuide video{max-height:calc(var(--room) - 20px)}
+}
 </style></head><body><nav></nav><div id="printout"></div><main><noscript>브라우저에서 JavaScript를 켜 주세요.</noscript><div class="statusline"><button id="cloud" onclick="cloudInfo()">Drive 연결</button></div><div id="msg"></div><div id="safety" role="alert"></div><template id="studyInfo"><section aria-label="수능 Notes 안내"><p class="policyAbout"><b>Study Notes · 수능 Notes</b>일정과 공부 시간, 교재 필기와 오답을 관리하고 Google Drive로 동기화할 수 있어요.</p>
 <div class="policyLinks"><a href="./privacy.html" target="_blank" rel="noopener noreferrer">개인정보처리방침</a><a href="./terms.html" target="_blank" rel="noopener noreferrer">이용약관</a></div></section></template><article id="home"></article><article id="files"></article><article id="score"></article><article id="errors"></article><article id="timer"></article><article id="omr"></article><footer>2028　 /　 STUDY NOTES　 ·　 수능 대비</footer></main>
 <div id="timerFocus" hidden role="dialog" aria-modal="true" aria-label="학습 타이머 전체화면">
@@ -3014,11 +3056,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.6.10'
+const driveRevision='1.6.11'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-28',changes:['회색 배경에서 상단 버튼이 잘 보이도록 밝기와 테두리 조정','홈 사진과 펼친 편집 메뉴를 한 카드로 연결']},
+ {version:driveRevision,date:'2026-12-28',changes:['첫 방문 시 대학생용·고등학생용·설정 안내 영상 표시','영상 배속 조절과 다시 보지 않기, Safari 홈 화면 추가 방법 안내']},
+ {version:'1.6.10',date:'2026-12-28',changes:['회색 배경에서 상단 버튼이 잘 보이도록 밝기와 테두리 조정','홈 사진과 펼친 편집 메뉴를 한 카드로 연결']},
  {version:'1.6.9',date:'2026-12-28',changes:['홈과 학습 타이머에서 학습 루틴 높이 조절','홈 사진을 누르면 변경·편집 메뉴 표시','유리 투명도 범위를 0~30으로 확대','달력 일정 추가 버튼의 기호와 좌우 여백 정렬','자정과 루틴 종료 시 열린 순공 달력 갱신','Drive 로그인 응답과 동기화 중 변경 확인 강화, 백업 복원 전 교체 건수 표시']},
  {version:'1.6.8',date:'2026-12-28',changes:['라이트 모드에 연회색 배경과 흰색 기본 달력 카드 적용','독바·홈 타이머·자료 메뉴·필기 도구·OMR 이동 바의 유리 효과와 기기별 투명도 조절','홈과 학습 타이머에 순공 달력 위젯 추가','홈에서도 시간대별 기록, 과목별·학습 리포트와 학습 루틴 지원','사진 편집에서 자르기, 높이 조절, 원본 복원과 삭제 지원','주간 달력 손잡이 아래로 눈금이 비치는 현상 수정','루틴 추가·이름 변경·삭제를 루틴 편집에 통합','전체화면의 현재 시각을 한글로 표시']},
  {version:'1.6.7',date:'2026-12-28',changes:['홈 하단 타이머에 캡슐 모양 유리 효과 적용','홈과 학습 타이머 위젯 편집에서 구분선을 옮겨 좌우 열 지정. 기본 달력은 왼쪽 열 유지','주간 시간표를 20%까지 축소 가능']},
@@ -3439,7 +3482,8 @@ function saveTargetSetting(v){
  $('#targetName').value=targetName
  return true
 }
-function settings(){popup('설정',('<div class="syncMenu"><div><b>동기화</b><small id="syncstate">'+esc($('#cloud')?.textContent||'기기에 저장')+'</small></div>'+btn(typeof googleFetch==='function'?'Drive 연결 · 관리':'기기 동기화','cloudInfo()','primary')+'</div>')+subjectSettingsButton()+'<hr>'+
+function settings(){popup('설정',('<div class="syncMenu"><div><b>동기화</b><small id="syncstate">'+esc($('#cloud')?.textContent||'기기에 저장')+'</small></div>'+btn(typeof googleFetch==='function'?'Drive 연결 · 관리':'기기 동기화','cloudInfo()','primary')+'</div>')+subjectSettingsButton()+
+  '<button id="guideOpen" type="button" aria-haspopup="dialog" onclick="openGuide()">스터디 노트 사용법<small>영상 보기 ›</small></button><hr>'+
   '<div class="targetFields">'+field('목표 이름',`<input required name="targetName" id="targetName" maxlength="24" placeholder="예) 자격증 시험" value="${esc(D.targetName||'수능')}">`)+
   field('목표일','<input required type=date name=d value="'+esc(D.target)+'">')+'</div>'+sectionSaveButton('target','목표')+menuSetting()+widgetSetting()+timerWidgetSetting()+glassSetting()+splitDockSetting()+'<hr><h3>백업</h3><small>기기를 옮길 땐 원본 파일과 필기가 포함된 전체 이전 파일을 저장하세요. JSON에는 학습 기록과 자료 목록만 담겨요. JSON을 복원해도 이 기기에 있는 필기는 유지돼요. 두 백업 파일 모두 암호화되지 않으니 개인 저장 공간에 보관하세요.</small>'+tools(btn('전체 이전 파일 만들기','exportPack(this)')+btn('JSON 내보내기','backup()')+btn('기기 복구 기록','recoveryList()')+btn('덮어쓴 기록','overwriteList()'))+'<hr><h3>복원</h3><small>백업에 없는 자료·시험 이력·성적·오답은 유지하고 같은 항목은 백업 시점으로 돌려요. 일정과 타이머 기록은 교체돼요.</small><input type=file aria-label="백업 파일 선택" accept=".json,.notes" onchange="restore(this)">'+(D.demo?btn('예시 기록 삭제','clearDemo()'):'')+releaseNotes(),v=>{
   const ok=saveTargetSetting(v)&&saveGlassSetting(v)&&['widget','timerWidget','menu'].every(section=>saveLayout(section,v))
@@ -14748,7 +14792,109 @@ async function api(path,body,tag,events=[],receipt={}){
  validateData(data)
  return new Response(JSON.stringify(data),{headers:{'x-version':current}})
 }
+// This preference belongs to the browser, not a synced record or a release.
+const guideHiddenKey='studyNotes:guideHidden',guideSeenKey='studyNotes:guideSeen'
+function offerGuide(startHash){
+ if(document.hidden||document.activeElement!==document.body||location.hash!==startHash)return
+ if(!stored||broken||blocked||restoring||busy||authBusy||D.start||!timerFocus.hidden||$('#safety').childElementCount||$('dialog[open]'))return
+ try{
+  if(localStorage.getItem(guideHiddenKey)==='1'||sessionStorage.getItem(guideSeenKey)==='1')return
+ }catch{return}
+ openGuide()
+}
+function openGuide(){
+ if($('#studyGuide'))return
+ const dialog=document.createElement('dialog')
+ dialog.id='studyGuide'
+ dialog.setAttribute('aria-labelledby','guideTitle')
+ const choices=[
+  ['campus','대학생용','새 학기에는 필요한 메뉴만 남겨 보세요. HTML 강의자료 저장부터 공강 루틴까지 함께 따라 해요.'],
+  ['core','고등학생용','모의고사 한 회로 계획 세우기부터 OMR 채점, 성적 확인, 오답 복습까지 따라 해요.'],
+  ['settings','설정·부가기능','메뉴와 위젯의 순서, 좌우 배치, 화면 투명도를 내 기기에 맞춰 보세요.']
+ ]
+ dialog.innerHTML=`<div class="guideTitle"><h2 id="guideTitle">스터디 노트 사용법 <span>· elevenlabs.io</span></h2>${closeIcon()}</div>
+  <div class="guideTools">
+   <div class="guideTabs" role="group" aria-label="영상 선택">
+    ${choices.map(([key,name])=>`<button type="button" data-guide="${key}">${name}</button>`).join('')}
+   </div>
+   <p class="guideNotice" aria-live="polite"></p>
+   <details class="guideSafari">
+    <summary>Safari에서 홈 화면에 추가하기</summary>
+    <ol>
+     <li>Safari에서 스터디 노트를 열고 주소창 왼쪽의 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h12M4 18h8"/></svg> <b>가로줄 메뉴</b>를 누르세요.</li>
+     <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-4 4 4-4 4 4M7 9H4v12h16V9h-3"/></svg> <b>공유</b>를 누르세요. 주소창 옆에 공유 버튼이 보이면 바로 눌러도 돼요.</li>
+     <li>공유 목록을 아래로 내려 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 12h10m-5-5v10"/></svg> <b>홈 화면에 추가</b>를 선택하세요. 항목이 없으면 목록 맨 아래 <b>동작 편집</b>에서 추가할 수 있어요.</li>
+     <li><b>웹 앱으로 열기</b>가 보이면 켜고 <b>추가</b>를 누르세요. 홈 화면에 생긴 아이콘으로 바로 열 수 있어요.</li>
+    </ol>
+   </details>
+  </div>
+  <div class="guideMedia">
+   <div class="guideError" role="alert" hidden>영상을 불러오지 못했어요. 연결 상태를 확인해 주세요.<button type="button">다시 시도</button></div>
+  </div>
+  <div class="guideFoot">
+   <label><input type="checkbox">다시 보지 않기</label><small role="status">설정에서 다시 볼 수 있어요.</small>
+   <select aria-label="재생 속도">${[0.75,1,1.25,1.3,1.5,1.75,2].map(n=>`<option value="${n}"${n===1.3?' selected':''}>${n}×</option>`).join('')}</select>
+  </div>`
+ const hide=dialog.querySelector('input'),status=dialog.querySelector('small')
+ hide.checked=safeGet(guideHiddenKey)==='1'
+ hide.onchange=()=>{
+  try{
+   if(hide.checked)localStorage.setItem(guideHiddenKey,'1')
+   else localStorage.removeItem(guideHiddenKey)
+   status.textContent='설정에서 다시 볼 수 있어요.'
+  }catch{
+   hide.checked=safeGet(guideHiddenKey)==='1'
+   status.textContent='이 기기에 설정을 저장하지 못했어요.'
+  }
+ }
+ const tabs=dialog.querySelectorAll('[data-guide]'),speed=dialog.querySelector('select')
+ const media=dialog.querySelector('.guideMedia'),error=dialog.querySelector('.guideError')
+ let video,selected
+ function release(){
+  if(!video)return
+  video.onerror=video.onratechange=null
+  video.pause();video.removeAttribute('src');video.load();video.remove()
+ }
+ function select(tab){
+  release()
+  selected=tab
+  for(const item of tabs)item.setAttribute('aria-pressed',String(item===tab))
+  const [key,,text]=choices.find(([id])=>id===tab.dataset.guide)
+  const path='guide/'+key
+  dialog.querySelector('.guideNotice').textContent=text
+  video=document.createElement('video')
+  video.controls=true;video.playsInline=true;video.preload='none'
+  video.setAttribute('aria-label',tab.textContent)
+  video.poster=path+'.jpg'
+  video.defaultPlaybackRate=video.playbackRate=Number(speed.value)
+  video.onratechange=()=>{
+   const value=String(Math.round(video.playbackRate*100)/100)
+   if(!Array.from(speed.options).some(o=>o.value===value))speed.add(new Option(value+'×',value))
+   speed.value=value
+  }
+  video.onerror=()=>{video.hidden=true;error.hidden=false}
+  error.hidden=true
+  media.append(video)
+  video.src=path+'.mp4'
+ }
+ for(const tab of tabs)tab.onclick=()=>{if(tab!==selected)select(tab)}
+ speed.onchange=()=>{video.defaultPlaybackRate=video.playbackRate=Number(speed.value)}
+ error.querySelector('button').onclick=()=>{select(selected);video.load()}
+ const openedAt=location.hash
+ const leave=()=>{if(location.hash!==openedAt)dialog.close()}
+ dialog.onclose=()=>{
+  removeEventListener('hashchange',leave)
+  release()
+  dialog.remove()
+ }
+ document.body.append(dialog)
+ select(tabs[0])
+ dialog.showModal()
+ addEventListener('hashchange',leave)
+ try{sessionStorage.setItem(guideSeenKey,'1')}catch{}
+}
 async function launch(){
+ const initialHash=location.hash
  let latest,raw,quarantined=false,readFailed=false
  try{
   latest=await Promise.race([historyTx(s=>s.get('latest')),new Promise((_,fail)=>setTimeout(fail,5000))])
@@ -14786,6 +14932,7 @@ async function launch(){
   try{await migrateLocal()}
   catch{notice('archive','이전 성적 보관을 위해 저장 공간을 확인한 뒤 다시 열어 주세요.')}
  }
+ const landing=location.hash===initialHash&&(!initialHash||initialHash==='#home')
  nav();draw();booted=true
  if(D.m.some(m=>m.local&&!m.html)&&!navigator.connection?.saveData){
   if(window.requestIdleCallback)requestIdleCallback(warmPDF,{timeout:1200})
@@ -14796,7 +14943,9 @@ async function launch(){
  addEventListener('beforeunload',e=>{if(!stored&&!broken&&!blocked){e.preventDefault();e.returnValue=true}})
  changed=baseDoc?!same(D,baseDoc):!!(D.subjects?.length||D.routines?.length||D.targetName||D.auto||D.track||D.sourceChanges?.length||D.customSources?.length||D.attempts?.length||D.e.length||D.m.length||D.w.length||D.logs.length||D.start||D.sheet||D.queue.length||Object.keys(D.diary).length||Object.keys(D.plans).length||D.goal!==360||D.target!=='2027-11-18')
  badge(owner?'Drive 재연결':'Drive 연결')
- resumeDriveSession()
+ // nav() may redirect an empty URL to the user's preferred first page.
+ const landingHash=location.hash,driveStart=resumeDriveSession()
+ if(landing)Promise.resolve(driveStart).then(()=>offerGuide(landingHash),()=>{})
  function retrySync(){
   retryLocal()
   if(retryDriveSession&&navigator.onLine)resumeDriveSession()
