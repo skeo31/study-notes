@@ -2077,8 +2077,86 @@ if(navigator.standalone===true){
 #alignScan input[type=checkbox]{width:20px;height:20px;flex:none}
 #alignScan label[hidden]{display:none}
 #alignScan::backdrop,#chapterEdit::backdrop{background:#10182866}
+
+/* The focus view stays mounted while the timer report is redrawn. */
+#timer #timerFocusOpen,#timerFocusClose{display:inline-flex;align-items:center;justify-content:center;flex:none;gap:6px;min-height:44px;background:var(--soft);color:var(--ink);border:0;border-radius:24px}
+#timer #timerFocusOpen{padding:0 14px;font-size:14px;font-weight:600;white-space:nowrap}
+#timerFocusClose{width:46px;height:46px;padding:0}
+#timerFocus[hidden],#timerFocus [hidden]{display:none}
+html:has(#timerFocus:not([hidden])),body:has(#timerFocus:not([hidden])){overflow:hidden;overscroll-behavior:none}
+#timerFocus{
+ position:fixed;inset:0;z-index:1100;width:100%;height:100vh;height:100dvh;overflow:auto;overscroll-behavior:contain;
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;align-items:center;
+ background:var(--canvas);color:var(--ink);font-variant-numeric:tabular-nums;container-type:inline-size;
+ --edge:clamp(16px,3.6vmin,42px);
+ padding:calc(var(--edge) + var(--reader-top,env(safe-area-inset-top,0px))) max(var(--edge),env(safe-area-inset-right,0px)) calc(var(--edge) + env(safe-area-inset-bottom,0px)) max(var(--edge),env(safe-area-inset-left,0px))
+}
+.ios-duo #timerFocus{
+ padding-left:max(var(--edge),var(--reader-strip,0px),env(safe-area-inset-left,0px));
+ padding-right:max(var(--edge),calc(var(--duo-rail,0px) - var(--reader-strip,0px)),env(safe-area-inset-right,0px))
+}
+#timerFocus .focusTop,#timerFocus .focusGoal,#timerFocus .focusControls{display:flex;align-items:center;justify-content:space-between}
+#timerFocus .focusWall{display:flex;align-items:center;gap:.32em;font-size:clamp(26px,5vmin,54px);font-weight:600;line-height:1.2;letter-spacing:-.035em}
+#timerFocus .focusWall svg{width:.82em;height:.82em;color:var(--secondary)}
+#timerFocus .focusFace{text-align:center;padding-block:14px}
+#timerFocus .focusTitle{color:var(--blue);font-size:clamp(17px,3.3vmin,34px);font-weight:650}
+#focusNet{display:block;font-size:min(19vw,27vh,260px);font-size:min(20.5cqi,27dvh,260px);font-weight:600;letter-spacing:-.045em;line-height:1.15;white-space:nowrap;margin:.1em auto .24em}
+#timerFocus .focusGoal{gap:12px;width:min(80%,540px);margin:auto;font-size:clamp(14px,2vmin,20px);font-weight:600;color:var(--secondary);white-space:nowrap}
+#timerFocus .focusGoal b{color:var(--ink)}
+#timerFocus .focusRail{flex:1;background:var(--line);height:6px;border-radius:6px;overflow:hidden}
+#focusProgress{background:var(--brand);height:100%;border-radius:inherit}
+#timerFocus .focusBottom{position:relative;justify-self:center;width:min(100%,440px)}
+#timerFocus .focusControls{gap:10px;min-height:60px;padding:6px 6px 6px 16px;background:var(--soft);border-radius:50px;font-size:16px;font-weight:600}
+#timerFocus .focusSubject{display:flex;align-items:center;gap:8px;white-space:nowrap}
+#timerFocus .focusSubject i{width:10px;height:10px;border-radius:50%;background:var(--dot)}
+#focusPick{margin:0;width:auto;color:var(--ink);padding:0 4px;min-height:44px;max-width:100%;background:transparent;border:0;font:inherit}
+#focusSession{color:var(--secondary);font-size:15px;white-space:nowrap}
+#focusToggle{flex:none;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 22px;font:inherit;border:0;border-radius:40px;min-height:48px;color:var(--actionText);background:var(--action)}
+#focusToggle::before{content:"";width:13px;height:14px;clip-path:polygon(0 0,100% 50%,0 100%);background:currentColor}
+#focusToggle[data-running]::before{clip-path:none;width:12px;height:12px;border-radius:2px}
+#focusMessage:not(:empty){position:absolute;bottom:calc(100% + 8px);width:100%;text-align:center;color:var(--secondary);font-size:14px}
+@container (max-width:345px){
+ #timerFocus .focusControls{padding-left:12px;gap:5px;font-size:14px}
+ #focusToggle{padding-inline:14px}
+ #focusSession{font-size:13px}
+ #timerFocus .focusGoal{width:92%}
+}
+@media (max-height:450px){
+ #timerFocus{--edge:8px;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+ #timerFocus .focusFace{padding-block:4px}
+ #focusNet{font-size:clamp(38px,min(20cqi,calc((100dvh - 212px)*.79)),120px);margin:0 auto .07em}
+ #timerFocus .focusControls{min-height:50px;padding-block:3px}
+ #focusToggle{min-height:44px}
+ #timerFocus:has(#focusMessage:not(:empty)) .focusGoal{visibility:hidden}
+ #focusMessage:not(:empty){bottom:calc(100% + 3px)}
+}
 </style></head><body><nav></nav><div id="printout"></div><main><noscript>브라우저에서 JavaScript를 켜 주세요.</noscript><div class="statusline"><button id="cloud" onclick="cloudInfo()">Drive 연결</button></div><div id="msg"></div><div id="safety" role="alert"></div><template id="studyInfo"><section aria-label="수능 Notes 안내"><p class="policyAbout"><b>Study Notes · 수능 Notes</b>일정과 공부 시간, 교재 필기와 오답을 관리하고 Google Drive로 동기화할 수 있어요.</p>
-<div class="policyLinks"><a href="./privacy.html" target="_blank" rel="noopener noreferrer">개인정보처리방침</a><a href="./terms.html" target="_blank" rel="noopener noreferrer">이용약관</a></div></section></template><article id="home"></article><article id="files"></article><article id="score"></article><article id="errors"></article><article id="timer"></article><article id="omr"></article><footer>2028　 /　 STUDY NOTES　 ·　 수능 대비</footer></main><dialog id="box" aria-labelledby="popupTitle"></dialog><dialog id="reader"></dialog><script src="tesseract.min.js" defer></script><script>
+<div class="policyLinks"><a href="./privacy.html" target="_blank" rel="noopener noreferrer">개인정보처리방침</a><a href="./terms.html" target="_blank" rel="noopener noreferrer">이용약관</a></div></section></template><article id="home"></article><article id="files"></article><article id="score"></article><article id="errors"></article><article id="timer"></article><article id="omr"></article><footer>2028　 /　 STUDY NOTES　 ·　 수능 대비</footer></main>
+<div id="timerFocus" hidden role="dialog" aria-modal="true" aria-label="학습 타이머 전체화면">
+ <div class="focusTop">
+  <div class="focusWall" role="group" aria-label="현재 시각">
+   <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2"/></svg>
+   <time id="focusNow"></time>
+  </div>
+  <button id="timerFocusClose" type="button" aria-label="전체화면 종료" title="전체화면 종료" onclick="closeTimerFocus()">
+   <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 9h-6V3m0 6 6-6M3 15h6v6m0-6-6 6"/></svg>
+  </button>
+ </div>
+ <div class="focusFace">
+  <div class="focusTitle" id="focusTitle">오늘 순공</div>
+  <div id="focusNet" role="timer" aria-labelledby="focusTitle"></div>
+  <div class="focusGoal"><span id="focusGoal"></span><div class="focusRail" aria-hidden="true"><div id="focusProgress"></div></div><b id="focusPercent"></b></div>
+ </div>
+ <div class="focusBottom">
+  <div class="focusControls">
+   <div class="focusSubject"><i aria-hidden="true"></i><select id="focusPick" aria-label="학습 과목" onchange="chooseTimerSubject(this.value)"></select><span id="focusSubject"></span></div>
+   <span id="focusSession"></span>
+   <button type="button" id="focusToggle" onclick="toggle()"></button>
+  </div>
+  <div id="focusMessage" role="status"></div>
+ </div>
+</div>
+<dialog id="box" aria-labelledby="popupTitle"></dialog><dialog id="reader"></dialog><script src="tesseract.min.js" defer></script><script>
 const studyInfo=document.querySelector('#studyInfo').content
 const policyLinks=studyInfo.querySelector('.policyLinks').outerHTML
 const $=s=>document.querySelector(s),pages=['home','score','files','errors','plan'],titles=['홈','성적','eBook','오답','플래너'],paths=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M3 3V21H21M7 15L11 10L15 13L21 5','M3 5H10L12 8H21V20H3Z','M5 3H19V21L12 17L5 21ZM9 8H15M9 12H13','M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21M8 15L11 18L16 13'];
@@ -2241,11 +2319,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.5.1'
+const driveRevision='1.5.2'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-28',changes:['Drive 로그인 복구와 기기 연결 해제 개선, 백업 복원 시 필기 보호, 문항별 필기와 정답 인식 안정화']},
+ {version:driveRevision,date:'2026-12-28',changes:['학습 타이머 전체화면에 오늘 순공 시간과 현재 시각 표시']},
+ {version:'1.5.1',date:'2026-12-28',changes:['Drive 로그인 복구와 기기 연결 해제 개선, 백업 복원 시 필기 보호, 문항별 필기와 정답 인식 안정화']},
  {version:'1.5.0',date:'2026-12-27',changes:['Google 계정으로 로그인하면 Drive 자동 동기화 및 로그인 유지']},
  {version:'1.4.14',date:'2026-12-27',changes:['학습 기록의 과목과 시작 시각 수정 지원']},
  {version:'1.4.13',date:'2026-12-27',changes:['시간대별 기록에서 학습 기록 이름 변경 지원']},
@@ -3407,11 +3486,15 @@ function quickStudy(){
  }
  buttons[1].title='오늘로 돌아가기'
 }
+function chooseTimerSubject(value){
+ if(D.start||!timerOrder.includes(+value))return
+ D.track=+value;D.label='';D.limit=0;D.nextRoutine=-1;draw()
+}
 function quickStudyBar(){
  const bar=document.createElement('div')
  bar.id='quickStudy'
 
- bar.innerHTML='<label>'+subjectDot(D.track,timerColors)+'<select aria-label="학습 과목" onchange="D.track=+this.value;D.label=\'\';D.limit=0;D.nextRoutine=-1;draw()" '+(D.start?'disabled':'')+'>'+timerOptions(D.track)+'</select></label><span class="quickTimes"><span class="sessionTime"></span><span class="netTime"></span></span>'+btn(D.start?'■ 정지':'▶ 시작','toggle()','primary')
+ bar.innerHTML='<label>'+subjectDot(D.track,timerColors)+'<select aria-label="학습 과목" onchange="chooseTimerSubject(this.value)" '+(D.start?'disabled':'')+'>'+timerOptions(D.track)+'</select></label><span class="quickTimes"><span class="sessionTime"></span><span class="netTime"></span></span>'+btn(D.start?'■ 정지':'▶ 시작','toggle()','primary')
  const pickEl=bar.querySelector('select')
  pickEl.insertAdjacentHTML('beforebegin','<span aria-hidden=true>'+esc(pickEl.selectedOptions[0].text)+'</span>')
  return bar
@@ -3622,8 +3705,11 @@ function toggle(){
  refreshClock();retryLocal()
  const note=$('#timer .timerNote')
  if(!short||!note)return
+ const message=$('#focusMessage')
  note.textContent='5초 미만은 저장되지 않아요'
- setTimeout(()=>note.textContent='',3000)
+ if(!timerFocus.hidden)message.textContent=note.textContent
+ clearTimeout(toggle.noteTimer)
+ toggle.noteTimer=setTimeout(()=>{note.textContent='';message.textContent=''},3000)
 }
 function setAutoAdvance(auto){
  // A suspended interval may be late. Settle elapsed stages under the old
@@ -3673,6 +3759,7 @@ function tick(){
  if(timerNoticePending&&!document.hidden){timerNoticePending=false;setTimeout(()=>alert('설정한 시간이 끝났어요.'),0)}
  const net=total()
  updateNetCaption(net)
+ if(!timerFocus.hidden)renderTimerFocus(net)
  const times=$('#quickStudy .quickTimes')
  if(times){
   times.querySelector('.sessionTime').textContent=D.start?clock(elapsed()):''
@@ -3872,6 +3959,77 @@ function logPanel(logs,a,b,amounts){
  (short?btn('5초 미만 자동 기록 '+short+'건 정리',`clearBriefLogs('${a}','${b}')`,'briefLogs'):'')+
  '<div class="logItems">'+(items.length?join(items.map(x=>`<button type="button" class="logItem" onclick="editLogEnd(${D.logs.indexOf(x)})"><i style="background:${timerColors[x.j]||'#a1a6b5'}"></i><span><b>${esc(x.label||logSubject(x.j))}</b>${sm(esc((a===b?'':x.d.slice(5)+' ')+clock(logBegin(x)).slice(0,5)+' – '+logEnd(x)+(x.label?' · '+logSubject(x.j):'')+(x.manual?' · 직접 입력':'')+(amounts.get(x)<x.t?' · 중복 제외 후 '+clock(amounts.get(x)):'')))}</span><strong>${clock(x.t)}</strong><span aria-hidden="true">›</span></button>`)):'<p>측정을 마치거나 직접 기록을 추가하세요.</p>')+'</div></div>'
 }
+
+// Fullscreen is a view of the existing timer, with no separate clock or stored state.
+const timerFocusButton=`<button type="button" id="timerFocusOpen" aria-haspopup="dialog" aria-controls="timerFocus" onclick="openTimerFocus()"><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7m0-7-7 7M10 21H3v-7m0 7 7-7"/></svg>전체화면</button>`
+const timerFocus=$('#timerFocus')
+const focusOwner=()=>document.fullscreenElement||document.webkitFullscreenElement
+function renderTimerFocus(net){
+ const running=!!D.start,percent=D.goal>0?net*100/(60*D.goal):0
+ const write=(id,value)=>{
+  const node=document.getElementById(id)
+  if(node.textContent!==value)node.textContent=value
+ }
+ write('focusNet',clock(net))
+ write('focusNow',new Date().toTimeString().slice(0,5))
+ write('focusGoal','목표 '+goalText(D.goal))
+ write('focusPercent',Math.floor(percent)+'%')
+ $('#focusProgress').style.width=Math.min(100,percent)+'%'
+ timerFocus.style.setProperty('--dot',timerColors[D.track]||timerColors[7])
+ const pick=$('#focusPick')
+ if(pick.value!==String(D.track))pick.value=D.track
+ pick.hidden=running
+ $('#focusSubject').hidden=!running
+ write('focusSubject',logSubject(D.track))
+ write('focusSession',running?clock(elapsed()):'')
+ write('focusToggle',running?'정지':'시작')
+ $('#focusToggle').toggleAttribute('data-running',running)
+ if(running)write('focusMessage','')
+}
+function openTimerFocus(){
+ if(!timerFocus.hidden||location.hash!=='#timer')return
+ $('#focusPick').innerHTML=timerOptions(D.track)
+ $('#focusMessage').textContent=''
+ timerFocus.hidden=false
+ tick()
+ $('#timerFocusClose').focus({preventScroll:true})
+ $('main').inert=$('nav').inert=true
+ // Keep the viewport-sized layout when native fullscreen is unavailable or denied.
+ const request=timerFocus.requestFullscreen||timerFocus.webkitRequestFullscreen
+ if(request&&!focusOwner()){
+  try{request.call(timerFocus)?.catch(()=>{})}catch{}
+ }
+}
+function exitTimerFullscreen(){
+ if(focusOwner()===timerFocus){
+  const exit=document.exitFullscreen||document.webkitExitFullscreen
+  try{exit?.call(document)?.catch(()=>{})}catch{}
+ }
+}
+function closeTimerFocus(){
+ if(timerFocus.hidden)return
+ timerFocus.hidden=true
+ delete timerFocus.dataset.native
+ $('main').inert=$('nav').inert=false
+ exitTimerFullscreen()
+ if(location.hash==='#timer')$('#timerFocusOpen')?.focus({preventScroll:true})
+}
+function timerFocusChanged(){
+ if(focusOwner()===timerFocus){
+  if(timerFocus.hidden)exitTimerFullscreen()
+  else timerFocus.dataset.native='true'
+ }else if(timerFocus.dataset.native)closeTimerFocus()
+}
+for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(event,timerFocusChanged)
+window.addEventListener('hashchange',()=>{if(location.hash!=='#timer')closeTimerFocus()})
+timerFocus.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){e.preventDefault();closeTimerFocus()}
+ if(e.key==='Tab'){
+  const first=$('#timerFocusClose'),last=$('#focusToggle')
+  if(e.shiftKey&&e.target===first){e.preventDefault();last.focus()}
+  if(!e.shiftKey&&e.target===last){e.preventDefault();first.focus()}
+ }
+})
 function timerPage(updateReport=false,keepPosition=false){
  $('#timer').style.setProperty('--running-subject',timerColors[D.track] || timerColors[7])
  const [a,b,periodLabel]=reportPeriod()
@@ -3893,7 +4051,7 @@ function timerPage(updateReport=false,keepPosition=false){
   return
  }
  const paneY=Array.from(document.querySelectorAll('#timer>.grid>*'),el=>el.scrollTop)
- $('#timer').innerHTML=`<div class="grid"><section>${head('학습 타이머')}${timerHero()}${card('<div class="reportHead"><div>'+head('학습 리포트')+filters(['일간','주간','월간'],statsIx,'statsMode')+'<span class="reportPicker"><span aria-hidden="true"></span><input class="reportDay" type="date" onchange="changeReportDay(this)"></span>'+'</div><div class="reportSummary">'+summaryHtml+'</div></div><div class="reportResults">'+results+'</div>')}</section><aside>${logPanel(logs,a,b,amounts)}${selfRank()}${card(head('학습 루틴',btn('＋ 루틴 추가','queueAdd()'))+join(D.queue.map(([i,n,m],k)=>line(`<div class="grow">${esc(n)}${sm(timerSubjects[i]+' · '+esc(m)+'분')}</div>`+btn('▶',`play(${k})`)+btn('×',`removeRoutine(${k})`))))+`<label><input type=checkbox ${D.auto?'checked':''} onchange="if(!setAutoAdvance(this.checked))this.checked=!!D.auto"> 다음 순서 자동 시작</label>`+sm('▶를 누르면 다음 순서를 자동 시작해요. 화면 잠금 중 지난 순서는 화면을 다시 열 때 정리돼요.'))}</aside></div>`
+ $('#timer').innerHTML=`<div class="grid"><section>${head('학습 타이머',timerFocusButton)}${timerHero()}${card('<div class="reportHead"><div>'+head('학습 리포트')+filters(['일간','주간','월간'],statsIx,'statsMode')+'<span class="reportPicker"><span aria-hidden="true"></span><input class="reportDay" type="date" onchange="changeReportDay(this)"></span>'+'</div><div class="reportSummary">'+summaryHtml+'</div></div><div class="reportResults">'+results+'</div>')}</section><aside>${logPanel(logs,a,b,amounts)}${selfRank()}${card(head('학습 루틴',btn('＋ 루틴 추가','queueAdd()'))+join(D.queue.map(([i,n,m],k)=>line(`<div class="grow">${esc(n)}${sm(timerSubjects[i]+' · '+esc(m)+'분')}</div>`+btn('▶',`play(${k})`)+btn('×',`removeRoutine(${k})`))))+`<label><input type=checkbox ${D.auto?'checked':''} onchange="if(!setAutoAdvance(this.checked))this.checked=!!D.auto"> 다음 순서 자동 시작</label>`+sm('▶를 누르면 다음 순서를 자동 시작해요. 화면 잠금 중 지난 순서는 화면을 다시 열 때 정리돼요.'))}</aside></div>`
  syncReportPicker(periodLabel)
  document.querySelectorAll('#timer>.grid>*').forEach((el,i)=>el.scrollTop=paneY[i]||0)
 }
