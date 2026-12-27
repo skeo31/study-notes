@@ -1,4 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Notes · 2028 수능</title>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
 <meta name="description" content="Study Notes(수능 Notes)는 일정과 공부 시간, 교재 필기, OMR 채점과 오답을 관리하는 학습 앱입니다. 기기에 저장하고 선택한 경우 Google Drive와 동기화합니다.">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-notes/apple-touch-icon.png?v=notebook-1">
 <link rel="icon" type="image/png" sizes="48x48" href="/study-notes/favicon.png?v=notebook-1">
@@ -2239,11 +2241,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.5.0'
+const driveRevision='1.5.1'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-27',changes:['Google 계정으로 로그인하면 Drive 자동 동기화 및 로그인 유지']},
+ {version:driveRevision,date:'2026-12-28',changes:['Drive 로그인 복구와 기기 연결 해제 개선, 백업 복원 시 필기 보호, 문항별 필기와 정답 인식 안정화']},
+ {version:'1.5.0',date:'2026-12-27',changes:['Google 계정으로 로그인하면 Drive 자동 동기화 및 로그인 유지']},
  {version:'1.4.14',date:'2026-12-27',changes:['학습 기록의 과목과 시작 시각 수정 지원']},
  {version:'1.4.13',date:'2026-12-27',changes:['시간대별 기록에서 학습 기록 이름 변경 지원']},
  {version:'1.4.12',date:'2026-12-27',changes:['텍스트와 스캔이 섞인 교재에서 필요한 쪽만 추가 분석하고, 번호 서식 변경·단원 반복·여러 쪽에 걸친 문항 인식 개선']},
@@ -2294,7 +2297,7 @@ function releaseNotes(){
   changes.map(note=>'<li>'+esc(note)+'</li>').join('')+'</ul></section>').join('')
  return '<details class="releaseHistory"><summary>버전 기록<span>현재 버전 '+esc(releaseHistory[0].version)+'</span></summary>'+entries+'</details>'
 }
-function settings(){popup('설정',('<div class="syncMenu"><div><b>동기화</b><small id="syncstate">'+esc($('#cloud')?.textContent||'기기에 저장')+'</small></div>'+btn(typeof googleFetch==='function'?'Drive 연결 · 관리':'기기 동기화','cloudInfo()','primary')+'</div><hr>')+field('수능 목표일','<input required type=date name=d value="'+D.target+'">')+splitDockSetting()+'<hr><h3>백업</h3><small>기기를 옮길 땐 원본 파일과 필기가 포함된 전체 이전 파일을 저장하세요. JSON에는 학습 기록과 자료 목록만 담겨요.</small>'+tools(btn('전체 이전 파일 만들기','exportPack(this)')+btn('JSON 내보내기','backup()')+btn('기기 복구 기록','recoveryList()')+btn('덮어쓴 기록','overwriteList()'))+'<hr><h3>복원</h3><small>백업에 없는 자료·시험 이력·성적·오답은 유지하고 같은 항목은 백업 시점으로 돌려요. 일정과 타이머 기록은 교체돼요.</small><input type=file aria-label="백업 파일 선택" accept=".json,.notes" onchange="restore(this)">'+(D.demo?btn('예시 기록 삭제','clearDemo()'):'')+releaseNotes(),v=>commitRecords({target:v.d}))
+function settings(){popup('설정',('<div class="syncMenu"><div><b>동기화</b><small id="syncstate">'+esc($('#cloud')?.textContent||'기기에 저장')+'</small></div>'+btn(typeof googleFetch==='function'?'Drive 연결 · 관리':'기기 동기화','cloudInfo()','primary')+'</div><hr>')+field('수능 목표일','<input required type=date name=d value="'+D.target+'">')+splitDockSetting()+'<hr><h3>백업</h3><small>기기를 옮길 땐 원본 파일과 필기가 포함된 전체 이전 파일을 저장하세요. JSON에는 학습 기록과 자료 목록만 담겨요. JSON을 복원해도 이 기기에 있는 필기는 유지돼요. 두 백업 파일 모두 암호화되지 않으니 개인 저장 공간에 보관하세요.</small>'+tools(btn('전체 이전 파일 만들기','exportPack(this)')+btn('JSON 내보내기','backup()')+btn('기기 복구 기록','recoveryList()')+btn('덮어쓴 기록','overwriteList()'))+'<hr><h3>복원</h3><small>백업에 없는 자료·시험 이력·성적·오답은 유지하고 같은 항목은 백업 시점으로 돌려요. 일정과 타이머 기록은 교체돼요.</small><input type=file aria-label="백업 파일 선택" accept=".json,.notes" onchange="restore(this)">'+(D.demo?btn('예시 기록 삭제','clearDemo()'):'')+releaseNotes(),v=>commitRecords({target:v.d}))
  $('#box form').append(studyInfo.cloneNode(true))
 }
 // User-triggered measurements stay separate from the study data and Drive backups.
@@ -2562,6 +2565,15 @@ function restoreBookQuestions(book,here,reviews){
   if(review?.book===book.id&&q.f)q.f[2]=review.k<steps.length
  }
 }
+// A JSON export carries no strokes. Keep the current page on this device
+// even if the exported pointer still resolves to a readable, older revision.
+// A full transfer and a selected local recovery point can replace the ink.
+function mergeImportedInk(m,here,metadataOnly){
+ const existing=inkKeys(here)
+ if(metadataOnly)for(const k of existing)if(m.inkMap)delete m.inkMap[k]
+ m.inkMap={...here.inkMap,...m.inkMap}
+ m.inks=[...new Set([...existing,...inkKeys(m)])]
+}
 async function restoreData(load,el,recovery=false){
  if(busy||assetsBusy||restoring||inkDrafts.size)return alert('자료와 필기 저장 및 동기화가 끝나면 다시 시도하세요.')
  if(!currentTab())return alert('다른 탭의 기록이 변경됐어요. 현재 내용을 백업하고 새로고침하세요.')
@@ -2615,15 +2627,13 @@ async function restoreData(load,el,recovery=false){
    if(!here)continue
    if(here.cloudFiles)m.cloudFiles=copy(here.cloudFiles)
    m.pair=!!(m.pair||here.pair)
-   // JSON does not carry ink bytes. A foreign pending pointer must never
-   // displace this device's readable revision.
-   if(!books)for(const [k,entry] of Object.entries(m.inkMap||{})){
+   // A recovery copy may point to an ink revision no longer stored.
+   if(recovery)for(const [k,entry] of Object.entries(m.inkMap||{})){
     if(entry?.pending&&!Array.isArray(await deviceStore('ink:'+entry.pending))&&inkKeys(here).has(k))delete m.inkMap[k]
    }
-   m.inkMap={...here.inkMap,...m.inkMap}
-   m.inks=[...new Set([...inkKeys(here),...inkKeys(m)])]
+   mergeImportedInk(m,here,!recovery&&!books)
   }
-  reviveRecords(data);validateData(data)
+  reviveRecords(data);validateData(data);verifySyncIds(data)
   if(!await checkpoint('복원 전'))return
   if(archived.length)await storeOverwrites(archived)
   failedSave=true
@@ -2631,7 +2641,8 @@ async function restoreData(load,el,recovery=false){
    added=await importBooks(books)
    // Verify the actual IndexedDB values before publishing any restored records.
    // A failed read or a different file also runs the normal undoImport rollback.
-   for(const {id,pair,before} of books){
+   for(const {id,pair,before,strokes} of books){
+    for(const [key,expected] of strokes)if(!same(expected,await deviceStore(key)))throw Error('복원 필기 검증 실패')
     if(!pair.some((f,i)=>f&&!before?.[i]?.[2]))continue
     const saved=await deviceStore(id)
     for(const [i,file] of pair.entries())if(file&&!before?.[i]?.[2]){
@@ -2676,7 +2687,14 @@ async function clearDemo(){
  box.close();draw()
 }
 function pick(i){j=i;src='';draw();go('score')}
-function linkRow(m){let i=D.m.indexOf(m);return '<div class="line"><div class="grow">'+sm(subjects[m.j]+' · '+esc(m.src))+(typeof m.url==='string'&&/^https?:\/\//i.test(m.url)?'<a style="display:block" target="_blank" rel="noopener noreferrer" href="'+esc(m.url)+'">'+esc(m.n)+' ↗</a>':'<b>'+esc(m.n)+'</b>')+sm(esc(m.u))+'</div>'+btn(['미풀이','푸는 중','완료'][m.s],'D.m['+i+'].s=(D.m['+i+'].s+1)%3;draw()',m.s===2?'ok':'')+'</div>'}
+function safeMaterialURL(raw){
+ if(typeof raw!=='string'||!/^https?:\/\//i.test(raw)||/[\u0000-\u001f\u007f]/.test(raw))return ''
+ try{
+  const url=new URL(raw)
+  return url.username||url.password?'':url.href
+ }catch{return ''}
+}
+function linkRow(m){let i=D.m.indexOf(m);return '<div class="line"><div class="grow">'+sm(subjects[m.j]+' · '+esc(m.src))+(safeMaterialURL(m.url)?'<a style="display:block" target="_blank" rel="noopener noreferrer" href="'+esc(safeMaterialURL(m.url))+'">'+esc(m.n)+' ↗</a>':'<b>'+esc(m.n)+'</b>')+sm(esc(m.u))+'</div>'+btn(['미풀이','푸는 중','완료'][m.s],'D.m['+i+'].s=(D.m['+i+'].s+1)%3;draw()',m.s===2?'ok':'')+'</div>'}
 // Keep the latest explicit choice per name when merging older Drive copies.
 function sourceHistory(...docs){
  const states=new Map()
@@ -2755,6 +2773,8 @@ function addSource(){
 function filterMat(i){f=i;materials()}
 function addMat(){popup('웹 자료 저장','<select name=j>'+pickList(subjects,Math.max(0,f-1))+'</select><select name=src aria-label="출처">'+sourceOptions(newSource||ms)+'</select><input required name=n placeholder="제목"><input name=u required placeholder="단원 · 종류"><input name=url required type=url pattern="https?://.+" placeholder="웹 주소 (https://…)">',v=>{
  v.n=v.n.trim();v.u=v.u.trim()
+ v.url=safeMaterialURL(v.url)
+ if(!v.url){alert('계정 정보가 포함되지 않은 웹 주소를 입력해 주세요.');return false}
  if(!v.n||!v.u){alert('제목과 단원 또는 종류를 입력해 주세요.');return false}
  if(!commitRecords({m:[{...v,id:uid(),addedAt:Date.now(),j:+v.j,s:0},...D.m]}))return false;newSource=ms=query='';f=0})}
 // An exam ID links one score, its optional OMR attempt and individual reviews.
@@ -4549,8 +4569,13 @@ async function openDoc(file){
 }
 function download(file){let a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 // A queued dialog close may arrive after another book has already opened.
+function finishReaderInk(){
+ view.forEach(v=>v.finishStroke?.())
+ bookState?.finishStroke?.()
+}
 function releaseReader(){
- for(const v of view){v.finishStroke?.();v.doc?.destroy?.()}
+ finishReaderInk()
+ for(const v of view)v.doc?.destroy?.()
  view=[]
  if(bookState){
   bookState.stop=true
@@ -4558,11 +4583,11 @@ function releaseReader(){
   bookState=null
  }
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)view.forEach(v=>v.finishStroke?.())})
-addEventListener('pagehide',()=>view.forEach(v=>v.finishStroke?.()))
+document.addEventListener('visibilitychange',()=>{if(document.hidden)finishReaderInk()})
+addEventListener('pagehide',finishReaderInk)
 async function readBook(i,side=0,fromQuestion){
  let m=D.m[i];if(!m)return
- if(!m.local){if(/^https?:\/\//i.test(m.url))window.open(m.url,'_blank','noopener');else alert('연결된 파일이 없어요.');return}
+ if(!m.local){const url=safeMaterialURL(m.url);if(url)window.open(url,'_blank','noopener,noreferrer');else alert('연결된 파일이 없어요.');return}
  releaseReader()
  let box=$('#reader');bookIndex=i;const session=view;m.page??=[1,1];m.inks=[...inkKeys(m)];m.stars??=[[],[]]
  box.innerHTML='자료 여는 중…'+closeIcon();box.showModal();box.onclose=()=>{if(box.open||view!==session)return;releaseReader();materials()}
@@ -4939,7 +4964,11 @@ function paperInput(area,canvasAt,palette,activate,scale,turn,host){
   },{passive:false})
   for(const name of ['gesturestart','gesturechange'])area.addEventListener(name,e=>e.preventDefault(),{passive:false})
  }
- return ()=>finish()
+ // A backgrounded page may never receive the matching pointerup.
+ return ()=>{
+  points.clear();pan=pinch=stylus=swipe=null
+  finish()
+ }
 }
 function bindInk(c,page,width,left,top,saveChange){
  const g=c.getContext('2d'),base=document.createElement('canvas')
@@ -5301,31 +5330,41 @@ function parseAnswer(t,n,scan={}){
  return [[],[]]
 }
 async function recognize(){
- let e=draft(),m=D.m.find(x=>x.id===e.book),file=$('#keyfile').files[0],msg=$('#scan'),doc,worker
+ let e=draft(),m=D.m.find(x=>x.id===e.book),file=$('#keyfile').files[0],msg=$('#scan'),doc,worker,c
  if(scanBusy)return
  const input=$('#keyfile'),selected=input.files[0]
  const page=$('#answerPage')
  const reading=()=>JSON.stringify([e.keys,e.points,e.groups,e.page,e.book,page.value])
  const original=reading()
+ const changed=()=>{
+  if(e!==draft()||!input.isConnected)return true
+  if(reading()===original&&input.files[0]===selected)return false
+  msg.textContent='추출 중 파일이나 입력값이 바뀌어 기존 내용을 유지했어요. 필요하면 다시 추출하세요.'
+  return true
+ }
  const verification=$('#verified')
  scanBusy=true;verification.checked=false;verification.disabled=true;msg.textContent='정답표를 읽는 중…'
  try{
  if(!file&&m?.local)file=(await fileStore(m.id))?.[1]
  if(!file)throw Error('해설지나 정답표 파일을 선택해 주세요.')
  doc=await openDoc(file)
+ if(changed())return
  const p=selected&&doc.count===1?1:+page.value
  if(!Number.isSafeInteger(p)||p<1||p>doc.count)throw Error('해설지 페이지 범위를 확인하세요.')
  const scan={ocr:!isBookText(file)}
  let text=await doc.text(p),[a,b]=parseAnswer(text,e.a.length,scan)
+ if(changed())return
  if(!a.length&&!scan.partial&&!isBookText(file)&&(!text.trim()||$('#ocr').checked)){
  msg.textContent='숫자 인식 중… 스캔본은 인식 오류가 있을 수 있어요.'
- let c=document.createElement('canvas');await doc.paint(p,c)
+ c=document.createElement('canvas');await doc.paint(p,c)
+ if(changed())return
+ if(!window.Tesseract)throw Error('OCR을 불러올 수 없어요. 인터넷 연결을 확인하거나 정답을 직접 입력하세요.')
  let base=new URL('.',location.href).href
  worker=await Tesseract.createWorker('eng',1,{workerPath:base+'worker.min.js',corePath:base+'tesseract-core-lstm.wasm.js',langPath:base,workerBlobURL:false})
  await worker.setParameters({tessedit_char_whitelist:'0123456789 ,.',tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'})
  // Sparse one-line keys often work better with a single-line segmentation.
  for(const mode of ['6','7','11','13']){
-  if(e!==draft())return
+  if(changed())return
   if(mode!=='6')await worker.setParameters({tessedit_pageseg_mode:mode})
   const candidate=(await worker.recognize(c)).data.text
   scan.ocr=true
@@ -5335,11 +5374,7 @@ async function recognize(){
   if(!text.trim())text=candidate
  }
  }
- if(e!==draft()||!input.isConnected)return
- if(reading()!==original||input.files[0]!==selected){
-  msg.textContent='추출 중 파일이나 입력값이 바뀌어 기존 내용을 유지했어요. 필요하면 다시 추출하세요.'
-  return
- }
+ if(changed())return
  $('#extracted').textContent=text.slice(0,3500)
  if(scan.partial)throw Error('문항 번호가 정답에 섞였을 수 있어 기존 정답과 배점을 유지했어요. 전체 표를 다시 읽거나 원본을 확인해 정답만 직접 입력하세요.')
  if(!a.length)throw Error('문항 수와 일치하는 정답을 찾지 못했어요. 추출 내용을 보고 아래에 직접 입력하세요.')
@@ -5350,7 +5385,7 @@ async function recognize(){
  if(!commitRecords({sheet:next})){$('#weightArea').innerHTML=pointsFields(e);return}
  $('#keys').value=next.keys
  $('#verified').checked=false;msg.textContent=a.length+'개 정답 후보를 찾았어요. '+(b.length&&!loaded?'배점 형식이 맞지 않아 기존 배점을 유지했어요. ':'')+'원본과 대조하고 배점도 확인하세요.'
- }catch(x){msg.textContent='인식 안내 · '+x.message}finally{verification.checked=false;verification.disabled=false;scanBusy=false;worker?.terminate();doc?.destroy?.()}
+ }catch(x){msg.textContent='인식 안내 · '+x.message}finally{if(c)c.width=0;verification.checked=false;verification.disabled=false;scanBusy=false;worker?.terminate();doc?.destroy?.()}
 }
 function updateSheet(k,v){
  if($('#verified'))$('#verified').checked=false
@@ -7302,6 +7337,7 @@ function questionDoc(k,x){
  return b.docs[k]||(k&&!bookM()?.pair&&(x?.sameBookKey||b.sameBookKey)?b.docs[0]:null)
 }
 function qOptions(){
+ bookState.finishStroke?.();delete bookState.finishStroke
  const b=bookState,m=bookM(),paper=b.docs[0],separate=!!b.docs[1],canShare=!m.pair&&!separate
  const side=(d,i)=>`<div class="qside" id="qside${i}"><h3>${i?'해설':'문제'} · ${d.count}쪽</h3>
   <div class="qrange">
@@ -8319,8 +8355,10 @@ async function renderPieces(k,host,x,id,writing){
  for(const index of order){
  const [p,l,t,w,h]=rects[index]
  if(!host.isConnected||id!==renderId)return
+ const target=common&&index<group.count?common:host
+ const c=document.createElement('canvas')
  try{
- let c=document.createElement('canvas'),piece=document.createElement('canvas')
+ const piece=document.createElement('canvas')
  await questionDoc(k,x).paint(p,c)
  if(!host.isConnected||id!==renderId){c.width=0;return}
  piece.width=Math.ceil(w*c.width)
@@ -8329,13 +8367,18 @@ async function renderPieces(k,host,x,id,writing){
  piece.getContext('2d').drawImage(c,l*c.width,t*c.height,piece.width,piece.height,0,0,piece.width,piece.height)
  const width=c.width,top=t*c.height
  c.width=0
- const target=common&&index<group.count?common:host
  target.append(piece)
  if(writing)await writing(piece,k&&!bookState.docs[1]?0:k,p,l*width,top,width)
- }catch{host.textContent='페이지를 표시할 수 없어요. 범위를 다시 지정하세요.'}
+ }catch{
+  if(!host.isConnected||id!==renderId)return
+  const note=document.createElement('small')
+  note.textContent=p+'쪽을 표시할 수 없어요. 파일과 문항 범위를 확인하세요.'
+  target.append(note)
+ }finally{c.width=0}
  }
 }
 function showQuestion(){
+ bookState.finishStroke?.();delete bookState.finishStroke
  const b=bookState,el=$('#reader'),x=qList()[b.i],a=qFiltered(true),id=++renderId,m=bookM()
  // Keep the saved position until the learner leaves the linked question.
  if(x&&!b.review&&x.id!==b.linkedQuestionId){
@@ -8458,14 +8501,14 @@ function bindPieceZoom(area,palette,label){
    const next=host.getBoundingClientRect()
    area.scrollBy(next.left+x*next.width-to.x,next.top+y*next.height-to.y)
   }
-  paperInput(area,t=>t.matches('canvas[data-ink]')?t:null,palette,()=>{},scale,null,host)
+  return paperInput(area,t=>t.matches('canvas[data-ink]')?t:null,palette,()=>{},scale,null,host)
  }
 function deskWriting(desk,m){
  const pages=new Map(),edits=inkEdits(persist)
  const palette=makePalette(desk.querySelector('.inkDock'),desk.querySelector('#deskWrite'),edits.run)
- for(const area of desk.querySelectorAll('.deskScroll')){
-  bindPieceZoom(area,palette,area.firstElementChild.id==='piece0'?'문제':'해설')
- }
+ const finishers=Array.from(desk.querySelectorAll('.deskScroll'),area=>
+  bindPieceZoom(area,palette,area.firstElementChild.id==='piece0'?'문제':'해설'))
+ bookState.finishStroke=()=>finishers.forEach(finish=>finish())
  function persist(page){
   page.draw.forEach(draw=>draw())
   fileStore(page.name,page.strokes,m).catch(()=>alert('필기를 저장하지 못했어요. 저장 공간을 확인해 주세요.'))
@@ -8511,6 +8554,7 @@ async function saveDeskImage(){
  finally{canvas.width=0}
 }
 async function editCrop(k,append=false,p=0){
+ bookState.finishStroke?.();delete bookState.finishStroke
  const b=bookState,x=b.scanEdit?.item||b.newQuestion||qList()[b.i],d=questionDoc(k,x),el=$('#reader')
  if(!x||!d)return
  const arr=x[k?'a':'q']
@@ -9030,20 +9074,31 @@ function finishAuto(grade){
 }
 
 
+const transferMetaLimit=8e7
+function validInkPage(strokes){
+ return Array.isArray(strokes)&&strokes.every(s=>Array.isArray(s?.pts)&&
+  s.pts.every(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])))
+}
 async function exportPack(b){
  if(assetsBusy||busy||restoring||inkDrafts.size)return alert('자료와 필기 저장 및 동기화가 끝나면 다시 시도하세요.')
  assetsBusy++
  b.disabled=true;b.textContent='파일 준비 중…'
  try{
- let data=backupSnapshot(),chunks=[],files=[],inks={}
+ let data=backupSnapshot(),chunks=[],files=[],inks=Object.create(null)
+ validateData(data);checkTransfer(data);verifySyncIds(data)
  for(let m of data.m.filter(m=>m.local)){
  let pair=await fileStore(m.id,undefined,m)
  if(!pair?.[0]||m.pair&&!pair[1])throw Error('원본 없음 · '+m.n)
  for(let [i,x] of pair.entries())if(x){chunks.push(x);files.push([m.id,i,x.name,x.type,x.size])}
  m.inks=[...inkKeys(m)]
- for(let k of m.inks){inks[k]=await fileStore(k,undefined,m);if(!Array.isArray(inks[k]))throw Error('필기 없음 · '+m.n)}
+ for(let k of m.inks){
+  if(typeof k!=='string'||!k.startsWith(m.id+'-')||Object.hasOwn(inks,k))throw Error('필기 연결 확인 필요 · '+m.n)
+  inks[k]=await fileStore(k,undefined,m)
+  if(!validInkPage(inks[k]))throw Error('필기 확인 필요 · '+m.n)
+ }
  }
  for(let m of data.m){delete m.cloudFiles;delete m.inkMap}let meta=new TextEncoder().encode(JSON.stringify({data,files,inks}))
+ if(meta.length>transferMetaLimit)throw Error('필기와 기록이 전체 이전 파일의 복원 한도를 초과했어요. Drive 동기화를 확인하세요.')
  let out=new File([String(meta.length).padStart(12,'0'),meta,...chunks],'수능Notes-'+day+'.notes',{type:'application/octet-stream'})
  download(out);b.textContent='다시 다운로드'
  }catch(e){alert('전체 이전 파일 생성 실패 · '+e.message);b.textContent='다시 시도'}finally{b.disabled=false;assetsBusy--}
@@ -10289,8 +10344,7 @@ async function recoverAt(i){
 const driveScope='https://www.googleapis.com/auth/drive.appdata',googleBase='https://www.googleapis.com/',ownerKey=key+':driveOwner'
 const clientKey=key+':driveClient',sessionKey=syncKey+':session'
 let token='',clientId=safeGet(clientKey)||'',expires=0,owner=safeGet(ownerKey)||'',active=false,authBusy=false
-// Set ONLY after deploying the operator's Worker. Never accept a URL from a link,
-// local storage or a backup. An empty origin keeps the original GIS token flow.
+// Authentication is available only on the official site. Never resolve the Worker from user content.
 const driveAuthOrigin=location.origin==='https://skeo31.github.io'
  ?'https://study-notes-auth.minseok7807.workers.dev':''
 const deviceSessionKey=syncKey+':deviceSession'
@@ -10304,7 +10358,8 @@ async function serverAuth(action,body){
   headers:{'Content-Type':'application/json','X-Study-Notes':'1'},
   body:JSON.stringify(body),signal:AbortSignal.timeout(30000)
  })
- const result=await r.json()
+ const result=await r.json().catch(()=>null)
+ if(!result||typeof result!=='object'||Array.isArray(result))throw Object.assign(Error('인증 서버 응답 확인 필요'),{status:r.status})
  if(!r.ok){
   const messages={account:'처음 연결한 Google 계정을 선택하세요',client:'인증 서버의 클라이언트 ID와 달라요',
    consent:'Google Drive 권한을 다시 승인하세요',no_refresh:'로그인 유지 권한을 받지 못했어요. Google 계정에서 앱 연결을 확인하세요',
@@ -10327,7 +10382,10 @@ async function sessionKeyStore(id,value){
  const db=await new Promise((ok,no)=>{
   const r=indexedDB.open('studyNotes-device-auth',1)
   r.onupgradeneeded=()=>r.result.createObjectStore('keys')
-  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)
+  let blocked=false
+  r.onblocked=()=>{blocked=true;no(Error('다른 탭을 닫고 다시 시도하세요.'))}
+  r.onsuccess=()=>{if(blocked)r.result.close();else ok(r.result)}
+  r.onerror=()=>no(r.error)
  })
  try{
   return await new Promise((ok,no)=>{
@@ -10338,14 +10396,19 @@ async function sessionKeyStore(id,value){
   })
  }finally{db.close()}
 }
-async function signedAuth(action,id,client,privateKey){
+async function signedAuth(action,id,client,privateKey,retry=true){
  const {nonce}=await serverAuth('challenge',{id,client})
  const msg=JSON.stringify(['study-notes-v1',location.origin,action,id,nonce])
  const signature=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},privateKey,new TextEncoder().encode(msg))
- return serverAuth(action,{id,client,nonce,proof:sessionBytes(signature)})
+ try{return await serverAuth(action,{id,client,nonce,proof:sessionBytes(signature)})}
+ catch(e){
+  // A concurrent refresh may have consumed this challenge. Sign a fresh one once.
+  if(retry&&action==='logout'&&e.status===409&&e.reason==='retry')return signedAuth(action,id,client,privateKey,false)
+  throw e
+ }
 }
 function clearRemembered(id){
- if(rememberedSession()===id)localStorage.removeItem(deviceSessionKey)
+ try{if(rememberedSession()===id)localStorage.removeItem(deviceSessionKey)}catch{}
  if(deviceSession===id)deviceSession=''
  return sessionKeyStore(id,null).catch(()=>{})
 }
@@ -10354,16 +10417,26 @@ function waitForDrive(){
  authRetryAt=Date.now()+Math.min(300000,10000*2**Math.min(5,authFailures++))
  badge('Drive 연결 대기 중')
 }
+function validAuthResult(data){
+ return !!data&&typeof data.id==='string'&&/^[a-f0-9-]{36}$/i.test(data.id)&&
+  typeof data.owner==='string'&&!!data.owner&&typeof data.access==='string'&&!!data.access&&
+  Number.isSafeInteger(data.seconds)&&data.seconds>60
+}
 async function renewDrive(){
  const id=rememberedSession()
  if(!id||authBusy||busy||!owner||!clientId||!driveReady())return
- if(!navigator.onLine||Date.now()<authRetryAt){retryDriveSession=true;return}
+ if(!navigator.onLine||Date.now()<authRetryAt){
+  retryDriveSession=true
+  if(!navigator.onLine)badge('오프라인 · 연결 대기 중')
+  return
+ }
  authBusy=true;retryDriveSession=false
  try{
   const key=await sessionKeyStore(id)
   if(!key)throw Object.assign(Error('기기 키가 없어 다시 연결해야 해요'),{reason:'expired'})
   const data=await signedAuth('refresh',id,clientId,key)
   if(rememberedSession()!==id||!driveReady())return
+  if(!validAuthResult(data))throw Error('인증 응답 확인 필요')
   if(data.id!==id||data.owner!==owner)throw Object.assign(Error('기존 Google 계정으로 연결하세요'),{reason:'account'})
   await authorizeDrive(data.access,Date.now()+(data.seconds-60)*1000,clientId,true,{id,owner})
  }catch(e){
@@ -10382,12 +10455,12 @@ async function exchangeDriveCode(code,client){
   keys=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify'])
   const publicKey=sessionBytes(await crypto.subtle.exportKey('raw',keys.publicKey))
   data=await serverAuth('exchange',{client,code,owner,publicKey})
-  if(!data.id||!data.owner||rememberedSession())throw Error('다른 탭에서 연결이 변경됐어요')
+  if(!validAuthResult(data)||rememberedSession())throw Error('다른 탭에서 연결이 변경됐어요')
   await authorizeDrive(data.access,Date.now()+(data.seconds-60)*1000,client,false,
    {id:data.id,owner:data.owner,key:keys.privateKey})
  }catch(e){badge(e.status?e.message:'로그인 유지 실패 · 네트워크와 기기 저장 설정을 확인하세요',true)}
  finally{
-  if(data?.id&&rememberedSession()!==data.id){
+  if(validAuthResult(data)&&rememberedSession()!==data.id){
    await sessionKeyStore(data.id,null).catch(()=>{})
    await signedAuth('logout',data.id,client,keys.privateKey).catch(()=>{})
   }
@@ -10409,13 +10482,14 @@ async function stopRemembering(id){
  }finally{authBusy=false}
 }
 addEventListener('storage',e=>{
- if(deviceSession&&(e.key===deviceSessionKey||e.key===null)&&rememberedSession()!==deviceSession){
+ if((deviceSession&&(e.key===deviceSessionKey||e.key===null)&&rememberedSession()!==deviceSession)||
+    (active&&(e.key===ownerKey||e.key===clientKey||e.key===null)&&(safeGet(ownerKey)!==owner||safeGet(clientKey)!==clientId))){
   deviceSession='';retryDriveSession=false;endDriveSession()
  }
 })
 function loadGoogle(){
  if(window.google?.accounts?.oauth2||$('#gis'))return
- let script=document.createElement('script');script.id='gis';script.src='https://accounts.google.com/gsi/client';script.async=true;script.onerror=()=>{script.remove();badge('Google 연결 확인',true)};document.head.append(script)
+ let script=document.createElement('script');script.id='gis';script.referrerPolicy='strict-origin';script.src='https://accounts.google.com/gsi/client';script.async=true;script.onerror=()=>{script.remove();badge('Google 연결 확인',true)};document.head.append(script)
 }
 let publicDriveClient='',preparingDrive=false,driveSetupError=''
 const validDriveClient=id=>typeof id==='string'&&/^\d+-[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(id)
@@ -10427,24 +10501,29 @@ async function prepareDriveLogin(){
  if(preparingDrive||!driveAuthOrigin||rememberedSession())return
  preparingDrive=true;driveSetupError=''
  try{
-  loadGoogle()
   if(!loginClient()){
    const {client}=await serverAuth('config',{})
    if(!validDriveClient(client))throw Error('config')
    publicDriveClient=client
   }
+  loadGoogle()
   for(let i=0;i<100&&!window.google?.accounts?.oauth2&&$('#gis');i++)await new Promise(resolve=>setTimeout(resolve,100))
+  if(!window.google?.accounts?.oauth2)$('#gis')?.remove()
  }catch(e){
-  driveSetupError=e.status===404?'인증 서버 업데이트가 필요해요.':e.status?'인증 서버 설정 확인 필요 ('+Number(e.status)+')':'인증 서버에서 Google 로그인 설정을 불러오지 못했어요.'
+  driveSetupError=!navigator.onLine?'오프라인이에요. 연결 후 다시 시도하세요.':e.status===404?'인증 서버 업데이트가 필요해요.':e.status?'인증 서버 설정 확인 필요 ('+Number(e.status)+')':'인증 서버에서 Google 로그인 설정을 받지 못했어요. 네트워크 또는 서버 배포 상태를 확인하세요.'
  }finally{
   preparingDrive=false
-  if($('#driveLogin'))driveActions(true)
+  if($('#driveLogin')&&$('#box').open)driveActions(true)
  }
 }
 function driveActions(finished=false){
  const panel=$('#driveActions')
  if(!panel)return
  if(rememberedSession()){
+  if(!owner||!validDriveClient(clientId)){
+   panel.innerHTML='<small>기기 인증 정보가 일부 없어 연결을 복구할 수 없어요. 이 기기 연결을 중지한 뒤 원래 계정으로 로그인하세요.</small>'+btn('이 기기 연결 중지','disconnectDrive()')
+   return
+  }
   panel.innerHTML='<small>'+(active?'이 기기에서 로그인 유지 중':'로그인 유지 설정됨 · 연결 대기 중')+' · 연결을 중지해도 학습 기록은 남아요.</small>'+
    (active?btn('지금 동기화','sync()','primary'):btn('다시 연결 시도','authRetryAt=0;renewDrive()','primary'))+
    btn('이 기기 연결 중지','disconnectDrive()')+(active?retentionInfo():'')
@@ -10488,7 +10567,13 @@ async function googleFetch(route,opts={},access=token){
   if(rememberedSession())retryDriveSession=true
   throw Error('Drive 재연결 필요')
  }
- let r=await fetch(googleBase+route,{...opts,headers:{...opts.headers,Authorization:'Bearer '+access},cache:'no-store',signal:AbortSignal.timeout(60000)})
+ if(!/^(?:upload\/)?drive\/v3\//.test(route))throw Error('Drive 요청 경로 확인 필요')
+ if(access===token&&(!active||safeGet(ownerKey)!==owner||deviceSession&&rememberedSession()!==deviceSession)){
+  endDriveSession()
+  throw Error('다른 탭에서 연결 상태가 변경됐어요')
+ }
+ let r=await fetch(googleBase+route,{...opts,headers:{...opts.headers,Authorization:'Bearer '+access},
+  credentials:'omit',referrerPolicy:'no-referrer',redirect:route.endsWith('?alt=media')?'follow':'error',cache:'no-store',signal:AbortSignal.timeout(60000)})
  if(r.status===401){
   if(access===token){
    endDriveSession()
@@ -10503,7 +10588,7 @@ async function googleFetch(route,opts={},access=token){
 function driveReady(){return booted&&!broken&&stored&&!restoring&&currentTab()}
 let retryDriveSession=false
 function resumeDriveSession(){
- if(authBusy||!driveReady()||!owner||!clientId)return
+ if(authBusy||!driveReady()||!owner||!validDriveClient(clientId))return
  if(rememberedSession()){
   if(!active||expires<=Date.now()+90000)return renewDrive()
   return
@@ -10511,9 +10596,11 @@ function resumeDriveSession(){
  if(active)return
  retryDriveSession=false
  try{
-  const s=JSON.parse(sessionStorage.getItem(sessionKey))
-  if(s&&s[1]>Date.now())return authorizeDrive(s[0],s[1],clientId,true)
+  // Consume an older tab-only login once. Never persist a bearer token again.
+  const old=sessionStorage.getItem(sessionKey)
   sessionStorage.removeItem(sessionKey)
+  const s=JSON.parse(old)
+  if(Array.isArray(s)&&typeof s[0]==='string'&&s[1]>Date.now())return authorizeDrive(s[0],s[1],clientId,true)
  }catch{}
 }
 async function authorizeDrive(t,until,client,resuming=false,session=null){
@@ -10542,15 +10629,23 @@ async function authorizeDrive(t,until,client,resuming=false,session=null){
   }
   if(!driveReady()||(localStorage.getItem(ownerKey)||'')!==owner||
      (rememberedSession()||null)!==(session&&!session.key?session.id:null))throw Error('다른 탭에서 연결이 변경됐어요')
-  localStorage.setItem(clientKey,client);localStorage.setItem(ownerKey,id)
-  if(session?.key)localStorage.setItem(deviceSessionKey,session.id)
+  // Roll back a partial first link if storage runs out before the device ID is saved.
+  const previousClient=localStorage.getItem(clientKey)
+  try{
+   localStorage.setItem(clientKey,client);localStorage.setItem(ownerKey,id)
+   if(session?.key)localStorage.setItem(deviceSessionKey,session.id)
+  }catch{
+   if(!owner&&safeGet(ownerKey)===id)localStorage.removeItem(ownerKey)
+   if(safeGet(clientKey)===client){
+    if(previousClient===null)localStorage.removeItem(clientKey)
+    else localStorage.setItem(clientKey,previousClient)
+   }
+   throw Error('기기 저장 공간을 확보한 후 다시 연결하세요')
+  }
   deviceSession=session?.id||''
   authFailures=authRetryAt=0
   owner=id;clientId=client;token=t;expires=until;active=true
-  try{
-   if(session)sessionStorage.removeItem(sessionKey)
-   else sessionStorage.setItem(sessionKey,JSON.stringify([token,expires]))
-  }catch{}
+  try{sessionStorage.removeItem(sessionKey)}catch{}
   badge('동기화 중…');driveActions();await sync()
  }catch(e){
   if(session&&resuming&&rememberedSession()===session.id){
@@ -10567,13 +10662,13 @@ function connectDrive(){
  if(!driveReady())return alert('기기의 저장 상태를 확인한 뒤 다시 연결하세요.')
  const id=loginClient()
  if(!validDriveClient(id))return driveActions()
- if((localStorage.getItem(ownerKey)||'')!==owner)return alert('다른 탭에서 연결 상태가 바뀌었어요. 새로고침해 주세요.')
+ if((safeGet(ownerKey)||'')!==owner)return alert('다른 탭에서 연결 상태가 바뀌었어요. 새로고침해 주세요.')
  if(!window.google?.accounts?.oauth2){loadGoogle();return alert('Google 로그인 준비 중이에요. 잠시 후 다시 눌러 주세요.')}
  authBusy=true
  try{
    google.accounts.oauth2.initCodeClient({client_id:id,scope:driveScope,include_granted_scopes:false,
     ux_mode:'popup',select_account:true,callback:r=>exchangeDriveCode(r.code,id),
-    error_callback:()=>{authBusy=false;badge('Google 연결 취소됨',true)}
+    error_callback:e=>{authBusy=false;badge(e?.type==='popup_failed_to_open'?'팝업을 허용한 뒤 다시 로그인하세요':'Google 연결 취소됨',true)}
    }).requestCode()
  }catch{authBusy=false;badge('Google 연결 재시도',true)}
 }
@@ -11285,12 +11380,16 @@ async function uploadBlob(file,key,revision=''){
  return {id,n,name:file.name||'note.json',type:file.type,size:file.size}
 }
 async function readBlob(meta){
- if(!meta||!/^[a-f0-9-]{36}$/.test(meta.id)||!(meta.n>=1&&meta.n<10000))throw Error('자료 정보 오류')
- let parts=[]
+ if(!meta||typeof meta.id!=='string'||!/^[a-f0-9-]{36}$/.test(meta.id)||
+    !Number.isSafeInteger(meta.n)||meta.n<1||meta.n>=10000||!Number.isSafeInteger(meta.size)||meta.size<0)throw Error('자료 정보 오류')
+ let parts=[],received=0
  for(let i=0;i<meta.n;i++){
  let res=await api(meta.id+'.'+i)
  if(res.status!==200)throw Error('자료 다운로드 실패')
- parts.push(await res.blob())
+ const part=await res.blob()
+ received+=part.size
+ if(received>meta.size)throw Error('자료 크기 오류')
+ parts.push(part)
  }
  let file=new File(parts,meta.name,{type:meta.type})
  if(file.size!==meta.size)throw Error('자료 크기 오류')
@@ -11334,7 +11433,7 @@ async function fileStore(k,v,owner,allowPaper=false){
   if(Array.isArray(a))return a
   if(info.pending)throw Error('필기 원본 확인 필요')
   const strokes=JSON.parse(await (await readBlob(info)).text())
-  if(!Array.isArray(strokes))throw Error('필기 파일 확인 필요')
+  if(!validInkPage(strokes))throw Error('필기 파일 확인 필요')
   await deviceStore(key,strokes);return strokes
  }
  const files=await deviceStore(k)
@@ -11377,7 +11476,7 @@ async function uploadPending(){
    const item=m.inkMap?.[k]
    if(item?.id&&!item.pending)continue
    const a=await deviceStore(item?.pending?'ink:'+item.pending:k)
-   if(!Array.isArray(a))throw Error('필기 원본 확인 필요')
+   if(!validInkPage(a))throw Error('필기 원본 확인 필요')
    const key=uploadKey(m,k)
    const info=await uploadBlob(new Blob([JSON.stringify(a)],{type:'application/json'}),key,item?.pending||'')
    if(!D.m.includes(m)||m.inkMap?.[k]!==item)continue
@@ -11545,10 +11644,10 @@ async function sync(){
 async function unpack(f){
  if(!f.name.toLowerCase().endsWith('.notes'))return {data:JSON.parse(await f.text())}
  const len=Number(await f.slice(0,12).text())
- if(!Number.isSafeInteger(len)||len<10||len>8e7||12+len>f.size)throw Error()
+ if(!Number.isSafeInteger(len)||len<10||len>transferMetaLimit||12+len>f.size)throw Error()
  const {data,files,inks}=JSON.parse(await f.slice(12,12+len).text())
  if(!Array.isArray(files)||!inks||typeof inks!=='object'||Array.isArray(inks))throw Error()
- let offset=12+len,books=new Map()
+ let offset=12+len,books=new Map(),usedInk=new Set()
  for(const m of data.m)if(m.local){
   if(typeof m.id!=='string'||!m.id||m.id.includes(':')||books.has(m.id))throw Error()
   books.set(m.id,{id:m.id,pair:[null,null],strokes:[]})
@@ -11564,12 +11663,15 @@ async function unpack(f){
   if(!pair[0]||(m.pair&&!pair[1])||!Array.isArray(m.inks||[]))throw Error()
   delete m.cloudFiles;delete m.inkMap
   for(const k of m.inks||[]){
-   if(typeof k!=='string'||!k.startsWith(m.id+'-')||!Array.isArray(inks[k])||m.inkMap?.[k])throw Error()
+   if(typeof k!=='string'||!k.startsWith(m.id+'-')||!validInkPage(inks[k])||m.inkMap?.[k])throw Error()
+   if(usedInk.has(k))throw Error()
+   usedInk.add(k)
    const pending=uid()
    m.inkMap??={};m.inkMap[k]={pending}
    strokes.push(['ink:'+pending,inks[k]])
   }
  }
+ if(usedInk.size!==Object.keys(inks).length)throw Error()
  return {data,books:[...books.values()]}
 }
 function equalPart(l,r){

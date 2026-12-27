@@ -12,8 +12,19 @@
 - 시험을 만든 뒤 답안 사진 읽기에서 객관식 마킹을 판독할 수 있습니다. 인식된 답을 확인한 뒤 채점하세요.
 - 성적 기록이 없을 때 표시되는 그래프는 예시입니다.
 - 기본 저장 위치는 현재 브라우저입니다. 설정에서 전체 이전 파일을 만들어 PDF와 손필기를 함께 백업할 수 있습니다.
-- Google Drive 동기화는 각 기기에서 같은 Google 계정과 같은 OAuth 웹 클라이언트를 사용하세요. 앱 전용 공간에 학습 기록과 자료가 저장됩니다. 권한이 만료되면 다시 연결하세요. 공유 기기에서는 사용하지 마세요.
-- Google Cloud에서 Drive API를 사용 설정하고 OAuth 웹 클라이언트의 승인된 JavaScript 원본에 `https://skeo31.github.io`를 등록하세요. 테스트 모드에서는 사용하는 Google 계정을 테스트 사용자에 추가하세요. 클라이언트 보안 비밀번호는 사용하지 않습니다.
+- 개인 기기에서 설정 → Drive 연결 · 관리 → Google 계정으로 로그인을 선택하세요. 사용 권한을 승인하면 같은 계정의 Drive 앱 전용 공간과 자동으로 동기화하고 로그인을 유지합니다. 기기 연결을 중지해도 자료와 계정 식별자는 남습니다.
+- JSON과 전체 이전 파일은 암호화하지 않으므로 비공개로 보관하세요. [개인정보처리방침](./privacy.html)에서 저장 위치별 삭제 방법을 확인할 수 있습니다.
+- 인증 서버 운영자는 [Cloudflare 설정 및 배포 확인](./auth-server/README.md)을 참고하세요. Google Cloud 설정은 운영자만 관리합니다.
 
 PDF.js 4.10.38, Tesseract.js 6.0.1, Tesseract.js-core 6.0.0, 영어 인식 데이터 @tesseract.js-data/eng 1.0.0을 사용합니다. 라이선스는 함께 배포하는 텍스트 파일에 있습니다.
 
+
+## 오프라인 회귀 테스트
+
+저장소 루트에서 Node.js 24로 실행합니다. 브라우저 이벤트와 Google 응답은 모의 입력을 사용하며 실제 계정이나 학습 자료에 접근하지 않습니다.
+
+```sh
+node --test auth-server/worker.test.mjs tests/auth-integration.mjs
+node tests/storage-check.cjs
+node tests/app-test.cjs
+```

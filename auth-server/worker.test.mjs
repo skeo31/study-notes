@@ -233,3 +233,101 @@ test('first visit obtains only the public client ID on the configured site',asyn
   assert.equal((await worker.fetch(request('https://other.example'),env)).ok,false)
   assert.equal((await worker.fetch(request(origin),{...env,GOOGLE_CLIENT_ID:'invalid'})).status,503)
 })
+
+test('two tabs requesting fresh challenges serialize a token rotation and a later signed retry',async t=>{
+  const id=await register()
+  let calls=0, other
+  t.mock.method(globalThis,'fetch',async(_url,options)=>{
+    const body=new URLSearchParams(options.body)
+    if (++calls===1) {
+      assert.equal(body.get('refresh_token'),'secret-refresh')
+      other=await signed('refresh',id)
+      const busy=await req('refresh',other)
+      assert.equal(busy.status,409)
+      assert.deepEqual(await busy.json(),{error:'retry'})
+      return Response.json({access_token:'updated',refresh_token:'replaced',expires_in:3600})
+    }
+    assert.equal(body.get('refresh_token'),'replaced')
+    return Response.json({access_token:'new',expires_in:3600})
+  })
+  assert.equal((await req('refresh',await signed('refresh',id))).status,200)
+  assert.equal(calls,1)
+  assert.equal((await req('refresh',other)).status,409)
+  assert.equal((await req('refresh',await signed('refresh',id))).status,200)
+  assert.equal(calls,2)
+  assert.equal((await req('logout',await signed('logout',id))).status,200)
+})
+
+test('abandoned refresh lock times out and does not extend a session on its own',async t=>{
+  const {start,at}=clock(t)
+  const id=await register()
+  db.prepare('UPDATE sessions SET nonce=? WHERE id=?').run(crypto.randomUUID()+':'+(start+30000),id)
+  t.mock.method(globalThis,'fetch',async()=>Response.json({access_token:'recovered',expires_in:3600}))
+  assert.equal((await req('refresh',await signed('refresh',id))).status,409)
+  assert.equal(expiry(id),start+180*day)
+  at(1)
+  assert.equal((await req('refresh',await signed('refresh',id))).status,200)
+  assert.equal(expiry(id),start+181*day)
+  assert.equal((await req('logout',await signed('logout',id))).status,200)
+})
+
+test('signed logout can remove a device even when OAuth secrets are unavailable',async()=>{
+  const id=await register()
+  const call=(action,fields)=>worker.fetch(new Request('https://auth.example.org/'+action,{
+    method:'POST',headers,body:JSON.stringify({client,...fields})
+  }),{...env,SESSION_KEY:'',GOOGLE_CLIENT_SECRET:''})
+  assert.equal((await call('refresh',await signed('refresh',id))).status,503)
+  assert.equal((await call('challenge',{id})).status,200)
+  assert.equal((await call('logout',await signed('logout',id))).status,200)
+  assert.equal(expiry(id),undefined)
+})
+
+test('unexpected provider data or wider Drive permissions are not forwarded or persisted',async t=>{
+  const {start,at}=clock(t)
+  const id=await register()
+  const app='https://www.googleapis.com/auth/drive.appdata'
+  let response
+  t.mock.method(globalThis,'fetch',async()=>Response.json({access_token:'private',expires_in:3600,...response}))
+  at(1)
+  for(const fields of [{access_token:[]},{refresh_token:12},{expires_in:'never'},{token_type:'unsupported'},
+    {scope:[app]},{scope:app+' https://www.googleapis.com/auth/drive.readonly'}]){
+    response=fields
+    const result=await req('refresh',await signed('refresh',id))
+    assert.equal(result.status,503)
+    assert.deepEqual(await result.json(),{error:typeof fields.scope==='string'?'oauth_access':'oauth_response'})
+    assert.equal(expiry(id),start+180*day)
+  }
+  response={scope:'openid email https://www.googleapis.com/auth/userinfo.profile '+app,token_type:'Bearer'}
+  assert.equal((await req('refresh',await signed('refresh',id))).status,200)
+  assert.equal(expiry(id),start+181*day)
+  assert.equal((await req('logout',await signed('logout',id))).status,200)
+})
+
+test('invalid configuration requests are not cached and trailing client ID whitespace is ignored',async()=>{
+  const config=(body,values={})=>worker.fetch(new Request('https://auth.example.org/config',{
+    method:'POST',headers,body
+  }),{...env,...values})
+  const denied=await req('config',{},{...headers,Origin:'https://wrong.example'})
+  assert.equal(denied.headers.get('Cache-Control'),'no-store')
+  assert.equal(denied.headers.has('Access-Control-Allow-Origin'),false)
+  for(const body of ['null','[]','{','false']){
+    const response=await config(body)
+    assert.equal(response.status,403)
+    assert.deepEqual(await response.json(),{error:'invalid'})
+  }
+  assert.equal((await config(' '.repeat(8193))).status,413)
+  assert.deepEqual(await (await config('{}',{GOOGLE_CLIENT_ID:' '+client+' '})).json(),{client})
+})
+
+test('public health marker returns only deployment metadata and never requires configured bindings',async()=>{
+  const url='https://auth.example.org/health'
+  for (const config of [env,{}]) {
+    const r=await worker.fetch(new Request(url),config)
+    assert.equal(r.status,200)
+    assert.equal(r.headers.get('Cache-Control'),'no-store')
+    assert.equal(r.headers.has('Access-Control-Allow-Origin'),false)
+    assert.deepEqual(await r.json(),{service:'study-notes-auth',version:'1.5.1'})
+  }
+  assert.equal((await worker.fetch(new Request(url,{method:'POST'}),env)).status,403)
+  assert.equal((await worker.fetch(new Request('https://auth.example.org/config'),env)).status,403)
+})
