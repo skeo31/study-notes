@@ -131,23 +131,100 @@ test('stalled downloads time out and retry resolves the current index from the o
  assert(!a.box.open)
  assert.equal(a.writes.length,0)
 })
-test('skip solution only returns the local paper, never caching or backing up half a pair',async()=>{
- const a=fixture(1,2),paper=new File(['P'],'paper.pdf')
- a.cache.read=async()=>[paper]
- const pending=a.open()
+// Run the real question route, reader and Drive adapter. Model the desk
+// separately so a full redraw (which would drop ink/selection) is detectable.
+function questions(a,openDoc=async file=>({name:file.name})){
+ const draws=[],updates=[]
+ const start=Function('api','prev','openDoc','draws','updates',[
+  'const {D,readerLoader,fileStore,readerWait}=api,$=()=>prev,view=[],releaseReader=()=>{},isBookHTML=f=>f?.name.endsWith(".html")',
+  'let bookState,bookIndex;const qList=()=>[{id:"one"},{id:"two"}],questionAtPage=()=>0',
+  'function showQuestion(){const b=bookState;draws.push(b);if(b.keyPending)b.keyChanged=()=>updates.push([b.i,b.docs[1]?.name,b.keyUnavailable,b.htmlAnswer])}',
+  section('async function questionBook(', 'function qHead()'),
+  'return ()=>questionBook(0)'
+ ].join('\n'))(a,a.box,openDoc,draws,updates)
+ a.book.cloudFiles[1].name='key.pdf'
+ a.book.cloudFiles[1].type='application/pdf'
+ const pending=start()
+ return {draws,updates,pending}
+}
+test('opening the paper early keeps the key in flight and updates only the current question',async()=>{
+ for(const local of [false,true]){
+  const a=fixture(1,2),paper=new File(['P'],'paper.pdf')
+  if(local)a.cache.read=async()=>[paper]
+  const {draws,updates,pending}=questions(a)
+  await flush()
+  assert.equal(a.skip.hidden,false)
+  a.skip.onclick()
+  assert(a.skip.hidden&&!a.skip.onclick)
+  if(!local){
+   assert.equal(draws.length,0)
+   a.requests[0].send('P')
+   await flush()
+  }
+  assert.equal(draws.length,1)
+  assert(draws[0].keyPending)
+  draws[0].i=1
+  assert.equal(a.writes.length,0)
+  const parts=a.requests.filter(r=>r.path.startsWith(a.book.cloudFiles[1].id))
+  assert(parts.every(r=>!r.signal.aborted))
+  parts[0].send('K')
+  await flush()
+  const last=a.requests.at(-1)
+  assert(!last.signal.aborted)
+  last.send('2')
+  await pending
+  assert.deepEqual(updates,[[1,'key.pdf',undefined,undefined]])
+  assert.equal(draws.length,1)
+  assert.equal(draws[0].keyPending,false)
+  assert.equal(a.writes.length,1)
+  assert.deepEqual(await Promise.all(a.writes[0].map(f=>f.text())),['P','K2'])
+ }
+})
+test('a late solution failure leaves the paper open, backup never accepts an incomplete pair',async()=>{
+ const a=fixture(1,1)
+ a.cache.read=async()=>[new File(['P'],'paper.pdf')]
+ const {draws,updates,pending}=questions(a)
  await flush()
- assert.equal(a.requests.length,2)
- assert.equal(a.skip.hidden,false)
  a.skip.onclick()
- assert.deepEqual(await pending,[paper])
- assert(a.skip.hidden&&!a.skip.onclick)
- assert(a.requests.every(r=>r.signal.aborted))
+ a.requests[0].fail(Error('unavailable'))
+ await pending
+ assert.equal(draws.length,1)
+ assert.deepEqual(updates,[[0,undefined,true,undefined]])
+ assert.equal(draws[0].docs[0].name,'paper.pdf')
  const backup=assert.rejects(a.backup(),/unavailable/)
  await flush()
- assert.equal(a.requests.length,3)
- a.requests[2].fail(Error('unavailable'))
+ a.requests[1].fail(Error('unavailable'))
  await backup
  assert.deepEqual(a.writes,[])
+})
+test('a late solution decoder after close is destroyed without refreshing the next book',async()=>{
+ const a=fixture(1,1),late=Promise.withResolvers()
+ const {draws,updates,pending}=questions(a,async f=>f.name==='paper.pdf'?{}:late.promise)
+ await flush()
+ a.skip.onclick()
+ a.requests[0].send('P')
+ a.requests[1].send('K')
+ await flush()
+ assert.equal(draws.length,1)
+ a.box.close()
+ let destroyed=0
+ late.resolve({destroy(){destroyed++}})
+ await pending
+ assert.equal(destroyed,1)
+ assert.deepEqual(updates,[])
+})
+test('waiting for both sides displays the question only once with the solution attached',async()=>{
+ const a=fixture(1,1)
+ const {draws,updates,pending}=questions(a)
+ await flush()
+ a.requests[0].send('P')
+ await flush()
+ assert.equal(draws.length,0)
+ a.requests[1].send('K')
+ await pending
+ assert.equal(draws.length,1)
+ assert.equal(draws[0].docs[1].name,'key.pdf')
+ assert.deepEqual(updates,[])
 })
 test('missing or corrupt required parts are rejected and sibling requests are cancelled',async()=>{
  const a=fixture(4)
