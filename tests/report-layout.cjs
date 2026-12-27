@@ -52,6 +52,17 @@ test('report height follows content and uses its own preference; the header is o
  assert.equal(log.style.height,'220px')
  assert.match(src,/class="reportHead".*class="reportSummary".*<\/div><\/div><div class="reportBody"><div class="reportResults">/)
 })
+test('the two-column timer blocks sideways bounce without disabling vertical scrolling or pinch zoom',()=>{
+ const layout=src.match(/@media screen and \(min-width:920px\) and \(min-height:420px\)\{\s*body:has\(#timer:target\)\{[\s\S]*?\n\}/)?.[0]
+ assert.ok(layout,'independently scrolling timer columns')
+ const rule=layout.match(/#timer>\.grid>aside,#timer>\.grid>aside :is\(([^)]+)\)\{([^}]*)\}/)
+ assert.ok(rule,'restrict gestures on the outer pane and its nested scroll areas')
+ for(const widget of ['.reportBody','.routineBody','.logItems'])assert.ok(rule[1].split(',').includes(widget))
+ assert.match(layout,/#timer>\.grid>aside\{[^}]*overflow:auto/)
+ assert.match(rule[2],/overflow-x:hidden/)
+ assert.match(rule[2],/overscroll-behavior-x:none/)
+ assert.match(rule[2],/touch-action:pan-y pinch-zoom/)
+})
 test('secondary page actions use a contrasting surface without resizing primary buttons',()=>{
  const style=part('main article>.row:first-child button.mini,#timer #timerFocusOpen{','#timerFocusClose{width:')
  assert.match(style,/background:var\(--surface\);box-shadow:inset 0 0 0 1px var\(--border2\)/)

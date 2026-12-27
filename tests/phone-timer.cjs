@@ -143,6 +143,12 @@ test('an untouched mini timer returns to the menu, while any action keeps it ope
  a.idle()
  assert.ok(bar&&!a.bar)
 })
+test('the running dock and mini timer share a 1.5px band with and without glass',()=>{
+ const css=src.slice(0,src.indexOf('</head>'))
+ assert.match(css,/body nav\{[^{}]*border:1px solid var\(--line\)/)
+ assert.match(css,/body>nav\[data-running\]\{[^{}]*--glass-edge:var\(--band\);--glass-rim:inset 0 0 0 0?\.5px var\(--band\)/)
+ assert.match(css,/body>nav\[data-running\]\{outline:1\.5px solid var\(--band\);outline-offset:-1\.5px\}/)
+})
 test('the subject band follows start, routine rest, folding and stop',()=>{
  const a=app()
  a.openDockTimer();a.advance(1000)

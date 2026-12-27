@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Notes · 2028 수능</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-C5BBNbOOJCb131quWErUjaDi4z/0SvTEFVY0ay+iELU='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-gVi8U+S/PdHQPD9vOBVPYMRrL8C9tiSnjI4ExI1D0Tc='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
 <meta name="description" content="Study Notes(수능 Notes)는 일정과 공부 시간, 교재 필기, OMR 채점과 오답을 관리하는 학습 앱입니다. 기기에 저장하고 선택한 경우 Google Drive와 동기화합니다.">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-notes/apple-touch-icon.png?v=notebook-1">
 <link rel="icon" type="image/png" sizes="48x48" href="/study-notes/favicon.png?v=notebook-1">
@@ -728,6 +728,10 @@ body nav :is(a,button:where(.timerTrigger)) svg{display:none}
  #timer>.grid:has(>aside:empty){grid-template-columns:minmax(0,1fr);gap:0}
  #timer>.grid>aside:empty{display:none}
  #timer>.grid>section,#timer>.grid>aside{display:block;overflow:auto;min-height:0;overscroll-behavior:contain;padding:2px 2px calc(20px + env(safe-area-inset-bottom))}
+ /* Stop sideways bounce on iOS, including gestures that start inside a scrolling widget. */
+ #timer>.grid>aside,#timer>.grid>aside :is(.reportBody,.routineBody,.logItems){
+  min-width:0;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom
+ }
  main:has(#timer:target) footer{display:none}
 }
 #home .desk .dateHead{order:-9}
@@ -2740,14 +2744,14 @@ html body :is(#home,#timer) .logActions button::after{content:"";position:absolu
   @keyframes dockReveal{from{opacity:0;transform:scale(.97)}}
  }
  #quickStudy .railTimes{display:none}
- /* A 3px subject band marks a running timer on both the menu and the mini timer.
-    Border plus inset shadow keeps the dock's size. Cap only pale colors on a light surface. */
+ /* The existing 1px border and a 0.5px inset make a 1.5px subject band
+    without resizing the menu or the mini timer. */
  html:root body>nav[data-running]{
-  --band:var(--run);--glass-edge:var(--band);--glass-rim:inset 0 0 0 2px var(--band)
+  --band:var(--run);--glass-edge:var(--band);--glass-rim:inset 0 0 0 .5px var(--band)
  }
  /* These modes drop the glass border and shadow, so draw the same band as an outline. */
  @media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
-  html:root body>nav[data-running]{outline:3px solid var(--band);outline-offset:-3px}
+  html:root body>nav[data-running]{outline:1.5px solid var(--band);outline-offset:-1.5px}
  }
  @supports (color:oklch(from red l c h)){
   @media(prefers-color-scheme:light){
@@ -3108,11 +3112,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.6.15'
+const driveRevision='1.6.16'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-28',changes:['미니 타이머를 연 뒤 3초 동안 아무것도 누르지 않으면 독바로 자동 복귀','타이머가 도는 동안 독바와 미니 타이머 둘레에 과목 색 띠 표시']},
+ {version:driveRevision,date:'2026-12-28',changes:['측정 중 독바와 미니 타이머의 과목 색 테두리를 3px에서 1.5px로 조정','학습 타이머를 두 열로 볼 때 오른쪽 위젯이 좌우로 밀리는 문제 수정']},
+ {version:'1.6.15',date:'2026-12-28',changes:['미니 타이머를 연 뒤 3초 동안 아무것도 누르지 않으면 독바로 자동 복귀','타이머가 도는 동안 독바와 미니 타이머 둘레에 과목 색 띠 표시']},
  {version:'1.6.14',date:'2026-12-28',changes:['미니 타이머의 시간과 시작·정지 버튼을 더 크고 굵게 표시','세로 미니 타이머에서 공부 중에는 현재 시간을 크게, 오늘 누적을 아래에 작게 표시','미니 타이머의 과목 옆 화살표 제거']},
  {version:'1.6.13',date:'2026-12-28',changes:['세로 독바의 시계 아이콘을 길게 누르면 그 자리에서 세로 미니 타이머로 전환']},
  {version:'1.6.12',date:'2026-12-28',changes:['홈 하단 타이머를 독바에 통합. 타이머를 0.5초간 길게 눌러 미니 타이머 열기','첫 방문 공지에 미니 타이머 사용법과 Google Drive 연결 방법 추가']},
