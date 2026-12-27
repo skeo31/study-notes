@@ -34,7 +34,7 @@ function app(logs=[],supportsMonth=true){
   const fieldInput=()=>({...button(),previousElementSibling:{},form:{}})
   const input=fieldInput(),hint={},reportInput={...fieldInput(),closest:()=>({querySelectorAll:()=>[]})}
   const panel={querySelector:s=>s==='input'?input:hint,querySelectorAll:s=>s==='[data-mode]'?tabs:moves}
-  const box={close(){this.open=false}},list={},results={},periodButton=button()
+  const box={close(){this.open=false}},list={},results={parentElement:{}},periodButton=button()
   const elements={'#box':box,'#box .logPeriod':panel,'#timer .logPanel':list,'#timer .logItems':{},
    '#timer .logPeriodButton':periodButton,'#timer':{style:{setProperty(){}}},'#timer .reportDay':reportInput,
    '#timer .reportResults':results,'#timer .reportSummary':{},'#logWarning':{}}

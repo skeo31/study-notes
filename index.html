@@ -65,7 +65,7 @@ nav{border:1px solid var(--line)}
 .toolbar .tools button:nth-child(2){font-size:14px}
 .scroll{max-height:clamp(430px,68vh,860px);border:0;border-radius:0}
 .week{min-width:620px;grid-template-columns:50px repeat(7,minmax(0,1fr));background:var(--surface)}
-.week>div{height:1296px;border-color:var(--line);background:repeating-linear-gradient(180deg,var(--line) 0 1px,transparent 1px 54px)}
+.week>div{height:calc(24 * var(--hour,54px));border-color:var(--line);background:var(--surface)}
 .week>div.chosen{background-color:color-mix(in srgb,var(--brand) 4%,transparent)}
 .week>button{color:var(--secondary);background:var(--surface);border:none;border-radius:0;padding:7px 0 12px;min-height:46px}
 .week>button b{font-size:16px;color:var(--ink);padding:5px}
@@ -138,7 +138,8 @@ header>button,#cloud{font-size:12px;padding:4px}nav a{font-size:11px}
 }
 @media screen{
 #score>.card:has(.chart){margin-top:16px}
-#score .card:has(.chart) .filters{margin-top:14px;display:flex;max-width:max-content}
+#score .card:has(.chart) .filters{display:flex;max-width:max-content}
+#score .card:has(.chart)>.filters{margin-top:14px}
 #score .chart{display:block;margin:12px auto}
 #score .card:has(.chart)>.tools{margin:18px 0 0}
 #score .chart+small{display:block;text-align:center}
@@ -341,7 +342,7 @@ nav a.active,nav a.active svg{color:color-mix(in srgb,var(--navink,var(--blue)) 
  #timer .logPanel h2 .withIcon{gap:4px}
  #timer .logActions button{padding-inline:6px;font-size:13px}
 }
-@container(max-width:263px){#timer .logPanel h2 .withIcon svg{display:none}}
+@container(max-width:263px){#timer .logPanel>.row{flex-wrap:wrap}#timer .logPanel h2{white-space:nowrap}}
 #box .logPeriod{display:grid;gap:14px}
 #box .logPeriod .filters{width:100%;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:13px;gap:3px;padding:4px}
 #box .logPeriod button{min-height:44px;padding:5px 10px}
@@ -360,7 +361,9 @@ nav a.active,nav a.active svg{color:color-mix(in srgb,var(--navink,var(--blue)) 
 #timer .briefLogs{width:100%;font-size:13px;margin:0 0 12px;background:color-mix(in srgb,var(--attention) 10%,var(--surface));color:var(--attention)}
 .logItems{max-height:430px;overflow:auto}
 #timer .logItems>p{margin:0;padding:8px 0;font-size:14px;line-height:1.45;color:var(--secondary)}
-#timer .logPanel:has(.logResize){padding-bottom:4px}
+#timer .card:has(>.logResize,>.reportResize){padding-bottom:4px}
+#timer .reportBody{min-height:0;overflow:auto;overflow-anchor:none}
+#timer .reportResults{display:flow-root}
 #logWarning{color:var(--attention)}
 #timer>.row:first-child .tools button{padding-inline:10px}
 }
@@ -380,7 +383,24 @@ nav a.active,nav a.active svg{color:color-mix(in srgb,var(--navink,var(--blue)) 
 #box form input:is([type=time],[type=date]){-webkit-appearance:none;appearance:none;display:block;line-height:normal}
 #box form input::-webkit-date-and-time-value{text-align:left;line-height:44px}
 #files .row:has(select[aria-label="출처"]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-bottom:14px}
-#home .week>div.slots{background-image:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 27px,color-mix(in srgb,var(--line) 53%,transparent) 27px 28px,transparent 28px 54px)}
+#home .week>div.slots{
+ --half:calc(var(--hour) / 2);
+ background-image:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px var(--half),color-mix(in srgb,var(--line) 53%,transparent) var(--half) calc(var(--half) + 1px),transparent calc(var(--half) + 1px) var(--hour))
+}
+#home .toolbar .weekZoom{
+ position:relative;display:flex;gap:5px;align-items:center;justify-content:center;flex:none;
+ min-height:44px;margin:0 0 0 auto;color:var(--secondary);font-size:13px;white-space:nowrap;cursor:pointer
+}
+#home .weekZoom b{color:var(--blue);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+#home .weekZoom::after{content:"";width:6px;height:6px;border:solid var(--blue);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);margin-right:3px}
+#home .weekZoom:focus-within{outline:2px solid var(--blue);border-radius:8px}
+#home .weekZoom select{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:16px}
+#home .week .slots .event{min-width:0;min-height:0;padding-block:1px;line-height:1.15;overflow:hidden}
+@media(max-width:350px){#home .toolbar .weekZoom span{display:none}}
+@media(min-width:541px) and (max-width:600px){
+ #home .toolbar .weekZoom+.tools{width:100%;justify-content:space-between}
+ #home .toolbar .weekZoom+.tools .primary{margin-left:auto}
+}
 #home .week .time{background:var(--surface)}
 #home .week .time span:not(:first-child){transform:translateY(-50%)}
 #home .week>button{white-space:nowrap;font-size:12px;display:flex;align-items:center;justify-content:center;gap:2px}
@@ -971,14 +991,15 @@ body main #home .desk .card.calendarBox{padding:0;margin:0 0 14px;border:0;box-s
 #box :is(.menuChoices,.widgetChoices) label{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;padding:6px;background:var(--soft);border-radius:12px;color:var(--secondary);font-size:14px;cursor:pointer;word-break:keep-all;overflow-wrap:anywhere}
 #box :is(.menuChoices,.widgetChoices) label:has(:checked){background:var(--accent);color:var(--blue)}
 #box :is(.menuChoices,.widgetChoices) input{flex:none;margin:0;accent-color:var(--brand)}
-#box .widgetChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
-#box .widgetChoices label{justify-content:flex-start;padding-inline:12px}
+#box .widgetChoices{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
+#box .widgetChoices label{margin:0;justify-content:flex-start;padding-inline:12px}
 #box [data-save-section][hidden]{display:none}
 #box [data-save-section]{min-height:44px}
 @media(max-width:449px){#box .menuChoices label{flex-direction:column;padding:10px 2px;font-size:13px;text-align:center}}
 @media(max-width:400px){#box .widgetChoices label{padding-inline:7px;font-size:13px;gap:5px}}
 #box .targetFields{display:grid;grid-template-columns:minmax(0,1fr) minmax(165px,40%);gap:12px}
-#box .targetFields input{display:block;width:100%;margin:6px 0 0;height:46px;font-size:16px}
+#box .targetFields>label{display:grid;grid-template-rows:auto 46px;gap:6px;align-content:end}
+#box form .targetFields>label>input{display:block;width:100%;margin:0;height:46px;min-height:46px;padding:0 10px;font-size:16px;line-height:normal}
 @media(max-width:460px){#box .targetFields{grid-template-columns:minmax(0,1fr)}}
 #home .dateHead>div:first-child{min-width:0;max-width:100%;overflow-wrap:anywhere}
 #home .dateHead small span{white-space:nowrap}
@@ -1173,7 +1194,7 @@ dialog#dockCheck{
   }
   html.ios-duo:is([data-dock-side="right"],[data-dock-swipe="right"]){--duo-left:0}
   .ios-duo body nav{touch-action:pan-y pinch-zoom;-webkit-touch-callout:none;user-select:none}
-  .ios-duo .duoDockSetting{display:block;margin-top:14px}
+  .ios-duo #box .duoDockSetting{display:block;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
  }
 }
 /* Calendar editor */
@@ -1579,7 +1600,7 @@ dialog.bookCorners button{min-height:42px;padding-inline:14px}
  #files .bookActions .bookOMR{min-width:39px}
 }
 @container entry (max-width:134px){
- #files .bookActions{flex-direction:column;gap:4px}
+ #files .bookActions{flex-direction:column;gap:10px}
 }
 /* Compact grouped list. Only a deliberate tap can schedule or delete an item. */
 #files .books.bySubject{display:block}
@@ -2009,8 +2030,16 @@ html:has(#reader[open]>.studyDesk){overflow:hidden;overscroll-behavior:none}
 #timer button.logItem{width:100%;grid-template-rows:auto;min-height:var(--tap);background:none;border-radius:0;text-align:left;color:var(--ink);font-weight:400}
 #timer button.logItem>span:last-child{font-size:22px;color:var(--secondary)}
 #timer .routineCard>.row{flex-wrap:wrap;gap:4px 8px}
-#timer .rankDetail{flex:none;padding-inline:4px;background:none;color:var(--blue);font-size:14px}
+#timer .rankDetail{flex:none;white-space:nowrap;padding-inline:4px;background:none;color:var(--blue);font-size:14px}
 #timer .rankTitle{display:inline-flex;align-items:center;flex-wrap:wrap;gap:7px}
+#timer .rankTitle .withIcon{white-space:nowrap}
+#timer .card:has(.rankTitle){container-type:inline-size}
+@container(max-width:310px){
+ #timer .rankTitle{font-size:16px;gap:4px}
+ #timer .rankTitle .withIcon{gap:3px}
+ #timer :is(.logPanel,.card:has(.rankTitle)) h2 .sym{width:20px;flex:none}
+ #timer .rankDetail{font-size:13px;padding-inline:1px}
+}
 #box .studyMonth{container-type:inline-size;font-variant-numeric:tabular-nums}
 #box .studyMonthNav{display:flex;align-items:center;flex-wrap:wrap}
 #box .studyMonthNav h3{font-size:17px;margin:0 auto 0 0}
@@ -2281,6 +2310,36 @@ html body #home .calendarBox .toolbar .filters button::after{content:"";position
 #home .calendarBox .toolbar .tools{flex-wrap:nowrap}
 html body #home .calendarBox .toolbar .tools button{height:44px;font-size:14px;font-weight:600;white-space:nowrap}
 html body #home .calendarBox .toolbar .tools button:nth-child(2){min-width:70px;width:max-content}
+/* Align the divider with the calendar edges, including a pinned wide toolbar. */
+#home .desk .dateHead+.calendarBox>.toolbar{border-top:1px solid var(--line)}
+@media screen and (width<920px) and (min-height:420px){
+ #home .desk .dateHead+.calendarBox>.toolbar{padding-top:8px}
+}
+/* Keep the subject and source controls on the same row in landscape. */
+@media screen and (orientation:portrait){
+ #score>.filters{margin-bottom:14px}
+ #score>.filters+select{display:block;margin:0 0 16px}
+}
+@media screen and (orientation:landscape){
+ #score>.filters,#score>.filters+select{margin-bottom:14px}
+}
+#score>.filters+select+.card{margin-top:0}
+#score .card .filters{overflow:visible}
+/* Keep the existing type sizes and 44px hit areas. */
+html body #score .card .filters button,
+html body #files>.row:first-child>.tools button,
+html body #files .book .bookActions button,
+html body #home .calendarBox .toolbar .tools button.primary,
+html body #timer .logPanel .logActions button{
+ position:relative;height:34px;min-height:34px;padding-block:0
+}
+html body #home .calendarBox .toolbar .tools button.primary,
+html body #timer .logPanel .logActions button{display:inline-flex;align-items:center;justify-content:center}
+html body #score .card .filters button::after,
+html body #files>.row:first-child>.tools button::after,
+html body #files .book .bookActions button::after,
+html body #home .calendarBox .toolbar .tools button.primary::after,
+html body #timer .logPanel .logActions button::after{content:"";position:absolute;inset:-5px 0}
 @media(max-width:540px){
  #home .calendarBox .toolbar .tools{gap:2px;width:100%;display:grid;grid-template-columns:44px max-content 44px 1fr}
  #home .calendarBox .toolbar .tools button.primary{justify-self:end;margin-left:0}
@@ -2348,15 +2407,11 @@ html body #home .calendarBox .toolbar .tools button:nth-child(2){min-width:70px;
 }
 #home .calendarBox :is(.week,.week>div,.week>button,.datesGrid,.strip){min-width:0}
 #home .desk .todo button:first-of-type{overflow-wrap:anywhere}
-:is(#home,#timer) .heightControl{display:grid;grid-template-columns:minmax(88px,1fr) minmax(64px,2fr) minmax(64px,1fr);align-items:center;height:44px}
-:is(#home,#timer) .heightControl [role=slider]{grid-column:2;display:grid;place-items:center;height:44px;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:12px}
-:is(#home,#timer) .heightControl [role=slider]::before{content:"";width:46px;height:5px;border-radius:8px;background:var(--secondary);opacity:.48}
-:is(#home,#timer) .heightControl [role=slider]:is(:focus-visible,:active)::before{background:var(--blue);opacity:1}
-:is(#home,#timer) .heightControl button{justify-self:end;height:44px;font-size:12px;padding:0 2px;color:var(--blue);white-space:nowrap}
-:is(#home,#timer) .heightControl>button:disabled{visibility:hidden}
-:is(#home,#timer) .heightControl span{display:flex}
-:is(#home,#timer) .heightControl span button{width:44px;text-align:center;font-size:19px;font-weight:500}
-:is(#home,#timer) .heightControl span button:disabled{color:var(--secondary);opacity:.45}
+:is(#home,#timer) .heightControl{display:grid;place-items:center;height:44px}
+:is(#home,#timer) .heightControl [role=slider]{display:grid;place-items:center;width:max(50%,100px);height:44px;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:12px}
+:is(#home,#timer) .heightControl [role=slider]::before{content:"";width:46px;height:5px;border-radius:8px;background:var(--secondary);opacity:.48;transition:width .09s,height .09s,background .09s,opacity .09s}
+:is(#home,#timer) .heightControl [role=slider]:is(:focus-visible,:active)::before{opacity:1}
+:is(#home,#timer) .heightControl [role=slider].atDefault::before{width:66px;height:7px;background:var(--blue);opacity:1}
 #home .datesGrid[data-size]>:is(.calDate,.outer){height:var(--cal-row);overflow:hidden}
 #home .datesGrid[data-size]>.calDate{padding:3px 2px;gap:2px}
 #home .datesGrid[data-size] .calDate b{min-width:20px;height:20px;flex:none}
@@ -2435,6 +2490,19 @@ html body #home .calendarBox .toolbar .tools button:nth-child(2){min-width:70px;
  }
  html.bar-phone:not(.ios-duo) body>nav{
   grid-area:2/1;position:static;justify-self:center;width:min(510px,100% - 24px);margin:0;transition:none
+ }
+ /* Preserve the two 44px controls and both live time fields as the bar contracts. */
+ html.bar-phone:not(.ios-duo) #home.quickCompact #quickStudy{
+  width:min(264px,100%);height:48px;padding:1px 2px 1px 10px
+ }
+ html.bar-phone:not(.ios-duo) #home.quickCompact #quickStudy label{gap:5px;font-size:12px;min-width:44px}
+ html.bar-phone:not(.ios-duo) #home.quickCompact #quickStudy label span{min-width:0;width:4em}
+ html.bar-phone:not(.ios-duo) #home.quickCompact #quickStudy .sessionTime{font-size:17px}
+ html.bar-phone:not(.ios-duo) #home.quickCompact #quickStudy .sessionTime:empty+.netTime{font-size:13px}
+ html.bar-phone:not(.ios-duo) #home.quickCompact #quickStudy button{font-size:13px;padding-inline:8px}
+ @media (prefers-reduced-motion:no-preference){
+  html.bar-phone:not(.ios-duo) #home #quickStudy{transition:width .22s ease,height .22s ease,padding .22s ease}
+  html.bar-phone:not(.ios-duo) #home #quickStudy :is(label,.sessionTime,.netTime,button){transition:font-size .2s ease,padding .2s ease,gap .2s ease}
  }
  html.bar-phone:not(.ios-duo) #omr .omrDesk{--jumpTop:0px}
  html.bar-phone:not(.ios-duo) #omr .sticky,html.bar-phone:not(.ios-duo) #omr .omrDesk>.card:last-child{top:0}
@@ -2723,11 +2791,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.6.3'
+const driveRevision='1.6.4'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-28',changes:['일반 휴대폰은 세로에서 하단 독, 가로에서 상단 독 사용. iPad와 iPhone Duo는 기존 배치 유지','문항별 학습에서 문제지를 먼저 열어도 해설을 계속 받고 준비되면 바로 표시']},
+ {version:driveRevision,date:'2026-12-28',changes:['주간 시간표 칸 간격과 스크롤 개선, 월간 달력에 미완료 일정 우선 표시','일반 휴대폰 세로 홈에서 스크롤할 때 하단 타이머 축소','달력·시간대별 기록·과목별 리포트 높이 조절과 기본 높이 맞춤','학습 리포트 TOP 3에 순공 달력 바로가기 추가','홈·타이머·자료함·성적의 주요 버튼 높이와 성적 화면 간격 조정','홈과 분할 화면 독 위치 설정에 구분선 추가, 목표 입력칸 정렬과 홈 위젯 간격 개선']},
+ {version:'1.6.3',date:'2026-12-28',changes:['일반 휴대폰은 세로에서 하단 독, 가로에서 상단 독 사용. iPad와 iPhone Duo는 기존 배치 유지','문항별 학습에서 문제지를 먼저 열어도 해설을 계속 받고 준비되면 바로 표시']},
  {version:'1.6.2',date:'2026-12-28',changes:['목표·메뉴 표시·홈 위젯을 항목별로 저장하고 과목 관리 행을 간결하게 변경','넓은 화면에서도 주간·월간 달력 높이 조절 지원','내 순공 기록 TOP 3와 월별 순공 달력 추가','시간대별 기록 높이 조절 및 학습 리포트와 별도로 일간·주간·월간 조회 지원','PDF 뷰어 사전 준비, 문제지·해설 동시 로딩 및 Drive 다운로드 개선']},
  {version:'1.6.1',date:'2026-12-28',changes:['월간 달력의 일정 수를 과목색 점으로 표시','대용량 PDF를 나눠 읽고, Drive 다운로드 진행률과 재시도 및 문제지 먼저 열기 지원','기기 간 루틴 병합, 타이머와 일정 저장, 삭제한 과목의 기존 기록 표시 개선']},
  {version:'1.6.0',date:'2026-12-28',changes:['자료함에서 HTML 문서와 기본 수식 읽기 지원','설정 하위 화면 뒤로 가기와 날짜 이동 버튼 정렬','달력 높이 조절과 홈 위젯 설정, 미니 월간 달력·사진·성적 추이·주간 순공·오답 복습 위젯 추가','과목·형광펜 색상, 목표 이름·날짜, 메뉴 표시 설정 및 여러 학습 루틴 지원','스마트폰 가로 화면의 모든 탭에서 메뉴와 본문 분리']},
@@ -3730,7 +3799,7 @@ function init(){
 }
 let menu=['home','timer','files','omr','score','errors']
 function sectionLabel(title){
- let i=({'자료함':1,'성적 추이':4,'학습 타이머':6,'OMR 답안지':2,'오답 노트':3,'정답 확인 및 채점':4,'채점 기록':5,'학습 리포트':4,'학습 루틴':2,'과목별 시작':6,'시간대별 기록':0,'오늘 다시 풀기':3,'예정된 복습':0,'복습 완료':4,'성적통지표':5})[title]
+ let i=({'자료함':1,'성적 추이':4,'학습 타이머':6,'OMR 답안지':2,'오답 노트':3,'정답 확인 및 채점':4,'채점 기록':5,'과목별 리포트':0,'학습 리포트':8,'학습 루틴':2,'과목별 시작':6,'시간대별 기록':7,'오늘 다시 풀기':3,'예정된 복습':0,'복습 완료':4,'성적통지표':5})[title]
  return Number.isInteger(i)?'<span class="withIcon">'+deskIcon(i)+title+'</span>':title
 }
 const navItems={
@@ -3976,10 +4045,30 @@ function moveCal(n){if(!n)focusDate=day;else if(periodIx)focusDate=shift(focusDa
 function calTab(i){calMode(2-i)}
 function calMode(i){if(periodIx!==i){periodIx=i;home()}}
 function dayPick(d){focusDate=d;periodIx=2;home()}
+// The height of the viewport and the size of each hour are independent.
+const weekScales=[40,50,60,75,85,100,125,150]
+const weekScaleKey=key+':weekScale'
+let weekScale=Number(safeGet(weekScaleKey))
+if(!weekScales.includes(weekScale))weekScale=100
+function hourHeight(){return 54*weekScale/100}
+function weekZoomPicker(){
+ return `<label class="weekZoom"><span>칸 간격</span><b>${weekScale}%</b><select aria-label="주간 시간표 칸 간격" onchange="setWeekScale(+this.value)">${join(weekScales.map(n=>`<option value="${n}" ${n===weekScale?'selected':''}>${n}%${n===100?' (기본)':''}</option>`))}</select></label>`
+}
+function setWeekScale(n){
+ if(!weekScales.includes(n)||weekScale===n||periodIx!==1)return
+ const pane=calendarWide.matches?$('#home .desk>section'):$('#home .scroll')
+ const top=Math.max(0,pane.scrollTop-(calendarWide.matches?calendarScroll.lift:0))
+ // Preserve the first visible time even when moving between one and two columns.
+ calendarScroll.weekY=top*n/weekScale
+ weekScale=n
+ try{localStorage.setItem(weekScaleKey,String(n))}catch{}
+ home()
+ $('#home .weekZoom select')?.focus({preventScroll:true})
+}
 function slot(e,d){
  if(e.target!==e.currentTarget)return
  // Opening an editor must not change the day behind it on cancel.
- const row=Math.max(0,Math.min(47,Math.floor(e.offsetY/27)))
+ const row=Math.max(0,Math.min(47,Math.floor(e.offsetY*2/hourHeight()+1e-8)))
  plan(-1,d,pad(Math.floor(row/2))+':'+(row%2?'30':'00'))
 }
 function dayStrip(){
@@ -3990,17 +4079,17 @@ function dayStrip(){
 }
 function nowLineY(){
  const now=new Date()
- return (now.getHours()*60+now.getMinutes())*.9
+ return (now.getHours()*60+now.getMinutes())*hourHeight()/60
 }
 // Both sides of midnight edit the same original occurrence.
 function weekEvents(d){
- const events=[]
+ const events=[],px=hourHeight()/60,min=Math.min(23,Math.max(16,hourHeight()/2))
  for(const origin of [shift(d,-1),d]){
   byDay(origin).forEach((x,i)=>{
    const minutes=Number(x[0].slice(0,2))*60+Number(x[0].slice(3,5))-(origin===d?0:1440)
    const start=Math.max(0,minutes),end=Math.min(1440,minutes+Number(x[2]))
    if(end<=start)return
-   events.push({x,i,origin,y:start*.9,h:Math.min((1440-start)*.9,Math.max(23,(end-start)*.9)),
+   events.push({x,i,origin,y:start*px,h:Math.min((1440-start)*px,Math.max(min,(end-start)*px)),
     label:origin===d?x[0]:'전날 '+x[0]+'부터'})
   })
  }
@@ -4008,18 +4097,18 @@ function weekEvents(d){
 }
 function timetable(){
  let ds=[...weekdays].map((_,i)=>shift(focusDate,i-weekday(focusDate)))
- const top=nowLineY()
- return '<div class="scroll"><div class="week"><button aria-label="이번 주로 이동" onclick="moveCal(0)">시간</button>'+join(ds.map((d,i)=>btn(weekdays[i]+' <b>'+Number(d.slice(-2))+'</b>',"focusDate='"+d+"';home()",focusDate===d?'selected':'')))+
- '<div class="time">'+join(Array.from({length:24},(_,i)=>'<span style="top:'+i*54+'px">'+pad(i)+':00</span>'))+'</div>'+
+ const top=nowLineY(),hour=hourHeight()
+ return '<div class="scroll"><div class="week" style="--hour:'+hour+'px"><button aria-label="이번 주로 이동" onclick="moveCal(0)">시간</button>'+join(ds.map((d,i)=>btn(weekdays[i]+' <b>'+Number(d.slice(-2))+'</b>',"focusDate='"+d+"';home()",focusDate===d?'selected':'')))+
+ '<div class="time">'+join(Array.from({length:24},(_,i)=>'<span style="top:'+i*hour+'px">'+pad(i)+':00</span>'))+'</div>'+
  join(ds.map(d=>{
  const events=weekEvents(d)
  let lanes=[],group=[]
  for(let ev of events){
- if(lanes.every(v=>v<=ev.y)){lanes=[];group=[]}
- let col=lanes.findIndex(v=>v<=ev.y)
+ if(lanes.every(v=>v<=ev.y+1e-8)){lanes=[];group=[]}
+ let col=lanes.findIndex(v=>v<=ev.y+1e-8)
  ev.col=col<0?lanes.length:col;lanes[ev.col]=ev.y+ev.h;group.push(ev);for(let v of group)v.cols=lanes.length
  }
- return `<div class="slots ${focusDate===d?'chosen':''}" onclick="slot(event,'${d}')">${d===day?'<i class="now" style="top:'+top+'px"></i>':''}${join(events.map(({x,i,y,h,col,cols,origin,label})=>`<button title="${esc(label+' '+x[1])}" class="event" style="--c:${colors[x[5]]||'#687687'};top:${y}px;height:${Math.min(h,1296-y)}px;left:calc(${100*col/cols}% + 2px);width:calc(${100/cols}% - 4px);opacity:${x[3]?.58:1}" onclick="plan(${i},'${origin}')">${x[3]?'✓ ':''}${esc(x[1])}${sm(esc(label))}</button>`))}</div>`
+ return `<div class="slots ${focusDate===d?'chosen':''}" onclick="slot(event,'${d}')">${d===day?'<i class="now" style="top:'+top+'px"></i>':''}${join(events.map(({x,i,y,h,col,cols,origin,label})=>`<button title="${esc(label+' '+x[1])}" class="event" style="--c:${colors[x[5]]||'#687687'};top:${y}px;height:${h}px;left:calc(${100*col/cols}% + 2px);width:calc(${100/cols}% - 4px);opacity:${x[3]?.58:1}" onclick="plan(${i},'${origin}')">${x[3]?'✓ ':''}${esc(x[1])}${sm(esc(label))}</button>`))}</div>`
  }))+'</div></div>'
 }
 function completePlan(i,box){
@@ -4036,13 +4125,17 @@ function agenda(){
  return `<div class="todo" style="--c:${colors[x[5]]||'#717783'}"><input type=checkbox aria-label="완료" ${x[3]?'checked':''} onchange="completePlan(${i},this)"><button onclick="plan(${i})">${esc(x[1])}${sm(x[0]+' · '+(esc(subjects[x[5]]||'기타'))+' · '+x[2]+'분'+(x[8]?' · 반복':''))}</button>${k>=0?btn('책', 'readBook('+k+')'):''}<button aria-label="타이머 시작" onclick="startTask(${i})">▷</button></div>`
  }))
 }
+// Only reorder the previews. The editor and timer use the original indexes.
+function calendarTasks(d){
+ return byDay(d).slice().sort((a,b)=>Number(!!a[3])-Number(!!b[3]))
+}
 function calendarDots(d,tasks){
  return tasks.length?`<span class="calDots" aria-hidden="true" data-date="${d}"></span>`:''
 }
 // Fit actual cell widths, including after split-screen resizing. Keep one mark
-// per entry in schedule order and allow a one-pixel overlap before showing +N.
+// per entry in preview order and allow a one-pixel overlap before showing +N.
 function paintCalendarDots(el,width){
- const tasks=byDay(el.dataset.date)
+ const tasks=calendarTasks(el.dataset.date)
  const mini=!!el.closest('.miniDays'),dot=mini?5:6,font=mini?8:10
  const room=Math.floor(width)-1
  if(room<dot||!tasks.length)return
@@ -4079,14 +4172,16 @@ function monthBoard(){
  let first=focusDate.slice(0,7)+'-01',start=weekday(first),length=new Date(Date.UTC(+first.slice(0,4),+first.slice(5,7),0)).getUTCDate()
  return '<div class="datesGrid">'+join([...weekdays].map(s=>'<span>'+s+'</span>'))+
  join(Array.from({length:Math.ceil((start+length)/7)*7},(_,i)=>{
- let d=shift(first,i-start),n=Number(d.slice(-2)),muted=d.slice(0,7)!==first.slice(0,7),tasks=byDay(d)
+ let d=shift(first,i-start),n=Number(d.slice(-2)),muted=d.slice(0,7)!==first.slice(0,7),tasks=calendarTasks(d)
  if(muted)return '<div class="outer">'+n+'</div>'
  let labels=tasks.slice(0,2).map(x=>`<span class="calTask${x[3]?' finished':''}" style="--tint:${colors[x[5]]||'#787884'}">${esc(x[1])}</span>`)
  return `<button type="button" class="calDate${d===day?' todayMark':''}" aria-pressed="${d===focusDate}" aria-label="${n}일 · ${tasks.length}개 일정" onclick="focusDate='${d}';home()"><b>${n}</b>${calendarDots(d,tasks)}${join(labels)}${tasks.length>2?'<em>+'+(tasks.length-2)+'</em>':''}</button>`
  }))+'</div>'
 }
 function deskIcon(i){
- let shapes=['M4 4h16v16H4zM8 2v4m8-4v4M4 9h16m-12 5 3 3 5-5','M12 6 Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14','M5 3h14v18H5zM8 8h1m3 0h4M8 12h1m3 0h4m-8 4h1m3 0h4','M5 3h14v18l-7-5-7 5zM12 7v3m0 3v.1','M3 3v18h18M6 15l5-5 4 3 6-8','M4 5h9M4 5v15h15v-9M9 15l1-4L19 2l3 3-9 9z','M12 5a8 8 0 1 0 .01 0M9 2h6M12 8v5l3 2']
+ let shapes=['M4 4h16v16H4zM8 2v4m8-4v4M4 9h16m-12 5 3 3 5-5','M12 6 Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14','M5 3h14v18H5zM8 8h1m3 0h4M8 12h1m3 0h4m-8 4h1m3 0h4','M5 3h14v18l-7-5-7 5zM12 7v3m0 3v.1','M3 3v18h18M6 15l5-5 4 3 6-8','M4 5h9M4 5v15h15v-9M9 15l1-4L19 2l3 3-9 9z','M12 5a8 8 0 1 0 .01 0M9 2h6M12 8v5l3 2',
+  'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3.5 2',
+  'M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 2v4m-4 3h8m-6-3h4v3h-4Z']
  return `<i class="sym sym${i}"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${shapes[i]}"/></svg></i>`
 }
 function relativePeriod(){
@@ -4107,6 +4202,31 @@ function updateNetCaption(net){
  }
  const percent=D.goal>0?Math.floor(net*100/(D.goal*60)):0
  caption.querySelector('strong').textContent=percent+'%'
+}
+// Follow the user's scroll direction, not the initial position of a restored timetable.
+const phoneTimerPortrait=matchMedia('(orientation:portrait) and (width<600px)')
+phoneTimerPortrait.addEventListener('change',()=>mountPhoneTimerMotion(true))
+function mountPhoneTimerMotion(reset){
+ mountPhoneTimerMotion.controller?.abort()
+ const page=$('#home'),root=document.documentElement
+ const enabled=phoneTimerPortrait.matches&&root.classList.contains('bar-phone')&&!root.classList.contains('ios-duo')
+ if(reset||!enabled)page.classList.remove('quickCompact')
+ if(!enabled)return
+ const controller=mountPhoneTimerMotion.controller=new AbortController()
+ const positions=new Map()
+ const offset=el=>Math.max(0,Math.min(el.scrollTop,el.scrollHeight-el.clientHeight))
+ for(const el of page.querySelectorAll('.desk,.calendarBox .scroll')){
+  positions.set(el,offset(el))
+  el.addEventListener('scroll',()=>{
+   if(!el.clientHeight)return
+   const y=offset(el),start=positions.get(el),compact=page.classList.contains('quickCompact')
+   // Ignore iOS rubber-banding and the 10px scroll adjustment from our own resize.
+   if(compact?y<=1||start-y>=22:y-start>=32){
+    page.classList.toggle('quickCompact',!compact)
+    for(const node of positions.keys())positions.set(node,offset(node))
+   }else positions.set(el,compact?Math.max(start,y):Math.min(start,y))
+  },{passive:true,signal:controller.signal})
+ }
 }
 function quickStudy(){
  const panel=$('#home .hero')
@@ -4146,22 +4266,20 @@ function quickStudyBar(){
 const calendarWide=matchMedia('(min-width:920px) and (min-height:420px)')
 const calendarScroll={mode:null,weekY:null,left:0,right:0,lift:0}
 calendarWide.addEventListener('change',home)
-// The two drag handles share pointer capture, keyboard controls and device-only storage.
+// Shared handles use pointer capture, keyboard controls and device-only storage.
 function mountHeightControl(board,{name,label,pref,step,rows=1,bounds,apply}){
  const bar=document.createElement('div')
  bar.className='heightControl '+name
- bar.innerHTML=`<span><button type="button" class="plain" aria-label="${label} 높이 줄이기">−</button><button type="button" class="plain" aria-label="${label} 높이 늘리기">＋</button></span><div role="slider" tabindex="0" aria-orientation="vertical" aria-label="${label} 높이" title="위아래로 끌어 ${label} 높이 조절"></div><button type="button" class="plain" aria-label="${label} 높이 초기화">기본 높이</button>`
+ bar.innerHTML=`<div role="slider" tabindex="0" aria-orientation="vertical" aria-label="${label} 높이" title="위아래로 끌어 조절 · 두 번 누르거나 Enter로 기본 높이 복원"></div>`
  board.after(bar)
- const [buttons,grip,reset]=bar.children,[less,more]=buttons.children
- let saved=Number(safeGet(pref))||0,drag,min,max,normal,current
+ const grip=bar.firstElementChild
+ let saved=Number(safeGet(pref))||0,drag,min,max,normal,current,lastTap
  function paint(size){
   current=Math.max(min,Math.min(max,Math.round(size)))
   apply(current)
   grip.setAttribute('aria-valuenow',current)
-  grip.setAttribute('aria-valuetext',(rows>1?'한 줄 ':'')+current+'픽셀')
-  less.disabled=current===min
-  more.disabled=current===max
-  reset.disabled=!saved&&current===normal
+  grip.setAttribute('aria-valuetext',(current===normal?'기본 높이, ':'')+(rows>1?'한 줄 ':'')+current+'픽셀')
+  grip.classList.toggle('atDefault',!!drag&&current===normal)
  }
  function measure(){
   if(drag||!board.isConnected||!board.offsetWidth)return
@@ -4172,49 +4290,144 @@ function mountHeightControl(board,{name,label,pref,step,rows=1,bounds,apply}){
   paint(saved||normal)
  }
  function store(size){
-  paint(size||normal)
-  saved=size?current:0
-  reset.disabled=!saved
+  paint(size)
+  saved=current===normal?0:current
   try{if(saved)localStorage.setItem(pref,String(saved));else localStorage.removeItem(pref)}catch{}
  }
  grip.onpointerdown=e=>{
-  if(drag||e.button!==0)return
+  if(drag||e.button!==0||e.isPrimary===false)return
   e.preventDefault()
   grip.focus({preventScroll:true})
   const id=e.pointerId,startY=e.clientY,startSize=current
   drag=new AbortController()
   const opts={capture:true,signal:drag.signal}
+  let moved=false,offset=(startSize-normal)*rows
+  grip.classList.toggle('atDefault',startSize===normal)
   // Moving the handle changes its hit area. Keep tracking until release,
   // even when the browser drops capture or coalesces all move events.
   const move=ev=>{
-   if(ev.pointerId===id)paint(startSize+(ev.clientY-startY)/rows)
+   if(ev.pointerId!==id)return
+   const dy=ev.clientY-startY
+   if(!moved&&Math.abs(dy)<4)return
+   moved=true
+   // Measure in screen pixels even when one row changes the entire month.
+   // Catch a skipped crossing within the release band, but allow a fast swipe through.
+   const next=(startSize-normal)*rows+dy
+   const radius=current===normal||offset*next<0?18:9
+   paint(Math.abs(next)<=radius?normal:normal+next/rows)
+   offset=next
   }
   const finish=ev=>{
    if(ev.type!=='blur'&&ev.pointerId!==id)return
    drag.abort()
    drag=null
+   grip.classList.remove('atDefault')
    if(!board.isConnected)return
-   if(ev.type!=='pointerup'){paint(saved||normal);return}
+   if(ev.type!=='pointerup'){lastTap=null;measure();return}
    move(ev)
-   if(current!==startSize)store(current)
+   if(moved){
+    lastTap=null
+    if(current!==startSize||current===normal)store(current)
+   }else if(ev.pointerType!=='mouse'&&ev.timeStamp-e.timeStamp<350&&Math.abs(ev.clientX-e.clientX)<10){
+    const tap={x:ev.clientX,y:ev.clientY,time:ev.timeStamp}
+    if(lastTap&&tap.time-lastTap.time<350&&Math.hypot(tap.x-lastTap.x,tap.y-lastTap.y)<24){
+     lastTap=null
+     store(normal)
+    }else lastTap=tap
+   }else lastTap=null
   }
   window.addEventListener('pointermove',move,opts)
   for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,finish,event==='blur'?{signal:drag.signal}:opts)
   try{grip.setPointerCapture(id)}catch{}
  }
- less.onclick=()=>store(current-step)
- more.onclick=()=>store(current+step)
+ grip.ondblclick=e=>{e.preventDefault();if(!drag)store(normal)}
  grip.onkeydown=e=>{
-  const next={ArrowUp:current-step,ArrowDown:current+step,Home:min,End:max,Enter:0}
-  if(!Object.hasOwn(next,e.key))return
+  const next={ArrowUp:current-step,ArrowDown:current+step,Home:min,End:max,Enter:normal}
+  if(drag||!Object.hasOwn(next,e.key))return
   e.preventDefault()
   store(next[e.key])
  }
- reset.onclick=()=>{store(0);grip.focus({preventScroll:true})}
  measure()
  return measure
 }
-// Keep the timetable's 54px hour scale, and keep every week visible in a month.
+// On iOS a touch can stay locked to the timetable after it reaches midnight.
+// Only take over a one-finger return toward the top when Home can also scroll.
+// Wide layouts already have a single scroll surface for this column.
+function bindWeekScroll(inner){
+ let touch,glide
+ function parent(){
+  for(const el of [inner.closest('.desk'),inner.closest('main'),document.scrollingElement]){
+   if(el&&el.scrollHeight>el.clientHeight&&el.scrollTop>0&&
+    (el===document.scrollingElement||['auto','scroll'].includes(getComputedStyle(el).overflowY)))return el
+  }
+ }
+ function move(outer,distance){
+  const y=Math.max(0,inner.scrollTop)
+  inner.scrollTop=Math.max(0,y-distance)
+  if(distance>y)outer.scrollTop=Math.max(0,outer.scrollTop-(distance-y))
+ }
+ function stop(){
+  touch=null
+  glide?.abort()
+  glide=null
+ }
+ inner.addEventListener('touchstart',e=>{
+  stop()
+  if(e.touches.length!==1)return
+  const outer=parent()
+  if(!outer)return
+  const {identifier,clientX,clientY}=e.touches[0]
+  touch={outer,identifier,x:clientX,y:clientY,time:e.timeStamp,active:false}
+ },{passive:true})
+ inner.addEventListener('touchmove',e=>{
+  if(!touch)return
+  const p=e.touches[0]
+  if(!e.cancelable||e.touches.length!==1||p.identifier!==touch.identifier)return stop()
+  const dy=touch.y-p.clientY
+  if(!touch.active){
+   if(Math.abs(dy)<Math.abs(touch.x-p.clientX)||dy>0)return stop()
+   if(dy===0)return
+   touch.active=true
+  }
+  e.preventDefault()
+  const dt=Math.max(8,e.timeStamp-touch.time)
+  touch.speed=Math.min(3.5,-dy/dt)
+  touch.y=p.clientY
+  touch.time=e.timeStamp
+  move(touch.outer,-dy)
+ },{passive:false})
+ inner.addEventListener('touchcancel',stop,{passive:true})
+ inner.addEventListener('touchend',e=>{
+  const drag=touch
+  touch=null
+  if(!drag?.active||e.timeStamp-drag.time>80||drag.speed<.15)return
+  const controller=glide=new AbortController()
+  // A new touch anywhere on the page stops the flick immediately.
+  const opts={capture:true,passive:true,signal:controller.signal}
+  for(const name of ['touchstart','pointerdown','wheel'])document.addEventListener(name,stop,opts)
+  let last=performance.now()
+  function coast(now){
+   if(controller.signal.aborted)return
+   if(!inner.isConnected||!inner.clientHeight||drag.speed<.045||inner.scrollTop<=0&&drag.outer.scrollTop<=0)return stop()
+   const dt=Math.min(32,Math.max(0,now-last))
+   last=now
+   move(drag.outer,drag.speed*dt)
+   drag.speed*=Math.exp(-dt/165)
+   requestAnimationFrame(coast)
+  }
+  requestAnimationFrame(coast)
+ },{passive:true})
+ inner.addEventListener('wheel',e=>{
+  if(!e.cancelable||e.ctrlKey||e.shiftKey||e.deltaY>=0||Math.abs(e.deltaX)>-e.deltaY)return
+  const distance=-e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?inner.clientHeight:1)
+  if(distance<=Math.max(0,inner.scrollTop))return
+  const outer=parent()
+  if(!outer)return
+  e.preventDefault()
+  move(outer,distance)
+ },{passive:false})
+}
+// The month handle changes all rows together. The week handle only changes the viewport.
 // These are local display preferences, independent of the study records.
 function mountCalendarResize(week){
  const board=week||$('#home .datesGrid')
@@ -4255,6 +4468,23 @@ function mountCalendarResize(week){
  home.observer.observe(desk)
  home.observer.observe($('#home .dateHead'))
  home.observer.observe($('#home .toolbar'))
+}
+// The summary and date picker stay visible. Observe the unbounded inner
+// results, since changing periods can also change the set of subjects.
+function mountReportResize(){
+ const board=$('#timer .reportBody'),results=board.firstElementChild
+ mountReportResize.observer?.disconnect()
+ const measure=mountHeightControl(board,{
+  name:'reportResize',label:'과목별 리포트',pref:key+':reportHeight',step:36,
+  bounds(){
+   const max=Math.max(92,results.offsetHeight)
+   return {min:64,max,normal:Math.min(max,430,Math.max(152,Math.floor(innerHeight*.55)))}
+  },
+  apply(size){board.style.height=size+'px'}
+ })
+ mountReportResize.observer=new ResizeObserver(measure)
+ mountReportResize.observer.observe(results)
+ mountReportResize.observer.observe($('#timer'))
 }
 function mountLogResize(){
  const board=$('#timer .logItems')
@@ -4339,7 +4569,7 @@ function trendWidget(){
 }
 function weekWidget(){
  const title='<span class="withIcon">'+deskIcon(6)+'이번 주 순공</span>'
- return `<div class="card weekWidget">${head(title,btn('리포트 ›',"reportDay=day;go('timer');statsMode(1);requestAnimationFrame(()=>document.querySelector('#timer .reportHead')?.scrollIntoView({block:'start'}))",'plain'))}
+ return `<div class="card weekWidget">${head(title,btn('과목별 리포트 ›',"reportDay=day;go('timer');statsMode(1);requestAnimationFrame(()=>document.querySelector('#timer .reportHead')?.scrollIntoView({block:'start'}))",'plain'))}
  <div class="weekTotal"></div><div class="weekBars"></div></div>`
 }
 function updateWeekWidget(net){
@@ -4393,7 +4623,7 @@ function home(){
  const mini=showWidget('mini')?miniMonth():''
  const widgets=(showWidget('photo')?photoWidget():'')+(showWidget('week')?weekWidget():'')+
   (showWidget('trend')?trendWidget():'')+(showWidget('reviews')?reviewWidget():'')
- let bar=`<div class="toolbar">${filters(['일간','주간','월간'],2-periodIx,'calTab')}${tools(btn('‹','moveCal(-1)')+btn(relativePeriod(),'moveCal(0)')+btn('›','moveCal(1)')+btn('＋ 일정 추가','plan()','primary'))}</div>`
+ let bar=`<div class="toolbar">${filters(['일간','주간','월간'],2-periodIx,'calTab')}${periodIx===1?weekZoomPicker():''}${tools(btn('‹','moveCal(-1)')+btn(relativePeriod(),'moveCal(0)')+btn('›','moveCal(1)')+btn('＋ 일정 추가','plan()','primary'))}</div>`
  const calendarCard=calendar?`<div class="card calendarBox">${bar}${periodIx===1?timetable():periodIx===2?dayStrip():monthBoard()}</div>`:''
  let timer=hero().replace('오늘 순공',deskIcon(6)+'오늘 순공')
  $('#home').innerHTML=`<div class="dateHead"><div><small>${dates[0]}년　·　${esc(D.targetName||'수능')} <span>${n?'D'+sign(-n):'D-DAY'}</span></small><h1>${periodIx===1?weekCaption(focusDate):periodIx?label:dates[1]+'월 일정'}</h1></div></div><div class="desk"><section>${calendarCard||mini}${periodIx===2?plans:''}${scores}</section><aside>${timer}${calendar?mini:''}${periodIx===2?'':plans}${widgets}${info}${notes}</aside></div>`
@@ -4405,7 +4635,7 @@ function home(){
  const measureCalendar=mountCalendarResize(el)
  observeCalendarDots()
  if(deskY)left.parentElement.scrollTop=deskY
- const initialY=view.weekY??Math.max(0,Math.min(7,...Array.from({length:7},(_,i)=>byDay(shift(focusDate,i-weekday(focusDate)))[0]).filter(Boolean).map(x=>+x[0].slice(0,2)))*54-14)
+ const initialY=view.weekY??Math.max(0,Math.min(7,...Array.from({length:7},(_,i)=>byDay(shift(focusDate,i-weekday(focusDate)))[0]).filter(Boolean).map(x=>+x[0].slice(0,2)))*hourHeight()-14)
  if(calendarWide.matches&&calendar){
   right.scrollTop=view.right
   right.onscroll=()=>{if(right.clientHeight&&calendarWide.matches)view.right=Math.max(0,right.scrollTop)}
@@ -4431,9 +4661,11 @@ function home(){
   home.observer.observe(date)
   home.observer.observe(barEl)
  }else if(el){
+  bindWeekScroll(el)
   el.scrollTop=initialY
   el.onscroll=()=>{if(el.clientHeight&&!calendarWide.matches)view.weekY=Math.max(0,el.scrollTop)}
  }
+ mountPhoneTimerMotion(changed)
  tick()
 }
 function trendPreview(){
@@ -4827,7 +5059,7 @@ function syncReportPicker(label){
  const value=type==='month'?reportDay.slice(0,7):reportDay
  if(input.value!==value)input.value=value
  input.previousElementSibling.textContent=label
- input.setAttribute('aria-label',['일간 리포트 날짜','주간 리포트 기준일','월간 리포트 월'][statsIx]+' 선택 · '+label)
+ input.setAttribute('aria-label',['일간 과목별 리포트 날짜','주간 과목별 리포트 기준일','월간 과목별 리포트 월'][statsIx]+' 선택 · '+label)
  input.closest('.reportHead').querySelectorAll('.filters button').forEach((el,i)=>{
   el.classList.toggle('on',i===statsIx)
   el.setAttribute('aria-pressed',String(i===statsIx))
@@ -4841,8 +5073,8 @@ function studyByDay(logs){
 }
 function selfRank(){
  const best=[...studyByDay(D.logs)].filter(([,t])=>t>0).sort((a,b)=>b[1]-a[1]).slice(0,3)
- const title='<span class="rankTitle">내 순공 기록'+chip('TOP 3')+'</span>'
- return card(head(title,btn('상세 ›','studyCalendar()','plain rankDetail'))+join(best.map(([d,t],i)=>line(chip(i+1)+esc(d)+'<b class="grow" style="text-align:right">'+clock(t)+'</b>')))+sm('날짜별로 완료한 공부 시간을 비교해요.'))
+ const title='<span class="rankTitle">'+sectionLabel('학습 리포트')+chip('TOP 3')+'</span>'
+ return card(head(title,btn('순공 달력 ›','studyCalendar()','plain rankDetail'))+join(best.map(([d,t],i)=>line(chip(i+1)+esc(d)+'<b class="grow" style="text-align:right">'+clock(t)+'</b>')))+sm('날짜별로 완료한 공부 시간을 비교해요.'))
 }
 function studyCalendar(anchor=day){
  const arrow=(n,label)=>`<button type="button" data-step="${n}" aria-label="${label}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${n<0?'M13 4l-6 6 6 6':'M7 4l6 6-6 6'}"/></svg></button>`
@@ -4850,7 +5082,7 @@ function studyCalendar(anchor=day){
   <div class="studyMonthNav"><h3 aria-live="polite"></h3>${arrow(-1,'이전 달')}<button type="button" data-step="0">오늘</button>${arrow(1,'다음 달')}</div>
   <div class="studyMonthTotal"></div>
   <div class="studyDays"></div>
-  <small>종료한 기록 기준이에요. 날짜를 누르면 일간 리포트가 열려요.</small>
+  <small>종료한 기록 기준이에요. 날짜를 누르면 그날의 과목별 리포트가 열려요.</small>
  </div>`)
  const panel=$('#box .studyMonth')
  let month=anchor.slice(0,7)
@@ -5188,19 +5420,23 @@ function timerPage(updateReport=false){
  const reportOrder=[...subjectRows.filter(x=>!x.deleted||Object.hasOwn(times,x.id)).map(x=>x.id),7,6]
  const peak=Object.values(times).reduce((a,b)=>Math.max(a,b),1)
  const summaryHtml=`<div class="metrics">${metric('순공',clock(sum-times[6]))+metric('휴식',clock(times[6]))+metric('학습 비중',sum?Math.round(100*(sum-times[6])/sum)+'%':'—')}</div>`
- const results=sm((a===b?a:a+' ~ '+b)+' · 종료한 기록 기준')+join(reportOrder.map(i=>{const x=times[i]||0,tint=timerColors[i];return `<div class="row${i===6?' restRow':''}"><i class="subjectDot" style="--subject:${tint}"></i><span title="${esc(timerSubjects[i])}">${esc(timerSubjects[i])}</span><div class="track"><div style="background:${tint};width:${100*x/peak}%"></div></div><span>${clock(x)}</span></div>`}))
+ const rangeLabel=(a===b?a:a+' ~ '+b)+' · 종료한 기록 기준'
+ const results=sm(rangeLabel)+join(reportOrder.map(i=>{const x=times[i]||0,tint=timerColors[i];return `<div class="row${i===6?' restRow':''}"><i class="subjectDot" style="--subject:${tint}"></i><span title="${esc(timerSubjects[i])}">${esc(timerSubjects[i])}</span><div class="track"><div style="background:${tint};width:${100*x/peak}%"></div></div><span>${clock(x)}</span></div>`}))
  // Keep the active date picker and period controls mounted on Safari.
  const output=$('#timer .reportResults')
  if(updateReport && output){
   syncReportPicker(periodLabel)
+  const changed=output.firstElementChild?.textContent!==rangeLabel
   output.innerHTML=results
+  if(changed)output.parentElement.scrollTop=0
   $('#timer .reportSummary').innerHTML=summaryHtml
   return
  }
  const paneY=Array.from(document.querySelectorAll('#timer>.grid>*'),el=>el.scrollTop)
- $('#timer').innerHTML=`<div class="grid"><section>${head('학습 타이머',timerFocusButton)}${timerHero()}${card('<div class="reportHead"><div>'+head('학습 리포트')+filters(['일간','주간','월간'],statsIx,'statsMode')+'<span class="reportPicker"><span aria-hidden="true"></span><input class="reportDay" type="date" onchange="changeReportDay(this)"></span>'+'</div><div class="reportSummary">'+summaryHtml+'</div></div><div class="reportResults">'+results+'</div>')}</section><aside>${logPanel()}${selfRank()}${routineCard()}</aside></div>`
+ $('#timer').innerHTML=`<div class="grid"><section>${head('학습 타이머',timerFocusButton)}${timerHero()}${card('<div class="reportHead"><div>'+head('과목별 리포트')+filters(['일간','주간','월간'],statsIx,'statsMode')+'<span class="reportPicker"><span aria-hidden="true"></span><input class="reportDay" type="date" onchange="changeReportDay(this)"></span>'+'</div><div class="reportSummary">'+summaryHtml+'</div></div><div class="reportBody"><div class="reportResults">'+results+'</div></div>')}</section><aside>${logPanel()}${selfRank()}${routineCard()}</aside></div>`
  syncReportPicker(periodLabel)
  mountLogResize()
+ mountReportResize()
  document.querySelectorAll('#timer>.grid>*').forEach((el,i)=>el.scrollTop=paneY[i]||0)
 }
 
