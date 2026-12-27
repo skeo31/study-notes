@@ -125,25 +125,42 @@ function columns(order,hidden=[],reveal=false){
  return Function('layouts','showWidget','revealSubjectReport',fn('homeColumns')+'\n'+fn('timerColumns')+
   '\nreturn {homeColumns,timerColumns}')({widget:layout,timerWidget:layout},k=>visible[k],reveal)
 }
-test('home order survives day/week/month column splits and skips hidden or empty cards',()=>{
+test('the divider stays put when changing the date mode or hiding widgets',()=>{
  const cards={calendar:'C',tasks:'T',memo:'M',photo:'P',scores:'',trend:'G'}
- const {homeColumns}=columns(['photo','memo','scores','calendar','tasks','trend'],['memo'])
- assert.deepEqual(homeColumns(cards,2),{first:'PCT',second:'G',nested:false})
- assert.deepEqual(homeColumns(cards,1),{first:'PC',second:'TG',nested:true})
- assert.deepEqual(homeColumns(cards,0),{first:'PC',second:'TG',nested:false})
- assert.deepEqual(columns(['calendar','tasks','memo'],['calendar']).homeColumns(cards,2),
-  {first:'T',second:'M',nested:false})
- assert.deepEqual(columns(['calendar','tasks'],['tasks','calendar']).homeColumns(cards,2),
-  {first:'',second:'',nested:false})
+ const order=['photo','memo','scores','calendar','tasks','split','trend']
+ const {homeColumns}=columns(order,['memo'])
+ for(const mode of [0,1,2]){
+  assert.deepEqual(homeColumns(cards,mode),{first:'PCT',second:'G',nested:mode===1})
+  assert.deepEqual(columns(['calendar','tasks','split','memo'],['calendar']).homeColumns(cards,mode),
+   {first:'T',second:'M',nested:false})
+  assert.deepEqual(columns(['calendar','split','tasks'],['tasks','calendar']).homeColumns(cards,mode),
+   {first:'',second:'',nested:false})
+ }
 })
-test('timer renders each visible card once, with optional temporary access to the hidden subject report',()=>{
- const order=['routine','logs','subjects','rank'],called=[]
- const render=Object.fromEntries(order.map(k=>[k,()=>{called.push(k);return k[0].toUpperCase()}]))
+test('a weekly calendar shares the left pane with visible cards above or below it',()=>{
+ const cards={calendar:'C',tasks:'T',memo:'M',scores:''}
+ assert.deepEqual(columns(['calendar','tasks','split','memo']).homeColumns(cards,1),{first:'CT',second:'M',nested:true})
+ assert.deepEqual(columns(['tasks','calendar','memo','split']).homeColumns(cards,1),{first:'TCM',second:'',nested:true})
+ assert.deepEqual(columns(['calendar','scores','split','tasks']).homeColumns(cards,1),{first:'C',second:'T',nested:false})
+ assert.deepEqual(columns(['calendar','split','memo'],['calendar']).homeColumns(cards,1),{first:'',second:'M',nested:false})
+})
+test('timer cards do not change columns when a hidden report is temporarily revealed',()=>{
+ const order=['routine','logs','split','subjects','rank'],called=[]
+ const render=Object.fromEntries(order.filter(k=>k!=='split').map(k=>[k,()=>{called.push(k);return k[0].toUpperCase()}]))
  assert.deepEqual(columns(order,['logs']).timerColumns(render),['R','SR'])
  assert.deepEqual(called,['routine','subjects','rank'])
  called.length=0
  assert.deepEqual(columns(order,order).timerColumns(render),['',''])
  assert.deepEqual(called,[])
- assert.deepEqual(columns(order,order,true).timerColumns(render),['S',''])
+ assert.deepEqual(columns(order,order,true).timerColumns(render),['','S'])
  assert.deepEqual(called,['subjects'])
+ assert.deepEqual(columns(['split','logs','rank']).timerColumns(render),['','LR'])
+ assert.deepEqual(columns(['logs','subjects','split']).timerColumns(render),['LS',''])
+})
+test('glass is confined to the capsule and the last card can scroll clear of the timer',()=>{
+ assert.match(src,/#home #quickStudy\{[^}]*height:58px;[^}]*border-radius:999px;overflow:hidden/)
+ assert.match(src,/#home #quickStudy\{[^}]*-webkit-backdrop-filter:blur\(18px\) saturate\(165%\);backdrop-filter:blur/)
+ assert.match(src,/prefers-reduced-transparency:reduce[^{}]*\{\s*#home #quickStudy\{[^}]*backdrop-filter:none/)
+ assert.match(src,/#home \.desk>aside\{grid-row:1\/-1;[^}]*scroll-padding-bottom:var\(--timer-room\)/)
+ assert.match(src,/#home \.desk\{grid-area:1\/1\/-1\/2;[^}]*padding-bottom:var\(--timer-room\)/)
 })

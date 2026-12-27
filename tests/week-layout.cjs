@@ -26,19 +26,21 @@ const build=Function('D','Date','safeGet',[
 const app=(scale,plans={})=>build({plans},Clock,()=>String(scale))
 const task=(time,name,minutes,done=false,subject=0)=>[time,name,minutes,done,'',subject]
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} vs ${b}`)
-const scales=[40,50,60,74.3,75,85,100,125,135.8,150]
+const scales=[20,21.5,25,30,33.3,33.4,39.9,40,50,60,74.3,75,85,100,125,135.8,150]
 test('week zoom defaults to the original spacing and an empty week has no events',()=>{
- for(const value of ['',0,-1,999,'invalid']){
+ for(const value of ['',0,-1,19.9,150.1,999,'invalid']){
   const a=app(value)
   assert.equal(a.hourHeight(),54)
   assert.deepEqual(a.weekEvents(today),[])
   assert.doesNotMatch(a.timetable(),/class="event"/)
  }
 })
-test('hour labels start at 01:00 while the current time and all 48 half-hour tap targets stay aligned at every zoom',()=>{
+test('dense labels skip odd hours while the current time and all 48 half-hour tap targets stay aligned at every zoom',()=>{
  assert.match(src,/#home \.week \.time span\{transform:translateY\(-50%\)\}/)
+ assert.match(src,/\.week\[data-density=compact\] \.time span:nth-child\(odd\)[^{]*\{display:none\}/)
  for(const value of scales){
   const a=app(value),hour=54*value/100
+  assert.ok(a.timetable().includes('data-density="'+(hour<18?'compact':'normal')+'"'))
   near(a.hourHeight(),hour)
   near(a.nowLineY(),10.25*hour)
   const labels=[...a.timetable().matchAll(/<span style="top:([\d.]+)px">(\d\d):00<\/span>/g)]
@@ -65,7 +67,7 @@ function surface(wide=false){
  const now={style:{}},buttons=[{style:{}},{style:{}}],labels=Array.from({length:23},()=>({style:{}}))
  Object.assign(pane,{scrollTop:330,clientHeight:420,getBoundingClientRect:()=>({top:60})})
  const time={children:labels,getBoundingClientRect:()=>({top:60+header-pane.scrollTop})}
- const week={style:{setProperty(k,v){this[k]=v}},querySelector:s=>s==='.time'?time:now,
+ const week={dataset:{},style:{setProperty(k,v){this[k]=v}},querySelector:s=>s==='.time'?time:now,
   querySelectorAll:()=>[{dataset:{day:today},querySelectorAll:()=>buttons}]}
  inner.querySelector=()=>week
  inner.contains=t=>t===inner||t===buttons[0]
@@ -108,15 +110,37 @@ test('pinch respects both limits, ignores one finger and skips unrelated touches
  assert.equal(a.send('touchstart',{touches:[f(10),f(50,{})]}),false)
  assert.equal(a.touch('move',30,70),false)
  a.touch('start',100,200)
- a.touch('move',140,160)
+ a.touch('move',130,170)
  near(a.hourHeight(),21.6)
+ a.touch('move',145,155)
+ near(a.hourHeight(),10.8)
+ assert.equal(a.week.dataset.density,'compact')
  a.touch('move',60,240)
  near(a.hourHeight(),81)
+ assert.equal(a.week.dataset.density,'normal')
  a.send('touchcancel')
  assert.equal(a.touch('move',100,200),false)
  near(a.hourHeight(),81)
  assert.doesNotMatch(src,/weekZoomPicker|class="weekZoom"/)
  assert.ok(src.includes('bindWeekZoom(el)'))
+})
+test('20% fits all 24 hours in a short pane, persists, and can zoom back out of compact mode',()=>{
+ const a=surface()
+ let y=a.pane.scrollTop
+ Object.defineProperty(a.pane,'scrollTop',{get:()=>y,set:v=>{y=Math.max(0,Math.min(v,54+24*a.hourHeight()-a.pane.clientHeight))}})
+ a.touch('start',180,380)
+ a.touch('move',270,290)
+ a.send('touchend')
+ near(a.hourHeight(),10.8)
+ assert.equal(y,0)
+ assert.deepEqual(Object.values(a.stored),['20'])
+ assert.ok(app(Object.values(a.stored)[0]).timetable().includes('data-density="compact"'))
+ a.touch('start',120,180)
+ a.touch('move',90,210)
+ a.send('touchend')
+ near(a.hourHeight(),21.6)
+ assert.equal(a.week.dataset.density,'normal')
+ assert.deepEqual(Object.values(a.stored),['40'])
 })
 test('Ctrl+wheel and Safari gestures zoom locally, and keyboard reset restores the original spacing',()=>{
  const a=surface(),start=a.hourAt(280)
@@ -162,11 +186,11 @@ test('overlapping events share the column and a later event gets the full width'
  }
 })
 test('fractional hour heights never split back-to-back events across two lanes',()=>{
- const plans={[today]:[task('07:30','one',120),task('09:30','two',90),task('11:00','three',60)]}
+ const plans={[today]:[task('07:30','one',120),task('09:30','two',90),task('11:00','three',60),task('12:00','four',60)]}
  for(const value of scales){
   const html=app(value,plans).timetable()
   const widths=[...html.matchAll(/class="event"[^>]*width:calc\((\d+)%/g)]
-  assert.deepEqual(widths.map(x=>+x[1]),[100,100,100],value+'%')
+  assert.deepEqual(widths.map(x=>+x[1]),[100,100,100,100],value+'%')
  }
 })
 test('month previews prioritize unfinished tasks without changing the editable plan order',()=>{

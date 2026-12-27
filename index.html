@@ -381,6 +381,9 @@ nav a.active,nav a.active svg{color:color-mix(in srgb,var(--navink,var(--blue)) 
 #home .week .slots .event{min-width:0;min-height:0;padding-block:1px;line-height:1.15;overflow:hidden}
 #home .week .time{background:var(--surface)}
 #home .week .time span{transform:translateY(-50%)}
+#home .week[data-density=compact] .time span:nth-child(odd),
+#home .week[data-density=compact] .event small{display:none}
+#home .week[data-density=compact] .slots .event{padding-block:0;font-size:clamp(10px,calc(var(--hour) - 1px),12px);line-height:1}
 #home .week>button{white-space:nowrap;font-size:12px;display:flex;align-items:center;justify-content:center;gap:2px}
 #home .week>button b{display:inline-grid;place-items:center;width:29px;height:29px;padding:0;font-size:15px}
 @media(min-width:740px){#home .week{min-width:460px;grid-template-columns:46px repeat(7,minmax(0,1fr))}}
@@ -747,7 +750,7 @@ body nav a svg{display:none}
 }
 @media screen and (min-width:920px) and (min-height:420px){
  body main #home:target,body main:not(:has(article:target)) #home{grid-template-rows:minmax(0,1fr) auto}
- #home .desk>aside{grid-row:1;padding-bottom:8px}
+ #home .desk>aside{grid-row:1/-1;--timer-room:calc(80px + env(safe-area-inset-bottom,0px));padding-bottom:var(--timer-room);scroll-padding-bottom:var(--timer-room)}
  #home #quickStudy{position:static;grid-area:2/2;width:100%;margin:8px 0 calc(14px + env(safe-area-inset-bottom))}
 }
 #home .toolbar .filters button.on{background:#305bb5;color:#fff;font-weight:700;box-shadow:none}
@@ -757,6 +760,8 @@ body main #home .desk .card.calendarBox{padding:0;margin:0 0 14px;border:0;box-s
 #home .toolbar .filters button{height:34px;min-height:34px;padding:0;line-height:1.2;transform:none;transition:none;white-space:nowrap}
 @media screen and (min-width:920px) and (min-height:420px){
  #home .desk>section.nestedWeek :is(.dateHead,.toolbar,.calResize){position:static}
+ #home .desk>section.nestedWeek{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+ body main #home .desk>section.nestedWeek .card.calendarBox:not(:last-child){margin-bottom:6px}
  #home .desk .dateHead{flex-wrap:nowrap}
  #home .desk .dateHead .hero{flex:1;justify-content:flex-end;gap:6px;white-space:nowrap;flex-wrap:nowrap}
  #home .desk .dailyGoal{flex:none;flex-wrap:nowrap}
@@ -985,6 +990,14 @@ body main #home .desk .card.calendarBox{padding:0;margin:0 0 14px;border:0;box-s
  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
 }
 :is(#box,#timer) .movingRow .orderHandle{color:var(--blue);cursor:grabbing}
+#box .settingsOrder>div[data-key=split],#box .settingsOrder>div[data-key=split]+div{border-top:0}
+#box .settingsOrder [data-key=split] button.orderHandle{
+ display:flex;align-items:center;gap:10px;width:100%;padding:0 11px;color:var(--blue);
+ font-size:13px;font-weight:650;white-space:nowrap;border:solid transparent;border-width:5px 0;
+ background:var(--accent) padding-box;border-radius:12px
+}
+#box .settingsOrder [data-key=split] i{flex:1;height:3px;border-radius:3px;background:currentColor;opacity:.5}
+#box .settingsOrder .movingRow[data-key=split] i{opacity:1}
 :is(#box,#timer) .ordering>.movingRow{position:relative;z-index:2;background:var(--surface);box-shadow:0 4px 14px #0002;border-radius:10px}
 @media(prefers-reduced-motion:no-preference){
  :is(#box,#timer) .ordering>:not(.movingRow){transition:transform .14s ease-out}
@@ -1097,9 +1110,9 @@ dialog#dockCheck{
    padding-top:calc(6px + var(--duo-top));padding-right:max(var(--duo-rail),env(safe-area-inset-right,0px))
   }
   .ios-duo body:has(#timer:target){padding-top:calc(16px + var(--duo-top))}
-  /* The quick timer has its own grid cell, so short lists need no scroll spacer. */
+  /* The quick timer floats over the right column only. */
   .ios-duo #home .desk>section:not(:has(.week)){padding-bottom:calc(14px + env(safe-area-inset-bottom))}
-  .ios-duo #home .desk>section:has(.strip) .dayTasks{margin-bottom:0}
+  .ios-duo #home .desk>section:has(.strip) .dayTasks:last-child{margin-bottom:0}
  }
  @media (width:466px), (468px <= width <= 470px), (950px <= width <= 952px){
   html.ios-duo{
@@ -1922,8 +1935,9 @@ html:has(#reader[open]>.studyDesk){overflow:hidden;overscroll-behavior:none}
  body main:is(:has(#home:target),:not(:has(article:target))){height:100%;display:flex;flex-direction:column}
  body main:is(:has(#home:target),:not(:has(article:target))) footer{display:none}
  body main #home:target,body main:not(:has(article:target)) #home{display:grid;grid-template:minmax(0,1fr) auto / minmax(0,1fr);flex:1;min-height:0;gap:8px}
- #home .desk{overflow-y:auto;min-height:0;scroll-padding-block:12px}
- #home #quickStudy{position:static;width:min(100%,460px);margin:0 auto;transform:none}
+ #home .desk{grid-area:1/1/-1/2;overflow-y:auto;min-height:0;--timer-room:68px;padding-bottom:var(--timer-room);scroll-padding-block:12px var(--timer-room)}
+ #home .desk .card{flex-shrink:0}
+ #home #quickStudy{grid-area:2/1;align-self:end;position:static;width:min(100%,460px);margin:0 auto;transform:none}
 }
 /* Shared controls. Retain the separate standalone Duo geometry. */
 @media screen{
@@ -1953,7 +1967,29 @@ html:has(#reader[open]>.studyDesk){overflow:hidden;overscroll-behavior:none}
 @media screen{
  #netCaption{color:var(--secondary);font-size:15px;font-weight:600}
  #netCaption strong{color:var(--ink);font-size:inherit;font-variant-numeric:tabular-nums}
- #home #quickStudy{height:58px;flex-shrink:0}
+ /* Clip the glass to the timer itself, including the compact phone shape. */
+ #home #quickStudy{
+  height:58px;flex-shrink:0;border-radius:999px;overflow:hidden;
+  background:var(--surface);border-color:#ffffffba;
+  box-shadow:0 5px 18px #13294b16,0 1px 4px #18315314,0 0 0 1px #48658b21,
+   inset 0 1px 1px #fffc,inset 0 -1px 2px #48658b1a
+ }
+ @media(prefers-color-scheme:dark){
+  #home #quickStudy{border-color:#ffffff35;box-shadow:0 5px 18px #0005,0 1px 4px #0003,inset 0 1px 1px #ffffff26,inset 0 -1px 2px #ffffff0a}
+ }
+ @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  #home #quickStudy{
+   background:linear-gradient(155deg,#fff9,transparent 36%,#b5d5ff20 72%,#fffa),#ffffffa8;
+   -webkit-backdrop-filter:blur(18px) saturate(165%);backdrop-filter:blur(18px) saturate(165%)
+  }
+  #home #quickStudy .netTime{color:color-mix(in srgb,var(--secondary) 60%,var(--ink))}
+  @media(prefers-color-scheme:dark){
+   #home #quickStudy{background:linear-gradient(155deg,#ffffff1c,transparent 36%,#92bbff0f 72%,#ffffff14),#161b24c2}
+  }
+ }
+ @media(prefers-reduced-transparency:reduce),(forced-colors:active){
+  #home #quickStudy{background:var(--surface);border-color:var(--line);-webkit-backdrop-filter:none;backdrop-filter:none}
+ }
  #quickStudy .quickTimes{flex-direction:column;justify-content:center;gap:3px;white-space:nowrap}
  #quickStudy .sessionTime{font-size:20px;font-weight:580;color:var(--ink)}
  #quickStudy .sessionTime:empty{display:none}
@@ -2889,11 +2925,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.6.6'
+const driveRevision='1.6.7'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-28',changes:['설정에서 메뉴와 위젯 목록을 펼쳐 편집하고 설정 외에 원하는 메뉴를 하나 이상 표시','주간 시간표의 자정 눈금 글자 제거, 달력 버튼 줄 여백과 과목 선택 버튼 높이 조정','과목별 리포트에 주차 이름과 실제 날짜 범위 표시','자료별 이름 색상 설정과 기본색 복원','Duo 전체 화면 복귀 시 상단 여백 보정']},
+ {version:driveRevision,date:'2026-12-28',changes:['홈 하단 타이머에 캡슐 모양 유리 효과 적용','홈과 학습 타이머 위젯 편집에서 구분선을 옮겨 좌우 열 지정. 기본 달력은 왼쪽 열 유지','주간 시간표를 20%까지 축소 가능']},
+ {version:'1.6.6',date:'2026-12-28',changes:['설정에서 메뉴와 위젯 목록을 펼쳐 편집하고 설정 외에 원하는 메뉴를 하나 이상 표시','주간 시간표의 자정 눈금 글자 제거, 달력 버튼 줄 여백과 과목 선택 버튼 높이 조정','과목별 리포트에 주차 이름과 실제 날짜 범위 표시','자료별 이름 색상 설정과 기본색 복원','Duo 전체 화면 복귀 시 상단 여백 보정']},
  {version:'1.6.5',date:'2026-12-28',changes:['메뉴·홈 위젯·학습 타이머 위젯의 표시와 순서 설정','홈 달력 상단 버튼을 한 줄로 정리하고 주간 시간표에 두 손가락 확대·축소와 양방향 스크롤 연결 추가','위젯 제목과 아이콘 간격 통일, 기간과 날짜 선택을 제목 옆에 배치','학습 루틴 편집과 순서 이동 추가, 순서 저장 시 스크롤 위치 유지 및 카드 높이 조절 중 자동 스크롤','성적 추이 제목 옆에 출처 선택 배치, 과목 버튼과 범례 정리']},
  {version:'1.6.4',date:'2026-12-28',changes:['주간 시간표 칸 간격과 스크롤 개선, 월간 달력에 미완료 일정 우선 표시','일반 휴대폰 세로 홈에서 스크롤할 때 하단 타이머 축소','달력·시간대별 기록·과목별 리포트 높이 조절과 기본 높이 맞춤','학습 리포트 TOP 3에 순공 달력 바로가기 추가','홈·타이머·자료함·성적의 주요 버튼 높이와 성적 화면 간격 조정','홈과 분할 화면 독 위치 설정에 구분선 추가, 목표 입력칸 정렬과 홈 위젯 간격 개선']},
  {version:'1.6.3',date:'2026-12-28',changes:['일반 휴대폰은 세로에서 하단 독, 가로에서 상단 독 사용. iPad와 iPhone Duo는 기존 배치 유지','문항별 학습에서 문제지를 먼저 열어도 해설을 계속 받고 준비되면 바로 표시']},
@@ -2955,18 +2992,29 @@ function releaseNotes(){
  return '<details class="releaseHistory"><summary>버전 기록<span>현재 버전 '+esc(releaseHistory[0].version)+'</span></summary>'+entries+'</details>'
 }
 // The handle owns the gesture. Scrolling and tapping elsewhere in a row stay native.
-function orderHandle(label){
- return `<button type="button" class="orderHandle" aria-label="${esc(label)} 순서 이동" aria-keyshortcuts="ArrowUp ArrowDown" title="끌어서 이동하거나 위아래 방향키를 누르세요"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h14M4 14h14"/></svg></button>`
+function orderHandle(label,content=''){
+ return `<button type="button" class="orderHandle" aria-label="${esc(label)} 순서 이동" aria-keyshortcuts="ArrowUp ArrowDown" title="끌어서 이동하거나 위아래 방향키를 누르세요">${content}<svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h14M4 14h14"/></svg></button>`
 }
 function bindOrderList(list,onMove){
  let dragging=false
+ // The calendar and the divider may approach one another but cannot cross.
+ function range(from){
+  const last=list.children.length-1
+  if(list.dataset?.orderList==='widget'){
+   const keys=Array.from(list.children,row=>row.dataset.key)
+   if(keys[from]==='calendar')return [0,keys.indexOf('split')-1]
+   if(keys[from]==='split')return [keys.indexOf('calendar')+1,last]
+  }
+  return [0,last]
+ }
  list.addEventListener('keydown',event=>{
   if(!event.target.closest('.orderHandle')||!['ArrowUp','ArrowDown'].includes(event.key))return
   event.preventDefault()
   if(dragging)return
   const from=Array.from(list.children).findIndex(row=>row.contains(event.target))
   const to=from+(event.key==='ArrowUp'?-1:1)
-  if(from>=0&&list.children[to]&&onMove(from,to)!==false){
+  const [low,high]=range(from)
+  if(from>=0&&to>=low&&to<=high&&onMove(from,to)!==false){
    list.children[to]?.querySelector('.orderHandle')?.scrollIntoView({block:'nearest'})
   }
  })
@@ -2980,7 +3028,8 @@ function bindOrderList(list,onMove){
   const controller=new AbortController(),options={signal:controller.signal}
   // Preview by translating rows, without committing a move on pointercancel.
   const offsets=rows.map(row=>row.getBoundingClientRect().top)
-  const first=offsets[0],bottom=rows.at(-1).getBoundingClientRect().bottom
+  const [low,high]=range(from)
+  const first=offsets[low],bottom=rows[high].getBoundingClientRect().bottom
   const height=active.getBoundingClientRect().height
   const centers=rows.map((row,i)=>offsets[i]+row.getBoundingClientRect().height/2)
   let scroller=list.parentElement
@@ -2992,8 +3041,8 @@ function bindOrderList(list,onMove){
    const delta=Math.min(bottom-height-offsets[from],Math.max(first-offsets[from],y-start+scroller.scrollTop-scrollStart))
    const center=centers[from]+(y-start)+(scroller.scrollTop-scrollStart)
    to=from
-   while(to>0&&center<(centers[to]+centers[to-1])/2)to--
-   while(to<rows.length-1&&center>(centers[to]+centers[to+1])/2)to++
+   while(to>low&&center<(centers[to]+centers[to-1])/2)to--
+   while(to<high&&center>(centers[to]+centers[to+1])/2)to++
    for(const [i,row] of rows.entries()){
     const dy=i===from?delta:i>=to&&i<from?height:i<=to&&i>from?-height:0
     row.style.transform=dy?'translateY('+dy+'px)':''
@@ -3003,7 +3052,7 @@ function bindOrderList(list,onMove){
    if(!list.isConnected)return finish(false)
    const bounds=scroller===document.scrollingElement?{top:0,bottom:innerHeight}:scroller.getBoundingClientRect()
    const top=Math.max(0,bounds.top),end=Math.min(innerHeight,bounds.bottom)
-   const speed=y<top+38&&to>0?-1:y>end-38&&to<rows.length-1?1:0
+   const speed=y<top+38&&to>low?-1:y>end-38&&to<high?1:0
    const before=scroller.scrollTop
    if(speed)scroller.scrollTop+=speed*9
    if(before!==scroller.scrollTop){preview();frame=requestAnimationFrame(scroll)}
@@ -3044,6 +3093,27 @@ function validOrder(keys,order){
  const known=new Set(keys)
  return [...new Set([...(Array.isArray(order)?order:[]).filter(k=>known.has(k)),...keys])]
 }
+// The divider is part of the order, never a toggle. Seed older layouts from
+// the daily view once, before any filtering by the current date or content.
+function layoutOrder(key,labels,requested,visible){
+ const keys=Object.keys(labels)
+ if(key===menuPrefKey)return validOrder(keys,requested)
+ const order=validOrder([...keys,'split'],requested)
+ if(!Array.isArray(requested)||!requested.includes('split')){
+  order.pop()
+  const active=order.filter(k=>visible[k]),calendar=active.indexOf('calendar')
+  const count=key===timerWidgetPrefKey?1:calendar<0?Math.ceil(active.length/2):calendar+2
+  const last=active.slice(0,count).at(-1)
+  order.splice(last?order.indexOf(last)+1:key===timerWidgetPrefKey?1:2,0,'split')
+ }
+ // Also repair incomplete preferences and keep a hidden calendar on the left.
+ const calendar=order.indexOf('calendar'),split=order.indexOf('split')
+ if(calendar>split){
+  order.splice(calendar,1)
+  order.splice(split,0,'calendar')
+ }
+ return order
+}
 // Visibility and order are committed together. Accept pre-ordering menu arrays
 // and home preference objects without resetting existing choices.
 function readLayout(key,labels,defaults){
@@ -3052,13 +3122,13 @@ function readLayout(key,labels,defaults){
  // Preserve the original two-column timer (report on the left, logs on the right)
  // on first use. An explicit order applies to both orientations.
  const initial=key===timerWidgetPrefKey&&typeof matchMedia==='function'&&matchMedia('(min-width:851px)').matches?['subjects','logs']:null
- const keys=Object.keys(labels),order=validOrder(keys,saved?.order??initial)
  const visible={...defaults}
  for(const k of Object.keys(defaults)){
   if(key===menuPrefKey&&Array.isArray(saved))visible[k]=!saved.includes(k)
   else if(typeof saved?.[k]==='boolean')visible[k]=saved[k]
  }
  if(key===menuPrefKey&&!Object.values(visible).some(Boolean))visible.home=true
+ const order=layoutOrder(key,labels,saved?.order??initial,visible)
  return {key,labels,order,visible}
 }
 const layouts={
@@ -3077,6 +3147,7 @@ function settingChoices(section,title,hint){
   <div id="${section}Panel" hidden>
   <input type="hidden" name="${section}Order" value="${order.join()}">
   <div class="settingsOrder" data-order-list="${section}" role="group" aria-labelledby="${section}Title">${order.map(k=>{
+   if(k==='split')return `<div data-key="split">${orderHandle('좌우 구분선','<span>↑ 왼쪽</span><i></i><span>↓ 오른쪽</span>')}</div>`
    const name=section+'-'+k
    const item=k in visible?
     `<label>${labels[k]}<input type="checkbox" role="switch" name="${name}" id="${name}" ${visible[k]?'checked':''}></label>`:
@@ -3114,14 +3185,14 @@ function menuSetting(){
  return settingChoices('menu','메뉴 표시','오른쪽 손잡이를 위아래로 끌어 메뉴 순서를 바꿀 수 있어요.')
 }
 function widgetSetting(){
- return settingChoices('widget','홈 위젯','위젯을 숨겨도 기록은 그대로 남아요.')
+ return settingChoices('widget','홈 위젯','두 열로 보일 때 구분선 위는 왼쪽, 아래는 오른쪽에 표시돼요. 기본 달력은 왼쪽에서만 옮길 수 있어요.')
 }
 function timerWidgetSetting(){
- return settingChoices('timerWidget','학습 타이머 위젯','측정 버튼과 과목 선택은 항상 맨 위에 표시돼요.')
+ return settingChoices('timerWidget','학습 타이머 위젯','두 열로 보일 때 구분선 위는 왼쪽, 아래는 오른쪽에 표시돼요. 측정 버튼과 과목 선택은 항상 맨 위에 표시돼요.')
 }
 function saveLayout(section,values){
  const group=layouts[section],keys=Object.keys(group.visible)
- const order=validOrder(Object.keys(group.labels),values[section+'Order']?.split(',')||group.order)
+ const order=layoutOrder(group.key,group.labels,values[section+'Order']?.split(',')||group.order,group.visible)
  const visible=Object.fromEntries(keys.map(k=>[k,!!values[section+'-'+k]]))
  if(section==='menu'&&!Object.values(visible).some(Boolean)){
   alert('설정 외에 메뉴를 하나 이상 표시해 주세요.')
@@ -4317,9 +4388,11 @@ function calMode(i){if(periodIx!==i){periodIx=i;home()}}
 function dayPick(d){focusDate=d;periodIx=2;home()}
 // The height of the viewport and the size of each hour are independent.
 const weekScaleKey=key+':weekScale'
+const weekScaleMin=20,weekScaleMax=150
 let weekScale=Number(safeGet(weekScaleKey))
-if(!(weekScale>=40&&weekScale<=150))weekScale=100
+if(!(weekScale>=weekScaleMin&&weekScale<=weekScaleMax))weekScale=100
 function hourHeight(){return 54*weekScale/100}
+function weekDensity(){return hourHeight()<18?'compact':'normal'}
 function bindWeekZoom(inner,pane=inner){
  const week=inner.querySelector('.week'),time=week.querySelector('.time'),labels=time.children
  const now=week.querySelector('.now')
@@ -4334,12 +4407,13 @@ function bindWeekZoom(inner,pane=inner){
  }
  function zoom(start,n,y=start.y){
   if(!Number.isFinite(n))return
-  const next=Math.max(40,Math.min(150,Math.round(n*10)/10))
+  const next=Math.max(weekScaleMin,Math.min(weekScaleMax,Math.round(n*10)/10))
   if(next!==weekScale){
    // Keep the original touch targets mounted so the gesture survives every frame.
    weekScale=next
    const hour=hourHeight()
    week.style.setProperty('--hour',hour+'px')
+   week.dataset.density=weekDensity()
    for(let i=0;i<labels.length;i++)labels[i].style.top=(i+1)*hour+'px'
    if(now)now.style.top=nowLineY()+'px'
    for(const {day,buttons} of columns){
@@ -4419,7 +4493,8 @@ function nowLineY(){
 }
 // Both sides of midnight edit the same original occurrence.
 function weekEvents(d){
- const events=[],px=hourHeight()/60,min=Math.min(23,Math.max(16,hourHeight()/2))
+ // A minimum touch target must never spill beyond the next full hour at low zoom.
+ const hour=hourHeight(),events=[],px=hour/60,min=Math.min(23,hour,Math.max(16,hour/2))
  for(const origin of [shift(d,-1),d]){
   byDay(origin).forEach((x,i)=>{
    const minutes=Number(x[0].slice(0,2))*60+Number(x[0].slice(3,5))-(origin===d?0:1440)
@@ -4444,7 +4519,7 @@ function weekEventStyle({x,y,h,col,cols}){
 function timetable(){
  let ds=[...weekdays].map((_,i)=>shift(focusDate,i-weekday(focusDate)))
  const top=nowLineY(),hour=hourHeight()
- return '<div class="scroll" tabindex="0" role="group" aria-label="주간 시간표" aria-description="두 손가락을 벌리거나 모아 시간 간격을 조절하세요. 키보드에서는 더하기와 빼기, 0으로 기본 간격 복원."><div class="week" style="--hour:'+hour+'px"><button aria-label="이번 주로 이동" onclick="moveCal(0)">시간</button>'+join(ds.map((d,i)=>btn(weekdays[i]+' <b>'+Number(d.slice(-2))+'</b>',"focusDate='"+d+"';home()",focusDate===d?'selected':'')))+
+ return '<div class="scroll" tabindex="0" role="group" aria-label="주간 시간표" aria-description="두 손가락을 벌리거나 모아 시간 간격을 조절하세요. 키보드에서는 더하기와 빼기, 0으로 기본 간격 복원."><div class="week" data-density="'+weekDensity()+'" style="--hour:'+hour+'px"><button aria-label="이번 주로 이동" onclick="moveCal(0)">시간</button>'+join(ds.map((d,i)=>btn(weekdays[i]+' <b>'+Number(d.slice(-2))+'</b>',"focusDate='"+d+"';home()",focusDate===d?'selected':'')))+
  '<div class="time">'+join(Array.from({length:23},(_,i)=>'<span style="top:'+(i+1)*hour+'px">'+pad(i+1)+':00</span>'))+'</div>'+
  join(ds.map(d=>{
  const events=weekEvents(d)
@@ -4653,6 +4728,7 @@ function mountHeightControl(board,{name,label,pref,step,rows=1,bounds,apply,auto
   while(outer&&outer!==document.scrollingElement&&
     !/^(auto|scroll|overlay)$/.test(window.getComputedStyle(outer).overflowY))outer=outer.parentElement
   const originalTop=outer?.scrollTop
+  const covered=outer&&name==='calResize'?parseFloat(window.getComputedStyle(outer).scrollPaddingBottom)||0:0
   let pointerY=startY,extension=0,frame=0,previous
   function resize(){
    // Measure in screen pixels even when one row changes the entire month.
@@ -4672,7 +4748,7 @@ function mountHeightControl(board,{name,label,pref,step,rows=1,bounds,apply,auto
    if(opts.signal.aborted)return
    if(!board.isConnected||!board.offsetWidth)return finish({type:'blur'})
    const vv=window.visualViewport,screenBottom=vv?vv.offsetTop+vv.height:window.innerHeight
-   const bottom=outer===document.scrollingElement?screenBottom:Math.min(screenBottom,outer.getBoundingClientRect().bottom)
+   const bottom=outer===document.scrollingElement?screenBottom:Math.min(screenBottom,outer.getBoundingClientRect().bottom-covered)
    const edge=Math.min(1,(pointerY-bottom+64)/64)
    if(edge<=0||current>=max)return stopEdge()
    const elapsed=previous==null?16:Math.min(32,Math.max(0,now-previous))
@@ -4826,7 +4902,7 @@ function mountCalendarResize(week,wide=calendarWide.matches){
  // column can move that heading, after the grid reaches midnight.
  const desk=$('#home .desk'),rows=week?1:board.children.length/7-1
  const pane=calendarWide.matches?$('#home .desk>section'):desk,viewport=wide?$('#home'):pane
- const pref=key+':calendarHeight:'+(week?'week':'month')+(wide?'-wide':'')
+ const pref=key+':calendarHeight:'+(week?'week':'month')+(wide?'-wide':calendarWide.matches?'-column':'')
  let chrome=0
  function apply(current){
   if(week&&wide){
@@ -4845,8 +4921,9 @@ function mountCalendarResize(week,wide=calendarWide.matches){
  }
  function bounds(bar){
   const top=board.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop
+  const clearance=parseFloat(getComputedStyle(pane).scrollPaddingBottom)||0
   const room=calendarWide.matches&&!wide?innerHeight*.58:
-   wide||getComputedStyle(desk).overflowY==='auto'?viewport.clientHeight-top-bar.offsetHeight-6:innerHeight*.58
+   wide||getComputedStyle(desk).overflowY==='auto'?viewport.clientHeight-clearance-top-bar.offsetHeight-6:innerHeight*.58
   let min=week?156:44
   let max=week?Math.max(220,Math.min(860,Math.floor(innerHeight*.82))):108
   let normal=week?Math.max(min,Math.min(max,Math.floor(room))):
@@ -4861,7 +4938,7 @@ function mountCalendarResize(week,wide=calendarWide.matches){
  const measure=mountHeightControl(board,{name:'calResize',label:'달력',pref,step:week?27:5,rows,bounds,apply,autoScroll:!(week&&wide)})
  if(wide)return measure
  home.observer=new ResizeObserver(measure)
- home.observer.observe(desk)
+ home.observer.observe(pane)
  home.observer.observe($('#home .dateHead'))
  home.observer.observe($('#home .toolbar'))
 }
@@ -4996,12 +5073,11 @@ function reviewWidget(){
   (count?'<b>오늘 복습할 문제 '+count+'개</b>':sm('오늘 남은 복습이 없어요.')))
 }
 function homeColumns(cards,mode){
- const keys=layouts.widget.order.filter(k=>showWidget(k)&&cards[k])
- const calendar=keys.indexOf('calendar')
- // In wide mode the calendar ends the left column, except for the day's first card.
- const cut=calendar<0?Math.ceil(keys.length/2):calendar+1+(mode===2?1:0)
- return {first:keys.slice(0,cut).map(k=>cards[k]).join(''),second:keys.slice(cut).map(k=>cards[k]).join(''),
-  nested:calendar>0&&mode===1}
+ const {order}=layouts.widget,cut=order.indexOf('split')
+ const present=k=>showWidget(k)&&cards[k]
+ const left=order.slice(0,cut).filter(present),right=order.slice(cut+1).filter(present)
+ const render=keys=>keys.map(k=>cards[k]).join('')
+ return {first:render(left),second:render(right),nested:mode===1&&left.includes('calendar')&&left.length>1}
 }
 function home(){
  // Defer hidden redraws until the calendar can be measured and scrolled.
@@ -5016,6 +5092,10 @@ function home(){
  home.observer?.disconnect()
  const view=calendarScroll,changed=view.mode!==periodIx
  const deskY=changed?0:$('#home .desk')?.scrollTop
+ // When cards precede the calendar, keep its controls in view on tab changes.
+ const previous=changed?$('#home .calendarBox'):null
+ const anchor=previous?.previousElementSibling?.classList.contains('card')?
+  previous.querySelector('.toolbar').getBoundingClientRect().top:null
  view.mode=periodIx
  let a=byDay(),done=a.filter(x=>x[3]).length,n=(Date.parse(D.target)-Date.parse(day))/864e5
  let dates=focusDate.split('-').map(Number),label=dates[1]+'월 '+dates[2]+'일 '+weekdays[weekday(focusDate)]+'요일'
@@ -5043,12 +5123,18 @@ function home(){
  const measureCalendar=mountCalendarResize(el,wide)
  observeCalendarDots()
  if(deskY)left.parentElement.scrollTop=deskY
+ let tabY=0
+ if(anchor!=null&&barEl){
+  const pane=calendarWide.matches?left:left.parentElement
+  tabY=Math.max(0,barEl.parentElement.getBoundingClientRect().top-anchor+pane.scrollTop)
+  if(!calendarWide.matches)pane.scrollTop=tabY
+ }
  const initialY=view.weekY??Math.max(0,Math.min(7,...Array.from({length:7},(_,i)=>byDay(shift(focusDate,i-weekday(focusDate)))[0]).filter(Boolean).map(x=>+x[0].slice(0,2)))*hourHeight()-14)
  if(calendarWide.matches){
   right.scrollTop=view.right
   right.onscroll=()=>{if(right.clientHeight&&calendarWide.matches)view.right=Math.max(0,right.scrollTop)}
-  if(columns.nested)left.scrollTop=changed?0:view.nestedY||0
-  if(columns.nested)left.onscroll=()=>{view.nestedY=left.scrollTop}
+  if(columns.nested)left.scrollTop=changed?tabY:view.nestedY||0
+  if(columns.nested)left.onscroll=()=>{if(left.clientHeight)view.nestedY=left.scrollTop}
  }
  if(wide&&el){
   left.scrollTop=changed?0:view.weekOuter||0
@@ -5057,7 +5143,7 @@ function home(){
   for(const node of [$('#home'),date,barEl])home.observer.observe(node)
  }else if(wide&&calendar){
   let lift=Math.min(date.offsetHeight,view.lift)
-  left.scrollTop=changed?lift:view.left
+  left.scrollTop=changed?Math.max(tabY,lift):view.left
   let last=left.scrollTop
   function alignHeading(){
    if(!left.clientHeight||!calendarWide.matches)return
@@ -5923,8 +6009,9 @@ function subjectReportCard(summaryHtml,results){
 }
 function timerColumns(render){
  const {order,visible}=layouts.timerWidget
- const cards=order.filter(k=>visible[k]||(k==='subjects'&&revealSubjectReport)).map(k=>render[k]())
- return [cards[0]||'',cards.slice(1).join('')]
+ const cut=order.indexOf('split')
+ const present=k=>visible[k]||(k==='subjects'&&revealSubjectReport)
+ return [order.slice(0,cut),order.slice(cut+1)].map(keys=>keys.filter(present).map(k=>render[k]()).join(''))
 }
 function timerPage(updateReport=false){
  if(updateReport&&!$('#timer .reportResults'))return
