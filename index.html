@@ -2239,11 +2239,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.4.13'
+const driveRevision='1.4.14'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-27',changes:['시간대별 기록에서 학습 기록 이름 변경 지원']},
+ {version:driveRevision,date:'2026-12-27',changes:['학습 기록의 과목과 시작 시각 수정 지원']},
+ {version:'1.4.13',date:'2026-12-27',changes:['시간대별 기록에서 학습 기록 이름 변경 지원']},
  {version:'1.4.12',date:'2026-12-27',changes:['텍스트와 스캔이 섞인 교재에서 필요한 쪽만 추가 분석하고, 번호 서식 변경·단원 반복·여러 쪽에 걸친 문항 인식 개선']},
  {version:'1.4.11',date:'2026-12-25',changes:['좁은 화면의 자료함 검색을 돋보기로 줄이고 출처·정렬을 테두리 없이 한 줄에 배치']},
  {version:'1.4.10',date:'2026-12-25',changes:['자료함 목록의 글자 크기·학습 버튼 정리, 상단과 행 높이를 줄여 더 많은 자료 표시']},
@@ -3756,31 +3757,47 @@ function logEnd(x){
 function editLogEnd(i){
  const x=D.logs[i]
  if(!x)return
- const start=logBegin(x),oldEnd=start+x.t
- function duration(v){
- if(!v.end||v.sec==='')return 0
- const [h,m]=v.end.split(':').map(Number)
- return (h*3600+m*60+Number(v.sec)||86400)-start
+ const oldStart=logBegin(x),oldEnd=oldStart+x.t,day=Date.parse(x.d+'T00:00')
+ function timeFields(title,name,seconds,value){
+  return '<div class="endFields">'+field(title,`<input type=time name=${name} required value="${clock(value%86400).slice(0,5)}">`)+
+   field('초',`<input type=number min=0 max=59 inputmode=numeric required name=${seconds} value="${value%60}">`)+'</div>'
  }
- function validate(v){
- const t=duration(v)
- if(!Number.isInteger(t)||t<=0||t+start>86400)return '시작보다 늦은 종료 시각을 입력하세요.'
- if(Date.parse(x.d+'T00:00')+(start+t)*1000>Date.now())return '미래 시각은 저장할 수 없어요.'
- return ''
+ function readTime(time,sec){
+  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||!/^\d{1,2}$/.test(sec)||+sec>59)return NaN
+  return logBegin({time})+Number(sec)
+ }
+ function interval(v){
+  const start=readTime(v.begin,v.beginSec),rawEnd=readTime(v.end,v.sec)
+  const end=rawEnd===0?86400:rawEnd,t=end-start
+  let error=''
+  if(!timerOrder.includes(+v.j))error='과목을 선택하세요.'
+  else if(!Number.isInteger(t))error='시작과 종료 시각을 확인하세요. 초는 0~59로 입력하세요.'
+  else if(t<=0)error='시작보다 늦은 종료 시각을 입력하세요.'
+  else if(day+end*1000>Date.now())error='미래 시각은 저장할 수 없어요.'
+  return {start,end,t,error}
  }
  popup('학습 기록 편집',
- field('기록 이름 (선택)','<input name=label maxlength=90>')+sm(esc(x.d+' · '+logSubject(x.j)+' · 시작 '+clock(start)))+
- '<div class="endFields">'+field('종료 시각',`<input type=time name=end required value="${clock(oldEnd%86400).slice(0,5)}">`)+field('초',`<input type=number min=0 max=59 inputmode=numeric required name=sec value="${oldEnd%60}">`)+'</div>'+
- '<small>00:00은 해당 날짜가 끝나는 자정이에요.</small><p id="newDuration" aria-live="polite"></p><p id="logWarning" role="alert"></p>',v=>{
- const t=duration(v),msg=validate(v)
- if(msg){$('#logWarning').textContent=msg;return false}
+ sm(esc(x.d))+field('기록 이름 (선택)','<input name=label maxlength=90>')+
+ field('과목 또는 휴식',`<select name=j required>${timerOptions(x.j)}</select>`)+
+ timeFields('시작 시각','begin','beginSec',oldStart)+timeFields('종료 시각','end','sec',oldEnd)+
+ '<small>종료 시각 00:00:00은 해당 날짜가 끝나는 자정이에요.</small><p id="newDuration" aria-live="polite"></p><p id="logWarning" role="alert"></p>',v=>{
+ const {start,end,t,error}=interval(v)
+ if(error){$('#logWarning').textContent=error;return false}
  if(!D.logs.includes(x)){alert('기록이 변경되었어요. 다시 열어 주세요.');return false}
- const overlaps=t>x.t&&(D.logs.some(y=>y!==x&&y.d===x.d&&logBegin(y)<start+t&&logBegin(y)+y.t>oldEnd)||(D.start&&D.start<Date.parse(x.d+'T00:00')+(start+t)*1000))
- if(overlaps&&!confirm('다른 기록과 시간이 겹쳐요. 중복으로 합산되는데도 저장할까요?'))return false
- const label=v.label.trim()
- if(t===x.t&&label===(x.label||''))return true
- const updated={...x,label}
- if(t!==x.t)Object.assign(updated,{t,edited:true},overlaps?{allowOverlap:true}:{})
+ const label=v.label.trim(),j=+v.j,timeChanged=start!==oldStart||end!==oldEnd
+ if(!timeChanged&&j===x.j&&label===(x.label||''))return true
+ const updated={...x,label,j}
+ if(timeChanged){
+  // Check only newly covered portions, including a move with unchanged duration.
+  const occupied=(a,b)=>a<b&&(D.logs.some(y=>y!==x&&y.d===x.d&&logBegin(y)<b&&logBegin(y)+y.t>a)||
+   (D.start&&D.start<day+b*1000))
+  const overlaps=occupied(start,Math.min(end,oldStart))||occupied(Math.max(start,oldEnd),end)
+  if(overlaps&&!confirm('다른 기록과 시간이 겹쳐요. 중복으로 합산되는데도 저장할까요?'))return false
+  if(overlaps)updated.allowOverlap=true
+  if(start!==oldStart)updated.time=clock(start)
+  updated.t=t
+ }
+ if(timeChanged||j!==x.j)updated.edited=true
  return commitRecords({logs:D.logs.map(l=>l===x?updated:l)})
  })
  const form=$('#box form')
@@ -3796,11 +3813,13 @@ function editLogEnd(i){
  }
  form.append(remove)
  const refresh=()=>{
- let v=Object.fromEntries(new FormData(form)),error=validate(v)
+ const v=Object.fromEntries(new FormData(form)),{t,error}=interval(v)
+ form.elements.label.placeholder=logSubject(+v.j)
  $('#logWarning').textContent=error
- $('#newDuration').textContent=error?'':'기록 시간　'+clock(x.t)+' → '+clock(duration(v))
+ $('#newDuration').textContent=error?'':'기록 시간　'+clock(x.t)+' → '+clock(t)
  }
- form.oninput=e=>{if(e.target.name==='end')form.elements.sec.value=0;refresh()}
+ form.oninput=refresh
+ form.onchange=refresh
  refresh()
 }
 function deleteStudyLog(i){
