@@ -331,12 +331,36 @@ nav a.active,nav a.active svg{color:color-mix(in srgb,var(--navink,var(--blue)) 
 }
 @media screen{
 #timer .logPanel .row{margin-bottom:3px}
-#timer .logPanel .primary{padding:6px 10px}
+#timer .logPanel{container-type:inline-size}
+#timer .logPanel>.row{gap:4px}
+#timer .logActions{margin-left:auto;display:flex;gap:6px;align-items:center;white-space:nowrap}
+#timer .logActions button{min-height:44px;padding:6px 10px;font-size:14px}
+#timer .logPeriodButton{display:inline-flex;align-items:center;justify-content:center;gap:5px;color:var(--blue);background:var(--soft)}
+@container(max-width:310px){
+ #timer .logPanel h2{font-size:16px}
+ #timer .logPanel h2 .withIcon{gap:4px}
+ #timer .logActions button{padding-inline:6px;font-size:13px}
+}
+@container(max-width:263px){#timer .logPanel h2 .withIcon svg{display:none}}
+#box .logPeriod{display:grid;gap:14px}
+#box .logPeriod .filters{width:100%;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:13px;gap:3px;padding:4px}
+#box .logPeriod button{min-height:44px;padding:5px 10px}
+#box .logPeriod .filters button{background:none;color:var(--secondary);border-radius:10px}
+#box .logPeriod .filters .on{background:var(--brand);color:white}
+#box .logPeriod label{display:grid;gap:6px;margin:0}
+#box .logPeriod input{width:100%;min-height:46px;margin:0;font:inherit;font-size:16px}
+#box .logMove{display:flex;align-items:center;justify-content:center;gap:8px}
+#box .logMove button{background:var(--soft);min-width:82px;color:var(--blue)}
+#box .logMove button[aria-label]{min-width:44px;font-size:23px;line-height:1}
+#box .logMove button:disabled{opacity:.4}
+#box .logPeriod small{text-align:center;word-break:keep-all;font-variant-numeric:tabular-nums}
 .logItem{border-top:1px solid var(--line);display:grid;grid-template-columns:4px minmax(0,1fr) auto auto;gap:9px;align-items:center;padding:12px 0}
 .logItem i{height:31px;border-radius:4px}
 .logItem b,.logItem small{display:block}.logItem b{font-size:15px}.logItem strong{font-size:14px;font-variant-numeric:tabular-nums}
 #timer .briefLogs{width:100%;font-size:13px;margin:0 0 12px;background:color-mix(in srgb,var(--attention) 10%,var(--surface));color:var(--attention)}
 .logItems{max-height:430px;overflow:auto}
+#timer .logItems>p{margin:0;padding:8px 0;font-size:14px;line-height:1.45;color:var(--secondary)}
+#timer .logPanel:has(.logResize){padding-bottom:4px}
 #logWarning{color:var(--attention)}
 #timer>.row:first-child .tools button{padding-inline:10px}
 }
@@ -713,7 +737,8 @@ body nav a svg{display:none}
  #home .desk .dateHead{margin:0;padding:12px 0 14px;background:var(--canvas)}
  #home .desk section .dateHead{position:sticky;top:var(--lift,0px);z-index:6}
  #home .desk .calendarBox .toolbar{position:sticky;top:var(--shown,0px);background:var(--canvas);z-index:5;margin:0;padding-block:6px}
- #home .desk .calendarBox .scroll{overflow:visible}
+ #home .desk .calendarBox .scroll{overflow:visible;padding-bottom:0}
+ #home .calendarBox .calResize{position:sticky;bottom:0;z-index:5;background:var(--canvas);height:calc(44px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px)}
  #home .week>button{top:calc(var(--shown,0px) + var(--bar,52px))}
 }
 @media screen and (orientation:landscape){
@@ -942,25 +967,23 @@ body main #home .desk .card.calendarBox{padding:0;margin:0 0 14px;border:0;box-s
 #box .releaseHistory li+li{margin-top:4px}
 #box .syncMenu{background:var(--soft);padding:14px;border-radius:12px}
 #box .menuHeading{display:flex;justify-content:space-between;align-items:baseline}
-#box .menuChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 8px}
-#box .menuChoices label{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:6px;background:var(--soft);border-radius:12px;color:var(--secondary);font-size:14px;cursor:pointer}
-#box .menuChoices label:has(:checked){background:var(--accent);color:var(--blue)}
-#box .menuChoices input{flex:none;margin:0;accent-color:var(--brand)}
+#box :is(.menuChoices,.widgetChoices){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 8px}
+#box :is(.menuChoices,.widgetChoices) label{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;padding:6px;background:var(--soft);border-radius:12px;color:var(--secondary);font-size:14px;cursor:pointer;word-break:keep-all;overflow-wrap:anywhere}
+#box :is(.menuChoices,.widgetChoices) label:has(:checked){background:var(--accent);color:var(--blue)}
+#box :is(.menuChoices,.widgetChoices) input{flex:none;margin:0;accent-color:var(--brand)}
+#box .widgetChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
+#box .widgetChoices label{justify-content:flex-start;padding-inline:12px}
+#box [data-save-section][hidden]{display:none}
+#box [data-save-section]{min-height:44px}
 @media(max-width:449px){#box .menuChoices label{flex-direction:column;padding:10px 2px;font-size:13px;text-align:center}}
-#box .widgetSettings{padding:0;margin:16px 0 0;border:none;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
-#box .widgetSettings summary{min-height:44px;padding:14px 0 6px;font-weight:650}
-#box .widgetSettings summary small{float:right;line-height:1.6}
-#box .widgetChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(123px,1fr));gap:6px;margin:6px 0 8px}
-#box .widgetChoices label{display:flex;align-items:center;gap:7px;min-height:44px;padding:6px 8px;border-radius:12px;background:var(--soft);color:var(--secondary);cursor:pointer}
-#box .widgetChoices label:has(:checked){background:var(--accent);color:var(--blue)}
-#box .widgetChoices input{flex:none;margin:0;accent-color:var(--brand)}
+@media(max-width:400px){#box .widgetChoices label{padding-inline:7px;font-size:13px;gap:5px}}
 #box .targetFields{display:grid;grid-template-columns:minmax(0,1fr) minmax(165px,40%);gap:12px}
 #box .targetFields input{display:block;width:100%;margin:6px 0 0;height:46px;font-size:16px}
 @media(max-width:460px){#box .targetFields{grid-template-columns:minmax(0,1fr)}}
 #home .dateHead>div:first-child{min-width:0;max-width:100%;overflow-wrap:anywhere}
 #home .dateHead small span{white-space:nowrap}
-#box #manageSubjects{display:flex;align-items:center;gap:10px;width:100%;padding:14px;margin:12px 0 0;background:var(--soft);color:var(--ink);font-size:16px;text-align:left}
-#manageSubjects b{flex:1}
+#box #manageSubjects{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 14px;margin:10px 0 0;background:var(--soft);color:var(--ink);font-size:15px;font-weight:500;text-align:left}
+#manageSubjects .subjectLabel{flex:1}
 #manageSubjects small,#box .subjectEdit,#box .subjectRestore{color:var(--blue)}
 #manageSubjects i,.subjectRow i{display:block;flex:none;border-radius:50%;background:var(--swatch);box-shadow:inset 0 0 0 1px #8885}
 #manageSubjects span{display:flex}
@@ -1008,7 +1031,7 @@ body main #home .desk .card.calendarBox{padding:0;margin:0 0 14px;border:0;box-s
 #box #copyReview #copyStatus{white-space:pre-line}
 #box #resumeTrim[hidden],#box #copyDetails:empty{display:none}
 #box form:has(.syncMenu) h3{margin:0 0 6px}
-#box form:has(.syncMenu) hr{margin:18px 0}
+#box form:has(.syncMenu) hr{margin:18px 0;border:0;border-top:1px solid var(--line)}
 #box form:has(.syncMenu) input[type=file]{width:100%;margin-top:12px;font-size:14px}
 #box form:has(.syncMenu) input::file-selector-button{border:0;border-radius:8px;padding:9px 12px;background:var(--soft);color:var(--blue);font-weight:600;margin-right:10px}
 
@@ -1986,6 +2009,28 @@ html:has(#reader[open]>.studyDesk){overflow:hidden;overscroll-behavior:none}
 #timer button.logItem{width:100%;grid-template-rows:auto;min-height:var(--tap);background:none;border-radius:0;text-align:left;color:var(--ink);font-weight:400}
 #timer button.logItem>span:last-child{font-size:22px;color:var(--secondary)}
 #timer .routineCard>.row{flex-wrap:wrap;gap:4px 8px}
+#timer .rankDetail{flex:none;padding-inline:4px;background:none;color:var(--blue);font-size:14px}
+#timer .rankTitle{display:inline-flex;align-items:center;flex-wrap:wrap;gap:7px}
+#box .studyMonth{container-type:inline-size;font-variant-numeric:tabular-nums}
+#box .studyMonthNav{display:flex;align-items:center;flex-wrap:wrap}
+#box .studyMonthNav h3{font-size:17px;margin:0 auto 0 0}
+#box .studyMonthNav button{display:grid;place-items:center;padding:0;background:none;color:var(--blue);font-size:14px}
+#box .studyMonthTotal{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+#box .studyMonthTotal strong{font-size:22px}
+#box .studyMonthTotal span,#box .studyMonth>small{font-size:13px;color:var(--secondary)}
+#box .studyDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(2px,1cqi,6px);text-align:center;margin-bottom:12px}
+#box .studyDays>span{padding-bottom:5px;color:var(--secondary);font-size:13px;font-weight:600}
+#box .studyDays>span:nth-child(6){color:var(--blue)}
+#box .studyDays>span:nth-child(7){color:var(--danger)}
+html body #box .studyDays button{
+ display:grid;align-content:center;justify-items:center;gap:5px;min-width:0;min-height:clamp(46px,14cqi,66px);
+ padding:0;border-radius:9px;background:var(--soft);color:var(--ink);line-height:1.1;font-size:clamp(12px,4.2cqi,15px);font-weight:500
+}
+html body #box .studyDays button:disabled{background:none;color:var(--secondary)}
+html body #box .studyDays button.hasStudy{background:color-mix(in srgb,var(--brand) var(--tint),var(--surface))}
+#box .studyDays button[aria-current=date]{box-shadow:inset 0 0 0 1.5px var(--blue)}
+#box .studyDays button b{font-size:clamp(10px,3.7cqi,14px);font-weight:650;white-space:nowrap}
+#box .studyDays button:not(.hasStudy) b{font-weight:400;color:var(--secondary)}
 #timer .routineCard>select{width:100%;min-width:0;max-width:100%;font-size:16px;font-weight:600;text-overflow:ellipsis}
 #timer .routineActions{display:flex;justify-content:space-between;gap:6px}
 #timer .routineActions button{color:var(--blue);padding:0 4px;background:none;font-size:14px;min-height:var(--tap)}
@@ -2287,12 +2332,15 @@ html body #home .calendarBox .toolbar .tools button:nth-child(2){min-width:70px;
 }
 #home .calendarBox :is(.week,.week>div,.week>button,.datesGrid,.strip){min-width:0}
 #home .desk .todo button:first-of-type{overflow-wrap:anywhere}
-#home .calResize{display:grid;grid-template-columns:1fr minmax(112px,50%) 1fr;align-items:center;height:44px}
-#home .calResize [role=slider]{grid-column:2;display:grid;place-items:center;height:44px;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:12px}
-#home .calResize [role=slider]::before{content:"";width:46px;height:5px;border-radius:8px;background:var(--secondary);opacity:.48}
-#home .calResize [role=slider]:is(:focus-visible,:active)::before{background:var(--blue);opacity:1}
-#home .calResize button{justify-self:end;height:44px;font-size:12px;padding:0 2px;color:var(--blue);white-space:nowrap}
-#home .calResize button:disabled{visibility:hidden}
+:is(#home,#timer) .heightControl{display:grid;grid-template-columns:minmax(88px,1fr) minmax(64px,2fr) minmax(64px,1fr);align-items:center;height:44px}
+:is(#home,#timer) .heightControl [role=slider]{grid-column:2;display:grid;place-items:center;height:44px;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:12px}
+:is(#home,#timer) .heightControl [role=slider]::before{content:"";width:46px;height:5px;border-radius:8px;background:var(--secondary);opacity:.48}
+:is(#home,#timer) .heightControl [role=slider]:is(:focus-visible,:active)::before{background:var(--blue);opacity:1}
+:is(#home,#timer) .heightControl button{justify-self:end;height:44px;font-size:12px;padding:0 2px;color:var(--blue);white-space:nowrap}
+:is(#home,#timer) .heightControl>button:disabled{visibility:hidden}
+:is(#home,#timer) .heightControl span{display:flex}
+:is(#home,#timer) .heightControl span button{width:44px;text-align:center;font-size:19px;font-weight:500}
+:is(#home,#timer) .heightControl span button:disabled{color:var(--secondary);opacity:.45}
 #home .datesGrid[data-size]>:is(.calDate,.outer){height:var(--cal-row);overflow:hidden}
 #home .datesGrid[data-size]>.calDate{padding:3px 2px;gap:2px}
 #home .datesGrid[data-size] .calDate b{min-width:20px;height:20px;flex:none}
@@ -2523,6 +2571,7 @@ function settingsChild(title,body,back){
    if(fields.d.value===date)fields.d.value=D.target
    if(fields.targetName.value===name)fields.targetName.value=D.targetName||'수능'
    $('#syncstate').textContent=$('#cloud').textContent
+   refreshSectionSaves(form)
    form.scrollTop=top
    if(form.contains(focus))focus.focus({preventScroll:true})
   }
@@ -2637,11 +2686,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.6.1'
+const driveRevision='1.6.2'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-28',changes:['월간 달력의 일정 수를 과목색 점으로 표시','대용량 PDF를 나눠 읽고, Drive 다운로드 진행률과 재시도 및 문제지 먼저 열기 지원','기기 간 루틴 병합, 타이머와 일정 저장, 삭제한 과목의 기존 기록 표시 개선']},
+ {version:driveRevision,date:'2026-12-28',changes:['목표·메뉴 표시·홈 위젯을 항목별로 저장하고 과목 관리 행을 간결하게 변경','넓은 화면에서도 주간·월간 달력 높이 조절 지원','내 순공 기록 TOP 3와 월별 순공 달력 추가','시간대별 기록 높이 조절 및 학습 리포트와 별도로 일간·주간·월간 조회 지원','PDF 뷰어 사전 준비, 문제지·해설 동시 로딩 및 Drive 다운로드 개선']},
+ {version:'1.6.1',date:'2026-12-28',changes:['월간 달력의 일정 수를 과목색 점으로 표시','대용량 PDF를 나눠 읽고, Drive 다운로드 진행률과 재시도 및 문제지 먼저 열기 지원','기기 간 루틴 병합, 타이머와 일정 저장, 삭제한 과목의 기존 기록 표시 개선']},
  {version:'1.6.0',date:'2026-12-28',changes:['자료함에서 HTML 문서와 기본 수식 읽기 지원','설정 하위 화면 뒤로 가기와 날짜 이동 버튼 정렬','달력 높이 조절과 홈 위젯 설정, 미니 월간 달력·사진·성적 추이·주간 순공·오답 복습 위젯 추가','과목·형광펜 색상, 목표 이름·날짜, 메뉴 표시 설정 및 여러 학습 루틴 지원','스마트폰 가로 화면의 모든 탭에서 메뉴와 본문 분리']},
  {version:'1.5.3',date:'2026-12-28',changes:['스마트폰 가로 화면에서 타이머 메뉴 겹침과 전체화면 여백 개선, 저장 오류 안내 보완']},
  {version:'1.5.2',date:'2026-12-28',changes:['학습 타이머 전체화면에 오늘 순공 시간과 현재 시각 표시']},
@@ -2704,11 +2754,18 @@ try{
  const saved=JSON.parse(localStorage.getItem(menuPrefKey))
  if(Array.isArray(saved))hiddenMenu=Object.keys(menuLabels).filter(k=>saved.includes(k))
 }catch{}
+function sectionSaveButton(section,title){
+ return `<button type="button" class="primary" data-save-section="${section}" aria-label="${title} 저장" hidden>저장</button>`
+}
+function settingChoices(section,title,labels,enabled,hint){
+ return `<hr><div class="menuHeading"><h3 id="${section}Title">${title}</h3><small>이 기기</small></div>
+  <div class="${section}Choices" role="group" aria-labelledby="${section}Title">${Object.entries(labels).map(([k,label])=>
+   `<label><input type="checkbox" name="${section}-${k}" id="${section}-${k}" ${enabled(k)?'checked':''}>${label}</label>`).join('')}</div>
+  <small>${hint}</small>${sectionSaveButton(section,title)}`
+}
 function menuSetting(){
- return `<hr><div class="menuHeading"><h3 id="menuTitle">메뉴 표시</h3><small>이 기기</small></div>
-  <div class="menuChoices" role="group" aria-labelledby="menuTitle">${Object.entries(menuLabels).map(([k,label])=>
-   `<label><input type="checkbox" name="menu-${k}" id="menu-${k}" ${hiddenMenu.includes(k)?'':'checked'}>${label}</label>`).join('')}</div>
-  <small>홈, 타이머, 자료함, 설정은 항상 표시돼요. 체크를 해제해도 기록은 그대로 남아요.</small>`
+ return settingChoices('menu','메뉴 표시',menuLabels,k=>!hiddenMenu.includes(k),
+  '홈, 타이머, 자료함, 설정은 항상 표시돼요. 체크를 해제해도 기록은 그대로 남아요.')
 }
 function saveMenuSetting(values){
  const next=Object.keys(menuLabels).filter(k=>!values['menu-'+k])
@@ -2730,10 +2787,8 @@ try{
 }catch{}
 function showWidget(key){return widgetPrefs[key]===true}
 function widgetSetting(){
- return `<details class="widgetSettings"><summary>홈 위젯<small>이 기기</small></summary>
-  <div class="widgetChoices" role="group" aria-label="홈에 표시할 위젯">${Object.entries(widgetLabels).map(([k,label])=>
-   `<label><input type="checkbox" name="widget-${k}" id="widget-${k}" ${showWidget(k)?'checked':''}>${label}</label>`).join('')}</div>
-  <small>홈에 표시할 위젯을 골라 주세요. 위젯을 숨겨도 기록은 그대로 남아요.</small></details>`
+ return settingChoices('widget','홈 위젯',widgetLabels,showWidget,
+  '홈에 표시할 위젯을 골라 주세요. 위젯을 숨겨도 기록은 그대로 남아요.')
 }
 function saveWidgetSetting(values){
  const keys=Object.keys(widgetLabels)
@@ -2746,7 +2801,7 @@ function saveWidgetSetting(values){
 }
 function subjectSettingsButton(){
  const rows=getSubjectRows().filter(r=>!r.deleted)
- return `<button id="manageSubjects" type="button" onclick="openSubjectManager()"><b>과목 관리</b><span aria-hidden="true">${rows.slice(0,6).map(r=>`<i style="--swatch:${r.color}"></i>`).join('')}</span><small>${rows.length}개 ›</small></button>`
+ return `<button id="manageSubjects" type="button" onclick="openSubjectManager()"><span class="subjectLabel">과목 관리</span><span aria-hidden="true">${rows.slice(0,6).map(r=>`<i style="--swatch:${r.color}"></i>`).join('')}</span><small>${rows.length}개 ›</small></button>`
 }
 function openSubjectManager(){
  // Keep the original form so returning also restores unsaved settings.
@@ -2828,19 +2883,49 @@ function openSubjectManager(){
  }
  listSubjects()
 }
+function refreshSectionSaves(form){
+ const fields=form.elements
+ const pending={
+  target:fields.targetName.value.trim()!==(D.targetName||'수능')||fields.d.value!==D.target,
+  menu:Object.keys(menuLabels).some(k=>fields['menu-'+k].checked===hiddenMenu.includes(k)),
+  widget:Object.keys(widgetLabels).some(k=>fields['widget-'+k].checked!==showWidget(k))
+ }
+ for(const button of form.querySelectorAll('[data-save-section]'))button.hidden=!pending[button.dataset.saveSection]
+}
+function saveTargetSetting(v){
+ const targetName=v.targetName.trim()
+ if(!targetName||targetName.length>24||/[\x00-\x1f\x7f<>]/.test(targetName)){
+  alert('목표 이름은 <, > 없이 1~24자로 입력해 주세요.')
+  $('#targetName').focus()
+  return false
+ }
+ if((v.d!==D.target||targetName!==(D.targetName||'수능'))&&!commitRecords({target:v.d,targetName}))return false
+ $('#targetName').value=targetName
+ return true
+}
 function settings(){popup('설정',('<div class="syncMenu"><div><b>동기화</b><small id="syncstate">'+esc($('#cloud')?.textContent||'기기에 저장')+'</small></div>'+btn(typeof googleFetch==='function'?'Drive 연결 · 관리':'기기 동기화','cloudInfo()','primary')+'</div>')+subjectSettingsButton()+'<hr>'+
   '<div class="targetFields">'+field('목표 이름',`<input required name="targetName" id="targetName" maxlength="24" placeholder="예) 자격증 시험" value="${esc(D.targetName||'수능')}">`)+
-  field('목표일','<input required type=date name=d value="'+esc(D.target)+'">')+'</div>'+menuSetting()+widgetSetting()+splitDockSetting()+'<hr><h3>백업</h3><small>기기를 옮길 땐 원본 파일과 필기가 포함된 전체 이전 파일을 저장하세요. JSON에는 학습 기록과 자료 목록만 담겨요. JSON을 복원해도 이 기기에 있는 필기는 유지돼요. 두 백업 파일 모두 암호화되지 않으니 개인 저장 공간에 보관하세요.</small>'+tools(btn('전체 이전 파일 만들기','exportPack(this)')+btn('JSON 내보내기','backup()')+btn('기기 복구 기록','recoveryList()')+btn('덮어쓴 기록','overwriteList()'))+'<hr><h3>복원</h3><small>백업에 없는 자료·시험 이력·성적·오답은 유지하고 같은 항목은 백업 시점으로 돌려요. 일정과 타이머 기록은 교체돼요.</small><input type=file aria-label="백업 파일 선택" accept=".json,.notes" onchange="restore(this)">'+(D.demo?btn('예시 기록 삭제','clearDemo()'):'')+releaseNotes(),v=>{
-  const targetName=v.targetName.trim()
-  if(!targetName||targetName.length>24||/[\x00-\x1f\x7f<>]/.test(targetName)){
-   alert('목표 이름은 <, > 없이 1~24자로 입력해 주세요.')
-   $('#targetName').focus()
-   return false
-  }
-  if((v.d!==D.target||targetName!==(D.targetName||'수능'))&&!commitRecords({target:v.d,targetName}))return false
-  return saveWidgetSetting(v)&&saveMenuSetting(v)
+  field('목표일','<input required type=date name=d value="'+esc(D.target)+'">')+'</div>'+sectionSaveButton('target','목표')+menuSetting()+widgetSetting()+splitDockSetting()+'<hr><h3>백업</h3><small>기기를 옮길 땐 원본 파일과 필기가 포함된 전체 이전 파일을 저장하세요. JSON에는 학습 기록과 자료 목록만 담겨요. JSON을 복원해도 이 기기에 있는 필기는 유지돼요. 두 백업 파일 모두 암호화되지 않으니 개인 저장 공간에 보관하세요.</small>'+tools(btn('전체 이전 파일 만들기','exportPack(this)')+btn('JSON 내보내기','backup()')+btn('기기 복구 기록','recoveryList()')+btn('덮어쓴 기록','overwriteList()'))+'<hr><h3>복원</h3><small>백업에 없는 자료·시험 이력·성적·오답은 유지하고 같은 항목은 백업 시점으로 돌려요. 일정과 타이머 기록은 교체돼요.</small><input type=file aria-label="백업 파일 선택" accept=".json,.notes" onchange="restore(this)">'+(D.demo?btn('예시 기록 삭제','clearDemo()'):'')+releaseNotes(),v=>{
+  const ok=saveTargetSetting(v)&&saveWidgetSetting(v)&&saveMenuSetting(v)
+  if(!ok){refreshSectionSaves($('#box form'));home();tick()}
+  return ok
  })
- $('#box form').append(studyInfo.cloneNode(true))
+ const form=$('#box form')
+ form.append(studyInfo.cloneNode(true))
+ const refresh=()=>refreshSectionSaves(form)
+ form.addEventListener('input',refresh)
+ form.addEventListener('change',refresh)
+ // Save only the selected group. Keep the live form, drafts and scroll position.
+ const writers={target:saveTargetSetting,menu:saveMenuSetting,widget:saveWidgetSetting}
+ for(const button of form.querySelectorAll('[data-save-section]')){
+  const section=button.dataset.saveSection
+  button.onclick=()=>{
+   if(section==='target'&&(!form.elements.targetName.reportValidity()||!form.elements.d.reportValidity()))return
+   if(!writers[section](Object.fromEntries(new FormData(form))))return
+   refresh()
+   if(section!=='menu'){home();tick()}
+  }
+ }
 }
 // User-triggered measurements stay separate from the study data and Drive backups.
 const dockCheckKey='studyNotes:dockCheck:v2'
@@ -3627,6 +3712,7 @@ function nav(){
   const action=v==='settings'?`role="button" aria-haspopup="dialog" onclick="event.preventDefault();settings()" onkeydown="if(event.key===' '){event.preventDefault();settings()}"`:''
   return `<a href="#${v}" aria-label="${name}" ${v===p?'class="active" aria-current="page"':''} ${action}><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linejoin="round">${icon}</svg><span>${name}</span></a>`
  }))
+ if(p==='files')warmPDF()
  if(p==='home'&&home.pending)home()
  if(p==='home')$('#home .desk')?.scrollTo(0,0)
  $('main').scrollTo(0,0)
@@ -4022,47 +4108,27 @@ function quickStudyBar(){
 const calendarWide=matchMedia('(min-width:920px) and (min-height:420px)')
 const calendarScroll={mode:null,weekY:null,left:0,right:0,lift:0}
 calendarWide.addEventListener('change',home)
-// Keep the timetable's 54px hour scale, and keep every week visible in a month.
-// These are local display preferences, independent of the study records.
-function mountCalendarResize(week){
- const board=week||$('#home .datesGrid')
- if(!board)return
- // The two-column timetable is itself the left scroller. Only compact a
- // two-column month when there is another card to reveal underneath.
- const wide=calendarWide.matches
- if(wide&&(week||!board.parentElement.nextElementSibling))return
- const desk=$('#home .desk'),rows=week?1:board.children.length/7-1
- const pref=key+':calendarHeight:'+(week?'week':wide?'month-wide':'month')
+// The two drag handles share pointer capture, keyboard controls and device-only storage.
+function mountHeightControl(board,{name,label,pref,step,rows=1,bounds,apply}){
  const bar=document.createElement('div')
- bar.className='calResize'
- bar.innerHTML='<div role="slider" tabindex="0" aria-orientation="vertical" aria-label="달력 높이" title="위아래로 끌어 달력 높이 조절"></div><button type="button" class="plain" aria-label="달력 높이 초기화">기본 높이</button>'
+ bar.className='heightControl '+name
+ bar.innerHTML=`<span><button type="button" class="plain" aria-label="${label} 높이 줄이기">−</button><button type="button" class="plain" aria-label="${label} 높이 늘리기">＋</button></span><div role="slider" tabindex="0" aria-orientation="vertical" aria-label="${label} 높이" title="위아래로 끌어 ${label} 높이 조절"></div><button type="button" class="plain" aria-label="${label} 높이 초기화">기본 높이</button>`
  board.after(bar)
- const grip=bar.firstElementChild,reset=bar.lastElementChild
+ const [buttons,grip,reset]=bar.children,[less,more]=buttons.children
  let saved=Number(safeGet(pref))||0,drag,min,max,normal,current
  function paint(size){
   current=Math.max(min,Math.min(max,Math.round(size)))
-  if(week)board.style.maxHeight=current+'px'
-  else if(wide&&current===108){
-   board.style.removeProperty('--cal-row')
-   delete board.dataset.size
-  }
-  else{
-   board.style.setProperty('--cal-row',current+'px')
-   board.dataset.size=current<62?'mini':current<82?'short':'full'
-  }
+  apply(current)
   grip.setAttribute('aria-valuenow',current)
-  grip.setAttribute('aria-valuetext',(week?'':'한 줄 ')+current+'픽셀')
+  grip.setAttribute('aria-valuetext',(rows>1?'한 줄 ':'')+current+'픽셀')
+  less.disabled=current===min
+  more.disabled=current===max
   reset.disabled=!saved&&current===normal
  }
  function measure(){
   if(drag||!board.isConnected||!board.offsetWidth)return
-  const pane=getComputedStyle(desk).overflowY==='auto'
-  const top=board.getBoundingClientRect().top-desk.getBoundingClientRect().top+desk.scrollTop
-  const room=pane?desk.clientHeight-top-bar.offsetHeight-6:innerHeight*.58
-  min=week?156:44
-  max=week?Math.max(220,Math.min(860,Math.floor(innerHeight*.82))):108
-  normal=wide?108:week?Math.max(min,Math.min(max,Math.floor(room))):
-   Math.max(62,Math.min(innerWidth<=530?82:108,Math.floor((room-board.firstElementChild.offsetHeight)/rows)))
+  const range=bounds(bar)
+  min=range.min;max=range.max;normal=range.normal
   grip.setAttribute('aria-valuemin',min)
   grip.setAttribute('aria-valuemax',max)
   paint(saved||normal)
@@ -4098,8 +4164,9 @@ function mountCalendarResize(week){
   for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,finish,event==='blur'?{signal:drag.signal}:opts)
   try{grip.setPointerCapture(id)}catch{}
  }
+ less.onclick=()=>store(current-step)
+ more.onclick=()=>store(current+step)
  grip.onkeydown=e=>{
-  const step=week?27:5
   const next={ArrowUp:current-step,ArrowDown:current+step,Home:min,End:max,Enter:0}
   if(!Object.hasOwn(next,e.key))return
   e.preventDefault()
@@ -4107,11 +4174,68 @@ function mountCalendarResize(week){
  }
  reset.onclick=()=>{store(0);grip.focus({preventScroll:true})}
  measure()
- if(wide)return
+ return measure
+}
+// Keep the timetable's 54px hour scale, and keep every week visible in a month.
+// These are local display preferences, independent of the study records.
+function mountCalendarResize(week){
+ const board=week||$('#home .datesGrid')
+ if(!board)return
+ // On a wide screen the left column scrolls the timetable and its sticky
+ // headers together. Resize that column, leaving the right widgets alone.
+ const wide=calendarWide.matches
+ const desk=$('#home .desk'),rows=week?1:board.children.length/7-1
+ const pane=wide?$('#home .desk>section'):desk,viewport=wide?$('#home'):desk
+ const pref=key+':calendarHeight:'+(week?'week':'month')+(wide?'-wide':'')
+ function apply(current){
+  if(week)(wide?pane:board).style.maxHeight=current+'px'
+  else if(wide&&current===108){
+   board.style.removeProperty('--cal-row')
+   delete board.dataset.size
+  }
+  else{
+   board.style.setProperty('--cal-row',current+'px')
+   board.dataset.size=current<62?'mini':current<82?'short':'full'
+  }
+ }
+ function bounds(bar){
+  const top=board.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop
+  const room=wide||getComputedStyle(desk).overflowY==='auto'?viewport.clientHeight-top-bar.offsetHeight-6:innerHeight*.58
+  let min=week?156:44
+  let max=week?Math.max(220,Math.min(860,Math.floor(innerHeight*.82))):108
+  let normal=week?Math.max(min,Math.min(max,Math.floor(room))):
+   Math.max(62,Math.min(innerWidth<=530?82:108,Math.floor((room-board.firstElementChild.offsetHeight)/rows)))
+  if(week&&wide){
+   max=normal=viewport.clientHeight
+   min=Math.min(max-54,Math.ceil(top)+bar.offsetHeight+156)
+  }
+  return {min,max,normal}
+ }
+ const measure=mountHeightControl(board,{name:'calResize',label:'달력',pref,step:week?27:5,rows,bounds,apply})
+ if(wide)return measure
  home.observer=new ResizeObserver(measure)
  home.observer.observe(desk)
  home.observer.observe($('#home .dateHead'))
  home.observer.observe($('#home .toolbar'))
+}
+function mountLogResize(){
+ const board=$('#timer .logItems')
+ if(board?.nextElementSibling?.classList.contains('logResize'))return
+ mountLogResize.observer?.disconnect()
+ if(!board)return
+ const measure=mountHeightControl(board,{
+  name:'logResize',label:'시간대별 기록',pref:key+':logHeight',step:48,
+  bounds(){
+   // Measure the rows, not a previously expanded scroll area. Keep sparse days compact.
+   const content=board.firstElementChild?Math.ceil(board.lastElementChild.getBoundingClientRect().bottom-board.firstElementChild.getBoundingClientRect().top):0
+   const max=Math.max(144,Math.min(Math.floor(innerHeight*.85),content+48))
+   return {min:44,max,normal:Math.max(64,Math.min(430,Math.floor(innerHeight*.55),content))}
+  },
+  apply(size){board.style.height=board.style.maxHeight=size+'px'}
+ })
+ // The timer is also rendered while its tab is hidden.
+ mountLogResize.observer=new ResizeObserver(measure)
+ mountLogResize.observer.observe($('#timer'))
 }
 function weekCaption(d){
  const start=shift(d,-weekday(d)),end=shift(start,6)
@@ -4240,7 +4364,7 @@ function home(){
  const el=$('#home .scroll'),left=$('#home .desk>section'),right=$('#home .desk>aside')
  const date=$('#home .dateHead'),barEl=$('#home .toolbar')
  left.prepend(date)
- mountCalendarResize(el)
+ const measureCalendar=mountCalendarResize(el)
  observeCalendarDots()
  if(deskY)left.parentElement.scrollTop=deskY
  const initialY=view.weekY??Math.max(0,Math.min(7,...Array.from({length:7},(_,i)=>byDay(shift(focusDate,i-weekday(focusDate)))[0]).filter(Boolean).map(x=>+x[0].slice(0,2)))*54-14)
@@ -4264,7 +4388,8 @@ function home(){
   }
   alignWeek()
   left.onscroll=alignWeek
-  home.observer=new ResizeObserver(alignWeek)
+  home.observer=new ResizeObserver(()=>{measureCalendar?.();alignWeek()})
+  home.observer.observe($('#home'))
   home.observer.observe(date)
   home.observer.observe(barEl)
  }else if(el){
@@ -4283,6 +4408,7 @@ function trendPreview(){
 // start is the original start of the current stage; timerCursor is the last
 // persisted midnight boundary. Keep both in the same device/Drive snapshot.
 let timerNoticePending=false
+const logView={mode:0,anchor:day}
 const midnightAfter=t=>{const a=new Date(t);return +new Date(a.getFullYear(),a.getMonth(),a.getDate()+1)}
 const localDay=t=>{const a=new Date(t);return new Date(t-a.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 const timerCursor=d=>Number.isFinite(d.timerCursor)&&d.timerCursor>=d.start?d.timerCursor:d.start
@@ -4328,6 +4454,7 @@ function updateTimerDay(){
  day=today
  if(focusDate===previous)focusDate=today
  if(reportDay===previous)reportDay=today
+ if(logView.anchor===previous)logView.anchor=today
  return true
 }
 // Write a segment once, including when two devices reconcile the same timer.
@@ -4412,7 +4539,8 @@ function refreshClock(){
  panel.querySelector('.runningInfo').hidden=!(D.start||D.label)
  panel.querySelector('.timerNote').textContent=''
  panel.querySelector('button.primary').textContent=D.start?'정지':'시작'
- timerPage(true,true)
+ timerPage(true)
+ refreshLogPanel(true)
  $('#timer .logPanel').nextElementSibling.outerHTML=selfRank()
  home();save();tick()
 }
@@ -4473,7 +4601,7 @@ function timerHero(){
  const pencil='<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg>'
  return `<div class="hero"><div class="timerTop"><span>오늘 순공</span><div class="runningInfo" ${D.start||D.label?'':'hidden'}><span class="runningName">${esc(logSubject(D.track))}</span><span class="runningLabel">${esc(D.label||'')}</span><span class="live"></span></div><div class="timerNote" role="status"></div>${btn('상세 ›',"document.querySelector('#timer .metrics').closest('.card').scrollIntoView({block:'start'})")}</div><div class="timerMain"><div class="clock"></div>${btn(D.start?'정지':'시작','toggle()','primary')}</div><div class="track"><div class="fill"></div></div><div class="timerGoal"><span class="goalPct"></span>${btn('목표 '+goalText(D.goal)+' '+pencil,'editDailyGoal()','goalEdit')}</div>${subjectShortcuts()}</div>`
 }
-function hero(){return `<div class="hero">${row('<div class="dailyGoal">오늘 순공'+btn('목표 '+D.goal+'분 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg>','editDailyGoal()','goalEdit')+'</div>',btn('상세 ›',"if(location.hash==='#timer')document.querySelector('#timer .metrics').closest('.card').scrollIntoView({block:'start'});else go('timer')"))}<div class="clock"></div><div class="track"><div class="fill"></div></div>${row(`<div class="runningInfo"><span class="runningName">${esc(logSubject(D.track))}</span>${sm('<span class="runningLabel">'+esc(D.label||'')+'</span> <span class="live"></span>')}</div>`,btn(D.start?'정지':'시작','toggle()','primary'))}</div>`}
+function hero(){return `<div class="hero">${row('<div class="dailyGoal">오늘 순공'+btn('목표 '+D.goal+'분 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg>','editDailyGoal()','goalEdit')+'</div>',btn('상세 ›','studyCalendar(focusDate)'))}<div class="clock"></div><div class="track"><div class="fill"></div></div>${row(`<div class="runningInfo"><span class="runningName">${esc(logSubject(D.track))}</span>${sm('<span class="runningLabel">'+esc(D.label||'')+'</span> <span class="live"></span>')}</div>`,btn(D.start?'정지':'시작','toggle()','primary'))}</div>`}
 function tick(){
  const dateChanged=updateTimerDay()||D.day!==day,timerChanged=advanceTimer(D)
  if(dateChanged||timerChanged){
@@ -4623,31 +4751,34 @@ function routineCard(){
 }
 function statsMode(i){statsIx=i;timerPage(true)}
 let reportDay=day
-// Keep a full calendar date for daily reports and the add-record form.
+// Reports and the log list share calendar arithmetic, with independent dates and modes.
 function reportMonthEnd(ym){
  const d=new Date(ym+'-01T00:00:00Z')
  d.setUTCMonth(d.getUTCMonth()+1,0)
  return d.toISOString().slice(0,10)
 }
-function reportPeriod(){
- const ym=reportDay.slice(0,7)
- if(statsIx===2)return [ym+'-01',reportMonthEnd(ym),ym.slice(0,4)+'년 '+Number(ym.slice(5))+'월']
- if(statsIx===1){
-  const start=shift(reportDay,-weekday(reportDay))
+function studyPeriod(mode,anchor){
+ const ym=anchor.slice(0,7)
+ if(mode===2)return [ym+'-01',reportMonthEnd(ym),ym.slice(0,4)+'년 '+Number(ym.slice(5))+'월']
+ if(mode===1){
+  const start=shift(anchor,-weekday(anchor))
   const end=start>'9999-12-25'?'9999-12-31':shift(start,6)
   const last=start.slice(0,4)===end.slice(0,4)?end.slice(5):end
   return [start,end,start.replaceAll('-','.')+' ~ '+last.replaceAll('-','.')]
  }
- return [reportDay,reportDay,reportDay.replaceAll('-','. ')+'.']
+ return [anchor,anchor,anchor.replaceAll('-','. ')+'.']
 }
-function changeReportDay(input){
+function pickedStudyDate(input,anchor){
  let next=input.value
  if(input.type==='month'&&realDate(next+'-01')){
   const last=reportMonthEnd(next)
-  next=next+'-'+reportDay.slice(8)
+  next=next+'-'+anchor.slice(8)
   if(next>last)next=last
  }
- if(realDate(next)&&next>='0001-01-01')reportDay=next
+ return realDate(next)&&next>='0001-01-01'?next:null
+}
+function changeReportDay(input){
+ reportDay=pickedStudyDate(input,reportDay)||reportDay
  timerPage(true)
 }
 const reportMonthType=Object.assign(document.createElement('input'),{type:'month'}).type==='month'?'month':'date'
@@ -4664,10 +4795,59 @@ function syncReportPicker(label){
   el.setAttribute('aria-pressed',String(i===statsIx))
  })
 }
+// The rankings, calendar and daily report use the same completed sessions.
+function studyByDay(logs){
+ const sums=new Map(),amounts=countedDurations(logs)
+ for(const x of logs)if(x.j!==6)sums.set(x.d,(sums.get(x.d)||0)+(amounts.get(x)??x.t))
+ return sums
+}
 function selfRank(){
- let sums={},amounts=countedDurations(D.logs);for(let x of D.logs)if(x.j!==6)sums[x.d]=(sums[x.d]||0)+(amounts.get(x)??x.t)
- let best=Object.entries(sums).sort((a,b)=>b[1]-a[1]).slice(0,5)
- return card(head('내 순공 기록',chip('TOP 5'))+join(best.map(([d,t],i)=>line(chip(i+1)+esc(d)+'<b class="grow" style="text-align:right">'+clock(t)+'</b>')))+sm('날짜별로 완료한 공부 시간을 비교해요.'))
+ const best=[...studyByDay(D.logs)].filter(([,t])=>t>0).sort((a,b)=>b[1]-a[1]).slice(0,3)
+ const title='<span class="rankTitle">내 순공 기록'+chip('TOP 3')+'</span>'
+ return card(head(title,btn('상세 ›','studyCalendar()','plain rankDetail'))+join(best.map(([d,t],i)=>line(chip(i+1)+esc(d)+'<b class="grow" style="text-align:right">'+clock(t)+'</b>')))+sm('날짜별로 완료한 공부 시간을 비교해요.'))
+}
+function studyCalendar(anchor=day){
+ const arrow=(n,label)=>`<button type="button" data-step="${n}" aria-label="${label}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${n<0?'M13 4l-6 6 6 6':'M7 4l6 6-6 6'}"/></svg></button>`
+ popup('순공 달력',`<div class="studyMonth">
+  <div class="studyMonthNav"><h3 aria-live="polite"></h3>${arrow(-1,'이전 달')}<button type="button" data-step="0">오늘</button>${arrow(1,'다음 달')}</div>
+  <div class="studyMonthTotal"></div>
+  <div class="studyDays"></div>
+  <small>종료한 기록 기준이에요. 날짜를 누르면 일간 리포트가 열려요.</small>
+ </div>`)
+ const panel=$('#box .studyMonth')
+ let month=anchor.slice(0,7)
+ function render(){
+  const first=month+'-01',last=reportMonthEnd(month),m=Number(month.slice(5))
+  const sums=studyByDay(D.logs.filter(x=>x.d>=first&&x.d<=last))
+  const times=[...sums.values()].filter(t=>t>0),sum=times.reduce((a,b)=>a+b,0)
+  panel.querySelector('h3').textContent=month.slice(0,4)+'년 '+m+'월'
+  panel.querySelector('.studyMonthTotal').innerHTML=`<strong>${clock(sum)}</strong><span>공부한 날 ${times.length}일</span>`
+  panel.querySelector('.studyDays').innerHTML=join([...weekdays].map(w=>'<span>'+w+'</span>'))+
+   join(Array.from({length:Number(last.slice(8))},(_,i)=>{
+    const d=month+'-'+pad(i+1),t=sums.get(d)||0
+    const time=t>=60?Math.floor(t/3600)+':'+pad(Math.floor(t/60)%60):t?t+'초':d>day?'':'–'
+    const tint=7+Math.round(21*Math.min(1,t/(60*(D.goal||360))))
+    return `<button type="button" data-date="${d}" aria-label="${m}월 ${i+1}일 · 순공 ${clock(t)}" ${d===day?'aria-current="date"':''} ${d>day?'disabled':''}
+     class="${t?'hasStudy':''}" style="${i?'':'grid-column:'+(weekday(first)+1)+';'}--tint:${tint}%"><span>${i+1}</span><b>${time}</b></button>`
+   }))
+ }
+ panel.onclick=e=>{
+  const button=e.target.closest('button')
+  if(!button)return
+  if(button.dataset.date){
+   $('#box').close()
+   reportDay=button.dataset.date
+   go('timer');statsMode(0)
+   requestAnimationFrame(()=>$('#timer .reportHead')?.scrollIntoView({block:'start'}))
+   return
+  }
+  const step=Number(button.dataset.step),next=new Date(month+'-01T00:00:00Z')
+  next.setUTCMonth(next.getUTCMonth()+step)
+  if(next.getUTCFullYear()<1||next.getUTCFullYear()>9999)return
+  month=(step?next.toISOString():day).slice(0,7)
+  render()
+ }
+ render()
 }
 // Stored timer ID 6 is always rest. Planner ID 6 is miscellaneous study.
 let timerSubjects={},timerColors={},timerOrder=[]
@@ -4677,7 +4857,7 @@ function timerOptions(k){
  return join(ids.map(i=>`<option value="${i}" ${i===k?'selected':''}>${esc(timerSubjects[i])}${timerOrder.includes(i)?'':' (삭제됨)'}</option>`))
 }
 function addStudyLog(){
- const now=new Date(),d=reportDay>day?day:reportDay
+ const now=new Date(),d=logView.anchor>day?day:logView.anchor
  const end=d===day?now.getHours()*60+now.getMinutes():18*60
  const mins=Math.min(30,end),start=Math.max(0,end-mins)
  popup('시간 기록 추가',
@@ -4702,7 +4882,7 @@ function addStudyLog(){
   start=end
  }
  if(!commitRecords({logs}))return false
- reportDay=v.d
+ logView.anchor=v.d
  })
 }
 function logBegin(x){
@@ -4801,11 +4981,79 @@ function clearBriefLogs(from,to){
  if(!n||!confirm((from===to?from:from+' ~ '+to)+' 기간의 5초 미만 자동 기록 '+n+'건을 삭제할까요? 직접 추가한 기록은 남아요.'))return
  if(removeTimeLogs(match))draw()
 }
-function logPanel(logs,a,b,amounts){
+const logModes=['일간','주간','월간']
+function chooseLogPeriod(){
+ let {mode,anchor}=logView
+ popup('기록 기간 선택',`<div class="logPeriod">
+  <div class="filters" role="group" aria-label="조회 단위">${logModes.map((label,i)=>`<button type="button" data-mode="${i}">${label}</button>`).join('')}</div>
+  <label><span></span><input type="date" required></label>
+  <div class="logMove"><button type="button" aria-label="이전 기간">‹</button>
+   <button type="button"></button><button type="button" aria-label="다음 기간">›</button></div>
+  <small aria-live="polite"></small>
+  <button class="primary" type="submit">적용</button>
+ </div>`)
+ const panel=$('#box .logPeriod'),input=panel.querySelector('input')
+ const [prev,today,next]=panel.querySelectorAll('.logMove button')
+ const tabs=panel.querySelectorAll('[data-mode]')
+ function render(){
+  tabs.forEach((button,i)=>{
+   button.classList.toggle('on',mode===i)
+   button.setAttribute('aria-pressed',String(mode===i))
+  })
+  const type=mode===2?reportMonthType:'date'
+  if(input.type!==type)input.type=type
+  input.previousElementSibling.textContent=['날짜','주간 기준일',type==='month'?'월':'월간 기준일'][mode]
+  input.value=type==='month'?anchor.slice(0,7):anchor
+  const [a,b]=studyPeriod(mode,anchor)
+  prev.disabled=a==='0001-01-01'
+  next.disabled=b==='9999-12-31'
+  today.textContent=['오늘','이번 주','이번 달'][mode]
+  panel.querySelector('small').textContent=(mode===1?'월요일부터 일요일까지 · ':'')+(a===b?a:a+' ~ '+b)
+ }
+ function move(step){
+  const [a,b]=studyPeriod(mode,anchor)
+  if(!step)anchor=day
+  else if(mode===2){
+   const month=shift(step<0?a:b,step).slice(0,7)
+   anchor=pickedStudyDate({type:'month',value:month},anchor)
+  }else if(mode===1&&step>0&&anchor>'9999-12-24')anchor='9999-12-31'
+  else anchor=shift(anchor,step*(mode===1?7:1))
+  render()
+ }
+ tabs.forEach((button,i)=>button.onclick=()=>{mode=i;render()})
+ prev.onclick=()=>move(-1)
+ today.onclick=()=>move(0)
+ next.onclick=()=>move(1)
+ input.onchange=()=>{
+  const value=pickedStudyDate(input,anchor)
+  if(value){anchor=value;render()}
+ }
+ input.form.onsubmit=e=>{
+  e.preventDefault()
+  const value=pickedStudyDate(input,anchor)
+  if(!value){input.focus();return}
+  logView.mode=mode
+  logView.anchor=value
+  $('#box').close()
+  refreshLogPanel()
+  $('#timer .logPeriodButton').focus({preventScroll:true})
+ }
+ render()
+}
+function refreshLogPanel(keepScroll=false){
+ const top=keepScroll?$('#timer .logItems').scrollTop:0
+ $('#timer .logPanel').outerHTML=logPanel()
+ mountLogResize()
+ $('#timer .logItems').scrollTop=top
+}
+function logPanel(){
+ const [a,b]=studyPeriod(logView.mode,logView.anchor)
+ const logs=D.logs.filter(x=>x.d>=a&&x.d<=b),amounts=countedDurations(logs)
  const overlap=logs.some(x=>amounts.get(x)<x.t)
  const short=logs.filter(briefLog).length
  const items=logs.slice().reverse().sort((x,y)=>(y.d+y.time).localeCompare(x.d+x.time))
- return '<div class="card logPanel">'+head('시간대별 기록',btn('＋ 기록 추가','addStudyLog()','primary'))+sm((a===b?a:a+' ~ '+b)+' · '+logs.length+'건')+
+ const period=`<button type="button" class="logPeriodButton" aria-haspopup="dialog" aria-label="기록 기간 선택 · ${logModes[logView.mode]}" onclick="chooseLogPeriod()">${logModes[logView.mode]}<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="m2 4 4 4 4-4"/></svg></button>`
+ return '<div class="card logPanel">'+head('시간대별 기록','<div class="logActions">'+period+btn('＋ 기록 추가','addStudyLog()','primary')+'</div>')+sm((a===b?a:a+' ~ '+b)+' · '+logs.length+'건')+
  (overlap?'<p role="status">기기 간 측정 시간이 겹쳐요. 원본은 남겨 두고 먼저 시작한 기록에만 겹친 시간을 반영했어요.</p>':'')+
  (short?btn('5초 미만 자동 기록 '+short+'건 정리',`clearBriefLogs('${a}','${b}')`,'briefLogs'):'')+
  '<div class="logItems">'+(items.length?join(items.map(x=>`<button type="button" class="logItem" onclick="editLogEnd(${D.logs.indexOf(x)})"><i style="background:${timerColors[x.j]||'#a1a6b5'}"></i><span><b>${esc(x.label||logSubject(x.j))}</b>${sm(esc((a===b?'':x.d.slice(5)+' ')+clock(logBegin(x)).slice(0,5)+' – '+logEnd(x)+(x.label?' · '+logSubject(x.j):'')+(x.manual?' · 직접 입력':'')+(amounts.get(x)<x.t?' · 중복 제외 후 '+clock(amounts.get(x)):'')))}</span><strong>${clock(x.t)}</strong><span aria-hidden="true">›</span></button>`)):'<p>측정을 마치거나 직접 기록을 추가하세요.</p>')+'</div></div>'
@@ -4891,9 +5139,9 @@ timerFocus.addEventListener('keydown',e=>{
   if(!e.shiftKey&&e.target===last){e.preventDefault();first.focus()}
  }
 })
-function timerPage(updateReport=false,keepPosition=false){
+function timerPage(updateReport=false){
  $('#timer').style.setProperty('--running-subject',timerColors[D.track] || timerColors[7])
- const [a,b,periodLabel]=reportPeriod()
+ const [a,b,periodLabel]=studyPeriod(statsIx,reportDay)
  let logs=D.logs.filter(x=>x.d>=a&&x.d<=b),amounts=countedDurations(logs),times={6:0},sum=0
  for(const x of logs){
   const t=amounts.get(x)??x.t
@@ -4906,24 +5154,15 @@ function timerPage(updateReport=false,keepPosition=false){
  // Keep the active date picker and period controls mounted on Safari.
  const output=$('#timer .reportResults')
  if(updateReport && output){
-  const control=$('#timer .reportDay')
-  const top=control.getBoundingClientRect().top
   syncReportPicker(periodLabel)
   output.innerHTML=results
   $('#timer .reportSummary').innerHTML=summaryHtml
-  $('#timer .logPanel').outerHTML=logPanel(logs,a,b,amounts)
-  // The log list above the report can change height in a narrow layout.
-  const delta=control.getBoundingClientRect().top-top
-  if(!keepPosition&&Math.abs(delta)>0.5){
-   const main=control.closest('main')
-   const scroller=getComputedStyle(main).overflowY==='auto'?main:window
-   scroller.scrollBy(0,delta)
-  }
   return
  }
  const paneY=Array.from(document.querySelectorAll('#timer>.grid>*'),el=>el.scrollTop)
- $('#timer').innerHTML=`<div class="grid"><section>${head('학습 타이머',timerFocusButton)}${timerHero()}${card('<div class="reportHead"><div>'+head('학습 리포트')+filters(['일간','주간','월간'],statsIx,'statsMode')+'<span class="reportPicker"><span aria-hidden="true"></span><input class="reportDay" type="date" onchange="changeReportDay(this)"></span>'+'</div><div class="reportSummary">'+summaryHtml+'</div></div><div class="reportResults">'+results+'</div>')}</section><aside>${logPanel(logs,a,b,amounts)}${selfRank()}${routineCard()}</aside></div>`
+ $('#timer').innerHTML=`<div class="grid"><section>${head('학습 타이머',timerFocusButton)}${timerHero()}${card('<div class="reportHead"><div>'+head('학습 리포트')+filters(['일간','주간','월간'],statsIx,'statsMode')+'<span class="reportPicker"><span aria-hidden="true"></span><input class="reportDay" type="date" onchange="changeReportDay(this)"></span>'+'</div><div class="reportSummary">'+summaryHtml+'</div></div><div class="reportResults">'+results+'</div>')}</section><aside>${logPanel()}${selfRank()}${routineCard()}</aside></div>`
  syncReportPicker(periodLabel)
+ mountLogResize()
  document.querySelectorAll('#timer>.grid>*').forEach((el,i)=>el.scrollTop=paneY[i]||0)
 }
 
@@ -5920,6 +6159,45 @@ function studyHTMLFrame(text){
  return frame
 }
 
+// Prepare one empty worker, never a user's document. Once claimed it belongs
+// to that PDF only, so closing one pane cannot interrupt the other pane.
+let sparePDF,preparingPDF
+function discardSparePDF(){
+ if(!sparePDF)return
+ clearTimeout(sparePDF.timer)
+ sparePDF.worker.destroy()
+ sparePDF=null
+}
+addEventListener('pagehide',discardSparePDF)
+async function warmPDF(){
+ if(sparePDF||preparingPDF||document.hidden||$('#reader').open)return
+ preparingPDF=true
+ try{
+  const pdf=await import('./pdf.min.js')
+  if(document.hidden||$('#reader').open)return
+  pdf.GlobalWorkerOptions.workerSrc='./pdf.worker.min.js'
+  const worker=new pdf.PDFWorker()
+  sparePDF={worker,timer:setTimeout(discardSparePDF,60000)}
+  worker.promise.catch(()=>{if(sparePDF?.worker===worker)discardSparePDF()})
+ }catch{}finally{preparingPDF=false}
+}
+async function openPDF(file,pdf,options){
+ const spare=sparePDF
+ if(!spare)return startPDF(file,pdf,options)
+ sparePDF=null
+ clearTimeout(spare.timer)
+ const {worker}=spare
+ try{await readerWait(worker.promise,6000)}
+ catch{worker.destroy();return startPDF(file,pdf,options)}
+ try{
+  const doc=await startPDF(file,pdf,{...options,worker})
+  // PDF.js only terminates workers it created itself.
+  const destroy=doc.destroy.bind(doc)
+  doc.destroy=async()=>{try{await destroy()}finally{worker.destroy()}}
+  return doc
+ }catch(error){worker.destroy();throw error}
+}
+
 // On phones, copying both a scanned book and its key to the main thread can
 // exhaust memory. Let PDF.js request the parts it needs from the original Blob.
 async function startPDF(file,pdf,options){
@@ -5970,7 +6248,7 @@ async function openDoc(file){
  if(isBookPDF(file)){
  let pdf=await import('./pdf.min.js');pdf.GlobalWorkerOptions.workerSrc='./pdf.worker.min.js'
  // Resolve relative to the deployed app, including a GitHub Pages project path.
- const doc=await startPDF(file,pdf,{isEvalSupported:false,useSystemFonts:true,
+ const doc=await openPDF(file,pdf,{isEvalSupported:false,useSystemFonts:true,
   cMapUrl:new URL('./cmaps/',document.baseURI).href,cMapPacked:true})
  return {count:doc.numPages,check:()=>doc.getPage(1),tokens:n=>bookScanTokens(doc,n),hasImage:n=>bookScanImage(doc,n,pdf.OPS),text:async n=>{let p=await doc.getPage(n),rows=[];for(let item of (await p.getTextContent()).items){if(!item.str)continue;let y=item.transform[5],r=rows.find(a=>Math.abs(a.y-y)<3);if(!r)rows.push(r={y,items:[]});r.items.push(item)}return rows.sort((a,b)=>b.y-a.y).map(a=>a.items.sort((a,b)=>a.transform[4]-b.transform[4]).map(x=>x.str).join(' ')).join('\n')},paint:async(n,c,size=1800)=>{
   const p=await doc.getPage(n),v=p.getViewport({scale:1}),vp=p.getViewport({scale:Math.min(size/v.width,size*26/18/v.height)})
@@ -6021,9 +6299,11 @@ function finishReaderInk(){
 // Only the reader can skip the key or use downloaded bytes without caching.
 // A closed dialog owns no pending requests, even when a new book opens immediately.
 function readerLoader(box,m,current,reopen){
- let skip,stage='device'
- const load={current,cancel(){load.controller?.abort()},message(text){
-  if(current())box.querySelector('.bookWait [role=status]').textContent=text
+ let stage='device'
+ const controllers=new Set(),progressText=[]
+ const load={current,cancel(){for(const controller of controllers)controller.abort()},message(text){
+  const status=current()&&box.querySelector('.bookWait [role=status]')
+  if(status)status.textContent=text
  },fail(error){
   if(!current())return
   let text=stage==='device'?'기기에서 원본을 읽지 못했어요. 다른 창을 닫고 다시 시도해 주세요.':
@@ -6040,10 +6320,12 @@ function readerLoader(box,m,current,reopen){
   const index=D.m.findIndex(item=>item.id===m.id&&item.local)
   if(index>=0)reopen(index)
   else box.close()
- },async remote(meta,side){
+ },async remote(meta,side,parallel=3){
   if(!current())throw new DOMException('Closed','AbortError')
   stage='drive'
-  const controller=load.controller=new AbortController()
+  const controller=new AbortController()
+  controllers.add(controller)
+  let skip
   const {signal}=controller
   let timer
   function progress(done){
@@ -6051,10 +6333,12 @@ function readerLoader(box,m,current,reopen){
    if(signal.aborted)throw signal.reason
    clearTimeout(timer)
    timer=setTimeout(()=>controller.abort(new DOMException('Drive','TimeoutError')),30000)
-   load.message('Drive에서 '+(side?'해설':m.pair?'문제지':'자료')+' 받는 중 · '+Math.floor(done*100/Math.max(1,meta.size))+'%')
+   const text=(side?'해설':m.pair?'문제지':'자료')+' '+Math.floor(done*100/Math.max(1,meta.size))+'%'
+   progressText[side]=text
+   load.message('Drive에서 받는 중 · '+progressText.filter(Boolean).join(' · '))
+   load.progress?.(side,text)
   }
-  if(side){
-   skip=box.querySelector('.skipAnswer')
+  if(side&&!load.available&&(skip=box.querySelector('.skipAnswer'))){
    skip.hidden=false
    skip.onclick=()=>controller.abort()
   }
@@ -6062,11 +6346,11 @@ function readerLoader(box,m,current,reopen){
    progress(0)
    // Some browsers leave the response body promise pending after abort.
    const cancelled=new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(signal.reason),{once:true}))
-   return await Promise.race([readBlob(meta,{signal,progress}),cancelled])
+   return await Promise.race([readBlob(meta,{signal,progress,parallel}),cancelled])
   }finally{
    clearTimeout(timer)
    controller.abort()
-   load.controller=null
+   controllers.delete(controller)
    if(skip){skip.hidden=true;skip.onclick=null}
   }
  },ready(){
@@ -6116,35 +6400,78 @@ async function readBook(i,side=0,fromQuestion){
  if(!box.open)box.showModal()
  box.onclose=()=>{if(box.open||view!==session)return;releaseReader();materials()}
  try{
+ const jobs=[]
+ // Each verified side may render while the other downloads or the cache is
+ // committing. Tabs change visibility only, never the download or decoder.
+ load.progress=(k,text)=>{
+  const pane=session[k]
+  if(current()&&pane&&!pane.file)pane.el.textContent='Drive에서 받는 중 · '+text
+ }
+ load.available=(file,k,count)=>{
+  if(!current()||jobs[k])return
+  if(!session.length){
+   readerTop(m,i,count===2)
+   for(let n=0;n<count;n++){
+    const el=document.createElement('div')
+    el.className='pane'
+    el.textContent=(n?'해설':'자료')+' 불러오는 중…'
+    $('.sheets').append(el)
+    session[n]={el}
+   }
+  }
+  const v=session[k]
+  v.file=file
+  v.html=isBookHTML(file)
+  v.el.textContent='파일 여는 중…'
+  layout(session.selected??(count===2?side:0))
+  jobs[k]=show(v,k)
+ }
+ async function show(v,k){
+  try{
+   if(v.html){
+    const text=await readerWait(readBookHTML(v.file))
+    if(!current())return
+    const frame=studyHTMLFrame(text)
+    frame.title=k?'해설 HTML':'학습 자료 HTML'
+    v.el.classList.add('htmlDocument')
+    v.el.replaceChildren(frame)
+    return
+   }
+   v.doc=await readerWait(openDoc(v.file))
+   if(!current()){v.doc.destroy?.();return}
+   const ranges=fromQuestion?.[k?'a':'q']
+   const page=ranges?.length&&!ranges.some(r=>r[0]===m.page[k])?ranges[0][0]:m.page[k]
+   await flip(k,page)
+  }catch{
+   if(!current())return
+   v.el.innerHTML='이 파일을 표시할 수 없어요.'+btn('다시 시도','view.loading.retry()')+btn('원본 저장',`download(view[${k}].file)`)
+  }
+ }
  const files=await fileStore(m.id,undefined,m,true,load)
  if(!current())return
  if(!files?.[0])throw Error('자료 원본 확인 필요')
  load.ready()
- readerTop(m,i,!!files[1])
- for(let [k,file] of files.entries()){if(!file)continue;let el=document.createElement('div');el.className='pane';$('.sheets').append(el);view[k]={el,file,html:isBookHTML(file)};el.innerHTML='불러오는 중…'}
+ files.forEach((file,k)=>{if(file&&!jobs[k])load.available(file,k,files.length)})
  if(load.cacheIssue)$('.sheets').insertAdjacentHTML('beforebegin',sm(load.cacheIssue))
- if(m.pair&&!files[1])$('.sheets').insertAdjacentHTML('beforebegin',sm('해설지를 가져오지 못해 문제지만 표시해요. 원본이나 Drive 연결을 확인한 뒤 교재를 다시 여세요.'))
- layout(files[1]?side:0)
- await Promise.all(view.map(async(v,k)=>{try{
-  if(v.html){
-   const text=await readerWait(readBookHTML(v.file))
-   if(!box.open||view!==session)return
-   const frame=studyHTMLFrame(text)
-   frame.title=k?'해설 HTML':'학습 자료 HTML'
-   v.el.classList.add('htmlDocument')
-   v.el.replaceChildren(frame)
+ if(m.pair&&!files[1]){
+  const message='해설지를 가져오지 못해 문제지만 표시해요. 원본이나 Drive 연결을 확인한 뒤 교재를 다시 여세요.'
+  $('.sheets').insertAdjacentHTML('beforebegin',sm(message))
+  if(session[1]){
+   session[1].el.innerHTML=sm(message)+btn('다시 시도','view.loading.retry()')
+   layout(0)
+  }
+ }
+ await Promise.all(jobs)
+ }catch(e){
+  load.cancel()
+  // The key may already be open with an active stroke when the paper fails.
+  if(current()&&session[1]?.file&&!session[0].file){
+   session[0].el.innerHTML=sm('문제지를 불러오지 못했어요. 해설은 계속 볼 수 있어요.')+btn('다시 시도','view.loading.retry()')
+   if(session.selected===0)layout(2)
    return
   }
-  v.doc=await readerWait(openDoc(v.file))
-  if(!box.open||view!==session){v.doc.destroy?.();return}
-  const ranges=fromQuestion?.[k?'a':'q']
-  const page=ranges?.length&&!ranges.some(r=>r[0]===m.page[k])?ranges[0][0]:m.page[k]
-  await flip(k,page)
- }catch{
-  if(!current())return
-  v.el.innerHTML='이 파일을 표시할 수 없어요.'+btn('다시 시도','view.loading.retry()')+btn('원본 저장',`download(view[${k}].file)`)
- }}))
- }catch(e){load.fail(e)}
+  load.fail(e)
+ }
 }
 function readerGlyph(key){
  const paths={
@@ -6603,7 +6930,7 @@ function readerTop(m,i,paired){
  <button type="button" class="goQuestions" aria-label="문항별 학습" onclick="questionBook(${i})">${readerGlyph('questions')}<span>문항별 학습</span></button>
  <button type="button" id="readWrite">${readerGlyph('write')}필기</button>
  ${iconKey('more','더보기')}
- <div class="readMenu" hidden>${btn('문항별 학습','questionBook('+i+')','readQuestions')+(draft()?.book===m.id?btn('OMR','paperOMR()'):'')+btn(paired?'문제 원본 저장':'원본 저장','download(view[0].file)')+(paired?btn('해설 원본 저장','download(view[1].file)'):'')+btn('학습 완료','bookStatus('+i+',2,true)')}</div>
+ <div class="readMenu" hidden>${btn('문항별 학습','questionBook('+i+')','readQuestions')+(draft()?.book===m.id?btn('OMR','paperOMR()'):'')+btn(paired?'문제 원본 저장':'원본 저장','download(view[0].file)','mini originalFile')+(paired?btn('해설 원본 저장','download(view[1].file)','mini originalFile'):'')+btn('학습 완료','bookStatus('+i+',2,true)')}</div>
  </div><div class="sheets"></div><div class="inkDock" hidden></div>`
  const more=$('.readTop [data-icon=more]'),menu=$('.readMenu')
  function open(on){menu.hidden=!on;more.setAttribute('aria-expanded',on)}
@@ -6616,14 +6943,16 @@ function readerTop(m,i,paired){
  session.palette=makePalette($('.inkDock'),$('#readWrite'),action=>session[session.active]?.edits?.run(action),colors[m.j])
 }
 function layout(k){
+ view.selected=k
+ document.querySelectorAll('.readMenu .originalFile').forEach((button,i)=>button.disabled=!view[i]?.file)
  view.forEach((v,i)=>v.el.hidden=k!==2&&i!==k)
- const writable=view.findIndex(v=>v&&!v.el.hidden&&!v.html)
+ const writable=view.findIndex(v=>v?.file&&!v.el.hidden&&!v.html)
  if(k!==2)view.active=k
  else if(view[view.active]?.html)view.active=Math.max(0,writable)
  const ink=$('#readWrite')
  if(writable<0&&view.palette?.mode)ink.click()
  ink.hidden=writable<0
- document.querySelectorAll('.readTop .goQuestions,.readMenu .readQuestions').forEach(button=>button.hidden=!!view[0]?.html||writable<0)
+ document.querySelectorAll('.readTop .goQuestions,.readMenu .readQuestions').forEach(button=>button.hidden=!view[0]?.file||!!view[0].html||writable<0)
  document.querySelectorAll('.readTabs button').forEach((btn,i)=>btn.setAttribute('aria-pressed',k===i))
 }
 function pageTools(v,k,p,navigation){
@@ -6672,13 +7001,14 @@ async function flip(k,n){
  const navigation=`<b>${side}</b>${turn(-1)}<input type=number aria-label="${side} 쪽 번호" min="1" max="${v.doc.count}" value="${p}" onchange="flip(${k},this.value)"> / ${v.doc.count}${turn(1)}`
  v.el.inert=true
  try{
-  await readerWait(v.doc.paint(p,c),45000)
-  if(m.inks.includes(name)||inkWrites.has(name)||inkDrafts.has(name)){
+  async function readInk(){
+   if(!m.inks.includes(name)&&!inkWrites.has(name)&&!inkDrafts.has(name))return
    if(inkWrites.has(name))await inkWrites.get(name).catch(()=>{})
    const pending=inkDrafts.get(name)
    a=pending?.m===m?copy(pending.strokes):await fileStore(name)
    if(!Array.isArray(a))throw Error()
   }
+  await Promise.all([readerWait(v.doc.paint(p,c),45000),readInk()])
  }catch{
   if(v.token===token&&view[k]===v){
    v.el.innerHTML=tools(navigation)+'페이지나 필기를 열지 못했어요. 기존 필기를 유지합니다.'+btn('다시 시도',`flip(${k},${p})`)+btn('원본 저장',`download(view[${k}].file)`)
@@ -7729,18 +8059,15 @@ async function questionBook(i,num,target,count){
  if(m.pair&&!files?.[1])b.keyUnavailable=true
  if(!files?.[0])throw Error('자료 파일을 찾지 못했어요.')
  if(isBookHTML(files[0]))return readBook(i)
- for(const f of files){
-  if(isBookHTML(f)){b.htmlAnswer=true;b.docs.push(null);continue}
-  let doc=null
-  try{if(f)doc=await readerWait(openDoc(f))}
-  catch(e){
-   if(!b.docs.length)throw e
-   // Keep the working paper and saved notes accessible if only the key failed.
-   b.keyUnavailable=true
-  }
-  if(!current()){doc?.destroy?.();return}
-  b.docs.push(doc)
+ const opened=await Promise.allSettled(files.map(f=>f&&!isBookHTML(f)?readerWait(openDoc(f)):null))
+ if(!current()||opened[0].status==='rejected'){
+  for(const item of opened)item.value?.destroy?.()
+  if(!current())return
+  throw opened[0].reason
  }
+ b.docs=opened.map(item=>item.value||null)
+ if(opened[1]?.status==='rejected')b.keyUnavailable=true
+ if(isBookHTML(files[1]))b.htmlAnswer=true
  if(target){
   prev.innerHTML=qHead()+card(target+'번 문제와 해설을 찾는 중…')
   b.review=true;await matchExamQuestion(b,target,count);return
@@ -12399,9 +12726,13 @@ async function driveCreate(name,data,props={},id){
  return (await (await googleFetch('upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body})).json()).id
 }
 async function driveList(name,known,signal){
- const params=new URLSearchParams({spaces:'appDataFolder',q:"trashed=false and name='"+name+"'",fields:'nextPageToken,incompleteSearch,files(id,name,appProperties,createdTime)',orderBy:'createdTime desc',pageSize:1000})
+ const match=Array.isArray(name)?"("+name.map(n=>"name='"+n+"'").join(" or ")+")":"name='"+name+"'"
+ const params=new URLSearchParams({spaces:'appDataFolder',q:'trashed=false and '+match,fields:'nextPageToken,incompleteSearch,files(id,name,appProperties,createdTime)',orderBy:'createdTime desc',pageSize:1000})
+ const account=owner
  const files=[],seen=new Set()
  for(;;){
+  if(signal?.aborted)throw signal.reason
+  if(signal&&account!==owner)throw Error('Drive 재연결 필요')
   const page=await (await googleFetch('drive/v3/files?'+params,{signal})).json()
   if(page.incompleteSearch||!Array.isArray(page.files))throw Error('Drive 목록 수신 미완료')
   files.push(...page.files)
@@ -12417,6 +12748,7 @@ let driveGet=(id,signal)=>googleFetch('drive/v3/files/'+encodeURIComponent(id)+'
 async function drivePart(path,signal){
  const account=owner
  const [part]=await driveList(path,null,signal)
+ if(signal?.aborted)throw signal.reason
  if(!part?.id)throw Error('자료 다운로드 대기')
  if(account!==owner)throw Error('Drive 재연결 필요')
  return driveGet(part.id,signal)
@@ -13050,6 +13382,10 @@ async function launch(){
   catch{notice('archive','이전 성적 보관을 위해 저장 공간을 확인한 뒤 다시 열어 주세요.')}
  }
  nav();draw();booted=true
+ if(D.m.some(m=>m.local&&!m.html)&&!navigator.connection?.saveData){
+  if(window.requestIdleCallback)requestIdleCallback(warmPDF,{timeout:1200})
+  else setTimeout(warmPDF,250)
+ }
  if(stored&&lastRaw===raw&&latest?.raw!==raw)mirror(lastRaw)
  addEventListener('storage',e=>{if(e.key===syncKey||e.key===null)currentTab()})
  addEventListener('beforeunload',e=>{if(!stored&&!broken&&!blocked){e.preventDefault();e.returnValue=true}})
@@ -13113,24 +13449,56 @@ async function uploadBlob(file,key,revision=''){
 async function readBlob(meta,load){
  if(!meta||typeof meta.id!=='string'||!/^[a-f0-9-]{36}$/.test(meta.id)||
     !Number.isSafeInteger(meta.n)||meta.n<1||meta.n>=10000||!Number.isSafeInteger(meta.size)||meta.size<0)throw Error('자료 정보 오류')
- const parts=[],signal=load?.signal
- let received=0,next=0
+ const parts=[],signal=load?.signal,account=signal&&owner
+ let received=0,next=0,batch
+ function check(){
+  if(signal?.aborted)throw signal.reason
+  if(signal&&owner!==account)throw Error('Drive 재연결 필요')
+ }
+ // Large reader downloads share one listing per 20 UUID-based names. Keep
+ // backups, ink and small files on the original single-name path.
+ async function fetchPart(i){
+  const path=meta.id+'.'+i
+  if(!signal)return api(path)
+  check()
+  if(meta.n<8)return drivePart(path,signal)
+  const width=20
+  if(i%width===0){
+   const names=Array.from({length:Math.min(width,meta.n-i)},(_,k)=>meta.id+'.'+(i+k))
+   batch=driveList(names,null,signal).catch(error=>{
+    // Discard incomplete pages and retry each name through the normal lookup.
+    if(['Drive 목록 수신 미완료','Drive 목록 전체 확인 필요','Drive 오류 400','Drive 오류 414'].includes(error.message))return []
+    throw error
+   })
+  }
+  const files=await batch
+  check()
+  // driveList is ordered newest first, independent of part order.
+  const id=files.find(f=>f?.name===path)?.id
+  if(id){
+   try{return await driveGet(id,signal)}
+   catch(error){
+    check()
+    if(error.message!=='Drive 원본 누락')throw error
+   }
+  }
+  return drivePart(path,signal)
+ }
  // Limit parallelism on mobile and preserve the original order, never the arrival order.
  async function pull(){
   while(next<meta.n){
-   const i=next++,path=meta.id+'.'+i
-   if(signal?.aborted)throw signal.reason
-   const res=signal?await drivePart(path,signal):await api(path)
+   const i=next++,res=await fetchPart(i)
+   check()
    if(res.status!==200)throw Error('자료 다운로드 실패')
    const part=await res.blob()
-   if(signal?.aborted)throw signal.reason
+   check()
    received+=part.size
    if(received>meta.size)throw Error('자료 크기 오류')
    parts[i]=part
    load?.progress(received)
   }
  }
- await Promise.all(Array.from({length:load?Math.min(3,meta.n):1},pull))
+ await Promise.all(Array.from({length:load?Math.min(3,load.parallel||3,meta.n):1},pull))
  if(received!==meta.size)throw Error('자료 크기 오류')
  const file=new File(parts,meta.name,{type:meta.type})
  if(file.size!==meta.size)throw Error('자료 크기 오류')
@@ -13184,19 +13552,33 @@ async function fileStore(k,v,owner,allowPaper=false,load){
   load.cacheIssue='기기 저장소를 열 수 없어 Drive 원본을 표시해요. 저장 상태를 확인해 주세요.'
  }
  if(!m?.local)return files
- const pair=[]
+ const count=m.pair||files?.[1]||m.cloudFiles?.[1]?2:1
+ const local=i=>files?.[i]?.size&&(!m.cloudFiles?.[i]||files[i].size===m.cloudFiles[i].size)
+ const bothRemote=count===2&&!local(0)&&!local(1)
  let fetched=false
- for(let i=0;i<(m.pair||files?.[1]||m.cloudFiles?.[1]?2:1);i++){
-  const meta=m.cloudFiles?.[i],file=files?.[i]
-  try{
-   if(file?.size&&(!meta||file.size===meta.size))pair.push(file)
-   else if(meta){pair.push(load?await load.remote(meta,i):await readBlob(meta));fetched=true}
-   else throw Error('자료 원본 확인 필요')
-  }catch(error){
-   // Reading can continue with the paper alone. Never cache an incomplete
-   // pair or let it through to backup, grading or synchronization.
-   if(i===1&&allowPaper&&pair[0])return pair
-   throw error
+ async function get(i){
+  const meta=m.cloudFiles?.[i]
+  let file=files?.[i]
+  if(!local(i)){
+   if(!meta)throw Error('자료 원본 확인 필요')
+   // Give the paper two slots and the key one when both need the network.
+   file=load?await load.remote(meta,i,bothRemote?(i?1:2):3):await readBlob(meta)
+   fetched=true
+  }
+  if(load?.current())load.available?.(file,i,count)
+  return file
+ }
+ let pair
+ if(load&&allowPaper&&count===2){
+  try{pair=await Promise.all([get(0),get(1).catch(()=>null)])}
+  catch(error){load.cancel();throw error}
+  // Never cache an incomplete pair or allow it through to a backup.
+  if(!pair[1])return [pair[0]]
+ }else{
+  pair=[await get(0)]
+  if(count===2){
+   try{pair.push(await get(1))}
+   catch(error){if(allowPaper)return pair;throw error}
   }
  }
  if(fetched){

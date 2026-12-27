@@ -1,0 +1,101 @@
+// Exercise the real picker, report and manual-entry handlers with a fixed local clock.
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const src=require('node:fs').readFileSync(process.argv[2]||'index.html','utf8')
+function part(a,b){
+ const i=src.indexOf(a),j=src.indexOf(b,i)
+ assert(i>=0&&j>i,a)
+ return src.slice(i,j)
+}
+const code=[
+ part('const defaultSubjects=', 'let D={target:'),
+ part('const uid=()=>crypto.randomUUID(),join=', 'let menu='),
+ part('function realDate(value)', 'const wallTime='),
+ part('const logView=', 'function total('),
+ part('function updateTimerDay()', 'function recordTimerThrough('),
+ part('function statsMode(i)', 'function studyByDay('),
+ part('function addStudyLog()', 'function editLogEnd('),
+ part('function briefLog(', '// Fullscreen is a view'),
+ part('function timerPage(updateReport=', '// A compound IndexedDB key')
+].join('\n')
+function app(logs=[],supportsMonth=true){
+ let now=Date.parse('2026-12-31T23:59:30')
+ class Clock extends Date{
+  constructor(...args){super(...(args.length?args:[now]))}
+  static now(){return now}
+ }
+ const document={createElement:()=>supportsMonth?{}:{get type(){return 'text'},set type(v){}}}
+ return Function('D','document','Date','advance',code+`
+  let focusDate=day,statsIx=0,markup,submit,failed=false
+  const sectionLabel=String,timerOptions=()=>'',logSubject=String,subjectRows=[],timerSubjects={},timerColors={}
+  const mountLogResize=()=>{},commitRecords=v=>!failed&&Object.assign(D,v)
+  const button=()=>({classList:{toggle(){}},setAttribute(k,v){this[k]=v},focus(){this.focused=true}})
+  const tabs=[button(),button(),button()],moves=[button(),button(),button()]
+  const fieldInput=()=>({...button(),previousElementSibling:{},form:{}})
+  const input=fieldInput(),hint={},reportInput={...fieldInput(),closest:()=>({querySelectorAll:()=>[]})}
+  const panel={querySelector:s=>s==='input'?input:hint,querySelectorAll:s=>s==='[data-mode]'?tabs:moves}
+  const box={close(){this.open=false}},list={},results={},periodButton=button()
+  const elements={'#box':box,'#box .logPeriod':panel,'#timer .logPanel':list,'#timer .logItems':{},
+   '#timer .logPeriodButton':periodButton,'#timer':{style:{setProperty(){}}},'#timer .reportDay':reportInput,
+   '#timer .reportResults':results,'#timer .reportSummary':{},'#logWarning':{}}
+  const $=s=>elements[s],popup=(_,html,fn)=>{box.open=true;markup=html;submit=fn}
+  return {D,studyPeriod,chooseLogPeriod,logPanel,logView,box,input,hint,list,results,periodButton,
+   changeReportDay,statsMode,report:()=>[statsIx,reportDay],addStudyLog,markup:()=>markup,submit:v=>submit(v),
+   fail:v=>failed=v,midnight:()=>{advance();updateTimerDay()},
+   tab:i=>tabs[i].onclick(),step:n=>moves[n+1].onclick(),set:v=>{input.value=v;input.onchange()},
+   apply:()=>input.form.onsubmit({preventDefault(){}})}
+ `)({logs},document,Clock,()=>now+=60000)
+}
+test('week crosses years, leap and ordinary months, date picker fallback',()=>{
+ const a=app([],false)
+ assert.deepEqual(a.studyPeriod(1,'2027-01-03').slice(0,2),['2026-12-28','2027-01-03'])
+ assert.equal(a.studyPeriod(2,'2024-02-01')[1],'2024-02-29')
+ assert.equal(a.studyPeriod(2,'2100-02-01')[1],'2100-02-28')
+ a.chooseLogPeriod();a.tab(2);a.set('2024-01-31');a.step(1)
+ assert.equal(a.input.type,'date');assert.equal(a.input.value,'2024-02-29')
+ a.step(0);assert.equal(a.input.value,'2026-12-31')
+ a.step(1);a.apply()
+ assert.deepEqual(a.logView,{mode:2,anchor:'2027-01-31'})
+})
+test('invalid entry and cancellation leave the active period unchanged',()=>{
+ const a=app()
+ a.chooseLogPeriod();a.tab(1);a.step(-1);a.set('2025-02-29');a.apply()
+ assert.ok(a.input.focused&&a.box.open)
+ a.set('2024-03-01');a.box.close()
+ assert.deepEqual(a.logView,{mode:0,anchor:'2026-12-31'})
+ a.chooseLogPeriod();a.tab(2);a.set('2024-02');a.apply()
+ assert.deepEqual(a.logView,{mode:2,anchor:'2024-02-29'})
+ assert.ok(!a.box.open&&a.periodButton.focused)
+})
+test('applying the picker filters records without moving the report and vice versa',()=>{
+ const logs=['2026-12-27','2026-12-28','2027-01-03','2027-01-04'].map((d,j)=>({d,j,t:60,time:'12:00',label:'row'+j}))
+ const a=app(logs)
+ assert.match(a.logPanel(),/onclick="chooseLogPeriod\(\)"/)
+ a.chooseLogPeriod();a.tab(1);a.step(1);a.step(-1);a.set('2027-01-03')
+ assert.match(a.hint.textContent,/2026-12-28 ~ 2027-01-03/)
+ a.apply()
+ assert.match(a.list.outerHTML,/2건.*editLogEnd\(2\).*editLogEnd\(1\)/)
+ assert.doesNotMatch(a.list.outerHTML,/row0|row3/)
+ assert.deepEqual(a.report(),[0,'2026-12-31'])
+ a.statsMode(2);a.changeReportDay({type:'month',value:'2024-02'})
+ assert.deepEqual(a.report(),[2,'2024-02-29'])
+ assert.match(a.results.innerHTML,/2024-02-01 ~ 2024-02-29/)
+ assert.deepEqual(a.logView,{mode:1,anchor:'2027-01-03'})
+ assert.equal(a.logPanel(),a.list.outerHTML)
+})
+test('manual entry uses the selected day, writes both dates together, and keeps the report',()=>{
+ const a=app()
+ a.chooseLogPeriod();a.set('2024-02-28');a.apply();a.addStudyLog()
+ assert.match(a.markup(),/name=d [^>]*value="2024-02-28"/)
+ const v={d:'2024-02-29',time:'23:55',j:'0',minutes:'10',seconds:'0',label:'복습'}
+ a.fail(true);assert.equal(a.submit(v),false)
+ assert.equal(a.logView.anchor,'2024-02-28');assert.equal(a.D.logs.length,0)
+ a.fail(false);a.submit(v)
+ assert.deepEqual(a.D.logs.map(x=>[x.d,x.time,x.t]),[['2024-02-29','23:55',300],['2024-03-01','00:00',300]])
+ assert.match(a.logPanel(),/2024-02-29 · 1건.*23:55 – 24:00/)
+ a.midnight()
+ assert.equal(a.logView.anchor,'2024-02-29');assert.deepEqual(a.report(),[0,'2027-01-01'])
+ const b=app()
+ b.changeReportDay({type:'date',value:'2024-01-01'});b.midnight()
+ assert.equal(b.logView.anchor,'2027-01-01');assert.deepEqual(b.report(),[0,'2024-01-01'])
+})

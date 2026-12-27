@@ -10,13 +10,13 @@ function section(a,b){
  return src.slice(i,j)
 }
 const build=Function('D','deviceStore','googleFetch','setTimeout','clearTimeout',[
- 'const inkWrites=new Map(),esc=s=>String(s).replaceAll("<","&lt;"),closeIcon=()=>"",owner="fixture"',
+ 'const inkWrites=new Map(),esc=s=>String(s).replaceAll("<","&lt;"),closeIcon=()=>"";let owner="fixture"',
  section('function readerLoader(', 'function releaseReader('),
  section('async function driveList(', 'const headName='),
  section('async function api(path,', '\n}')+'\n}',
  section('async function readBlob(', '// Serialize each page'),
  section('async function fileStore(', 'async function uploadPending('),
- 'return {readerLoader,readerWait,readBlob,fileStore}'
+ 'return {readerLoader,readerWait,readBlob,fileStore,changeOwner:()=>owner="other"}'
 ].join('\n'))
 const flush=()=>new Promise(resolve=>setImmediate(resolve))
 function metadata(n,side=0){
@@ -26,7 +26,7 @@ function metadata(n,side=0){
 function fixture(n=1,key=0){
  const book={id:'id',local:true,n:'<study>',pair:!!key,cloudFiles:[metadata(n)]}
  if(key)book.cloudFiles.push(metadata(key,1))
- const D={m:[book]},requests=[],writes=[],reopened=[],timers=new Set()
+ const D={m:[book]},requests=[],lists=[],writes=[],reopened=[],timers=new Set()
  let now=0
  const schedule=(fn,delay)=>{const t={fn,at:now+delay};timers.add(t);return t}
  async function tick(ms){
@@ -43,9 +43,10 @@ function fixture(n=1,key=0){
  }
  async function googleFetch(route,{signal}){
   if(route.startsWith('drive/v3/files?')){
-   const query=new URLSearchParams(route.split('?')[1]).get('q')
-   const id=query.match(/name='([^']+)'/)[1]
-   return {json:async()=>({files:[{id}]})}
+   const params=new URLSearchParams(route.split('?')[1]),query=params.get('q')
+   const names=Array.from(query.matchAll(/name='([^']+)'/g),m=>m[1])
+   lists.push({names,params,signal,route})
+   return {json:async()=>cache.list?cache.list(names,params):{files:names.map(name=>({id:name,name})).reverse()}}
   }
   const path=route.match(/^drive\/v3\/files\/([^?]+)\?alt=media$/)[1]
   const job=Promise.withResolvers()
@@ -66,7 +67,7 @@ function fixture(n=1,key=0){
  const load=api.readerLoader(box,book,()=>box.open,i=>reopened.push(i))
  const open=()=>api.fileStore(book.id,undefined,book,true,load)
  const backup=()=>api.fileStore(book.id,undefined,book)
- return {D,requests,cache,writes,book,load,open,backup,tick,timers,box,status,skip,retry,reopened,...api}
+ return {D,requests,lists,cache,writes,book,load,open,backup,tick,timers,box,status,skip,retry,reopened,...api}
 }
 test('reader fetches up to three parts, advances the idle deadline, and assembles bytes in file order',async()=>{
  const a=fixture(5)
@@ -245,4 +246,146 @@ test('idle deadline releases the reader even when a response body ignores abort'
  assert.equal(a.status.textContent,message)
  assert.deepEqual(a.writes,[])
  assert.equal(a.timers.size,0)
+})
+// Model one byte per chunk and release each wave in reverse order.
+async function finishParts(a,count,limit){
+ let sent=0
+ while(sent<count){
+  await flush()
+  const wave=a.requests.slice(sent)
+  assert(wave.length>0&&wave.length<=limit)
+  for(const r of wave.reverse())r.send(String.fromCharCode(32+(+r.path.split('.').at(-1)%90)))
+  sent+=wave.length
+ }
+}
+test('100 chunks use five reader list calls, strict backup still uses 100',async()=>{
+ const a=fixture(100),pending=a.open()
+ await finishParts(a,100,3)
+ const [file]=await pending
+ assert.equal(await file.text(),Array.from({length:100},(_,i)=>String.fromCharCode(32+i%90)).join(''))
+ assert.equal(a.lists.length,5)
+ for(const {params,names,route} of a.lists){
+  assert.equal(params.get('spaces'),'appDataFolder')
+  assert.equal(params.get('orderBy'),'createdTime desc')
+  assert.equal(params.get('q'),"trashed=false and ("+names.map(n=>"name='"+n+"'").join(' or ')+")")
+  assert.equal(names.length,20)
+  assert(route.length<1800)
+ }
+ const b=fixture(100),backup=b.backup()
+ await finishParts(b,100,1)
+ assert.equal(await (await backup)[0].text(),await file.text())
+ assert.equal(b.lists.length,100)
+ assert(b.lists.every(({names})=>names.length===1))
+})
+test('multiple pages keep the newest duplicate, missing names get a single lookup',async()=>{
+ const a=fixture(8)
+ a.cache.list=(names,params)=>{
+  const files=names.map(name=>({id:name,name}))
+  if(names.length===1)return {files}
+  if(!params.has('pageToken'))return {files:files.slice(0,2),nextPageToken:'page2'}
+  return {files:[{name:names[0],id:'old'},...files.slice(3)]}
+ }
+ const pending=a.open()
+ await finishParts(a,8,3)
+ await pending
+ assert.equal(a.lists.length,3)
+ assert.deepEqual(a.lists[2].names,[a.book.cloudFiles[0].id+'.2'])
+ assert(a.requests.every(r=>r.path!=='old'))
+})
+test('an incomplete batch is discarded and a genuinely missing part fails without caching',async()=>{
+ const a=fixture(8)
+ a.cache.list=names=>names.length>1?{incompleteSearch:true,files:[{name:names[0],id:'stale'}]}:
+  {files:names[0].endsWith('.1')?[]:[{name:names[0],id:names[0]}]}
+ await assert.rejects(a.open(),/다운로드 대기/)
+ assert.equal(a.lists.length,4)
+ assert(a.requests.every(r=>r.path!=='stale'&&r.signal.aborted))
+ assert.deepEqual(a.writes,[])
+})
+test('cancel or account change during metadata lookup prevents media reads and caching',async()=>{
+ for(const cancel of [true,false]){
+  const a=fixture(20),job=Promise.withResolvers()
+  a.cache.list=()=>job.promise
+  const pending=assert.rejects(a.open(),cancel?{name:'AbortError'}:/Drive 재연결 필요/)
+  await flush()
+  assert.equal(a.lists.length,1)
+  if(cancel)a.load.cancel()
+  else a.changeOwner()
+  job.resolve({files:[],nextPageToken:'late'})
+  await pending
+  await flush()
+  assert.equal(a.lists.length,1)
+  assert.deepEqual(a.requests,[])
+  assert.deepEqual(a.writes,[])
+ }
+})
+test('a stale grouped media ID is looked up again once, honoring the reader parallel limit',async()=>{
+ const a=fixture(8),controller=new AbortController()
+ const job=a.readBlob(a.book.cloudFiles[0],{signal:controller.signal,progress(){},parallel:2})
+ await flush()
+ assert.equal(a.requests.length,2)
+ a.requests.shift().fail(Error('Drive 원본 누락'))
+ await finishParts(a,8,2)
+ assert.equal(await (await job).text(),' !"#$%&\'')
+ assert.equal(a.lists.length,2)
+ assert.deepEqual(a.lists[1].names,[a.book.cloudFiles[0].id+'.0'])
+})
+test('a changed owner during a media request prevents assembling bytes across accounts',async()=>{
+ const a=fixture(8),pending=assert.rejects(a.open(),/Drive 재연결 필요/)
+ await flush()
+ a.changeOwner()
+ a.requests[0].send('A')
+ await pending
+ assert(a.requests.every(r=>r.signal.aborted))
+ assert.deepEqual(a.writes,[])
+})
+test('both downloads start together, either may render before its partner and the cache write',async()=>{
+ for(const first of [0,1]){
+  const a=fixture(1,1),rendered=[],write=Promise.withResolvers()
+  a.cache.write=()=>write.promise
+  a.load.available=(file,i,n)=>rendered.push([file.name,i,n])
+  const pending=a.open()
+  await flush()
+  assert.deepEqual(a.requests.map(r=>r.path),a.book.cloudFiles.map(m=>m.id+'.0'))
+  const names=['paper.pdf','key.html']
+  a.requests[first].send('PK'[first])
+  await flush()
+  assert.deepEqual(rendered,[[names[first],first,2]])
+  assert.equal(a.writes.length,0)
+  a.requests[1-first].send('PK'[1-first])
+  await flush()
+  assert.equal(rendered.length,2)
+  assert.equal(a.writes.length,1)
+  write.resolve()
+  const pair=await pending
+  assert.deepEqual(await Promise.all(pair.map(f=>f.text())),['P','K'])
+  assert.equal(a.timers.size,0)
+ }
+})
+test('one pair shares three slots and cancels all media on close or a failed paper',async()=>{
+ for(const closing of [true,false]){
+  const a=fixture(8,8),pending=assert.rejects(a.open(),closing?{name:'AbortError'}:/offline/)
+  await flush()
+  assert.equal(a.requests.length,3)
+  assert.equal(a.requests.filter(r=>r.path.startsWith(a.book.cloudFiles[1].id)).length,1)
+  if(closing){a.box.close();a.load.cancel()}
+  else a.requests[0].fail(Error('offline'))
+  await pending
+  await flush()
+  assert(a.requests.every(r=>r.signal.aborted))
+  assert.equal(a.writes.length,0)
+  assert.equal(a.timers.size,0)
+ }
+})
+test('a failed solution keeps the paper usable without storing a partial pair',async()=>{
+ const a=fixture(1,1),rendered=[]
+ a.load.available=(_,i)=>rendered.push(i)
+ const pending=a.open()
+ await flush()
+ a.requests[1].fail(Error('offline'))
+ a.requests[0].send('P')
+ const pair=await pending
+ assert.equal(pair.length,1)
+ assert.equal(await pair[0].text(),'P')
+ assert.deepEqual(rendered,[0])
+ assert.equal(a.writes.length,0)
 })
