@@ -111,8 +111,8 @@ test('subject report title, dropdown and direct date picker stay together and in
  assert.deepEqual(a.report(),[1,'2027-01-03'])
  assert.ok(a.reportButton.focused)
  assert.equal(a.reportButton.firstElementChild.textContent,'주간')
- assert.equal(a.compact.textContent,'12.28–01.03')
- assert.equal(a.reportInput.parentElement.dataset.compact,'01.03')
+ assert.equal(a.compact.textContent,'12월 다섯째 주')
+ assert.equal(a.reportInput.parentElement.dataset.compact,'12월 다섯째 주')
  assert.match(a.reportInput['aria-label'],/2026\.12\.28.*2027\.01\.03/)
  assert.match(a.results.innerHTML,/2026-12-28 ~ 2027-01-03/)
  assert.equal(a.reportInput.type,'date')
@@ -127,4 +127,27 @@ test('subject report title, dropdown and direct date picker stay together and in
  assert.match(a.results.innerHTML,/2024-03-01 ~ 2024-03-31/)
  assert.deepEqual(a.logView,{mode:0,anchor:'2026-12-31'})
  assert.equal(a.list.outerHTML,undefined)
+})
+
+test('weekly labels use the Thursday of the same week at all widths, leaving the picker and report range intact',()=>{
+ const a=app()
+ a.statsMode(1)
+ for(const [value,label] of [
+  ['2026-12-14','12월 셋째 주'],['2026-12-20','12월 셋째 주'],
+  ['2026-12-28','12월 다섯째 주'],['2027-01-03','12월 다섯째 주'],
+  ['2024-12-30','1월 첫째 주'],['2024-02-29','2월 다섯째 주'],
+  ['2024-03-03','2월 다섯째 주'],['2024-03-04','3월 첫째 주']
+ ]){
+  a.changeReportDay({type:'date',value})
+  assert.equal(a.reportInput.value,value)
+  assert.equal(a.reportInput.previousElementSibling.textContent,label)
+  assert.equal(a.reportInput.parentElement.dataset.weekly,'true')
+  assert.equal(a.reportInput.parentElement.dataset.compact,label)
+  assert.equal(a.compact.textContent,label)
+ }
+ assert.match(a.results.innerHTML,/2024-03-04 ~ 2024-03-10/)
+ a.statsMode(0)
+ assert.equal(a.reportInput.parentElement.dataset.weekly,'false')
+ assert.equal(a.compact.textContent,'2024.03.04')
+ assert.equal(a.reportInput.parentElement.dataset.compact,'03.04')
 })

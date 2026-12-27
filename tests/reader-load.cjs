@@ -11,6 +11,7 @@ function section(a,b){
 }
 const build=Function('D','deviceStore','googleFetch','setTimeout','clearTimeout',[
  'const inkWrites=new Map(),esc=s=>String(s).replaceAll("<","&lt;"),closeIcon=()=>"";let owner="fixture"',
+ section('function bookNameColor(', 'function bookSubjectLine('),
  section('function readerLoader(', 'function releaseReader('),
  section('async function driveList(', 'const headName='),
  section('async function api(path,', '\n}')+'\n}',

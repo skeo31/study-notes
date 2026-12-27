@@ -80,3 +80,9 @@ test('card headings share size, tracking and icon spacing in narrow and wide pan
  assert.match(styles,/#timer :is\(\.logPanel,\.reportHead\)>\.row\{[^}]*justify-content:space-between;[^}]*flex-wrap:nowrap/)
  assert.match(src,/head\('시간대별 기록','<div class="logActions">'\+period\+[^\n]*aria-label="기록 추가"/)
 })
+test('weekly selector allocates extra width and wraps the pair together when necessary',()=>{
+ assert.match(src,/#timer \.reportPicker\[data-weekly="true"\]\{\s*min-width:clamp\(82px,calc\(100cqi - 196px\),114px\);white-space:nowrap/)
+ assert.match(src,/#timer \.reportHead>\.row:has\(\.reportPicker\[data-weekly="true"\]\)\{flex-wrap:wrap\}/)
+ assert.match(src,/#timer \.logActions\{flex:none;justify-content:flex-end\}/)
+ assert.match(src,/\.ios-duo #home \.desk \.calendarBox \.toolbar\{padding-block:5px\}/)
+})

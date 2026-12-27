@@ -35,14 +35,15 @@ test('week zoom defaults to the original spacing and an empty week has no events
   assert.doesNotMatch(a.timetable(),/class="event"/)
  }
 })
-test('hour labels, the current time and all 48 half-hour tap targets stay aligned at every zoom',()=>{
+test('hour labels start at 01:00 while the current time and all 48 half-hour tap targets stay aligned at every zoom',()=>{
+ assert.match(src,/#home \.week \.time span\{transform:translateY\(-50%\)\}/)
  for(const value of scales){
   const a=app(value),hour=54*value/100
   near(a.hourHeight(),hour)
   near(a.nowLineY(),10.25*hour)
   const labels=[...a.timetable().matchAll(/<span style="top:([\d.]+)px">(\d\d):00<\/span>/g)]
-  assert.equal(labels.length,24)
-  labels.forEach(([,y,h],i)=>{assert.equal(+h,i);near(+y,i*hour)})
+  assert.equal(labels.length,23)
+  labels.forEach(([,y,h],i)=>{assert.equal(+h,i+1);near(+y,(i+1)*hour)})
   for(let i=0;i<48;i++){
    for(const offset of [0,.5,.99]){
     a.tap((i+offset)*hour/2)
@@ -61,7 +62,7 @@ test('hour labels, the current time and all 48 half-hour tap targets stay aligne
 function surface(wide=false){
  const a=app(100,{[today]:[task('08:00','one',30),task('08:30','two',60)]})
  const inner=new EventTarget(),pane=wide?{}:inner,header=wide?178:54
- const now={style:{}},buttons=[{style:{}},{style:{}}],labels=Array.from({length:24},()=>({style:{}}))
+ const now={style:{}},buttons=[{style:{}},{style:{}}],labels=Array.from({length:23},()=>({style:{}}))
  Object.assign(pane,{scrollTop:330,clientHeight:420,getBoundingClientRect:()=>({top:60})})
  const time={children:labels,getBoundingClientRect:()=>({top:60+header-pane.scrollTop})}
  const week={style:{setProperty(k,v){this[k]=v}},querySelector:s=>s==='.time'?time:now,
@@ -87,7 +88,7 @@ test('pinch holds the midpoint time in both layouts and updates labels, hour lin
   near(a.hourAt(285),start)
   near(a.hourHeight(),27)
   assert.equal(a.week.style['--hour'],'27px')
-  assert.equal(a.labels[10].style.top,'270px')
+  a.labels.forEach((label,i)=>assert.equal(label.style.top,(i+1)*27+'px'))
   assert.equal(a.now.style.top,10.25*27+'px')
   assert.match(a.buttons[0].style.cssText,/top:216px;.*width:calc\(50%/)
   assert.ok(a.touch('move',155,405))

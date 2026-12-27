@@ -76,3 +76,14 @@ test('only portrait uses a separate bottom row and landscape keeps navigation ab
  assert.match(rules,/\.omrDesk\{--jumpTop:0px/)
  assert.match(css,/@mediascreenand\(orientation:landscape\)[^{]*\{[^]*?html:not\(\.ios-duo\)body>nav\{grid-area:1\/1;position:static/)
 })
+test('only a full-screen unfolded Duo uses the right rail without a second top inset',()=>{
+ const css=src.slice(0,src.indexOf('</head>')).replace(/\s+/g,'')
+ const full=/@media\((\d+)px<=width<=(\d+)px\)and\((\d+)px<=height<=(\d+)px\)\{html\.ios-web-app\.ios-duo\{--duo-inset:0px\}\}/.exec(css)
+ assert.ok(full)
+ const [,w0,w1,h0,h1]=full.map(Number)
+ const applies=(w,h)=>w>=w0&&w<=w1&&h>=h0&&h<=h1
+ for(const [w,h] of [[950,668],[951,669],[952,670]])assert.ok(applies(w,h))
+ for(const [w,h] of [[469,669],[466,678],[669,951],[951,610],[844,390]])assert.ok(!applies(w,h))
+ assert.match(css,/--duo-inset:env\(safe-area-inset-top,0px\)/)
+ assert.match(css,/padding-top:calc\(6px\+var\(--duo-top\)\);padding-right:max\(var\(--duo-rail\),env\(safe-area-inset-right,0px\)\)/)
+})

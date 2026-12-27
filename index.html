@@ -380,7 +380,7 @@ nav a.active,nav a.active svg{color:color-mix(in srgb,var(--navink,var(--blue)) 
 #home .calendarBox .scroll:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 #home .week .slots .event{min-width:0;min-height:0;padding-block:1px;line-height:1.15;overflow:hidden}
 #home .week .time{background:var(--surface)}
-#home .week .time span:not(:first-child){transform:translateY(-50%)}
+#home .week .time span{transform:translateY(-50%)}
 #home .week>button{white-space:nowrap;font-size:12px;display:flex;align-items:center;justify-content:center;gap:2px}
 #home .week>button b{display:inline-grid;place-items:center;width:29px;height:29px;padding:0;font-size:15px}
 @media(min-width:740px){#home .week{min-width:460px;grid-template-columns:46px repeat(7,minmax(0,1fr))}}
@@ -406,12 +406,12 @@ body dialog#box{border-radius:26px;padding-bottom:20px}
 #timer .hero .clock{margin:9px 0 14px;line-height:1.16}
 #timer .hero>.track{margin:0 0 14px}
 #timer .instant{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
-#timer .instantKeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-#timer .instantKeys button{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;font-size:13px;font-weight:650;padding:0 5px;min-height:44px;border-radius:13px;background:var(--soft);border:1px solid transparent;color:var(--ink)}
+#timer .instantKeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 7px}
+#timer .instantKeys button{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;font-size:13px;font-weight:650;padding:0 5px;border-radius:13px;background:var(--soft);border:0;color:var(--ink)}
 #timer .instantKeys i{flex:none;width:8px;height:8px;margin-inline:1px;background:var(--dot);border-radius:50%;}
 #timer .instant small{display:block;color:var(--secondary);font-size:12px;margin:10px 0 0;word-break:keep-all;line-height:1.5}
 @container(min-width:620px){#timer .instantKeys{grid-template-columns:repeat(8,minmax(0,1fr))}}
-@container(max-width:297px){#timer .instantKeys button{font-size:12px;gap:2px}#timer .instantKeys{gap:4px}}
+@container(max-width:297px){#timer .instantKeys button{font-size:12px;gap:2px}#timer .instantKeys{column-gap:4px}}
 }
 @media screen and (max-width:1099px){
  body nav{max-width:490px;padding:4px;gap:2px}
@@ -752,7 +752,7 @@ body nav a svg{display:none}
 }
 #home .toolbar .filters button.on{background:#305bb5;color:#fff;font-weight:700;box-shadow:none}
 body main #home .desk .card.calendarBox{padding:0;margin:0 0 14px;border:0;box-shadow:none;overflow:visible}
-#home .desk .calendarBox .toolbar{margin:0;padding:6px 4px}
+#home .desk .calendarBox .toolbar{margin:0;padding:8px 4px}
 #home .toolbar .filters{display:grid;grid-template-columns:repeat(3,1fr);width:162px;flex:none;margin:10px 0;gap:0;padding:3px}
 #home .toolbar .filters button{height:34px;min-height:34px;padding:0;line-height:1.2;transform:none;transition:none;white-space:nowrap}
 @media screen and (min-width:920px) and (min-height:420px){
@@ -962,7 +962,10 @@ body main #home .desk .card.calendarBox{padding:0;margin:0 0 14px;border:0;box-s
 #box .releaseHistory ul{padding-left:20px;margin:6px 0 12px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
 #box .releaseHistory li+li{margin-top:4px}
 #box .syncMenu{background:var(--soft);padding:14px;border-radius:12px}
-#box .menuHeading{display:flex;justify-content:space-between;align-items:baseline}
+#box .menuHeading{display:flex;align-items:center;gap:8px}
+#box .menuHeading small{white-space:nowrap}
+#box .menuHeading button{flex:none;min-height:var(--tap);padding:0 10px;background:var(--soft);color:var(--blue);font-weight:600}
+#box #menuNotice:not(:empty){margin-bottom:6px;color:var(--danger);font-size:14px}
 #box .settingsOrder{margin:6px 0 8px}
 #box .settingsOrder>div{display:flex;align-items:center;gap:6px;min-height:46px}
 #box .settingsOrder>div+div{border-top:1px solid var(--line)}
@@ -1014,7 +1017,12 @@ body main #home .desk .card.calendarBox{padding:0;margin:0 0 14px;border:0;box-s
 #box #subjectName{min-height:44px;font-size:16px;margin-bottom:14px}
 #box .subjectCustom{display:flex;align-items:center;gap:10px;font-size:14px}
 #box .subjectCustom span{margin-left:auto;color:var(--secondary);font-variant-numeric:tabular-nums}
-#box #subjectColor{width:56px;height:44px;margin:0;padding:4px;cursor:pointer}
+#box #subjectColor,#box #bookNameColor{width:56px;height:44px;margin:0;padding:4px;cursor:pointer}
+#box .bookTone{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+#box .bookTone label{display:flex;align-items:center;gap:6px;margin:0}
+#box .bookTone label:first-child{margin-right:auto}
+#box #bookNameDefault{min-height:34px;padding:4px 8px;font-size:13px;color:var(--blue)}
+#box #bookNameDefault:disabled{color:var(--secondary);background:transparent}
 #box .subjectPalette{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));margin:6px 0}
 #box .subjectPalette button{display:grid;place-items:center;padding:0;background:transparent}
 #box .subjectPalette button::before{content:"";display:block;width:28px;height:28px;border-radius:50%;background:var(--swatch);box-shadow:inset 0 0 0 1px #8885}
@@ -1043,6 +1051,7 @@ body main #home .desk .card.calendarBox{padding:0;margin:0 0 14px;border:0;box-s
 #box #copyReview #copyStatus{white-space:pre-line}
 #box #resumeTrim[hidden],#box #copyDetails:empty{display:none}
 #box form:has(.syncMenu) h3{margin:0 0 6px}
+#box form .menuHeading h3{margin:0 auto 0 0;word-break:keep-all}
 #box form:has(.syncMenu) hr{margin:18px 0;border:0;border-top:1px solid var(--line)}
 #box form:has(.syncMenu) input[type=file]{width:100%;margin-top:12px;font-size:14px}
 #box form:has(.syncMenu) input::file-selector-button{border:0;border-radius:8px;padding:9px 12px;background:var(--soft);color:var(--blue);font-weight:600;margin-right:10px}
@@ -1152,7 +1161,7 @@ dialog#dockCheck{
   }
   .ios-duo #home .desk{overflow-y:auto;padding-inline:2px}
   .ios-duo #home .desk .dateHead{margin:12px 0 6px;row-gap:4px}
-  .ios-duo #home .desk .calendarBox .toolbar{padding-block:3px}
+  .ios-duo #home .desk .calendarBox .toolbar{padding-block:5px}
   .ios-duo #home .desk .dayTasks{padding-block:12px}
   .ios-duo #home .desk textarea{display:block}
   .ios-duo #home .desk aside>.card:last-child{margin-bottom:2px}
@@ -1161,6 +1170,11 @@ dialog#dockCheck{
   .ios-duo body dialog:is(#box,#dockCheck)[open]{
    margin-inline:var(--duo-start) auto;max-width:var(--duo-content)
   }
+ }
+ /* On the unfolded full display the system controls occupy the right rail.
+    On resume a stale inset can reach the top as well. Do not reserve it twice. */
+ @media (950px <= width <= 952px) and (668px <= height <= 670px){
+  html.ios-web-app.ios-duo{--duo-inset:0px}
  }
  /* Insets can change without resize or focus when the panes swap. */
  @media (468px <= width <= 470px){
@@ -1973,10 +1987,12 @@ html:has(#reader[open]>.studyDesk){overflow:hidden;overscroll-behavior:none}
 }
 @media screen{
  html body main :is(#score,#errors,#files)>.filters{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}
- html body main :is(#score,#errors,#files)>.filters button{padding-inline:12px;min-width:var(--tap);min-height:var(--tap)}
- /* Use the strip's padding to keep a 44px touch area around each 40px subject. */
- html body main :is(#score,#files)>.filters button{position:relative;min-height:40px}
- html body main :is(#score,#files)>.filters button::after{content:"";position:absolute;inset:-2px 0}
+ html body main :is(#score,#errors,#files)>.filters button{padding-inline:12px;min-width:var(--tap)}
+ /* The strip padding and timer row gap leave 4px per side for the 44px touch target. */
+ html body main :is(#score,#errors,#files)>.filters button,
+ #timer .instantKeys button{position:relative;min-height:36px;padding-block:0}
+ html body main :is(#score,#errors,#files)>.filters button::after,
+ #timer .instantKeys button::after{content:"";position:absolute;inset:-4px 0}
  @media(max-width:540px){
   html body main :is(#score,#errors,#files)>.filters button{padding-inline:3px}
  }
@@ -2343,7 +2359,7 @@ html body #home .calendarBox .toolbar .tools button.primary{margin:0;padding-inl
 /* Align the divider with the calendar edges, including a pinned wide toolbar. */
 #home .desk .calendarBox>.toolbar{border-top:1px solid var(--line)}
 @media screen and (width<920px) and (min-height:420px){
- #home .desk .calendarBox>.toolbar{padding-top:8px}
+ #home .desk .calendarBox>.toolbar{padding-top:10px}
 }
 #score>.filters{margin-bottom:14px}
 #score>.filters+.card{margin-top:0}
@@ -2587,6 +2603,10 @@ html body #timer .logActions button::after{content:"";position:absolute;inset:-5
 @container(max-width:230px){
  #timer :is(.logPanel,.reportHead)>.row{flex-wrap:wrap}
 }
+#timer .reportPicker[data-weekly="true"]{
+ min-width:clamp(82px,calc(100cqi - 196px),114px);white-space:nowrap
+}
+#timer .reportHead>.row:has(.reportPicker[data-weekly="true"]){flex-wrap:wrap}
 </style></head><body><nav></nav><div id="printout"></div><main><noscript>브라우저에서 JavaScript를 켜 주세요.</noscript><div class="statusline"><button id="cloud" onclick="cloudInfo()">Drive 연결</button></div><div id="msg"></div><div id="safety" role="alert"></div><template id="studyInfo"><section aria-label="수능 Notes 안내"><p class="policyAbout"><b>Study Notes · 수능 Notes</b>일정과 공부 시간, 교재 필기와 오답을 관리하고 Google Drive로 동기화할 수 있어요.</p>
 <div class="policyLinks"><a href="./privacy.html" target="_blank" rel="noopener noreferrer">개인정보처리방침</a><a href="./terms.html" target="_blank" rel="noopener noreferrer">이용약관</a></div></section></template><article id="home"></article><article id="files"></article><article id="score"></article><article id="errors"></article><article id="timer"></article><article id="omr"></article><footer>2028　 /　 STUDY NOTES　 ·　 수능 대비</footer></main>
 <div id="timerFocus" hidden role="dialog" aria-modal="true" aria-label="학습 타이머 전체화면">
@@ -2869,11 +2889,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.6.5'
+const driveRevision='1.6.6'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-28',changes:['메뉴·홈 위젯·학습 타이머 위젯의 표시와 순서 설정','홈 달력 상단 버튼을 한 줄로 정리하고 주간 시간표에 두 손가락 확대·축소와 양방향 스크롤 연결 추가','위젯 제목과 아이콘 간격 통일, 기간과 날짜 선택을 제목 옆에 배치','학습 루틴 편집과 순서 이동 추가, 순서 저장 시 스크롤 위치 유지 및 카드 높이 조절 중 자동 스크롤','성적 추이 제목 옆에 출처 선택 배치, 과목 버튼과 범례 정리']},
+ {version:driveRevision,date:'2026-12-28',changes:['설정에서 메뉴와 위젯 목록을 펼쳐 편집하고 설정 외에 원하는 메뉴를 하나 이상 표시','주간 시간표의 자정 눈금 글자 제거, 달력 버튼 줄 여백과 과목 선택 버튼 높이 조정','과목별 리포트에 주차 이름과 실제 날짜 범위 표시','자료별 이름 색상 설정과 기본색 복원','Duo 전체 화면 복귀 시 상단 여백 보정']},
+ {version:'1.6.5',date:'2026-12-28',changes:['메뉴·홈 위젯·학습 타이머 위젯의 표시와 순서 설정','홈 달력 상단 버튼을 한 줄로 정리하고 주간 시간표에 두 손가락 확대·축소와 양방향 스크롤 연결 추가','위젯 제목과 아이콘 간격 통일, 기간과 날짜 선택을 제목 옆에 배치','학습 루틴 편집과 순서 이동 추가, 순서 저장 시 스크롤 위치 유지 및 카드 높이 조절 중 자동 스크롤','성적 추이 제목 옆에 출처 선택 배치, 과목 버튼과 범례 정리']},
  {version:'1.6.4',date:'2026-12-28',changes:['주간 시간표 칸 간격과 스크롤 개선, 월간 달력에 미완료 일정 우선 표시','일반 휴대폰 세로 홈에서 스크롤할 때 하단 타이머 축소','달력·시간대별 기록·과목별 리포트 높이 조절과 기본 높이 맞춤','학습 리포트 TOP 3에 순공 달력 바로가기 추가','홈·타이머·자료함·성적의 주요 버튼 높이와 성적 화면 간격 조정','홈과 분할 화면 독 위치 설정에 구분선 추가, 목표 입력칸 정렬과 홈 위젯 간격 개선']},
  {version:'1.6.3',date:'2026-12-28',changes:['일반 휴대폰은 세로에서 하단 독, 가로에서 상단 독 사용. iPad와 iPhone Duo는 기존 배치 유지','문항별 학습에서 문제지를 먼저 열어도 해설을 계속 받고 준비되면 바로 표시']},
  {version:'1.6.2',date:'2026-12-28',changes:['목표·메뉴 표시·홈 위젯을 항목별로 저장하고 과목 관리 행을 간결하게 변경','넓은 화면에서도 주간·월간 달력 높이 조절 지원','내 순공 기록 TOP 3와 월별 순공 달력 추가','시간대별 기록 높이 조절 및 학습 리포트와 별도로 일간·주간·월간 조회 지원','PDF 뷰어 사전 준비, 문제지·해설 동시 로딩 및 Drive 다운로드 개선']},
@@ -3013,8 +3034,8 @@ function bindOrderList(list,onMove){
   window.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();finish(false)}},options)
  })
 }
-const menuLabels={omr:'OMR 답안지',score:'성적 추이',errors:'오답 노트'}
-const allMenuLabels={home:'홈',timer:'학습 타이머',files:'자료함',...menuLabels,settings:'설정'}
+const menuLabels={home:'홈',timer:'학습 타이머',files:'자료함',omr:'OMR 답안지',score:'성적 추이',errors:'오답 노트'}
+const allMenuLabels={...menuLabels,settings:'설정'}
 const widgetLabels={calendar:'기본 달력',tasks:'오늘 할 일',mini:'미니 월간 달력',photo:'사진',week:'이번 주 순공',trend:'성적 추이',reviews:'오답 복습',recent:'최근 등록',memo:'하루 메모',scores:'최근 성적'}
 const timerWidgetLabels={logs:'시간대별 기록',subjects:'과목별 리포트',rank:'학습 리포트',routine:'학습 루틴'}
 const menuPrefKey='studyNotes:hiddenMenu:v1',widgetPrefKey='studyNotes:homeWidgets:v1'
@@ -3037,10 +3058,11 @@ function readLayout(key,labels,defaults){
   if(key===menuPrefKey&&Array.isArray(saved))visible[k]=!saved.includes(k)
   else if(typeof saved?.[k]==='boolean')visible[k]=saved[k]
  }
+ if(key===menuPrefKey&&!Object.values(visible).some(Boolean))visible.home=true
  return {key,labels,order,visible}
 }
 const layouts={
- menu:readLayout(menuPrefKey,allMenuLabels,{omr:true,score:true,errors:true}),
+ menu:readLayout(menuPrefKey,allMenuLabels,Object.fromEntries(Object.keys(menuLabels).map(k=>[k,true]))),
  widget:readLayout(widgetPrefKey,widgetLabels,{calendar:true,mini:false,tasks:true,memo:true,recent:true,scores:true,reviews:false,photo:false,trend:false,week:false}),
  timerWidget:readLayout(timerWidgetPrefKey,timerWidgetLabels,{logs:true,subjects:true,rank:true,routine:true})
 }
@@ -3050,7 +3072,9 @@ function sectionSaveButton(section,title){
 }
 function settingChoices(section,title,hint){
  const {labels,order,visible}=layouts[section]
- return `<hr><div class="menuHeading"><h3 id="${section}Title">${title}</h3><small>이 기기</small></div>
+ return `<hr><div class="menuHeading"><h3 id="${section}Title">${title}</h3><small>이 기기</small>
+  <button type="button" id="${section}Edit" aria-labelledby="${section}Title ${section}Edit" aria-expanded="false" aria-controls="${section}Panel">편집</button></div>
+  <div id="${section}Panel" hidden>
   <input type="hidden" name="${section}Order" value="${order.join()}">
   <div class="settingsOrder" data-order-list="${section}" role="group" aria-labelledby="${section}Title">${order.map(k=>{
    const name=section+'-'+k
@@ -3058,10 +3082,26 @@ function settingChoices(section,title,hint){
     `<label>${labels[k]}<input type="checkbox" role="switch" name="${name}" id="${name}" ${visible[k]?'checked':''}></label>`:
     `<span>${labels[k]}<small>항상 표시</small></span>`
    return `<div data-key="${k}">${item}${orderHandle(labels[k])}</div>`
-  }).join('')}</div><small>${hint}</small>${sectionSaveButton(section,title)}`
+  }).join('')}</div>${section==='menu'?'<small id="menuNotice" role="status" aria-atomic="true"></small>':''}<small>${hint}</small>
+  </div>${sectionSaveButton(section,title)}`
 }
 function bindSettingOrder(form,list,refresh){
- const field=form.elements[list.dataset.orderList+'Order']
+ const section=list.dataset.orderList,field=form.elements[section+'Order']
+ const edit=form.querySelector('#'+section+'Edit'),panel=form.querySelector('#'+section+'Panel')
+ edit.onclick=()=>{
+  panel.hidden=!panel.hidden
+  edit.setAttribute('aria-expanded',String(!panel.hidden))
+  edit.textContent=panel.hidden?'편집':'접기'
+ }
+ if(section==='menu'){
+  const notice=form.querySelector('#menuNotice')
+  // Restore the final page before the form checks for unsaved changes.
+  list.addEventListener('input',event=>{
+   const empty=!Object.keys(layouts.menu.visible).some(k=>form.elements['menu-'+k].checked)
+   if(empty)event.target.checked=true
+   notice.textContent=empty?'설정 외에 메뉴를 하나 이상 켜 두세요.':''
+  })
+ }
  bindOrderList(list,(from,to)=>{
   const row=list.children[from],focused=row.contains(document.activeElement)
   list.insertBefore(row,list.children[to+(to>from?1:0)]||null)
@@ -3083,13 +3123,17 @@ function saveLayout(section,values){
  const group=layouts[section],keys=Object.keys(group.visible)
  const order=validOrder(Object.keys(group.labels),values[section+'Order']?.split(',')||group.order)
  const visible=Object.fromEntries(keys.map(k=>[k,!!values[section+'-'+k]]))
+ if(section==='menu'&&!Object.values(visible).some(Boolean)){
+  alert('설정 외에 메뉴를 하나 이상 표시해 주세요.')
+  return false
+ }
  if(order.join()===group.order.join()&&keys.every(k=>visible[k]===group.visible[k]))return true
  try{localStorage.setItem(group.key,JSON.stringify({...visible,order}))}
  catch{alert('화면 설정을 저장하지 못했어요. 기기의 저장 공간과 브라우저 권한을 확인해 주세요.');return false}
- const current=location.hash.slice(1)
+ const current=location.hash.slice(1)||'home'
  const leave=section==='menu'&&group.visible[current]&&visible[current]===false
  Object.assign(group,{order,visible})
- if(leave)go('home')
+ if(leave)go(menuStart())
  else if(section==='menu')nav()
  if(section==='timerWidget'){revealSubjectReport=false;timerPage()}
  return true
@@ -4028,9 +4072,17 @@ const navItems={
  errors:['오답','<path class="solid" d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4z"/><path class="detail" d="M9.5 8h5M9.5 11.5h3"/>'],
  settings:['설정','<path d="M10 2h4l.6 2.5 2 .9 2.3-1.2 2.2 3.6-1.9 1.8v4.8l1.9 1.8-2.2 3.6-2.3-1.2-2 .9L14 22h-4l-.6-2.5-2-.9-2.3 1.2-2.2-3.6 1.9-1.8V9.6L2.9 7.8l2.2-3.6 2.3 1.2 2-.9Z"/><circle cx="12" cy="12" r="3.5"/>']
 }
+function menuStart(){
+ const {order,visible}=layouts.menu
+ return visible.home?'home':order.find(k=>visible[k]===true)
+}
 function nav(){
- let p=location.hash.slice(1)||'home'
- if(!menu.includes(p)){location.hash='home';return}
+ // An explicit link can still open a hidden page. Launch on a visible page by default.
+ let p=location.hash.slice(1)
+ if(!menu.includes(p)){
+  p=menuStart()
+  if(location.hash||p!=='home')location.replace('#'+p)
+ }
  if(p!=='timer'&&revealSubjectReport){revealSubjectReport=false;timerPage()}
  $('nav').innerHTML=join(layouts.menu.order.filter(v=>layouts.menu.visible[v]!==false).map(v=>{
   const [name,icon]=navItems[v]
@@ -4288,7 +4340,7 @@ function bindWeekZoom(inner,pane=inner){
    weekScale=next
    const hour=hourHeight()
    week.style.setProperty('--hour',hour+'px')
-   for(let i=0;i<labels.length;i++)labels[i].style.top=i*hour+'px'
+   for(let i=0;i<labels.length;i++)labels[i].style.top=(i+1)*hour+'px'
    if(now)now.style.top=nowLineY()+'px'
    for(const {day,buttons} of columns){
     if(!buttons.length)continue
@@ -4393,7 +4445,7 @@ function timetable(){
  let ds=[...weekdays].map((_,i)=>shift(focusDate,i-weekday(focusDate)))
  const top=nowLineY(),hour=hourHeight()
  return '<div class="scroll" tabindex="0" role="group" aria-label="주간 시간표" aria-description="두 손가락을 벌리거나 모아 시간 간격을 조절하세요. 키보드에서는 더하기와 빼기, 0으로 기본 간격 복원."><div class="week" style="--hour:'+hour+'px"><button aria-label="이번 주로 이동" onclick="moveCal(0)">시간</button>'+join(ds.map((d,i)=>btn(weekdays[i]+' <b>'+Number(d.slice(-2))+'</b>',"focusDate='"+d+"';home()",focusDate===d?'selected':'')))+
- '<div class="time">'+join(Array.from({length:24},(_,i)=>'<span style="top:'+i*hour+'px">'+pad(i)+':00</span>'))+'</div>'+
+ '<div class="time">'+join(Array.from({length:23},(_,i)=>'<span style="top:'+(i+1)*hour+'px">'+pad(i+1)+':00</span>'))+'</div>'+
  join(ds.map(d=>{
  const events=weekEvents(d)
  return `<div data-day="${d}" class="slots ${focusDate===d?'chosen':''}" onclick="slot(event,'${d}')">${d===day?'<i class="now" style="top:'+top+'px"></i>':''}${join(events.map(ev=>{const {x,i,origin,label}=ev;return `<button title="${esc(label+' '+x[1])}" class="event" style="${weekEventStyle(ev)}" onclick="plan(${i},'${origin}')">${x[3]?'✓ ':''}${esc(x[1])}${sm(esc(label))}</button>`}))}</div>`
@@ -4969,7 +5021,7 @@ function home(){
  let dates=focusDate.split('-').map(Number),label=dates[1]+'월 '+dates[2]+'일 '+weekdays[weekday(focusDate)]+'요일'
  let title=(i,t)=>'<span class="withIcon">'+deskIcon(i)+t+'</span>'
  let plans='<div class="card dayTasks">'+head(title(0,focusDate===day?'오늘 할 일':dates[1]+'월 '+dates[2]+'일 할 일'),calendar?'':btn('＋ 일정 추가','plan()','plain'))+(a.length?row(sm(done+' / '+a.length+' 완료'),sm('계획 '+a.reduce((p,x)=>p+Number(x[2]),0)+'분'))+'<div class="track"><div style="width:'+100*done/a.length+'%"></div></div>'+agenda():'<small>예정된 일정이 없어요.</small>')+'</div>'
- let info=showWidget('recent')&&D.m.length?card(head(title(1,'최근 등록'),btn('＋ 등록','newBook()','plain'))+join(D.m.slice(0,3).map((m,i)=>line(btn(esc(m.n),'readBook('+i+')','grow plain')+sm(esc(subjects[m.j])))))):''
+ let info=showWidget('recent')&&D.m.length?card(head(title(1,'최근 등록'),btn('＋ 등록','newBook()','plain'))+join(D.m.slice(0,3).map((m,i)=>line(btn(bookNameSpan(m),'readBook('+i+')','grow plain')+sm(esc(subjects[m.j])))))):''
  let notes=card(head(title(5,'하루 메모'),sm(label))+`<textarea placeholder="오늘 꼭 기억할 한 가지" oninput="D.diary['${focusDate}']=this.value;save()">${esc(D.diary[focusDate]||'')}</textarea>`)
  let scores=showWidget('scores')&&(D.e.length||D.attempts?.length)?card(head(title(4,'최근 성적'),btn('추이 보기 ›',"go('score')",'plain'))+join(subjectRows.map(({id:i,name:s})=>{let e=list(i).at(-1);return e?line(btn(subjectDot(i)+esc(s)+' · '+esc(e.n),'pick('+i+')','grow plain')+strong((e.scaled?'환산 ':'')+esc(e.v)+'점')+chip('1컷 '+show(e))):''}))):''
  if(!showWidget('tasks'))plans=''
@@ -5485,6 +5537,12 @@ function changeReportDay(input){
  timerPage(true)
 }
 const reportMonthType=Object.assign(document.createElement('input'),{type:'month'}).type==='month'?'month':'date'
+// Assign each Monday–Sunday week to the month containing at least four days.
+function reportWeekName(anchor){
+ const [,month,day]=shift(anchor,3-weekday(anchor)).split('-').map(Number)
+ const ordinal=['첫째','둘째','셋째','넷째','다섯째'][Math.floor((day-1)/7)]
+ return month+'월 '+ordinal+' 주'
+}
 function syncReportPicker(label){
  const input=$('#timer .reportDay')
  if(!input)return
@@ -5492,14 +5550,13 @@ function syncReportPicker(label){
  if(input.type!==type)input.type=type
  const value=type==='month'?reportDay.slice(0,7):reportDay
  if(input.value!==value)input.value=value
- input.previousElementSibling.textContent=label
+ const weekly=statsIx===1,display=weekly?reportWeekName(reportDay):label
+ input.previousElementSibling.textContent=display
  input.setAttribute('aria-label',['일간 과목별 리포트 날짜','주간 과목별 리포트 기준일','월간 과목별 리포트 월'][statsIx]+' 선택 · '+label)
- // Compact week dates fit split windows. The full range remains in the accessible name and results.
- $('#timer .reportShort').textContent=statsIx===1?
-  studyPeriod(statsIx,reportDay).slice(0,2).map(d=>d.slice(5).replace('-','.')).join('–'):
-  statsIx===0?reportDay.replaceAll('-','.'):label
- // Keep the full period in the accessible label and the first results row.
- input.parentElement.dataset.compact=statsIx===2?reportDay.slice(0,7).replace('-','.'):reportDay.slice(5).replace('-','.')
+ // Keep the exact range in both the accessible name and the results.
+ $('#timer .reportShort').textContent=statsIx===0?reportDay.replaceAll('-','.'):display
+ input.parentElement.dataset.weekly=String(weekly)
+ input.parentElement.dataset.compact=weekly?display:statsIx===2?reportDay.slice(0,7).replace('-','.'):reportDay.slice(5).replace('-','.')
  const button=$('#timer .reportPeriodButton')
  button.firstElementChild.textContent=logModes[statsIx]
  button.setAttribute('aria-label','과목별 리포트 기간 선택 · '+logModes[statsIx])
@@ -6506,6 +6563,44 @@ function bookAction(button,i,remove){
  if(remove)delBook(i)
  else planForBook(i)
 }
+function editBookInfo(m){
+ const old={n:m.n,j:m.j,src:m.src,titleColor:m.titleColor}
+ let color=bookNameColor(old.titleColor)
+ popup('자료 정보 수정','<div class="bookEditor">'+
+  '<div class="bookTone"><label for="bookTitleEdit">자료 이름</label>'+
+  '<button type="button" id="bookNameDefault">기본색</button>'+
+  '<label>색상<input type="color" aria-label="자료 이름 색상" id="bookNameColor"></label></div>'+
+  '<input required name="title" id="bookTitleEdit" autocomplete="off" value="'+esc(old.n)+'">'+
+  field('과목','<select name="j" required>'+subjectOptions(old.j)+'</select>')+
+  field('출처','<select name="src">'+(!old.src?'<option value="">출처 없음</option>':'')+sourceOptions(old.src)+'</select>')+
+  sm('원본과 필기, 기존 시험·학습 기록은 그대로 유지돼요.')+'</div>',v=>{
+   const name=v.title.trim(),subject=Number(v.j)
+   if(!name){alert('자료 이름을 입력하세요.');return false}
+   if(!D.m.includes(m)||m.n!==old.n||m.j!==old.j||m.src!==old.src||m.titleColor!==old.titleColor||
+      !subjects[subject]||(v.src&&!sourceList().includes(v.src))){
+    alert('자료 또는 출처가 변경됐어요. 다시 열어 주세요.');return false
+   }
+   const origin=v.src||old.src
+   if(name===old.n&&subject===old.j&&origin===old.src&&color===bookNameColor(old.titleColor))return
+   const next={...m,n:name,j:subject,src:origin}
+   if(color)next.titleColor=color
+   else delete next.titleColor
+   if(!commitRecords({m:D.m.map(item=>item===m?next:item)})){alert('자료 정보를 저장하지 못했어요.');return false}
+   if(f&&f!==subject+1)f=subject+1
+   if(ms&&ms!==origin)ms=origin||''
+   if(query&&!(name+' '+m.u).toLowerCase().includes(query.trim().toLowerCase()))query=''
+  })
+ const pick=$('#bookNameColor'),reset=$('#bookNameDefault'),title=$('#bookTitleEdit')
+ function preview(value){
+  color=bookNameColor(value)
+  title.style.color=bookNameInk(color)
+  reset.disabled=!color
+  pick.value=color||'#202327'
+ }
+ pick.oninput=pick.onchange=()=>preview(pick.value)
+ reset.onclick=()=>preview('')
+ preview(color)
+}
 function bookMenu(button,i){
  const m=D.m[i]
  if(!m)return
@@ -6516,26 +6611,7 @@ function bookMenu(button,i){
  menu.innerHTML='<button type="button" id="renameBook">'+qIcon('pencil',17)+'자료 정보 수정</button>'+bookActions(i)
  menu.querySelector('#renameBook').onclick=()=>{
   menu.close()
-  const old={n:m.n,j:m.j,src:m.src}
-  popup('자료 정보 수정','<div class="bookEditor">'+
-   field('자료 이름','<input required name="title" id="bookTitleEdit" autocomplete="off" value="'+esc(old.n)+'">')+
-   field('과목','<select name="j" required>'+subjectOptions(old.j)+'</select>')+
-   field('출처','<select name="src">'+(!old.src?'<option value="">출처 없음</option>':'')+sourceOptions(old.src)+'</select>')+
-   sm('원본과 필기, 기존 시험·학습 기록은 그대로 유지돼요.')+'</div>',v=>{
-    const name=v.title.trim(),subject=Number(v.j)
-    if(!name){alert('자료 이름을 입력하세요.');return false}
-    if(!D.m.includes(m)||m.n!==old.n||m.j!==old.j||m.src!==old.src||
-       !subjects[subject]||(v.src&&!sourceList().includes(v.src))){
-     alert('자료 또는 출처가 변경됐어요. 다시 열어 주세요.');return false
-    }
-    const origin=v.src||old.src
-    if(name===old.n&&subject===old.j&&origin===old.src)return
-    Object.assign(m,{n:name,j:subject,src:origin})
-    if(!save()){Object.assign(m,old);alert('자료 정보를 저장하지 못했어요.');return false}
-    if(f&&f!==subject+1)f=subject+1
-    if(ms&&ms!==origin)ms=origin||''
-    if(query&&!(name+' '+m.u).toLowerCase().includes(query.trim().toLowerCase()))query=''
-   })
+  editBookInfo(m)
  }
  document.body.append(menu)
  button.setAttribute('aria-expanded','true')
@@ -6586,6 +6662,28 @@ function expandBook(i){
 function bookInfo(m){
  return [subjects[m.j],m.src].filter(Boolean).join(' · ')
 }
+function bookNameColor(value){
+ return typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?value.toLowerCase():''
+}
+// Keep the original swatch in the document, adjusting only unreadable shades for each theme.
+function bookNameInk(value){
+ const hex=bookNameColor(value)
+ if(!hex)return ''
+ const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16))
+ function tone(dark){
+  for(let i=0;i<=20;i++){
+   const color=rgb.map(c=>Math.round(c+((dark?255:0)-c)*i/20))
+   const [r,g,b]=color.map(c=>(c/=255)<=.04045?c/12.92:((c+.055)/1.055)**2.4)
+   const y=.2126*r+.7152*g+.0722*b
+   if(dark?y>=.26:y<=.17)return i?'rgb('+color.join(',')+')':hex
+  }
+ }
+ return 'light-dark('+tone(false)+','+tone(true)+')'
+}
+function bookNameSpan(m,external=false){
+ const ink=bookNameInk(m.titleColor)
+ return '<span'+(ink?' style="color:'+ink+'"':'')+'>'+esc(m.n)+(external?' ↗':'')+'</span>'
+}
 function bookSubjectLine(m){
  const name=subjects[m.j],color=colors[m.j]
  if(!name||!color)return esc(bookInfo(m))
@@ -6597,7 +6695,7 @@ function libraryEntry(m,i,expanded){
  const list=libraryList,info=esc(bookInfo(m)),name=esc(m.n),state=['미풀이','푸는 중','완료'][m.s]
  const more=`<button type="button" class="bookMore" aria-label="${name} 더보기" aria-haspopup="dialog" aria-expanded="false" onclick="bookMenu(this,${i})">${qIcon('more',20)}</button>`
  const status=`<button type="button" class="bookState" data-state="${m.s}" aria-label="${name} · ${state}, 상태 변경" onclick="bookStatus(${i})"><i></i>${state}</button>`
- const details=`<div class="bookDetails"><button type="button" class="bookTitle" onclick="readBook(${i})" title="${name}" aria-label="${name} 열기"><span>${name}${m.local?'':' ↗'}</span></button>
+ const details=`<div class="bookDetails"><button type="button" class="bookTitle" onclick="readBook(${i})" title="${name}" aria-label="${name} 열기">${bookNameSpan(m,!m.local)}</button>
   <small>${esc(m.u)}${!m.html&&m.page?.[0]?' · '+esc(m.page[0])+'쪽':''}</small></div>`
  const expand=`<button type="button" class="bookExpand" aria-label="${name} 학습 메뉴" aria-controls="actions-${i}" aria-expanded="${expanded}" onclick="expandBook(${i})">${qIcon('down',17)}</button>`
  return `<div class="book" id="material-${i}"${list&&expanded?' open':''}>
@@ -7095,7 +7193,7 @@ function readerLoader(box,m,current,reopen){
   load.message('파일 여는 중…')
  }}
  function panel(text,button){
-  return '<div class="bookWait"><div><b>'+esc(m.n)+'</b>'+closeIcon()+'</div><p role="status">'+esc(text)+'</p>'+
+  return '<div class="bookWait"><div><b>'+bookNameSpan(m)+'</b>'+closeIcon()+'</div><p role="status">'+esc(text)+'</p>'+
    (button?'<button type="button" class="retryBook">다시 시도</button>':'<button type="button" class="skipAnswer" hidden>문제지만 먼저 열기</button>')+'</div>'
  }
  box.innerHTML=panel('기기에서 원본 확인 중…')
@@ -7662,7 +7760,7 @@ function readerTop(m,i,paired){
  const box=$('#reader')
  box.innerHTML=`<div class="readTop">
  ${iconKey('back','닫기',"this.closest('dialog').close()")}
- <b>${esc(m.n)}</b>
+ <b>${bookNameSpan(m)}</b>
  ${paired?'<div class="readTabs">'+['문제','해설','분할'].map((s,k)=>btn(s,'layout('+k+')')).join('')+'</div>':''}
  <button type="button" class="goQuestions" aria-label="문항별 학습" onclick="questionBook(${i})">${readerGlyph('questions')}<span>문항별 학습</span></button>
  <button type="button" id="readWrite">${readerGlyph('write')}필기</button>
@@ -8872,7 +8970,7 @@ async function questionBook(i,num,target,count){
   showPaper()
  }catch(e){fail(e)}
 }
-function qHead(){return (bookState.loading?.cacheIssue?sm(bookState.loading.cacheIssue):'')+(bookState.htmlAnswer?sm('HTML 해설은 전체 페이지에서 열어 주세요.'):bookState.keyUnavailable?sm('해설지를 열 수 없어요. 문제지와 메모는 계속 사용할 수 있어요.'):'')+row(`<b>${esc(bookM().n)} · 문항별 학습</b>`,tools(btn('전체 페이지',`toBook()`)+closeIcon()))}
+function qHead(){return (bookState.loading?.cacheIssue?sm(bookState.loading.cacheIssue):'')+(bookState.htmlAnswer?sm('HTML 해설은 전체 페이지에서 열어 주세요.'):bookState.keyUnavailable?sm('해설지를 열 수 없어요. 문제지와 메모는 계속 사용할 수 있어요.'):'')+row(`<b>${bookNameSpan(bookM())} · 문항별 학습</b>`,tools(btn('전체 페이지',`toBook()`)+closeIcon()))}
 function toBook(side=0){
  const id=bookM()?.id,reader=$('#reader'),dialog=$('#box')
  const origin=dialog.open&&dialog.querySelector('form')
@@ -11133,7 +11231,7 @@ function showQuestion(){
  el.innerHTML=`<div class="studyDesk">
  <div class="deskTop">
  <button type="button" aria-label="닫기" onclick="this.closest('dialog').close()">${qIcon('back',21)}</button>
- <b>${esc(m.n)}</b><div class="deskTabs"><button type="button" aria-pressed="true" onclick="openQuestionPicker(false)">문항</button>${btn('페이지','toBook()')}</div>
+ <b>${bookNameSpan(m)}</b><div class="deskTabs"><button type="button" aria-pressed="true" onclick="openQuestionPicker(false)">문항</button>${btn('페이지','toBook()')}</div>
  <button type="button" aria-label="즐겨찾기" aria-pressed="${!!x.f[0]}" onclick="flagQ(0)">${qIcon('star',20)}</button>
  <button type="button" id="deskMore" aria-label="더보기" aria-expanded="false">${qIcon('more',20)}</button></div>
  ${b.loading?.cacheIssue?sm(b.loading.cacheIssue):''}
@@ -12500,7 +12598,7 @@ function archivedLabel({kind,label,field}){
  const fields={
   subjects:{name:'과목명',color:'색상',deleted:'삭제 여부'},
   routines:{name:'루틴명',auto:'자동 시작',queue:'학습 순서',deleted:'삭제 여부'},
-  m:{s:'풀이 상태',n:'자료명',u:'메모',src:'출처'},
+  m:{s:'풀이 상태',n:'자료명',titleColor:'자료 이름 색상',u:'메모',src:'출처'},
   qs:{'f:0':'즐겨찾기','f:1':'헷갈림','f:2':'오답 표시',q:'문제 범위',a:'해설 범위'},
   w:{r:'오답 원인','@group':'복습 상태'},
   plans:{date:'날짜',0:'시작 시간',1:'일정명',2:'소요 시간',3:'완료 여부',5:'과목',8:'반복 묶음'},

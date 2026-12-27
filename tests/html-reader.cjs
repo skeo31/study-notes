@@ -12,6 +12,7 @@ const code=[
  part('const fileInput=','// Keep the originals'),
  part('async function readBlob(meta,','// Serialize each page'),
  part('async function openDoc(file)','function download(file)'),
+ part('function bookNameColor(', 'function bookSubjectLine('),
  part('function readerLoader(',"document.addEventListener('visibilitychange'"),
  part('async function readBook(i,','\n}')+'\n}',
  part('function layout(k)','function pageTools')

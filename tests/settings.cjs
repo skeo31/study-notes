@@ -23,10 +23,10 @@ function test(){
   getItem(k){return store.get(k)||null}
  }
  function save(){if(fail==='goal')return false;store.set('goal',JSON.stringify(D));return true}
- const document={activeElement:null,scrollingElement:{scrollTop:0}},location={hash:'#omr'},dock={}
+ const document={activeElement:null,scrollingElement:{scrollTop:0}},location={hash:'#omr',replace(hash){this.hash=hash}},dock={}
  const go=v=>{location.hash='#'+v;nav()},join=a=>a.join(''),timerPage=()=>renders++
  let renders=0
- const noop=()=>{},scrollTo=noop,home=noop,draw=noop,tick=noop,alert=noop,studyInfo={cloneNode:noop}
+ const noop=()=>{},scrollTo=noop,home=noop,draw=noop,tick=noop,alert=noop,warmPDF=noop,studyInfo={cloneNode:noop}
  const esc=String,btn=()=>'',row=(a,b)=>a+b,field=(s,v)=>v,tools=String
  const splitDockSetting=()=>'',releaseNotes=()=>'',getSubjectRows=()=>[]
  const window=new EventTarget(),requestAnimationFrame=()=>1,cancelAnimationFrame=noop
@@ -52,15 +52,17 @@ function test(){
  // Model only the controls that participate in this form, including omitted unchecked boxes.
  function parse(markup){
   const fields={},buttons={},events={},lists={}
-  for(const [,section,body] of markup.matchAll(/data-order-list="(\w+)"[^>]*>(.*?)<\/div><small>/gs)){
+  for(const [,section,body] of markup.matchAll(/data-order-list="(\w+)"[^>]*>(.*?)<\/div><small\b/gs)){
    const keys=Array.from(body.matchAll(/<div data-key="(\w+)">/g),m=>m[1])
    assert.equal((body.match(/class="orderHandle"/g)||[]).length,keys.length)
    lists[section]=orderList(section,keys)
   }
-  for(const [,tag,attrs] of markup.matchAll(/<(button|input|small|div)\b([^>]*)>/g)){
+  for(const [,tag,attrs,content] of markup.matchAll(/<(button|input|small|div)\b([^>]*)>([^<]*)/g)){
    const attr=k=>new RegExp('(?:^|\\s)'+k+'="?([^" >]+)').exec(attrs)?.[1]
    const name=attr('name'),id=attr('id'),section=attr('data-save-section')
+   const changed={}
    const el={value:attr('value')||'',checked:/\bchecked\b/.test(attrs),hidden:/\bhidden\b/.test(attrs),
+    textContent:content,getAttribute:k=>changed[k]??attr(k),setAttribute:(k,v)=>changed[k]=String(v),
     type:attr('type'),dataset:{saveSection:section},reportValidity:()=>!!el.value,
     focus(){document.activeElement=el}}
    if(name)fields[name]=el
@@ -93,7 +95,22 @@ function test(){
  // APP FUNCTIONS
  const el=k=>box.form.elements[k],click=k=>box.form.buttons[k].onclick()
  const set=(k,v)=>{el(k).value=v;box.form.events.input({target:el(k)})}
- const toggle=k=>{el(k).checked=!el(k).checked;box.form.events.change({target:el(k)})}
+ const edit=section=>el('#'+section+'Edit').onclick()
+ function expanded(...sections){
+  for(const key of Object.keys(layouts)){
+   const b=el('#'+key+'Edit'),id=key+'Panel',open=sections.includes(key)
+   assert.equal(b.type,'button');assert.equal(b.getAttribute('aria-controls'),id)
+   assert.equal(b.getAttribute('aria-expanded'),String(open))
+   assert.equal(b.textContent,open?'접기':'편집');assert.equal(el('#'+id).hidden,!open)
+  }
+ }
+ function toggle(k){
+  const section=k.split('-')[0],event={target:el(k)}
+  assert.ok(!el('#'+section+'Panel').hidden)
+  event.target.checked=!event.target.checked
+  box.form.lists[section].events.input?.(event)
+  box.form.events.input(event);box.form.events.change(event)
+ }
  function pending(...names){
   assert.ok(box.open)
   const visible=Object.entries(box.form.buttons).filter(([,b])=>!b.hidden).map(([k])=>k)
@@ -118,7 +135,13 @@ function test(){
  const defaults=structuredClone(layouts)
  const read=({key,labels,visible})=>readLayout(key,labels,visible)
  store.set(menuPrefKey,JSON.stringify(['score','settings','bogus']))
- assert.deepEqual(read(defaults.menu).visible,{omr:true,score:false,errors:true})
+ const pages=['home','timer','files','omr','score','errors']
+ assert.deepEqual(read(defaults.menu).visible,{home:true,timer:true,files:true,omr:true,score:false,errors:true})
+ const none=Object.fromEntries(pages.map(k=>[k,false]))
+ for(const old of [pages,none]){
+  store.set(menuPrefKey,JSON.stringify(old))
+  assert.deepEqual(read(defaults.menu).visible,{...none,home:true})
+ }
  store.set(widgetPrefKey,JSON.stringify({calendar:false,week:true,memo:'yes'}))
  assert.deepEqual(read(defaults.widget).visible,{...defaults.widget.visible,calendar:false,week:true})
  store.set(timerWidgetPrefKey,JSON.stringify({logs:false,order:['rank','gone','rank','logs']}))
@@ -134,8 +157,16 @@ function test(){
  assert.match(form.markup,/<button class="primary">저장<\/button>/)
  assert.deepEqual(Object.keys(form.buttons).sort(),['menu','target','timerWidget','widget'])
  for(const b of Object.values(form.buttons))assert.equal(b.type,'button')
- for(const k of ['home','timer','files','settings'])assert.equal(el('menu-'+k),undefined)
- pending()
+ assert.equal(el('menu-settings'),undefined)
+ for(const k of pages)assert.equal(el('menu-'+k).getAttribute('role'),'switch')
+ for(const k of Object.keys(layouts)){
+  assert.ok(form.markup.includes('</div><button type="button" class="primary" data-save-section="'+k+'"'))
+ }
+ pending();expanded()
+ edit('widget');expanded('widget');edit('menu');expanded('menu','widget')
+ edit('widget');expanded('menu');pending()
+ edit('timerWidget');edit('widget');expanded(...Object.keys(layouts))
+ console.log('PASS each settings editor starts collapsed and toggles independently of save buttons')
  for(const [k,v] of [['targetName','모의고사'],['d','2028-02-29']]){
   const old=el(k).value
   set(k,v);pending('target');set(k,old);pending()
@@ -158,17 +189,19 @@ function test(){
  console.log('PASS all toggles, keyboard and pointer reorder at both ends, cancel and undo')
  // Dismissing settings discards draft changes, including an unsaved ordering.
  drag('menu',0,2);toggle('timerWidget-rank');pending('menu','timerWidget')
- box.close();settings();pending()
+ box.close();settings();pending();expanded()
  assert.deepEqual(order('menu'),defaults.menu.order);assert.ok(el('timerWidget-rank').checked)
  assert.equal(store.size,0)
  const draft=box.form
+ for(const k of Object.keys(layouts))edit(k)
  set('targetName','다음 시험');set('d','2028-02-29');toggle('menu-omr');toggle('widget-memo')
  toggle('timerWidget-subjects');arrow('menu',0,'ArrowDown');arrow('widget',0,'ArrowDown')
  drag('timerWidget',3,0)
+ edit('menu');edit('timerWidget');expanded('widget')
  draft.scrollTop=176
  openSubjectManager();box.form.back()
  settingsChild('Drive','<div></div>');box.form.back()
- assert.equal(box.form,draft);assert.equal(draft.scrollTop,176)
+ assert.equal(box.form,draft);assert.equal(draft.scrollTop,176);expanded('widget')
  assert.equal(el('targetName').value,'다음 시험')
  assert.deepEqual(order('timerWidget'),['routine','logs','subjects','rank'])
  const pendingAll=()=>pending('target','menu','widget','timerWidget')
@@ -201,6 +234,7 @@ function test(){
  assert.deepEqual(timerColumns(timerCards),['R','LSK'])
  assert.equal(read(defaults.timerWidget).visible.subjects,false)
  nav();assert.equal(revealSubjectReport,false)
+ edit('timerWidget')
  for(const k of ['logs','rank','routine'])toggle('timerWidget-'+k)
  click('timerWidget');pending()
  assert.deepEqual(timerColumns(timerCards),['',''])
@@ -210,14 +244,47 @@ function test(){
  }
  toggle('widget-memo');click('widget');pending('target');assert.ok(showWidget('memo'))
  set('targetName','수능');set('d','');click('target');pending('target');assert.equal(D.target,'2028-02-29')
+ edit('menu')
  set('d',initial.target);toggle('menu-omr');toggle('widget-memo');toggle('timerWidget-rank')
+ for(const k of Object.keys(layouts))edit(k)
+ expanded();pending('target','menu','widget','timerWidget')
  fail=menuPrefKey;submit();pending('menu')
  assert.equal(D.targetName,'수능');assert.equal(D.target,initial.target);assert.ok(!showWidget('memo'))
  assert.deepEqual(timerColumns(timerCards),['K',''])
  fail='';submit();assert.ok(!box.open)
- settings();pending()
+ settings();pending();expanded()
  assert.ok(!el('widget-memo').checked&&el('menu-omr').checked&&el('timerWidget-rank').checked)
  for(const [section,group] of Object.entries(layouts))assert.deepEqual(order(section),group.order)
  console.log('PASS invalid target isolation, global save, partial failure recovery and reopen')
+ // With no hash, hiding home must immediately open the first visible page in saved order.
+ location.hash='';edit('menu')
+ drag('menu',2,0);drag('menu',6,0)
+ toggle('menu-home');click('menu');pending()
+ assert.equal(location.hash,'#files')
+ assert.deepEqual(order('menu').slice(0,3),['settings','files','timer'])
+ location.hash='';nav();assert.equal(location.hash,'#files')
+ for(const k of ['files','timer','omr','score'])toggle('menu-'+k)
+ const notice=el('#menuNotice')
+ assert.equal(notice.getAttribute('role'),'status')
+ toggle('menu-errors');pending('menu')
+ assert.ok(el('menu-errors').checked);assert.match(notice.textContent,/하나 이상/)
+ click('menu');pending();assert.equal(location.hash,'#errors')
+ assert.deepEqual(Array.from(dock.innerHTML.matchAll(/href="#(\w+)"/g),m=>m[1]),['settings','errors'])
+ const stored=store.get(menuPrefKey)
+ assert.equal(saveLayout('menu',{}),false)
+ assert.equal(store.get(menuPrefKey),stored)
+ toggle('menu-errors');pending();assert.ok(el('menu-errors').checked)
+ toggle('menu-timer');pending('menu');assert.equal(notice.textContent,'')
+ toggle('menu-home');toggle('menu-errors');click('menu');pending()
+ assert.equal(location.hash,'#home')
+ console.log('PASS final page rejection, inline feedback, saved order fallback and home priority')
+ for(const page of pages){
+  if(!el('menu-'+page).checked)toggle('menu-'+page)
+  for(const key of pages)if(key!==page&&el('menu-'+key).checked)toggle('menu-'+key)
+  click('menu');pending();assert.equal(location.hash,'#'+page)
+  toggle('menu-'+page);pending();assert.ok(el('menu-'+page).checked)
+  assert.deepEqual(read(defaults.menu).visible,{...none,[page]:true})
+ }
+ console.log('PASS each of the six pages can be the sole visible page')
 }
 new Function('assert','('+test.toString().replace('// APP FUNCTIONS',()=>code)+')()')(assert)

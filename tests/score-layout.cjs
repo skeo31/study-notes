@@ -73,9 +73,16 @@ test('empty filters keep a usable picker, escape names and allow the user to ret
  checkPicker(missingCuts)
  assert.match(missingCuts,/1등급컷을 입력한 시험이 없어요/)
 })
-test('library and scores have 40px subject buttons with 44px hit areas, without changing the review filters',()=>{
- assert.match(html,/:is\(#score,#files\)>\.filters button\{position:relative;min-height:40px\}/)
- assert.match(html,/:is\(#score,#files\)>\.filters button::after\{[^}]*inset:-2px 0\}/)
+test('subject strips and timer shortcuts share a 36px minimum height, preserving 44px touch targets',()=>{
+ assert.match(html,/:is\(#score,#errors,#files\)>\.filters button,\s*#timer \.instantKeys button\{position:relative;min-height:36px;padding-block:0\}/)
+ assert.match(html,/:is\(#score,#errors,#files\)>\.filters button::after,\s*#timer \.instantKeys button::after\{[^}]*inset:-4px 0\}/)
+ assert.match(html,/main article>\.filters\{[^}]*padding:4px;/)
+ assert.match(html,/#timer \.instantKeys\{display:grid;[^}]*gap:8px 7px\}/)
+ assert.match(html,/@container\(max-width:297px\)\{[^\n]*\.instantKeys\{column-gap:4px\}/)
+ assert.match(html,/:is\(#files,#errors,#score\)>\.filters button\{[^}]*font-size:13px;/)
+ assert.match(html,/#timer \.instantKeys button\{display:flex;[^}]*font-size:13px;/)
+})
+test('the graph source button remains compact and separate from the subject strip',()=>{
  assert.match(html,/#score \.scoreSource\{[^}]*margin-left:auto;[^}]*height:34px/)
  assert.match(html,/#score \.scoreSource select\{[^}]*height:44px/)
  assert.doesNotMatch(html,/#score>\.filters\+select/)
