@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Notes · 2028 수능</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-Fr0KUC211LkHDgJW/aSfse+FXG+OCvOsqvZxeHfDYLE='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-eA6DUFWdU4d/+wgQjo/eOIwIp3cqpT8MEQbfde/aK84='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
 <meta name="description" content="Study Notes(수능 Notes)는 일정과 공부 시간, 교재 필기, OMR 채점과 오답을 관리하는 학습 앱입니다. 기기에 저장하고 선택한 경우 Google Drive와 동기화합니다.">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-notes/apple-touch-icon.png?v=notebook-1">
 <link rel="icon" type="image/png" sizes="48x48" href="/study-notes/favicon.png?v=notebook-1">
@@ -4381,7 +4381,7 @@ function nav(){
   const [name,icon]=navItems[v]
   const action=v==='settings'?`role="button" aria-haspopup="dialog" onclick="event.preventDefault();settings()" onkeydown="if(event.key===' '){event.preventDefault();settings()}"`:''
   const content=`<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linejoin="round">${icon}</svg><span>${name}</span>`
-  if(v==='timer')return `<button type="button" class="timerTrigger${p===v?' active':''}" ${v===p?'aria-current="page"':''} aria-label="${name}" title="길게 눌러 미니 타이머 열기" aria-keyshortcuts="Shift+Enter" onclick="location.hash='timer'">${content}</button>`
+  if(v==='timer')return `<button type="button" class="timerTrigger${p===v?' active':''}" ${v===p?'aria-current="page"':''} aria-label="${name}" title="길게 눌러 미니 타이머 열기" aria-keyshortcuts="Shift+Enter" onclick="if(!document.getElementById('quickStudy'))location.hash='timer'">${content}</button>`
   return `<a href="#${v}" aria-label="${name}" ${v===p?'class="active" aria-current="page"':''} ${action}>${content}</a>`
  }))
  const trigger=$('nav').querySelector?.('.timerTrigger')
@@ -4419,7 +4419,8 @@ function bindTimerHold(button,open){
   const expire=()=>setTimeout(reset,700)
   target.addEventListener('pointerup',expire,{...options,once:true})
   target.addEventListener('pointercancel',expire,{...options,once:true})
-  win?.addEventListener('blur',reset,options)
+  // A focus change inside the page must not release this guard.
+  win?.addEventListener('blur',reset,{signal:controller.signal})
  }
  button.addEventListener('contextmenu',e=>e.preventDefault())
  button.addEventListener('keydown',e=>{
@@ -4449,7 +4450,7 @@ function bindTimerHold(button,open){
   },opts)
   for(const type of ['pointerup','pointercancel','lostpointercapture','visibilitychange'])target.addEventListener(type,cancel,opts)
   doc?.addEventListener('pointerdown',()=>{cancel();guardRelease()},opts)
-  win?.addEventListener('blur',cancel,opts)
+  win?.addEventListener('blur',cancel,{signal:controller.signal})
  })
 }
 function openDockTimer(){

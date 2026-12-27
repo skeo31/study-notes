@@ -9,6 +9,12 @@ const factory=Function('setTimeout','clearTimeout','performance','Date',html.sli
 function fixture(){
  const pending=new Map(),button=new EventTarget()
  const doc=new EventTarget(),win=new EventTarget(),other=new EventTarget()
+ // Element blur reaches the window in capture only. Node has no DOM ancestry.
+ const add=win.addEventListener.bind(win)
+ win.addEventListener=(type,fn,opts)=>{
+  add(type,fn,opts)
+  if(type==='blur'&&opts?.capture)doc.addEventListener('element-blur',fn,opts)
+ }
  doc.defaultView=win
  doc.hidden=false
  button.ownerDocument=other.ownerDocument=doc
@@ -59,6 +65,25 @@ function fixture(){
  return {send,advance,tap,doc,win,other,button,get opens(){return opens}}
 }
 
+test('focus moving to the trigger and then the fold button preserves the hold and release guard',()=>{
+ const a=fixture()
+ a.send('pointerdown')
+ a.send('element-blur',{},a.doc)
+ a.advance(500)
+ assert.equal(a.opens,1)
+ a.send('element-blur',{},a.doc)
+ a.send('pointerup')
+ assert.ok(a.send('click').defaultPrevented)
+ assert.ok(!a.tap().defaultPrevented)
+})
+test('a delayed activation of the hidden trigger cannot navigate away from the mini timer',()=>{
+ const action=html.match(/<button type="button" class="timerTrigger[^>]*?onclick="([^"]+)"/)[1]
+ const location={hash:'#home'},click=Function('document','location',action)
+ click({getElementById:id=>id==='quickStudy'?{}:null},location)
+ assert.equal(location.hash,'#home')
+ click({getElementById:()=>null},location)
+ assert.equal(location.hash,'timer')
+})
 test('a short tap leaves the timer button’s ordinary navigation intact',()=>{
  const a=fixture()
  a.send('pointerdown')
