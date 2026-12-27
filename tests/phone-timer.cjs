@@ -38,7 +38,7 @@ function app(at='2026-12-28T11:00:00'){
    return {setAttribute:noop,contains:()=>true,addEventListener:(type,fn)=>{on[type]=fn},send:type=>on[type](),querySelector:s=>fields[s],remove(){bar=null}}
   }}
  let idle
- const later=(fn,ms)=>{assert.equal(ms,5000);return idle=fn},cancel=fn=>{if(idle===fn)idle=null}
+ const later=(fn,ms)=>{assert.equal(ms,3000);return idle=fn},cancel=fn=>{if(idle===fn)idle=null}
  const api=Function('setTimeout','clearTimeout','Date','move','document','$','noop',`
   const timerFocus={hidden:true},subjects={0:'국어',1:'수학'}
   const save=noop,reconcileSubject=noop,timerPage=noop,retryLocal=noop,errors=noop,mountNetWidget=noop

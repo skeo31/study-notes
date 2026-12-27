@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Notes · 2028 수능</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-FGaq5lD8cQCelxoWeS/34u4IBRLUnEn+YuB2M4By6wU='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-6MiHVo/StXz0LvcteDW9ZjjMxROiBfJ74v13ba4vAM8='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
 <meta name="description" content="Study Notes(수능 Notes)는 일정과 공부 시간, 교재 필기, OMR 채점과 오답을 관리하는 학습 앱입니다. 기기에 저장하고 선택한 경우 Google Drive와 동기화합니다.">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-notes/apple-touch-icon.png?v=notebook-1">
 <link rel="icon" type="image/png" sizes="48x48" href="/study-notes/favicon.png?v=notebook-1">
@@ -3098,7 +3098,7 @@ const driveRevision='1.6.15'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-28',changes:['미니 타이머를 연 뒤 5초 동안 아무것도 누르지 않으면 독바로 자동 복귀']},
+ {version:driveRevision,date:'2026-12-28',changes:['미니 타이머를 연 뒤 3초 동안 아무것도 누르지 않으면 독바로 자동 복귀']},
  {version:'1.6.14',date:'2026-12-28',changes:['미니 타이머의 시간과 시작·정지 버튼을 더 크고 굵게 표시','세로 미니 타이머에서 공부 중에는 현재 시간을 크게, 오늘 누적을 아래에 작게 표시','미니 타이머의 과목 옆 화살표 제거']},
  {version:'1.6.13',date:'2026-12-28',changes:['세로 독바의 시계 아이콘을 길게 누르면 그 자리에서 세로 미니 타이머로 전환']},
  {version:'1.6.12',date:'2026-12-28',changes:['홈 하단 타이머를 독바에 통합. 타이머를 0.5초간 길게 눌러 미니 타이머 열기','첫 방문 공지에 미니 타이머 사용법과 Google Drive 연결 방법 추가']},
@@ -4486,8 +4486,8 @@ function openDockTimer(){
  dock.append(bar)
  syncDockTimer(bar,total())
  bar.querySelector('.dockFold').focus({preventScroll:true})
- // Return to the menu when nothing in the mini timer is used for 5 s. The first action keeps it open.
- dockIdle=setTimeout(()=>closeDockTimer(bar.contains(document.activeElement)),5000)
+ // Return to the menu when nothing in the mini timer is used for 3 s. The first action keeps it open.
+ dockIdle=setTimeout(()=>closeDockTimer(bar.contains(document.activeElement)),3000)
  for(const type of ['pointerdown','keydown','click','change'])bar.addEventListener(type,()=>clearTimeout(dockIdle),{once:true})
 }
 function closeDockTimer(refocus=true){
