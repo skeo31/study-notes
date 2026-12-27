@@ -2239,11 +2239,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.4.12'
+const driveRevision='1.4.13'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-27',changes:['텍스트와 스캔이 섞인 교재에서 필요한 쪽만 추가 분석하고, 번호 서식 변경·단원 반복·여러 쪽에 걸친 문항 인식 개선']},
+ {version:driveRevision,date:'2026-12-27',changes:['시간대별 기록에서 학습 기록 이름 변경 지원']},
+ {version:'1.4.12',date:'2026-12-27',changes:['텍스트와 스캔이 섞인 교재에서 필요한 쪽만 추가 분석하고, 번호 서식 변경·단원 반복·여러 쪽에 걸친 문항 인식 개선']},
  {version:'1.4.11',date:'2026-12-25',changes:['좁은 화면의 자료함 검색을 돋보기로 줄이고 출처·정렬을 테두리 없이 한 줄에 배치']},
  {version:'1.4.10',date:'2026-12-25',changes:['자료함 목록의 글자 크기·학습 버튼 정리, 상단과 행 높이를 줄여 더 많은 자료 표시']},
  {version:'1.4.9',date:'2026-12-25',changes:['자료함 목록의 과목명·출처 글자 크기 조정']},
@@ -3768,7 +3769,7 @@ function editLogEnd(i){
  return ''
  }
  popup('학습 기록 편집',
- '<b>'+esc(x.label||logSubject(x.j))+'</b>'+sm(esc(x.d+' · '+logSubject(x.j)+' · 시작 '+clock(start)))+
+ field('기록 이름 (선택)','<input name=label maxlength=90>')+sm(esc(x.d+' · '+logSubject(x.j)+' · 시작 '+clock(start)))+
  '<div class="endFields">'+field('종료 시각',`<input type=time name=end required value="${clock(oldEnd%86400).slice(0,5)}">`)+field('초',`<input type=number min=0 max=59 inputmode=numeric required name=sec value="${oldEnd%60}">`)+'</div>'+
  '<small>00:00은 해당 날짜가 끝나는 자정이에요.</small><p id="newDuration" aria-live="polite"></p><p id="logWarning" role="alert"></p>',v=>{
  const t=duration(v),msg=validate(v)
@@ -3776,9 +3777,15 @@ function editLogEnd(i){
  if(!D.logs.includes(x)){alert('기록이 변경되었어요. 다시 열어 주세요.');return false}
  const overlaps=t>x.t&&(D.logs.some(y=>y!==x&&y.d===x.d&&logBegin(y)<start+t&&logBegin(y)+y.t>oldEnd)||(D.start&&D.start<Date.parse(x.d+'T00:00')+(start+t)*1000))
  if(overlaps&&!confirm('다른 기록과 시간이 겹쳐요. 중복으로 합산되는데도 저장할까요?'))return false
- return commitRecords({logs:D.logs.map(l=>l===x?{...l,t,edited:true,...(overlaps?{allowOverlap:true}:{})}:l)})
+ const label=v.label.trim()
+ if(t===x.t&&label===(x.label||''))return true
+ const updated={...x,label}
+ if(t!==x.t)Object.assign(updated,{t,edited:true},overlaps?{allowOverlap:true}:{})
+ return commitRecords({logs:D.logs.map(l=>l===x?updated:l)})
  })
  const form=$('#box form')
+ form.elements.label.value=x.label||''
+ form.elements.label.placeholder=logSubject(x.j)
  const remove=document.createElement('button')
  remove.type='button';remove.className='removeRecord';remove.textContent='기록 삭제'
  remove.onclick=()=>{
