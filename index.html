@@ -805,7 +805,7 @@ body main #home .desk .card.calendarBox{padding:0;margin:0 0 14px;border:0;box-s
 
 /* Shared page edges and selected state */
 @media screen{
- #home .dateHead h1,
+ #home .dateHead h1{margin-inline-start:3px}
  #timer>.grid>section>.row:first-child h2,
  main article>.row:first-child h2{translate:3px 0}
  body main article:is(#score,#errors,#omr){max-width:none;width:100%;margin-inline:0}
@@ -1115,7 +1115,7 @@ dialog#dockCheck{
   .ios-duo main #home:target,.ios-duo main:not(:has(article:target)) #home{
    display:grid;grid-template: minmax(0,1fr) auto / minmax(0,1fr);gap:10px;flex:1;min-height:0
   }
-  .ios-duo #home .desk{overflow-y:auto;margin-inline:-2px;padding-inline:2px}
+  .ios-duo #home .desk{overflow-y:auto;padding-inline:2px}
   .ios-duo #home .desk .dateHead{margin:12px 0 6px;row-gap:4px}
   .ios-duo #home .desk .calendarBox .toolbar{padding-block:3px}
   .ios-duo #home .desk .dayTasks{padding-block:12px}
@@ -2209,6 +2209,12 @@ html:has(#timerFocus:not([hidden])),body:has(#timerFocus:not([hidden])){overflow
 html body #home .calendarBox .toolbar .filters{height:40px;padding:3px;position:relative}
 html body #home .calendarBox .toolbar .filters button{height:34px;min-height:34px;position:relative;font-size:14px}
 html body #home .calendarBox .toolbar .filters button::after{content:"";position:absolute;inset:-5px 0}
+#reader .bookWait{margin:auto;width:min(100%,400px);padding:18px 20px;border-radius:20px;background:var(--surface);box-shadow:0 0 0 1px var(--line);text-align:center}
+#reader .bookWait>div{display:flex;align-items:center;gap:10px;text-align:left}
+#reader .bookWait b{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#reader .bookWait p{color:var(--secondary);font-size:15px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#reader .bookWait>button:not([hidden]){display:block;width:100%;min-height:44px;border-radius:12px;background:var(--soft);color:var(--blue);font-weight:650}
+#reader .bookWait>button[hidden]{display:none}
 #reader .pane.htmlDocument .studyHTML{display:block;width:100%;flex:1 1 0;min-height:110px;border:0;background:white;border-radius:10px}
 /* Match the date arrows to the segmented control when they wrap to a second row. */
 #home .calendarBox .toolbar .tools{flex-wrap:nowrap}
@@ -2228,13 +2234,19 @@ html body #home .calendarBox .toolbar .tools button:nth-child(2){min-width:70px;
 #home .miniMonthHead button{display:grid;place-items:center;padding:0;min-width:40px;min-height:44px;font-size:14px;color:var(--blue)}
 #home .miniDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));max-width:380px;margin:auto;text-align:center;align-items:center;line-height:1.1}
 #home .miniDays>span{height:23px;font-size:12px;font-weight:600;color:var(--secondary)}
-#home .miniDays button{position:relative;display:grid;place-items:center;width:100%;height:35px;min-height:0;min-width:0;padding:0 0 4px;background:none;color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
+#home .miniDays button{position:relative;display:grid;place-items:center;width:100%;height:35px;min-height:0;min-width:0;padding:0 0 8px;background:none;color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
 #home .miniDays button b{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;font-weight:550}
 #home .miniDays>:nth-child(7n+6){color:var(--blue)}
 #home .miniDays>:nth-child(7n){color:var(--danger)}
 #home .miniDays [aria-current=date] b{box-shadow:inset 0 0 0 1px var(--blue);color:var(--blue)}
 #home .miniDays [aria-pressed=true] b{background:var(--brand);color:#fff;font-weight:700;box-shadow:none}
-#home .miniDays button i{position:absolute;bottom:0;width:4px;height:4px;border-radius:50%;background:var(--blue)}
+/* Reserve one line below the date, including on the smallest calendar. */
+#home .calDots{display:flex;align-items:center;justify-content:center;width:100%;height:11px;flex:none;--dot-size:6px;pointer-events:none}
+#home .calDots i{width:var(--dot-size);height:var(--dot-size);flex:none;border-radius:50%;background:var(--tint);box-shadow:inset 0 0 0 .6px color-mix(in srgb,var(--ink) 18%,transparent)}
+#home .calDots i+i{margin-inline-start:var(--dot-gap,2px)}
+#home .calDots .calMore{margin-inline-start:2px;color:var(--secondary);font:600 10px/1 ui-monospace,monospace;letter-spacing:0;white-space:nowrap}
+#home .miniDays .calDots{position:absolute;inset:auto 0 0;height:8px;--dot-size:5px}
+#home .miniDays .calMore{font-size:8px}
 #home .trendInfo,#home .trendInfo label{display:flex;align-items:center;gap:6px;min-width:0;margin:0}
 #home .trendInfo{justify-content:space-between;flex-wrap:wrap}
 #home .trendInfo label{max-width:100%;flex:1 1 115px}
@@ -2266,7 +2278,7 @@ html body #home .calendarBox .toolbar .tools button:nth-child(2){min-width:70px;
 #weightBox .resetMarker{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ink);background:var(--soft);width:100%}
 #weightBox .resetMarker i{width:18px;height:18px;border-radius:50%;border:1px solid #8884}
 /* Single-column cards need room for the outline inside the scrolling desk. */
-@media screen and (width<920px){
+@media screen and (width<920px),screen and (height<420px){
  #home .desk{padding-inline:2px;min-width:0;overflow-anchor:none}
  #home .desk .card:not(.calendarBox){border:1px solid var(--line);box-shadow:none;overflow-wrap:anywhere}
  #home .desk .card.calendarBox{margin-inline:0;flex:none;min-width:0}
@@ -2288,10 +2300,9 @@ html body #home .calendarBox .toolbar .tools button:nth-child(2){min-width:70px;
 #home .datesGrid[data-size] .calDate em{font-size:11px;line-height:14px}
 #home .datesGrid[data-size=short] .calDate :is(.calTask~.calTask,em),
 #home .datesGrid[data-size=mini] .calDate :is(.calTask,em){display:none}
-#home .datesGrid[data-size=mini] .calDate[data-count]::after,
-#home .datesGrid[data-size=short] .calDate[data-count]:has(.calTask~.calTask)::after{
- content:attr(data-count) '개';color:var(--blue);font-size:11px;line-height:14px;font-weight:600
-}
+#home .datesGrid:not([data-size=mini],[data-size=short]) .calDots{display:none}
+#home .datesGrid:is([data-size=mini],[data-size=short])>:is(.calDate,.outer){align-items:center}
+#home .datesGrid:is([data-size=mini],[data-size=short])>span{text-align:center;padding-inline:0}
 /* Keep the header and scroller in the same coordinate system after iOS rotation.
    A fixed header (including its backdrop) can retain the portrait offset. */
 @media screen and (orientation:landscape) and (max-height:500px) and (min-aspect-ratio:3/2){
@@ -2446,8 +2457,8 @@ function refreshSubjects(){
  timerColors={...colors,6:'#bdc9d5',7:'#93a5c4'}
  timerOrder=[...activeSubjectIds,7,6]
  if(!activeSubjectIds.includes(j)&&(!subjects[j]||!list(j).length))j=activeSubjectIds[0]
- if(f&&!activeSubjectIds.includes(f-1))f=0
- if(r&&!activeSubjectIds.includes(r-1))r=0
+ if(f&&!activeSubjectIds.includes(f-1)&&!D.m.some(m=>m.j===f-1))f=0
+ if(r&&!activeSubjectIds.includes(r-1)&&!D.w.some(w=>w.j===r-1))r=0
  reconcileSubject()
  if(!timerFocus.hidden)$('#focusPick').innerHTML=timerOptions(D.track)
 }
@@ -2626,11 +2637,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.6.0'
+const driveRevision='1.6.1'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-28',changes:['자료함에서 HTML 문서와 기본 수식 읽기 지원','설정 하위 화면 뒤로 가기와 날짜 이동 버튼 정렬','달력 높이 조절과 홈 위젯 설정, 미니 월간 달력·사진·성적 추이·주간 순공·오답 복습 위젯 추가','과목·형광펜 색상, 목표 이름·날짜, 메뉴 표시 설정 및 여러 학습 루틴 지원','스마트폰 가로 화면의 모든 탭에서 메뉴와 본문 분리']},
+ {version:driveRevision,date:'2026-12-28',changes:['월간 달력의 일정 수를 과목색 점으로 표시','대용량 PDF를 나눠 읽고, Drive 다운로드 진행률과 재시도 및 문제지 먼저 열기 지원','기기 간 루틴 병합, 타이머와 일정 저장, 삭제한 과목의 기존 기록 표시 개선']},
+ {version:'1.6.0',date:'2026-12-28',changes:['자료함에서 HTML 문서와 기본 수식 읽기 지원','설정 하위 화면 뒤로 가기와 날짜 이동 버튼 정렬','달력 높이 조절과 홈 위젯 설정, 미니 월간 달력·사진·성적 추이·주간 순공·오답 복습 위젯 추가','과목·형광펜 색상, 목표 이름·날짜, 메뉴 표시 설정 및 여러 학습 루틴 지원','스마트폰 가로 화면의 모든 탭에서 메뉴와 본문 분리']},
  {version:'1.5.3',date:'2026-12-28',changes:['스마트폰 가로 화면에서 타이머 메뉴 겹침과 전체화면 여백 개선, 저장 오류 안내 보완']},
  {version:'1.5.2',date:'2026-12-28',changes:['학습 타이머 전체화면에 오늘 순공 시간과 현재 시각 표시']},
  {version:'1.5.1',date:'2026-12-28',changes:['Drive 로그인 복구와 기기 연결 해제 개선, 백업 복원 시 필기 보호, 문항별 필기와 정답 인식 안정화']},
@@ -3035,7 +3047,7 @@ function keepTimerProgress(data,run){
  if(!live&&!stopped&&!D.timerCancels?.[run]&&!records.some(x=>x.stoppedAt))return false
  data.logs=[...(data.logs||[]).filter(row=>row.manual||row.timerRun!==run),...copy(records)]
  if(live){
-  for(const k of ['start','track','label','limit','nextRoutine','timerCursor','timerRoot','timerBooked','timerCutoff','auto','queue','activeRoutine']){
+  for(const k of ['start','track','label','limit','nextRoutine','timerCursor','timerRoot','timerBooked','timerCutoff','auto','queue','_queueIds','activeRoutine']){
    if(D[k]===undefined)delete data[k];else data[k]=copy(D[k])
   }
  }
@@ -3642,7 +3654,7 @@ function planDates(start,repeat,until,interval,days){
  return dates.length?{dates}:{error:'기간 안에 선택한 요일이 없어요.'}
 }
 function plan(i=-1,d=focusDate,time='09:00'){
- const editing=i>=0,x=editing?byDay(d)[i]:[time,'',60,false,true,0,'']
+ const editing=i>=0,x=editing?byDay(d)[i]:[time,'',60,false,true,activeSubjectIds[0]??6,'']
  if(!x)return
  const series=typeof x[8]==='string'&&x[8]
  const members=()=>Object.entries(D.plans).flatMap(([date,rows])=>rows
@@ -3777,6 +3789,8 @@ function plan(i=-1,d=focusDate,time='09:00'){
   if(!remove){
    if(!/^\d{4}-\d\d-\d\d$/.test(v.d))return showError('학습일을 확인해 주세요.')
    if(!v.n.trim())return showError('일정 이름을 입력해 주세요.')
+   if(!/^\d+$/.test(v.j)||+v.j!==6&&!activeSubjectIds.includes(+v.j)&&(!editing||+v.j!==x[5]))
+    return showError('과목이 변경됐어요. 영역을 다시 선택해 주세요.')
    if(v.b&&v.b!==x[6]&&!D.m.some(m=>m.id===v.b))return showError('연결할 자료를 다시 선택해 주세요.')
   }
   const next=copy(D.plans)
@@ -3898,6 +3912,45 @@ function agenda(){
  return `<div class="todo" style="--c:${colors[x[5]]||'#717783'}"><input type=checkbox aria-label="완료" ${x[3]?'checked':''} onchange="completePlan(${i},this)"><button onclick="plan(${i})">${esc(x[1])}${sm(x[0]+' · '+(esc(subjects[x[5]]||'기타'))+' · '+x[2]+'분'+(x[8]?' · 반복':''))}</button>${k>=0?btn('책', 'readBook('+k+')'):''}<button aria-label="타이머 시작" onclick="startTask(${i})">▷</button></div>`
  }))
 }
+function calendarDots(d,tasks){
+ return tasks.length?`<span class="calDots" aria-hidden="true" data-date="${d}"></span>`:''
+}
+// Fit actual cell widths, including after split-screen resizing. Keep one mark
+// per entry in schedule order and allow a one-pixel overlap before showing +N.
+function paintCalendarDots(el,width){
+ const tasks=byDay(el.dataset.date)
+ const mini=!!el.closest('.miniDays'),dot=mini?5:6,font=mini?8:10
+ const room=Math.floor(width)-1
+ if(room<dot||!tasks.length)return
+ let shown=Math.min(tasks.length,Math.floor((room-1)/(dot-1)))
+ const labelWidth=n=>n===tasks.length?0:2+Math.ceil((1+String(tasks.length-n).length)*font*.66)
+ while(shown>1&&1+shown*(dot-1)+labelWidth(shown)>room)shown--
+ const gap=shown>1?Math.min(2,(room-labelWidth(shown)-shown*dot)/(shown-1)):0
+ el.style.setProperty('--dot-gap',gap+'px')
+ const more=tasks.length-shown
+ const dots=tasks.slice(0,shown).map(x=>`<i style="--tint:${colors[x[5]]||'#787884'}"></i>`)
+ if(more){
+  const size=Math.min(font,(room-dot-2)/((1+String(more).length)*.66))
+  dots.push(`<span class="calMore" style="font-size:${size}px">+${more}</span>`)
+ }
+ el.innerHTML=join(dots)
+}
+function observeCalendarDots(){
+ // Paint immediately, including on a switch from full to compact month.
+ // The date button stays measurable when the dots themselves are hidden.
+ const observer=home.dots??=new ResizeObserver(entries=>{
+  for(const {target,contentRect} of entries){
+   const el=target.isConnected&&target.querySelector('.calDots')
+   if(el&&contentRect.width)paintCalendarDots(el,contentRect.width)
+  }
+ })
+ observer.disconnect()
+ const cells=Array.from(document.querySelectorAll('#home .calDots'),el=>[el,el.parentElement.clientWidth-(el.closest('.miniDays')?0:4)])
+ for(const [el,width] of cells){
+  paintCalendarDots(el,width)
+  observer.observe(el.parentElement)
+ }
+}
 function monthBoard(){
  let first=focusDate.slice(0,7)+'-01',start=weekday(first),length=new Date(Date.UTC(+first.slice(0,4),+first.slice(5,7),0)).getUTCDate()
  return '<div class="datesGrid">'+join([...weekdays].map(s=>'<span>'+s+'</span>'))+
@@ -3905,7 +3958,7 @@ function monthBoard(){
  let d=shift(first,i-start),n=Number(d.slice(-2)),muted=d.slice(0,7)!==first.slice(0,7),tasks=byDay(d)
  if(muted)return '<div class="outer">'+n+'</div>'
  let labels=tasks.slice(0,2).map(x=>`<span class="calTask${x[3]?' finished':''}" style="--tint:${colors[x[5]]||'#787884'}">${esc(x[1])}</span>`)
- return `<button type="button" class="calDate${d===day?' todayMark':''}" aria-pressed="${d===focusDate}" aria-label="${n}일 · ${tasks.length}개 일정" onclick="focusDate='${d}';home()"><b>${n}</b>${join(labels)}${tasks.length>2?'<em>+'+(tasks.length-2)+'</em>':''}</button>`
+ return `<button type="button" class="calDate${d===day?' todayMark':''}" aria-pressed="${d===focusDate}" aria-label="${n}일 · ${tasks.length}개 일정" onclick="focusDate='${d}';home()"><b>${n}</b>${calendarDots(d,tasks)}${join(labels)}${tasks.length>2?'<em>+'+(tasks.length-2)+'</em>':''}</button>`
  }))+'</div>'
 }
 function deskIcon(i){
@@ -3976,7 +4029,7 @@ function mountCalendarResize(week){
  if(!board)return
  // The two-column timetable is itself the left scroller. Only compact a
  // two-column month when there is another card to reveal underneath.
- const wide=matchMedia('(min-width:920px)').matches
+ const wide=calendarWide.matches
  if(wide&&(week||!board.parentElement.nextElementSibling))return
  const desk=$('#home .desk'),rows=week?1:board.children.length/7-1
  const pref=key+':calendarHeight:'+(week?'week':wide?'month-wide':'month')
@@ -3985,9 +4038,6 @@ function mountCalendarResize(week){
  bar.innerHTML='<div role="slider" tabindex="0" aria-orientation="vertical" aria-label="달력 높이" title="위아래로 끌어 달력 높이 조절"></div><button type="button" class="plain" aria-label="달력 높이 초기화">기본 높이</button>'
  board.after(bar)
  const grip=bar.firstElementChild,reset=bar.lastElementChild
- if(!week)for(const cell of board.querySelectorAll('.calDate:has(.calTask)')){
-  cell.dataset.count=cell.querySelectorAll('.calTask').length+Number(cell.querySelector('em')?.textContent||0)
- }
  let saved=Number(safeGet(pref))||0,drag,min,max,normal,current
  function paint(size){
   current=Math.max(min,Math.min(max,Math.round(size)))
@@ -4086,7 +4136,7 @@ function miniMonth(first=focusDate.slice(0,7)+'-01'){
   <div class="miniDays">${join([...weekdays].map(w=>'<span>'+w+'</span>'))}
    ${'<i></i>'.repeat(weekday(first))}${join(Array.from({length:days},(_,i)=>{
     const d=month+'-'+pad(i+1),tasks=byDay(d)
-    return `<button type="button" aria-pressed="${focusDate===d}" ${d===day?'aria-current="date"':''} aria-label="${m}월 ${i+1}일 · 일정 ${tasks.length}개" onclick="pickMiniDate('${d}')"><b>${i+1}</b>${tasks.length?'<i></i>':''}</button>`
+    return `<button type="button" aria-pressed="${focusDate===d}" ${d===day?'aria-current="date"':''} aria-label="${m}월 ${i+1}일 · 일정 ${tasks.length}개" onclick="pickMiniDate('${d}')"><b>${i+1}</b>${calendarDots(d,tasks)}</button>`
    }))}</div>
  </div>`
 }
@@ -4095,6 +4145,7 @@ function moveMiniMonth(button,n){
  next.setUTCMonth(next.getUTCMonth()+n)
  if(next.getUTCFullYear()<100||next.getUTCFullYear()>9999)return
  box.outerHTML=miniMonth(next.toISOString().slice(0,10))
+ observeCalendarDots()
  $('#home .miniMonthHead button:'+(n<0?'first-of-type':'last-of-type')).focus({preventScroll:true})
 }
 function pickMiniDate(d){
@@ -4190,6 +4241,7 @@ function home(){
  const date=$('#home .dateHead'),barEl=$('#home .toolbar')
  left.prepend(date)
  mountCalendarResize(el)
+ observeCalendarDots()
  if(deskY)left.parentElement.scrollTop=deskY
  const initialY=view.weekY??Math.max(0,Math.min(7,...Array.from({length:7},(_,i)=>byDay(shift(focusDate,i-weekday(focusDate)))[0]).filter(Boolean).map(x=>+x[0].slice(0,2)))*54-14)
  if(calendarWide.matches&&calendar){
@@ -4234,11 +4286,15 @@ let timerNoticePending=false
 const midnightAfter=t=>{const a=new Date(t);return +new Date(a.getFullYear(),a.getMonth(),a.getDate()+1)}
 const localDay=t=>{const a=new Date(t);return new Date(t-a.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 const timerCursor=d=>Number.isFinite(d.timerCursor)&&d.timerCursor>=d.start?d.timerCursor:d.start
-const timerDeadline=d=>d.limit>0?d.start+d.limit*60000:Infinity
+// Older active timers may use fractional minutes. Stage starts must be integer milliseconds.
+const timerDeadline=d=>d.limit>0?d.start+Math.ceil(d.limit*60000):Infinity
+// Legacy imports remain editable. Check their duration before replacing a live timer.
+const validTimerMinutes=m=>Number.isInteger(m)&&m>=1&&m<=1440
+const validTimerStage=x=>x.length===3&&x[1].trim()&&validTimerMinutes(x[2])
 const timerSeconds=(d,t)=>Math.max(0,Math.floor((t-d.start)/1000))
 // Older sessions rounded both sides down. Respect the seconds they already saved.
 const timerBooked=d=>Number.isInteger(d.timerBooked)&&d.timerBooked>=0?d.timerBooked:timerSeconds(d,timerCursor(d))
-const timerRun=d=>d.timerRoot||d.start
+const timerRun=d=>Number.isSafeInteger(d.timerRoot)&&d.timerRoot>0&&d.timerRoot<=d.start?d.timerRoot:d.start
 const elapsed=()=>D.start?timerSeconds(D,Math.min(Date.now(),timerDeadline(D))):0
 // Preserve source rows. Overlapping automatic sessions on independent devices
 // contribute each second once. Explicitly confirmed manual entries stay additive.
@@ -4325,7 +4381,7 @@ function advanceTimer(d,now=Date.now()){
    const root=timerRun(d)
    stopRecord(d,end,true)
    const next=d.nextRoutine,stage=d.auto&&Number.isInteger(next)&&next>=0&&d.queue[next]
-   if(stage&&Number.isFinite(stage[2])&&stage[2]>0){
+   if(stage&&validTimerStage(stage)){
     setTimerStage(d,...stage.slice(0,3),next,end,root)
    }else{
     d.limit=0;d.nextRoutine=-1;d.label='';d.timerStop={run:root,at:end,complete:true}
@@ -4391,9 +4447,20 @@ function removeRoutine(i){
  tick()
  if(commitRecords(routineChanges({queue:D.queue.filter((_,k)=>k!==i),nextRoutine:i<D.nextRoutine?D.nextRoutine-1:D.nextRoutine})))timerPage()
 }
-function play(i){begin(...D.queue[i],i)}
+function play(i){
+ const stage=D.queue[i]
+ if(!stage||!validLegacyRoutine(i,!D.auto))return
+ begin(stage[0],stage[1],stage[2],i)
+}
 function begin(k,n='',min=0,seq=-1){advanceTimer(D);updateTimerDay();if(D.start&&D.track===k&&!n&&!min&&!D.label&&!D.limit)return;stopWatch();setTimerStage(D,k,n,min,seq,Date.now());refreshClock();retryLocal()}
-function startTask(i){let x=byDay()[i];begin(subjects[x[5]]?x[5]:7,x[1],x[2]);go('timer')}
+function startTask(i){
+ const x=byDay()[i]
+ if(!x)return
+ const minutes=+x[2]
+ if(!validTimerMinutes(minutes))return alert('일정의 소요 시간을 1~1440분 사이의 정수로 수정해 주세요.')
+ begin(subjects[x[5]]?x[5]:7,x[1],minutes)
+ go('timer')
+}
 function subjectShortcuts(){
  const choices=timerOrder.map(i=>`<button type="button" style="--subject:${timerColors[i]}" aria-pressed="${D.track===i}" onclick="begin(${i})"><i style="--dot:${timerColors[i]}"></i><span title="${esc(timerSubjects[i])}">${esc(timerSubjects[i])}</span></button>`)
  return `<div class="instant"><div class="instantKeys" role="group" aria-label="과목별 시작">${join(choices)}</div></div>`
@@ -4401,7 +4468,7 @@ function subjectShortcuts(){
 function editDailyGoal(){
  popup('목표 시간',field('하루 순공 목표 (분)','<input name=m required type=number min=1 max=1440 value='+D.goal+'>'),v=>commitRecords({goal:+v.m}))
 }
-const goalText=m=>[Math.floor(m/60)&&Math.floor(m/60)+'시간',m%60&&m%60+'분'].filter(Boolean).join(' ')
+const goalText=m=>[Math.floor(m/60)&&Math.floor(m/60)+'시간',m%60&&m%60+'분'].filter(Boolean).join(' ')||'0분'
 function timerHero(){
  const pencil='<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg>'
  return `<div class="hero"><div class="timerTop"><span>오늘 순공</span><div class="runningInfo" ${D.start||D.label?'':'hidden'}><span class="runningName">${esc(logSubject(D.track))}</span><span class="runningLabel">${esc(D.label||'')}</span><span class="live"></span></div><div class="timerNote" role="status"></div>${btn('상세 ›',"document.querySelector('#timer .metrics').closest('.card').scrollIntoView({block:'start'})")}</div><div class="timerMain"><div class="clock"></div>${btn(D.start?'정지':'시작','toggle()','primary')}</div><div class="track"><div class="fill"></div></div><div class="timerGoal"><span class="goalPct"></span>${btn('목표 '+goalText(D.goal)+' '+pencil,'editDailyGoal()','goalEdit')}</div>${subjectShortcuts()}</div>`
@@ -4429,7 +4496,10 @@ function tick(){
   times.querySelector('.netTime').textContent='누적 '+clock(net)
  }
  document.querySelectorAll('.clock').forEach(x=>x.textContent=clock(net))
- document.querySelectorAll('.fill').forEach(x=>x.style.width=Math.min(100,net/D.goal/0.6)+'%');document.querySelectorAll('.goalPct').forEach(x=>x.textContent=Math.floor(net/D.goal/0.6)+'%');document.querySelectorAll('.live').forEach(x=>x.textContent=D.start?clock(elapsed())+(D.limit?' / '+D.limit+'분':''):'')
+ const percent=D.goal>0?net*100/(60*D.goal):0
+ document.querySelectorAll('.fill').forEach(x=>x.style.width=Math.min(100,percent)+'%')
+ document.querySelectorAll('.goalPct').forEach(x=>x.textContent=Math.floor(percent)+'%')
+ document.querySelectorAll('.live').forEach(x=>x.textContent=D.start?clock(elapsed())+(D.limit?' / '+D.limit+'분':''):'')
 }
 // The live timer reads a separate queue so an incoming preset never rewrites a run.
 function selectedRoutine(){
@@ -4466,9 +4536,9 @@ function freeRoutineName(routines){
 }
 // An old import could contain blank labels or fractional minutes. Let users
 // repair those stages in place before copying them into stricter named records.
-function validLegacyRoutine(){
+function validLegacyRoutine(first=0,single=false){
  if(selectedRoutine())return true
- const index=D.queue.findIndex(x=>x.length!==3||!x[1].trim()||!Number.isInteger(x[2])||x[2]<1||x[2]>1440)
+ const index=D.queue.findIndex((x,i)=>i>=first&&(!single||i===first)&&!validTimerStage(x))
  if(index<0)return true
  alert('기존 루틴의 '+(index+1)+'번째 순서를 눌러 이름과 시간(1~1440분, 정수)을 먼저 수정해 주세요.')
  return false
@@ -4528,6 +4598,7 @@ function queueAdd(index=-1){
   field('시간(분)','<input name="m" type="number" min="1" max="1440" required value="'+esc(stage?.[2]??50)+'">'),v=>{
    if(!valid())return false
    if(!v.n.trim()){alert('순서 이름을 입력해 주세요.');return false}
+   if(!validTimerMinutes(+v.m)){alert('시간은 1~1440분 사이의 정수로 입력해 주세요.');return false}
    if(!timerOrder.includes(+v.j)&&+v.j!==stage?.[0]){alert('과목이 변경됐어요. 다시 선택해 주세요.');return false}
    const queue=D.queue.slice()
    queue[stage?index:queue.length]=[+v.j,v.n.trim(),+v.m]
@@ -4974,35 +5045,65 @@ const asFiles=value=>Array.isArray(value)&&value.some(f=>f?.fileBytes instanceof
  value.map(f=>f?.fileBytes instanceof ArrayBuffer?new File([f.fileBytes],f.name,{type:f.type,lastModified:f.lastModified}):f):value
 // A suspended browser may return a stale IndexedDB connection. Only retry
 // opening the transaction, never replay a write which could have committed.
-async function withBooks(mode,work,retry=true){
+const bookWait=12000
+const bookTimeout=()=>new DOMException('기기 저장소가 응답하지 않아요. 잠시 후 다시 열어 주세요.','TimeoutError')
+async function withBooks(mode,work,retry=true,deadline=Date.now()+bookWait){
  if(!db){
+  // A failed open has not started a transaction. Close late connections
+  // without replacing a newer connection opened by a retry.
   openingBooks??=new Promise((ok,no)=>{
    const request=indexedDB.open('notes2028',1)
+   let ended=false
+   const fail=error=>{if(!ended){ended=true;clearTimeout(timer);no(error)}}
+   const timer=setTimeout(()=>fail(bookTimeout()),Math.max(0,deadline-Date.now()))
    request.onupgradeneeded=()=>request.result.createObjectStore('books')
-   request.onerror=()=>no(request.error)
+   request.onblocked=()=>fail(Error('다른 탭의 Study Notes를 닫고 다시 열어 주세요.'))
+   request.onerror=()=>fail(request.error)
    request.onsuccess=()=>{
-    const conn=db=request.result
+    const conn=request.result
+    if(ended){conn.close();return}
+    ended=true;clearTimeout(timer)
+    db=conn
     conn.onversionchange=conn.onclose=()=>{conn.close();if(db===conn)db=null}
     ok()
    }
   }).finally(()=>{openingBooks=null})
   await openingBooks
  }
+ const conn=db
  let tx
- try{tx=db.transaction('books',mode)}
- catch(e){
-  if(!retry||e.name!=='InvalidStateError')throw e
-  db=null
-  return withBooks(mode,work,false)
+ try{
+  if(!conn)throw new DOMException('기기 저장소 연결이 끊겼어요.','InvalidStateError')
+  tx=conn.transaction('books',mode)
+ }catch(e){
+  if(e.name!=='InvalidStateError')throw e
+  if(db===conn)db=null
+  if(!retry)throw e
+  return withBooks(mode,work,false,deadline)
  }
- return work(tx)
+ return work(tx,conn,deadline)
 }
 async function deviceStore(k,v){
- const transact=value=>withBooks(value===undefined?'readonly':'readwrite',tx=>new Promise((ok,no)=>{
+ const transact=value=>withBooks(value===undefined?'readonly':'readwrite',(tx,conn,deadline)=>new Promise((ok,no)=>{
   const s=tx.objectStore('books')
   const req=value===undefined?s.get(k):value===null?s.delete(k):s.put(value,k)
-  tx.oncomplete=()=>ok(value===undefined?asFiles(req.result):req.result)
-  tx.onabort=()=>no(tx.error)
+  // Only abort a stalled read. Closing a connection lets existing writes finish.
+  let expired=false
+  const timer=value===undefined?setTimeout(()=>{
+   expired=true
+   no(bookTimeout())
+   try{tx.abort()}catch{}
+   if(db===conn){db=null;try{conn.close()}catch{}}
+  },Math.max(0,deadline-Date.now())):null
+  tx.oncomplete=()=>{
+   clearTimeout(timer)
+   if(expired)return
+   // A completed put used our explicit key. Never risk replaying a committed
+   // write if the browser fails to decode a request result.
+   if(value!==undefined){ok(value===null?undefined:k);return}
+   try{ok(asFiles(req.result))}catch(e){no(e)}
+  }
+  tx.onabort=()=>{clearTimeout(timer);if(!expired)no(tx.error)}
  }))
  const pair=Array.isArray(v)&&v.some(f=>f instanceof Blob)
  if(!pair||!byteFiles){
@@ -5584,6 +5685,7 @@ function planForBook(i){
  if(!m)return
  plan()
  const fields=$('#box form').elements
+ fields.j.innerHTML=subjectOptions(m.j,true)
  fields.b.value=m.id;fields.j.value=m.j
 }
 async function delBook(i){
@@ -5818,21 +5920,63 @@ function studyHTMLFrame(text){
  return frame
 }
 
+// On phones, copying both a scanned book and its key to the main thread can
+// exhaust memory. Let PDF.js request the parts it needs from the original Blob.
+async function startPDF(file,pdf,options){
+ if(file.size<8*1024*1024){
+  const task=pdf.getDocument({...options,data:await file.arrayBuffer()})
+  try{return await task.promise}
+  catch(e){task.destroy().catch(()=>{});throw e}
+ }
+ const rangeChunkSize=64*1024
+ async function slice(begin,end){
+  const bytes=new Uint8Array(await readerWait(file.slice(begin,end).arrayBuffer()))
+  if(bytes.length!==end-begin)throw Error('PDF를 끝까지 읽을 수 없어요.')
+  return bytes
+ }
+ const range=new pdf.PDFDataRangeTransport(file.size,await slice(0,rangeChunkSize),true)
+ let stopped=false,fail,activeReads=0
+ const queue=[]
+ const error=new Promise((_,reject)=>{fail=reject})
+ range.abort=()=>{stopped=true;queue.length=0}
+ // Scanned books can have hundreds of page dictionaries scattered across
+ // the file. Bound simultaneous Blob reads even if they are requested at once.
+ function pump(){
+  while(!stopped&&queue.length&&activeReads<4){
+   const [begin,end]=queue.shift()
+   activeReads++
+   slice(begin,end).then(bytes=>{
+    if(!stopped)range.onDataRange(begin,bytes)
+   }).catch(e=>{
+    if(stopped)return
+    range.abort()
+    fail(e)
+    task.destroy().catch(()=>{})
+   }).finally(()=>{activeReads--;pump()})
+  }
+ }
+ range.requestDataRange=(begin,end)=>{
+  if(stopped)return
+  queue.push([begin,end])
+  pump()
+ }
+ const task=pdf.getDocument({...options,range,rangeChunkSize,disableStream:true,disableAutoFetch:true})
+ try{return await Promise.race([task.promise,error])}
+ catch(e){if(!stopped){range.abort();task.destroy().catch(()=>{})}throw e}
+}
 async function openDoc(file){
  if(!file)throw Error('파일 없음')
  if(isBookHTML(file))throw Error('HTML 자료는 자료함에서 열어 주세요. 정답은 직접 입력할 수 있어요.')
  if(isBookPDF(file)){
  let pdf=await import('./pdf.min.js');pdf.GlobalWorkerOptions.workerSrc='./pdf.worker.min.js'
  // Resolve relative to the deployed app, including a GitHub Pages project path.
- const task=pdf.getDocument({data:await file.arrayBuffer(),isEvalSupported:false,useSystemFonts:true,
+ const doc=await startPDF(file,pdf,{isEvalSupported:false,useSystemFonts:true,
   cMapUrl:new URL('./cmaps/',document.baseURI).href,cMapPacked:true})
- let doc
- try{doc=await task.promise}catch(e){await task.destroy().catch(()=>{});throw e}
  return {count:doc.numPages,check:()=>doc.getPage(1),tokens:n=>bookScanTokens(doc,n),hasImage:n=>bookScanImage(doc,n,pdf.OPS),text:async n=>{let p=await doc.getPage(n),rows=[];for(let item of (await p.getTextContent()).items){if(!item.str)continue;let y=item.transform[5],r=rows.find(a=>Math.abs(a.y-y)<3);if(!r)rows.push(r={y,items:[]});r.items.push(item)}return rows.sort((a,b)=>b.y-a.y).map(a=>a.items.sort((a,b)=>a.transform[4]-b.transform[4]).map(x=>x.str).join(' ')).join('\n')},paint:async(n,c,size=1800)=>{
   const p=await doc.getPage(n),v=p.getViewport({scale:1}),vp=p.getViewport({scale:Math.min(size/v.width,size*26/18/v.height)})
   c.width=vp.width;c.height=vp.height
   try{await p.render({canvasContext:c.getContext('2d',{willReadFrequently:size<1800}),viewport:vp}).promise}
-  finally{if(size<1800)p.cleanup()}
+  finally{if(size<1800||file.size>=8*1024*1024)p.cleanup()}
  },destroy:()=>doc.destroy()}
  }
  if(isBookText(file)){let t=await readBookText(file);
@@ -5874,7 +6018,83 @@ function finishReaderInk(){
  view.forEach(v=>v.finishStroke?.())
  bookState?.finishStroke?.()
 }
+// Only the reader can skip the key or use downloaded bytes without caching.
+// A closed dialog owns no pending requests, even when a new book opens immediately.
+function readerLoader(box,m,current,reopen){
+ let skip,stage='device'
+ const load={current,cancel(){load.controller?.abort()},message(text){
+  if(current())box.querySelector('.bookWait [role=status]').textContent=text
+ },fail(error){
+  if(!current())return
+  let text=stage==='device'?'기기에서 원본을 읽지 못했어요. 다른 창을 닫고 다시 시도해 주세요.':
+   stage==='drive'?'Drive에서 원본을 받지 못했어요. 인터넷 연결을 확인해 주세요.':'자료를 표시할 수 없어요. 원본을 확인해 주세요.'
+  if(error?.name==='TimeoutError')text=stage==='device'?'기기 저장소가 응답하지 않아요. 앱을 다시 열어 주세요.':
+   stage==='drive'?'Drive 다운로드가 멈췄어요. 연결을 확인한 뒤 다시 시도해 주세요.':'파일을 여는 데 너무 오래 걸려요. 다시 시도해 주세요.'
+  if(error?.message==='Drive 재연결 필요')text='설정에서 기존 Google 계정으로 다시 연결해 주세요.'
+  if(error?.message==='자료 원본 확인 필요')text='이 기기에 원본이 없어요. 원본이 있는 기기에서 Drive 동기화를 확인해 주세요.'
+  if(error?.message?.startsWith('연결된 문항을 찾을 수 없어요.'))text=error.message
+  box.innerHTML=panel(text,true)
+  box.querySelector('.bookWait button.retryBook').onclick=load.retry
+ },retry(){
+  if(!current())return
+  const index=D.m.findIndex(item=>item.id===m.id&&item.local)
+  if(index>=0)reopen(index)
+  else box.close()
+ },async remote(meta,side){
+  if(!current())throw new DOMException('Closed','AbortError')
+  stage='drive'
+  const controller=load.controller=new AbortController()
+  const {signal}=controller
+  let timer
+  function progress(done){
+   if(!current())controller.abort()
+   if(signal.aborted)throw signal.reason
+   clearTimeout(timer)
+   timer=setTimeout(()=>controller.abort(new DOMException('Drive','TimeoutError')),30000)
+   load.message('Drive에서 '+(side?'해설':m.pair?'문제지':'자료')+' 받는 중 · '+Math.floor(done*100/Math.max(1,meta.size))+'%')
+  }
+  if(side){
+   skip=box.querySelector('.skipAnswer')
+   skip.hidden=false
+   skip.onclick=()=>controller.abort()
+  }
+  try{
+   progress(0)
+   // Some browsers leave the response body promise pending after abort.
+   const cancelled=new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(signal.reason),{once:true}))
+   return await Promise.race([readBlob(meta,{signal,progress}),cancelled])
+  }finally{
+   clearTimeout(timer)
+   controller.abort()
+   load.controller=null
+   if(skip){skip.hidden=true;skip.onclick=null}
+  }
+ },ready(){
+  stage='document'
+  load.message('파일 여는 중…')
+ }}
+ function panel(text,button){
+  return '<div class="bookWait"><div><b>'+esc(m.n)+'</b>'+closeIcon()+'</div><p role="status">'+esc(text)+'</p>'+
+   (button?'<button type="button" class="retryBook">다시 시도</button>':'<button type="button" class="skipAnswer" hidden>문제지만 먼저 열기</button>')+'</div>'
+ }
+ box.innerHTML=panel('기기에서 원본 확인 중…')
+ return load
+}
+// A browser can leave a decoder pending. Dispose of any document returned late.
+function readerWait(task,ms=30000){
+ return new Promise((resolve,reject)=>{
+  let expired=false
+  const timer=setTimeout(()=>{expired=true;reject(new DOMException('Reader','TimeoutError'))},ms)
+  task.then(result=>{
+   clearTimeout(timer)
+   if(expired)Promise.resolve().then(()=>result?.destroy?.()).catch(()=>{})
+   else resolve(result)
+  },error=>{clearTimeout(timer);reject(error)})
+ })
+}
 function releaseReader(){
+ view.loading?.cancel()
+ bookState?.loading?.cancel()
  finishReaderInk()
  for(const v of view){if(v.html)v.el.replaceChildren();v.doc?.destroy?.()}
  view=[]
@@ -5891,16 +6111,23 @@ async function readBook(i,side=0,fromQuestion){
  if(!m.local){const url=safeMaterialURL(m.url);if(url)window.open(url,'_blank','noopener,noreferrer');else alert('연결된 파일이 없어요.');return}
  releaseReader()
  let box=$('#reader');bookIndex=i;const session=view;m.page??=[1,1];m.inks=[...inkKeys(m)];m.stars??=[[],[]]
- box.innerHTML='자료 여는 중…'+closeIcon();box.showModal();box.onclose=()=>{if(box.open||view!==session)return;releaseReader();materials()}
+ const current=()=>box.open&&view===session
+ const load=session.loading=readerLoader(box,m,current,index=>readBook(index,side,fromQuestion))
+ if(!box.open)box.showModal()
+ box.onclose=()=>{if(box.open||view!==session)return;releaseReader();materials()}
  try{
- let files=await fileStore(m.id,undefined,m,true);if(!box.open||view!==session)return;if(!files?.[0])throw Error()
+ const files=await fileStore(m.id,undefined,m,true,load)
+ if(!current())return
+ if(!files?.[0])throw Error('자료 원본 확인 필요')
+ load.ready()
  readerTop(m,i,!!files[1])
  for(let [k,file] of files.entries()){if(!file)continue;let el=document.createElement('div');el.className='pane';$('.sheets').append(el);view[k]={el,file,html:isBookHTML(file)};el.innerHTML='불러오는 중…'}
+ if(load.cacheIssue)$('.sheets').insertAdjacentHTML('beforebegin',sm(load.cacheIssue))
  if(m.pair&&!files[1])$('.sheets').insertAdjacentHTML('beforebegin',sm('해설지를 가져오지 못해 문제지만 표시해요. 원본이나 Drive 연결을 확인한 뒤 교재를 다시 여세요.'))
  layout(files[1]?side:0)
  await Promise.all(view.map(async(v,k)=>{try{
   if(v.html){
-   const text=await readBookHTML(v.file)
+   const text=await readerWait(readBookHTML(v.file))
    if(!box.open||view!==session)return
    const frame=studyHTMLFrame(text)
    frame.title=k?'해설 HTML':'학습 자료 HTML'
@@ -5908,13 +6135,16 @@ async function readBook(i,side=0,fromQuestion){
    v.el.replaceChildren(frame)
    return
   }
-  v.doc=await openDoc(v.file)
+  v.doc=await readerWait(openDoc(v.file))
   if(!box.open||view!==session){v.doc.destroy?.();return}
   const ranges=fromQuestion?.[k?'a':'q']
   const page=ranges?.length&&!ranges.some(r=>r[0]===m.page[k])?ranges[0][0]:m.page[k]
   await flip(k,page)
- }catch{v.el.innerHTML='이 파일을 표시할 수 없어요.'+btn('원본 저장',`download(view[${k}].file)`)}}))
- }catch{if(box.open&&view===session)box.innerHTML='원본을 열 수 없어요. 기기 저장 공간과 Drive 연결을 확인하세요.'+closeIcon()}
+ }catch{
+  if(!current())return
+  v.el.innerHTML='이 파일을 표시할 수 없어요.'+btn('다시 시도','view.loading.retry()')+btn('원본 저장',`download(view[${k}].file)`)
+ }}))
+ }catch(e){load.fail(e)}
 }
 function readerGlyph(key){
  const paths={
@@ -6442,7 +6672,7 @@ async function flip(k,n){
  const navigation=`<b>${side}</b>${turn(-1)}<input type=number aria-label="${side} 쪽 번호" min="1" max="${v.doc.count}" value="${p}" onchange="flip(${k},this.value)"> / ${v.doc.count}${turn(1)}`
  v.el.inert=true
  try{
-  await v.doc.paint(p,c)
+  await readerWait(v.doc.paint(p,c),45000)
   if(m.inks.includes(name)||inkWrites.has(name)||inkDrafts.has(name)){
    if(inkWrites.has(name))await inkWrites.get(name).catch(()=>{})
    const pending=inkDrafts.get(name)
@@ -6953,7 +7183,7 @@ function correctExam(i){
 }
 function result(i,only=false){
  let e=D.attempts[i]
- popup('채점 결과',`<h3>${esc(e.n)}</h3>${sm(`${esc(subjects[e.j])} · ${esc(e.d)} · ${e.full?e.full+'점 만점':'배점 미입력'}`)}`+scoreInfo(e)+sm(e.full===max(e.j)?'성적 추이에 원점수로 반영했어요.':'성적 추이에 환산 '+trendEntry(e).v+'점으로 반영했어요. 등급 산정 제외')+`<p>정답 ${e.hits}　오답 ${e.a.filter(Boolean).length-e.hits}　미응답 ${e.a.filter(x=>!x).length}</p>`+tools(btn('성적 추이',`document.querySelector('#box').close();mode=0;pick(${e.j})`,'primary')+btn('시험 정보 수정',`correctExam(${i})`)+bookButtons(e)+btn(only?'전체 문항':'오답만 보기',`result(${i},${!only})`)+btn('다시 풀기',`retry(${i})`)+'<button type="button" class="removeRecord" id="removeAttempt">채점 기록 삭제</button>')+'<details><summary>성적표 수치 추가</summary>'+row(field('표준점수',`<input type=number step=any value="${esc(e.std||'')}" onchange="if(this.checkValidity())extra(${i},'std',this.value)">`),field('백분위',`<input type=number min=0 max=100 step=any value="${esc(e.pct||'')}" onchange="if(this.checkValidity())extra(${i},'pct',this.value)">`))+'</details>'+itemStats(e)+sm((D.m.some(x=>x.id===e.book&&x.local)?'번호를 누르면 문제와 해설이 열려요. ':'')+'초록은 정답, 빨강은 잘못 고른 답입니다.')+join(e.a.map((x,k)=>only&&e.correct[k]===x?'':bubbles(e,k,true)+sm(`내 답 ${esc(x||'미응답')}　정답 ${esc(e.correct[k])}　${e.weights[k]?e.weights[k]+'점':''}`))))
+ popup('채점 결과',`<h3>${esc(e.n)}</h3>${sm(`${esc(subjects[e.j])} · ${esc(e.d)} · ${e.full?e.full+'점 만점':'배점 미입력'}`)}`+scoreInfo(e)+sm(e.full===max(e.j)?'성적 추이에 원점수로 반영했어요.':'성적 추이에 환산 '+trendEntry(e).v+'점으로 반영했어요. 등급 산정 제외')+`<p>정답 ${e.hits}　오답 ${e.a.filter(Boolean).length-e.hits}　미응답 ${e.a.filter(x=>!x).length}</p>`+tools(btn('성적 추이',`document.querySelector('#box').close();mode=0;pick(${e.j})`,'primary')+btn('시험 정보 수정',`correctExam(${i})`)+bookButtons(e)+btn(only?'전체 문항':'오답만 보기',`result(${i},${!only})`)+btn('다시 풀기',`retry(${i})`)+'<button type="button" class="removeRecord" id="removeAttempt">채점 기록 삭제</button>')+'<details><summary>성적표 수치 추가</summary>'+row(field('표준점수',`<input type=number step=any value="${esc(e.std||'')}" onchange="if(this.checkValidity())extra(${i},'std',this.value)">`),field('백분위',`<input type=number min=0 max=100 step=any value="${esc(e.pct||'')}" onchange="if(this.checkValidity())extra(${i},'pct',this.value)">`))+'</details>'+itemStats(e)+sm((D.m.some(x=>x.id===e.book&&x.local&&!x.html)?'번호를 누르면 문항별 학습이 열려요. ':'')+'초록은 정답, 빨강은 잘못 고른 답입니다.')+join(e.a.map((x,k)=>only&&e.correct[k]===x?'':bubbles(e,k,true)+sm(`내 답 ${esc(x||'미응답')}　정답 ${esc(e.correct[k])}　${e.weights[k]?e.weights[k]+'점':''}`))))
  $('#removeAttempt').onclick=()=>deleteExam(e,true)
 }
 function updateAttempt(i,e){
@@ -7486,22 +7716,23 @@ async function questionBook(i,num,target,count){
  releaseReader()
  if(!prev.open)prev.showModal()
  let b=bookState={id:m.id,docs:[],i:0,filter:0,search:'',open:false,stop:false}
- prev.innerHTML='교재 여는 중…'+closeIcon()
  const current=()=>bookState===b&&prev.open&&!b.stop
+ const load=b.loading=readerLoader(prev,m,current,index=>questionBook(index,num,target,count))
  prev.onclose=()=>{
   if(prev.open||bookState!==b)return
   releaseReader();draw()
  }
  try{
- const files=await fileStore(m.id,undefined,m,true)
+ const files=await fileStore(m.id,undefined,m,true,load)
  if(!current())return
+ load.ready()
  if(m.pair&&!files?.[1])b.keyUnavailable=true
  if(!files?.[0])throw Error('자료 파일을 찾지 못했어요.')
  if(isBookHTML(files[0]))return readBook(i)
  for(const f of files){
   if(isBookHTML(f)){b.htmlAnswer=true;b.docs.push(null);continue}
   let doc=null
-  try{if(f)doc=await openDoc(f)}
+  try{if(f)doc=await readerWait(openDoc(f))}
   catch(e){
    if(!b.docs.length)throw e
    // Keep the working paper and saved notes accessible if only the key failed.
@@ -7524,10 +7755,10 @@ async function questionBook(i,num,target,count){
   b.open=side===1&&!!b.docs[1]
  }
  if(qList().length)showQuestion();else qOptions()
- }catch(e){if(!current())return;prev.innerHTML=esc(e.message)+closeIcon()}
+ }catch(e){load.fail(e)}
 }
-function qHead(){return (bookState.htmlAnswer?sm('HTML 해설은 전체 페이지에서 열어 주세요.'):bookState.keyUnavailable?sm('해설지를 열 수 없어요. 문제지와 메모는 계속 사용할 수 있어요.'):'')+row(`<b>${esc(bookM().n)} · 문항별 학습</b>`,tools(btn('전체 페이지',`toBook()`)+closeIcon()))}
-function toBook(){
+function qHead(){return (bookState.loading?.cacheIssue?sm(bookState.loading.cacheIssue):'')+(bookState.htmlAnswer?sm('HTML 해설은 전체 페이지에서 열어 주세요.'):bookState.keyUnavailable?sm('해설지를 열 수 없어요. 문제지와 메모는 계속 사용할 수 있어요.'):'')+row(`<b>${esc(bookM().n)} · 문항별 학습</b>`,tools(btn('전체 페이지',`toBook()`)+closeIcon()))}
+function toBook(side=0){
  const id=bookM()?.id,reader=$('#reader'),dialog=$('#box')
  const origin=dialog.open&&dialog.querySelector('form')
  if(!id||!reader.open)return
@@ -7535,7 +7766,7 @@ function toBook(){
  reader.addEventListener('close',()=>{
   const i=D.m.findIndex(m=>m.id===id&&m.local)
   // Keep the underlying grade report open. Never cover a newly opened dialog.
-  if(i>=0&&!reader.open&&(!dialog.open||dialog.querySelector('form')===origin))readBook(i,0,current)
+  if(i>=0&&!reader.open&&(!dialog.open||dialog.querySelector('form')===origin))readBook(i,side,current)
  },{once:true})
  reader.close()
 }
@@ -9763,7 +9994,8 @@ function showQuestion(){
   return
  }
  const edit=k=>questionDoc(k,x)?btn((k?'해설':'문제')+' 범위 수정','editCrop('+k+')')+btn((k?'해설':'문제')+' 이어 붙이기','editCrop('+k+',true)'):''
- const empty=k=>x[k?'a':'q'].length?'':questionDoc(k,x)?tools(btn(esc(questionLabel(x))+'번 '+(k?'해설':'문제')+' 추가','editCrop('+k+')','primary')):sm('등록된 해설지가 없어요.')
+ const empty=k=>k&&b.htmlAnswer?btn('HTML 해설 열기','toBook(1)','primary'):
+  x[k?'a':'q'].length?'':questionDoc(k,x)?tools(btn(esc(questionLabel(x))+'번 '+(k?'해설':'문제')+' 추가','editCrop('+k+')','primary')):sm('등록된 해설지가 없어요.')
  const grade=(i,label,on)=>'<button type="button" aria-pressed="'+!!on+'" onclick="flagQ('+i+')">'+label+'</button>'
  el.innerHTML=`<div class="studyDesk">
  <div class="deskTop">
@@ -9771,6 +10003,7 @@ function showQuestion(){
  <b>${esc(m.n)}</b><div class="deskTabs"><button type="button" aria-pressed="true" onclick="openQuestionPicker(false)">문항</button>${btn('페이지','toBook()')}</div>
  <button type="button" aria-label="즐겨찾기" aria-pressed="${!!x.f[0]}" onclick="flagQ(0)">${qIcon('star',20)}</button>
  <button type="button" id="deskMore" aria-label="더보기" aria-expanded="false">${qIcon('more',20)}</button></div>
+ ${b.loading?.cacheIssue?sm(b.loading.cacheIssue):''}
  ${b.htmlAnswer?sm('HTML 해설은 전체 페이지에서 열어 주세요.'):b.keyUnavailable?sm('해설지를 열 수 없어요. 문제와 메모는 계속 사용할 수 있어요.') : ''}
  <div class="deskBody">
  <div class="deskViewport"><div class="deskScroll"><div id="piece0">${empty(0)}</div>
@@ -10638,6 +10871,8 @@ function stampChanges(data,prior,opts={}){
    const old=priorRows.get(row.id)??(kind==='subjects'?initialSubject(row.id):undefined)
    stamp(kind,row,old)
    if(kind==='routines'){
+    // A transfer already carries the stage identities used by Drive.
+    if(opts.restore&&queueIds(row)===row._queueIds)continue
     if(!same(row.queue,old?.queue))trackQueue(row,old,legacy?(opts.snapshotId||String(now)):null)
     else if(old?._queueIds)row._queueIds=old._queueIds.slice()
     else delete row._queueIds
@@ -10662,9 +10897,11 @@ function stampChanges(data,prior,opts={}){
   stamp('plans',row,old?.row,date,old?.date)
  }
  if(data.sheet)stamp('sheet',data.sheet,data.sheet.id===prior?.sheet?.id?prior?.sheet:null)
- if(!same(data.queue||[],prior?.queue||[]))trackQueue(data,prior,legacy?(opts.snapshotId||String(now)):null)
- else if(prior?._queueIds)data._queueIds=prior._queueIds.slice()
- else delete data._queueIds
+ if(!opts.restore||queueIds(data)!==data._queueIds){
+  if(!same(data.queue||[],prior?.queue||[]))trackQueue(data,prior,legacy?(opts.snapshotId||String(now)):null)
+  else if(prior?._queueIds)data._queueIds=prior._queueIds.slice()
+  else delete data._queueIds
+ }
  const settings={goal:360,target:'2027-11-18',targetName:'수능',auto:false,track:0,queue:[],activeRoutine:'',sheet:null}
  const clocks={...prior?._times,...(opts.restore?{}:data._times)}
  for(const [k,empty] of Object.entries(settings)){
@@ -11028,10 +11265,38 @@ function mergeQueue(base,local,remote,stage,events,out,info){
  }
  const indexed=queueIds(first)===first._queueIds&&queueIds(other)===other._queueIds
  const distinct=indexed&&!same(local._queueIds,remote._queueIds)
- if(same(l,r)&&(!distinct||same(l,b)))return use(first)
+ if(same(l,r)&&(!distinct||same(l,b)||info?.kind==='routines'&&!base.id))return use(first)
  if(!running){
   if(same(b,l))return use(remote)
   if(same(b,r))return use(local)
+ }
+ // Editing a stage gives it a new queue ID. When both devices update an
+ // existing preset in place, merge by position instead of appending edits.
+ // Appends still use identity. Keep moves and removals on the path below.
+ if(info?.kind==='routines'&&indexed&&b.length&&l.length>=b.length&&r.length>=b.length){
+  const priorIds=new Map(queueIds(base).map((id,i)=>[id,i]))
+  const inPlace=d=>d._queueIds.every((id,i)=>!priorIds.has(id)||priorIds.get(id)===i)
+  if(inPlace(first)&&inPlace(other)){
+   let conflict=false
+   const ids=[],rows=b.map((old,i)=>{
+    const a=first.queue[i],z=other.queue[i]
+    const side=same(a,old)?other:first
+    if(!same(a,old)&&!same(z,old)&&!same(a,z))conflict=true
+    ids.push(side._queueIds[i])
+    return side.queue[i]
+   })
+   const seen=new Set(ids)
+   for(const side of [first,other])for(let i=b.length;i<side.queue.length;i++){
+    const id=side._queueIds[i]
+    if(!seen.has(id)){seen.add(id);ids.push(id);rows.push(side.queue[i])}
+   }
+   if(seen.size===ids.length){
+    out._queueIds=ids
+    if(conflict)events.push({...info,before:copy(other.queue),after:copy(rows),
+     otherAt:left?rt:lt,at:left?lt:rt})
+    return rows
+   }
+  }
  }
  const rows=(first.queue||[]).slice(),ids=queueIds(first).slice()
  const prior=new Set(queueIds(base)),seen=new Set(ids),more=queueIds(other)
@@ -11562,7 +11827,10 @@ function combined(base,local,remote,events=[]){
   const source=running?stageSource:preset||other
   x.queue=copy(source.queue||[])
   if(source._queueIds)x._queueIds=source._queueIds.slice()
-  x.auto=!!source.auto
+  // For two copies of the same running stage, auto-advance is an
+  // independent setting. A tie on the queue must not undo a toggle.
+  const sameRun=running&&shared&&timerRun(local)===timerRun(remote)&&local.activeRoutine===remote.activeRoutine
+  x.auto=!!(sameRun?x.auto:source.auto)
   x.activeRoutine=preset&&same(preset.queue,x.queue)&&preset.auto===x.auto?selected:''
   // A pre-preset client can edit the live queue without updating the
   // selected preset. Archive displaced, unsaved stages for local recovery.
@@ -12026,7 +12294,7 @@ async function googleFetch(route,opts={},access=token){
   throw Error('다른 탭에서 연결 상태가 변경됐어요')
  }
  let r=await fetch(googleBase+route,{...opts,headers:{...opts.headers,Authorization:'Bearer '+access},
-  credentials:'omit',referrerPolicy:'no-referrer',redirect:route.endsWith('?alt=media')?'follow':'error',cache:'no-store',signal:AbortSignal.timeout(60000)})
+  credentials:'omit',referrerPolicy:'no-referrer',redirect:route.endsWith('?alt=media')?'follow':'error',cache:'no-store',signal:opts.signal||AbortSignal.timeout(60000)})
  if(r.status===401){
   if(access===token){
    endDriveSession()
@@ -12130,11 +12398,11 @@ async function driveCreate(name,data,props={},id){
  let body=new Blob(['--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n',JSON.stringify({id,name,parents:['appDataFolder'],appProperties:props}),'\r\n--'+boundary+'\r\nContent-Type: application/octet-stream\r\n\r\n',data,'\r\n--'+boundary+'--\r\n'])
  return (await (await googleFetch('upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body})).json()).id
 }
-async function driveList(name,known){
+async function driveList(name,known,signal){
  const params=new URLSearchParams({spaces:'appDataFolder',q:"trashed=false and name='"+name+"'",fields:'nextPageToken,incompleteSearch,files(id,name,appProperties,createdTime)',orderBy:'createdTime desc',pageSize:1000})
  const files=[],seen=new Set()
  for(;;){
-  const page=await (await googleFetch('drive/v3/files?'+params)).json()
+  const page=await (await googleFetch('drive/v3/files?'+params,{signal})).json()
   if(page.incompleteSearch||!Array.isArray(page.files))throw Error('Drive 목록 수신 미완료')
   files.push(...page.files)
   const next=page.nextPageToken
@@ -12145,7 +12413,14 @@ async function driveList(name,known){
   seen.add(next);params.set('pageToken',next)
  }
 }
-let driveGet=id=>googleFetch('drive/v3/files/'+encodeURIComponent(id)+'?alt=media')
+let driveGet=(id,signal)=>googleFetch('drive/v3/files/'+encodeURIComponent(id)+'?alt=media',{signal})
+async function drivePart(path,signal){
+ const account=owner
+ const [part]=await driveList(path,null,signal)
+ if(!part?.id)throw Error('자료 다운로드 대기')
+ if(account!==owner)throw Error('Drive 재연결 필요')
+ return driveGet(part.id,signal)
+}
 const headName='study-notes-v1.json'
 let driveHistory
 async function heads(full=false){
@@ -12654,8 +12929,7 @@ async function maintainDriveHistory(wrote){
 async function api(path,body,tag,events=[],receipt={}){
  if(path!=='notes'){
   if(body)throw Error('자료 전송 경로 확인 필요')
-  let [part]=await driveList(path);if(!part?.id)throw Error('자료 다운로드 대기')
-  return driveGet(part.id)
+  return drivePart(path)
  }
  const account=owner,access=token
  const ids=await heads(!!body),current=ids.join(',')||'new',parents=driveHistory.parents
@@ -12836,19 +13110,29 @@ async function uploadBlob(file,key,revision=''){
  }
  return {id,n,name:file.name||'note.json',type:file.type,size:file.size}
 }
-async function readBlob(meta){
+async function readBlob(meta,load){
  if(!meta||typeof meta.id!=='string'||!/^[a-f0-9-]{36}$/.test(meta.id)||
     !Number.isSafeInteger(meta.n)||meta.n<1||meta.n>=10000||!Number.isSafeInteger(meta.size)||meta.size<0)throw Error('자료 정보 오류')
- let parts=[],received=0
- for(let i=0;i<meta.n;i++){
- let res=await api(meta.id+'.'+i)
- if(res.status!==200)throw Error('자료 다운로드 실패')
- const part=await res.blob()
- received+=part.size
- if(received>meta.size)throw Error('자료 크기 오류')
- parts.push(part)
+ const parts=[],signal=load?.signal
+ let received=0,next=0
+ // Limit parallelism on mobile and preserve the original order, never the arrival order.
+ async function pull(){
+  while(next<meta.n){
+   const i=next++,path=meta.id+'.'+i
+   if(signal?.aborted)throw signal.reason
+   const res=signal?await drivePart(path,signal):await api(path)
+   if(res.status!==200)throw Error('자료 다운로드 실패')
+   const part=await res.blob()
+   if(signal?.aborted)throw signal.reason
+   received+=part.size
+   if(received>meta.size)throw Error('자료 크기 오류')
+   parts[i]=part
+   load?.progress(received)
+  }
  }
- let file=new File(parts,meta.name,{type:meta.type})
+ await Promise.all(Array.from({length:load?Math.min(3,meta.n):1},pull))
+ if(received!==meta.size)throw Error('자료 크기 오류')
+ const file=new File(parts,meta.name,{type:meta.type})
  if(file.size!==meta.size)throw Error('자료 크기 오류')
  return file
 }
@@ -12879,7 +13163,7 @@ async function writeInk(m,k,v){
  catch(e){inkDrafts.set(k,{m,strokes});throw e}
  finally{if(inkWrites.get(k)===task)inkWrites.delete(k);assetsBusy--}
 }
-async function fileStore(k,v,owner,allowPaper=false){
+async function fileStore(k,v,owner,allowPaper=false,load){
  if(v===undefined&&inkWrites.has(k))await inkWrites.get(k)
  const m=owner||D.m.find(x=>x.id===k||x.inks?.includes(k)||x.inkMap?.[k]),ink=m&&m.id!==k
  if(v!==undefined)return ink&&v!==null?writeInk(m,k,v):deviceStore(k,v)
@@ -12893,7 +13177,12 @@ async function fileStore(k,v,owner,allowPaper=false){
   if(!validInkPage(strokes))throw Error('필기 파일 확인 필요')
   await deviceStore(key,strokes);return strokes
  }
- const files=await deviceStore(k)
+ let files
+ try{files=await deviceStore(k)}
+ catch(e){
+  if(!load||!m?.local||!m.cloudFiles?.[0])throw e
+  load.cacheIssue='기기 저장소를 열 수 없어 Drive 원본을 표시해요. 저장 상태를 확인해 주세요.'
+ }
  if(!m?.local)return files
  const pair=[]
  let fetched=false
@@ -12901,7 +13190,7 @@ async function fileStore(k,v,owner,allowPaper=false){
   const meta=m.cloudFiles?.[i],file=files?.[i]
   try{
    if(file?.size&&(!meta||file.size===meta.size))pair.push(file)
-   else if(meta){pair.push(await readBlob(meta));fetched=true}
+   else if(meta){pair.push(load?await load.remote(meta,i):await readBlob(meta));fetched=true}
    else throw Error('자료 원본 확인 필요')
   }catch(error){
    // Reading can continue with the paper alone. Never cache an incomplete
@@ -12910,7 +13199,15 @@ async function fileStore(k,v,owner,allowPaper=false){
    throw error
   }
  }
- if(fetched)await deviceStore(k,pair)
+ if(fetched){
+  if(!load)await deviceStore(k,pair)
+  else if(load.current()&&!load.cacheIssue&&D.m.includes(m)){
+   load.message('기기에 원본 저장 중…')
+   // Don't repeat or abort a write on timeout. The validated files can already be viewed.
+   try{await readerWait(deviceStore(k,pair),12000)}
+   catch{load.cacheIssue='기기 저장을 확인하지 못했어요. 다음에 열 때 Drive 연결이 필요할 수 있어요.'}
+  }
+ }
  return pair
 }
 async function uploadPending(){

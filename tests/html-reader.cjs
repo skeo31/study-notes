@@ -10,9 +10,9 @@ function part(a,b){
 const code=[
  part('const asBytes=','// A suspended browser'),
  part('const fileInput=','// Keep the originals'),
- part('async function readBlob(meta)','// Serialize each page'),
+ part('async function readBlob(meta,','// Serialize each page'),
  part('async function openDoc(file)','function download(file)'),
- part('function releaseReader()',"document.addEventListener('visibilitychange'"),
+ part('function readerLoader(',"document.addEventListener('visibilitychange'"),
  part('async function readBook(i,','\n}')+'\n}',
  part('function layout(k)','function pageTools')
 ].join('\n')
@@ -26,7 +26,7 @@ async function run(){
  const pdf=new File(['pdf'],'book.pdf',{type:'application/pdf'})
  let view=[],bookState,bookIndex,pair,frames=0
  const D={m:[{id:1,local:true,pair:true}]}
- const box={showModal(){this.open=true}},ink={click(){view.palette.mode=''}},study={}
+ const esc=s=>String(s||''),box={querySelector(){return {}},showModal(){this.open=true}},ink={click(){view.palette.mode=''}},study={}
  const $=sel=>({'#reader':box,'#readWrite':ink,'.sheets':{append(){}}}[sel])
  const document={
   createElement(){return {classList:{add(){}},replaceChildren(frame){this.frame=frame}}},
