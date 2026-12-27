@@ -384,11 +384,11 @@ body dialog#box{border-radius:26px;padding-bottom:20px}
 #timer .hero .clock{margin:9px 0 14px;line-height:1.16}
 #timer .hero>.track{margin:0 0 14px}
 #timer .instant{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
-#timer .instantKeys{display:grid;grid-template-columns:repeat(4,minmax(max-content,1fr));gap:7px}
+#timer .instantKeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 #timer .instantKeys button{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;font-size:13px;font-weight:650;padding:0 5px;min-height:44px;border-radius:13px;background:var(--soft);border:1px solid transparent;color:var(--ink)}
 #timer .instantKeys i{flex:none;width:8px;height:8px;margin-inline:1px;background:var(--dot);border-radius:50%;}
 #timer .instant small{display:block;color:var(--secondary);font-size:12px;margin:10px 0 0;word-break:keep-all;line-height:1.5}
-@container(min-width:520px){#timer .instantKeys{grid-template-columns:repeat(8,minmax(max-content,1fr))}}
+@container(min-width:620px){#timer .instantKeys{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @container(max-width:297px){#timer .instantKeys button{font-size:12px;gap:2px}#timer .instantKeys{gap:4px}}
 }
 @media screen and (max-width:1099px){
@@ -750,6 +750,19 @@ body main #home .desk .card.calendarBox{padding:0;margin:0 0 14px;border:0;box-s
 #quickStudy .quickTimes,#quickStudy label span,#quickStudy button{display:flex;align-items:center;margin:0;height:44px;line-height:1}
 #quickStudy button{padding-inline:10px;justify-content:center;white-space:nowrap}
 
+/* Device-only home photo */
+#homePhotoWidget [hidden]{display:none!important}
+#homePhotoWidget .row{min-height:42px;margin-top:-5px;margin-bottom:8px}
+#homePhotoWidget h2{display:flex;align-items:center;gap:8px;margin:0}
+#homePhotoWidget h2 svg{color:var(--secondary)}
+#homePhotoWidget .photoTools{display:flex;align-items:center;gap:2px;flex-shrink:0}
+#homePhotoWidget .photoTools button{color:var(--blue);font-size:14px;min-width:44px;min-height:42px;padding:6px}
+#homePhotoWidget .photoTools .photoRemove{color:var(--secondary)}
+#homePhotoWidget .photoAdd{width:100%;min-height:100px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--soft);border:1px dashed var(--line);color:var(--blue);font-weight:650;border-radius:14px}
+#homePhotoWidget img{display:block;width:100%;height:auto;max-height:clamp(184px,55vh,360px);object-fit:contain;border-radius:14px;background:var(--soft)}
+#homePhotoWidget small{display:block;line-height:1.5;margin:8px 0 0;overflow-wrap:anywhere}
+#homePhotoWidget button:disabled{cursor:progress;opacity:.65}
+
 /* Timer panel */
 @media screen{
  body main #timer .hero{box-shadow:0 0 0 1px var(--line);padding:18px 20px 20px}
@@ -928,6 +941,55 @@ body main #home .desk .card.calendarBox{padding:0;margin:0 0 14px;border:0;box-s
 #box .releaseHistory ul{padding-left:20px;margin:6px 0 12px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
 #box .releaseHistory li+li{margin-top:4px}
 #box .syncMenu{background:var(--soft);padding:14px;border-radius:12px}
+#box .menuHeading{display:flex;justify-content:space-between;align-items:baseline}
+#box .menuChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 8px}
+#box .menuChoices label{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:6px;background:var(--soft);border-radius:12px;color:var(--secondary);font-size:14px;cursor:pointer}
+#box .menuChoices label:has(:checked){background:var(--accent);color:var(--blue)}
+#box .menuChoices input{flex:none;margin:0;accent-color:var(--brand)}
+@media(max-width:449px){#box .menuChoices label{flex-direction:column;padding:10px 2px;font-size:13px;text-align:center}}
+#box .widgetSettings{padding:0;margin:16px 0 0;border:none;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+#box .widgetSettings summary{min-height:44px;padding:14px 0 6px;font-weight:650}
+#box .widgetSettings summary small{float:right;line-height:1.6}
+#box .widgetChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(123px,1fr));gap:6px;margin:6px 0 8px}
+#box .widgetChoices label{display:flex;align-items:center;gap:7px;min-height:44px;padding:6px 8px;border-radius:12px;background:var(--soft);color:var(--secondary);cursor:pointer}
+#box .widgetChoices label:has(:checked){background:var(--accent);color:var(--blue)}
+#box .widgetChoices input{flex:none;margin:0;accent-color:var(--brand)}
+#box .targetFields{display:grid;grid-template-columns:minmax(0,1fr) minmax(165px,40%);gap:12px}
+#box .targetFields input{display:block;width:100%;margin:6px 0 0;height:46px;font-size:16px}
+@media(max-width:460px){#box .targetFields{grid-template-columns:minmax(0,1fr)}}
+#home .dateHead>div:first-child{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#home .dateHead small span{white-space:nowrap}
+#box #manageSubjects{display:flex;align-items:center;gap:10px;width:100%;padding:14px;margin:12px 0 0;background:var(--soft);color:var(--ink);font-size:16px;text-align:left}
+#manageSubjects b{flex:1}
+#manageSubjects small,#box .subjectEdit,#box .subjectRestore{color:var(--blue)}
+#manageSubjects i,.subjectRow i{display:block;flex:none;border-radius:50%;background:var(--swatch);box-shadow:inset 0 0 0 1px #8885}
+#manageSubjects span{display:flex}
+#manageSubjects i{width:12px;height:12px;margin-left:-2px}
+#box .subjectActions,.subjectRow{display:flex;align-items:center;gap:6px;justify-content:space-between}
+#box .subjectActions{margin-bottom:10px}
+#box #subjectAdd{margin-left:auto}
+#box .subjectActions button,#box .subjectRow button{flex:none;padding-inline:12px}
+#box .subjectRow{border-top:1px solid var(--line);padding:6px 0}
+#box .subjectRow i{width:16px;height:16px;margin-right:5px}
+#box .subjectRow b{flex:1;min-width:0;overflow-wrap:anywhere}
+#box .subjectDelete{color:var(--danger);background:transparent}
+#box .subjectArchive{margin:10px 0;padding:0 10px}
+#box .subjectArchive summary{padding:12px 0;min-height:44px;color:var(--secondary);font-size:14px}
+#box .subjectHint{margin:10px 0 0;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+#box #subjectName{min-height:44px;font-size:16px;margin-bottom:14px}
+#box .subjectCustom{display:flex;align-items:center;gap:10px;font-size:14px}
+#box .subjectCustom span{margin-left:auto;color:var(--secondary);font-variant-numeric:tabular-nums}
+#box #subjectColor{width:56px;height:44px;margin:0;padding:4px;cursor:pointer}
+#box .subjectPalette{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));margin:6px 0}
+#box .subjectPalette button{display:grid;place-items:center;padding:0;background:transparent}
+#box .subjectPalette button::before{content:"";display:block;width:28px;height:28px;border-radius:50%;background:var(--swatch);box-shadow:inset 0 0 0 1px #8885}
+#box .subjectPalette button[aria-pressed=true]::before{outline:2px solid var(--ink);outline-offset:3px}
+#box #subjectIssue{font-size:14px;color:var(--danger);overflow-wrap:anywhere}
+#box #subjectIssue:empty{display:none}
+#box #subjectIssue+.subjectActions{margin:16px 0 0;gap:10px}
+#box #subjectIssue+.subjectActions button{flex:1}
+@media(max-width:318px){#box .subjectPalette{grid-template-columns:repeat(4,minmax(44px,1fr))}}
+@media(min-width:610px){#box .subjectPalette{grid-template-columns:repeat(12,minmax(44px,1fr))}}
 #box .drivePanel{display:grid;gap:14px;width:min(440px,100%);line-height:1.5}
 #box .drivePanel :is(p,h3,label){margin:0}
 #box .drivePanel #syncstate{font-size:16px;background:var(--soft);padding:12px;border-radius:12px}
@@ -1626,6 +1688,8 @@ html:has(#reader[open]>.studyDesk){overflow:hidden;overscroll-behavior:none}
 #reader .readMenu button{display:flex;justify-content:start;width:100%}
 #reader .readTop+.sheets,#reader:has(>.readTop) .sheets{gap:8px;min-height:155px}
 #reader .sheets>.pane{padding:0;border:none;border-radius:0;box-shadow:none;min-height:150px;background:transparent;container-type:inline-size}
+#reader .sheets>.pane.htmlDocument{min-width:0;overflow:hidden}
+#reader .readTop button[hidden]{display:none!important}
 #reader .pageTools{justify-content:center;gap:3px;font-size:13px;color:var(--secondary);font-variant-numeric:tabular-nums;padding:0 0 6px}
 #reader .pageTools b{color:var(--ink);margin-right:6px}
 #reader .pageTools input{padding:0;width:54px;height:32px;text-align:center;border:1px solid var(--line);background:var(--surface);border-radius:11px;font-size:16px;appearance:textfield;margin:0}
@@ -1921,6 +1985,17 @@ html:has(#reader[open]>.studyDesk){overflow:hidden;overscroll-behavior:none}
 }
 #timer button.logItem{width:100%;grid-template-rows:auto;min-height:var(--tap);background:none;border-radius:0;text-align:left;color:var(--ink);font-weight:400}
 #timer button.logItem>span:last-child{font-size:22px;color:var(--secondary)}
+#timer .routineCard>.row{flex-wrap:wrap;gap:4px 8px}
+#timer .routineCard>select{width:100%;min-width:0;max-width:100%;font-size:16px;font-weight:600;text-overflow:ellipsis}
+#timer .routineActions{display:flex;justify-content:space-between;gap:6px}
+#timer .routineActions button{color:var(--blue);padding:0 4px;background:none;font-size:14px;min-height:var(--tap)}
+#timer .routineActions button:last-child{color:var(--danger)}
+#timer .routineStage{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:center;gap:6px;padding-block:8px;border-top:1px solid var(--line)}
+#timer .routineStage button{min-height:var(--tap);font-size:16px;padding:0;border-radius:12px;background:var(--soft);color:var(--blue)}
+#timer .routineStage button:last-child{font-size:21px;color:var(--secondary)}
+#timer .routineStage .stageEdit{text-align:left;background:none;color:var(--ink);font-size:15px;font-weight:600;overflow-wrap:anywhere;white-space:normal}
+#timer .stageEdit small{display:block;font-size:13px;font-weight:500;color:var(--secondary)}
+#timer .routineCard .addStage{width:100%;min-height:var(--tap);margin:6px 0;background:var(--accent);color:var(--blue)}
 #timer button.logItem:hover{background:var(--soft)}
 #box form #logWarning~button.removeRecord{display:block;min-height:var(--tap);margin:var(--unitGap) auto 0;color:var(--danger);background:transparent}
 #score .graphChoice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--unitGap);margin:12px 0}
@@ -2130,34 +2205,133 @@ html:has(#timerFocus:not([hidden])),body:has(#timerFocus:not([hidden])){overflow
  #timerFocus:has(#focusMessage:not(:empty)) .focusGoal{visibility:hidden}
  #focusMessage:not(:empty){bottom:calc(100% + 3px)}
 }
+/* Compact segmented labels retain a generous touch target. */
+html body #home .calendarBox .toolbar .filters{height:40px;padding:3px;position:relative}
+html body #home .calendarBox .toolbar .filters button{height:34px;min-height:34px;position:relative;font-size:14px}
+html body #home .calendarBox .toolbar .filters button::after{content:"";position:absolute;inset:-5px 0}
+#reader .pane.htmlDocument .studyHTML{display:block;width:100%;flex:1 1 0;min-height:110px;border:0;background:white;border-radius:10px}
+/* Match the date arrows to the segmented control when they wrap to a second row. */
+#home .calendarBox .toolbar .tools{flex-wrap:nowrap}
+html body #home .calendarBox .toolbar .tools button{height:44px;font-size:14px;font-weight:600;white-space:nowrap}
+html body #home .calendarBox .toolbar .tools button:nth-child(2){min-width:70px;width:max-content}
+@media(max-width:540px){
+ #home .calendarBox .toolbar .tools{gap:2px;width:100%;display:grid;grid-template-columns:44px max-content 44px 1fr}
+ #home .calendarBox .toolbar .tools button.primary{justify-self:end;margin-left:0}
+}
+@media(max-width:350px){
+ html body #home .calendarBox .toolbar .tools button.primary{padding-inline:7px}
+}
+#home .desk .miniMonth{padding-block:9px 14px;order:-5}
+#home .desk:not(:has(.calendarBox)) .miniMonth{order:-7}
+#home .miniMonthHead{display:flex;align-items:center;max-width:380px;margin:0 auto 4px}
+#home .miniMonthHead h2{margin:0 auto 0 0;font-size:16px;font-weight:700}
+#home .miniMonthHead button{display:grid;place-items:center;padding:0;min-width:40px;min-height:44px;font-size:14px;color:var(--blue)}
+#home .miniDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));max-width:380px;margin:auto;text-align:center;align-items:center;line-height:1.1}
+#home .miniDays>span{height:23px;font-size:12px;font-weight:600;color:var(--secondary)}
+#home .miniDays button{position:relative;display:grid;place-items:center;width:100%;height:35px;min-height:0;min-width:0;padding:0 0 4px;background:none;color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
+#home .miniDays button b{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;font-weight:550}
+#home .miniDays>:nth-child(7n+6){color:var(--blue)}
+#home .miniDays>:nth-child(7n){color:var(--danger)}
+#home .miniDays [aria-current=date] b{box-shadow:inset 0 0 0 1px var(--blue);color:var(--blue)}
+#home .miniDays [aria-pressed=true] b{background:var(--brand);color:#fff;font-weight:700;box-shadow:none}
+#home .miniDays button i{position:absolute;bottom:0;width:4px;height:4px;border-radius:50%;background:var(--blue)}
+#home .trendInfo,#home .trendInfo label{display:flex;align-items:center;gap:6px;min-width:0;margin:0}
+#home .trendInfo{justify-content:space-between;flex-wrap:wrap}
+#home .trendInfo label{max-width:100%;flex:1 1 115px}
+#home .trendInfo small{margin:0}
+#home .trendInfo select{min-width:0;width:auto;max-width:calc(100% - 22px);margin:0;padding-inline:6px;min-height:44px;font-size:15px;font-weight:600;text-overflow:ellipsis}
+#home .miniTrend{display:block;width:100%;max-width:420px;height:auto;margin:8px auto 0;font-size:13px;font-variant-numeric:tabular-nums}
+#home .weekTotal{font-size:23px;font-weight:700;margin-bottom:10px}
+#home .weekBars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;color:var(--secondary);gap:2px;font-size:12px;font-variant-numeric:tabular-nums}
+#home .weekBars>div>div{display:flex;align-items:flex-end;justify-content:center;height:64px;background:var(--soft);border-radius:6px;margin:5px auto;width:min(22px,84%)}
+#home .weekBars i{background:color-mix(in srgb,var(--blue) 50%,var(--surface));width:100%;border-radius:6px}
+#home .weekBars span{display:block;height:16px;line-height:16px}
+#home .weekBars [aria-current]{color:var(--blue);font-weight:700}
+#home .weekBars [aria-current] i{background:var(--blue)}
+#home .desk .line>.grow,#home .desk .line>small{white-space:normal;min-width:0;overflow-wrap:anywhere}
+#home .desk .line>small{max-width:42%}
+#home .desk .line>.grow{text-align:left}
+#home .desk .trendWidget>.row button,#home .weekWidget>.row button{white-space:nowrap}
+/* Long, user-defined subject names must not push the clock or controls off screen. */
+#timer .instantKeys button,#timerFocus .focusSubject,#focusPick{min-width:0}
+#timer .instantKeys span,#timer .reportResults>.row>span:first-of-type,#focusSubject,.hero .runningName{
+ min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.hero .runningName{flex:0 1 auto}
+#timerFocus .focusSubject i{flex:none}
+#home #quickStudy label span{display:block;max-width:4em;line-height:44px;text-overflow:ellipsis;overflow:hidden}
+#files .bookGroup h3 .bookSubject{max-width:100%;flex:0 1 auto;overflow-wrap:anywhere}
+#files .bookGroup h3{flex-wrap:wrap}
+#files .bookSubject,#omr .examTop small,.reviewMeta>span{overflow-wrap:anywhere}
+#weightBox .resetMarker{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ink);background:var(--soft);width:100%}
+#weightBox .resetMarker i{width:18px;height:18px;border-radius:50%;border:1px solid #8884}
+/* Single-column cards need room for the outline inside the scrolling desk. */
+@media screen and (width<920px){
+ #home .desk{padding-inline:2px;min-width:0;overflow-anchor:none}
+ #home .desk .card:not(.calendarBox){border:1px solid var(--line);box-shadow:none;overflow-wrap:anywhere}
+ #home .desk .card.calendarBox{margin-inline:0;flex:none;min-width:0}
+ #home .desk .card.calendarBox:has(.calResize){margin-bottom:4px}
+ #home .calendarBox .week .time span{left:0;width:100%;text-align:center}
+}
+#home .calendarBox :is(.week,.week>div,.week>button,.datesGrid,.strip){min-width:0}
+#home .desk .todo button:first-of-type{overflow-wrap:anywhere}
+#home .calResize{display:grid;grid-template-columns:1fr minmax(112px,50%) 1fr;align-items:center;height:44px}
+#home .calResize [role=slider]{grid-column:2;display:grid;place-items:center;height:44px;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:12px}
+#home .calResize [role=slider]::before{content:"";width:46px;height:5px;border-radius:8px;background:var(--secondary);opacity:.48}
+#home .calResize [role=slider]:is(:focus-visible,:active)::before{background:var(--blue);opacity:1}
+#home .calResize button{justify-self:end;height:44px;font-size:12px;padding:0 2px;color:var(--blue);white-space:nowrap}
+#home .calResize button:disabled{visibility:hidden}
+#home .datesGrid[data-size]>:is(.calDate,.outer){height:var(--cal-row);overflow:hidden}
+#home .datesGrid[data-size]>.calDate{padding:3px 2px;gap:2px}
+#home .datesGrid[data-size] .calDate b{min-width:20px;height:20px;flex:none}
+#home .datesGrid[data-size] .calTask{font-size:12px;line-height:16px;padding:0 1px}
+#home .datesGrid[data-size] .calDate em{font-size:11px;line-height:14px}
+#home .datesGrid[data-size=short] .calDate :is(.calTask~.calTask,em),
+#home .datesGrid[data-size=mini] .calDate :is(.calTask,em){display:none}
+#home .datesGrid[data-size=mini] .calDate[data-count]::after,
+#home .datesGrid[data-size=short] .calDate[data-count]:has(.calTask~.calTask)::after{
+ content:attr(data-count) '개';color:var(--blue);font-size:11px;line-height:14px;font-weight:600
+}
 /* Keep the header and scroller in the same coordinate system after iOS rotation.
    A fixed header (including its backdrop) can retain the portrait offset. */
 @media screen and (orientation:landscape) and (max-height:500px) and (min-aspect-ratio:3/2){
- html:not(.ios-duo) body:has(#timer:target){
-  --timer-left:max(16px,var(--leftSafe));--timer-right:max(16px,var(--rightSafe));
-  --timer-top:max(0px,calc(env(safe-area-inset-top,0px) - max(var(--leftSafe),var(--rightSafe))));
+ html:not(.ios-duo){--pageScrollTop:4px}
+ html:not(.ios-duo) body:has(>main>#home){
+  --phone-left:max(16px,var(--leftSafe));--phone-right:max(16px,var(--rightSafe));
+  --phone-top:max(0px,calc(env(safe-area-inset-top,0px) - max(var(--leftSafe),var(--rightSafe))));
   display:grid;grid-template:min-content minmax(0,1fr) / minmax(0,1fr);
   height:100dvh;overflow:hidden;padding:0;position:relative
  }
- html:not(.ios-duo) body:has(#timer:target)::before{display:none}
- html:not(.ios-duo) body:has(#timer:target)>nav{
-  grid-area:1/1;position:static;transition:none;width:min(510px,100% - var(--timer-left) - var(--timer-right));
-  margin:max(6px,var(--timer-top)) var(--timer-right) 8px var(--timer-left)
+ html:not(.ios-duo) body::before{display:none}
+ html:not(.ios-duo) body>nav{
+  grid-area:1/1;position:static;transition:none;width:min(510px,100% - var(--phone-left) - var(--phone-right));
+  margin:max(6px,var(--phone-top)) var(--phone-right) 8px var(--phone-left)
  }
- html:not(.ios-duo) body>main:has(#timer:target){
+ html:not(.ios-duo) body>main:has(>#home){
   grid-area:2/1;min-height:0;min-width:0;height:auto;overflow:auto;overscroll-behavior:contain;
-  padding-inline:var(--timer-left) var(--timer-right);scroll-padding-top:4px
+  padding-inline:var(--phone-left) var(--phone-right);scroll-padding-top:var(--pageScrollTop);
+  padding-bottom:env(safe-area-inset-bottom,0px)
  }
+ @media (min-width:920px) and (min-height:420px){
+  /* These two split views already pad their individual scrolling panels. */
+  html:not(.ios-duo) body>main:is(:has(#home:target,#timer:target),:not(:has(article:target))){padding-bottom:0}
+ }
+ @media (min-width:744px) and (height<420px){
+  /* Anchor the quick timer to the same grid as the menu, outside the scrolling content. */
+  html:not(.ios-duo) body:is(:has(#home:target),:not(:has(article:target)))>nav{
+   width:min(510px,100% - var(--phone-left) - var(--phone-right) - 294px)
+  }
+  html:not(.ios-duo) #home #quickStudy{position:absolute;top:max(4px,var(--phone-top));right:var(--phone-right)}
+ }
+ html:not(.ios-duo) #omr .omrDesk{--jumpTop:0px}
+ html:not(.ios-duo) #omr .sticky,html:not(.ios-duo) #omr .omrDesk>.card:last-child{top:0}
  html:not(.ios-duo) #timer>.grid>section>.row:first-child{margin-block:2px 8px;padding-top:0}
- html:not(.ios-duo) body:has(#timer:target) #safety:not(:empty){position:absolute}
- @media (max-width:919px),(max-height:419px){
-  html:not(.ios-duo) body>main:has(#timer:target){padding-bottom:env(safe-area-inset-bottom,0px)}
- }
+ html:not(.ios-duo) #safety:not(:empty),html:not(.ios-duo) #errors .reviewNotice{position:absolute}
  /* The fallback occupies both rows, without relying on a fixed viewport origin. */
  html:not(.ios-duo) body:has(#timer:target)>#timerFocus{
   position:relative;grid-area:1/1/3/2;min-height:0;min-width:0;
-  --focus-top:max(10px,var(--timer-top));--focus-bottom:max(10px,env(safe-area-inset-bottom,0px));
-  padding:var(--focus-top) var(--timer-right) var(--focus-bottom) var(--timer-left);
+  --focus-top:max(10px,var(--phone-top));--focus-bottom:max(10px,env(safe-area-inset-bottom,0px));
+  padding:var(--focus-top) var(--phone-right) var(--focus-bottom) var(--phone-left);
   grid-template-rows:46px 1fr auto auto
  }
  html:not(.ios-duo) #timerFocus .focusTop{grid-area:1/1}
@@ -2201,9 +2375,9 @@ html:has(#timerFocus:not([hidden])),body:has(#timerFocus:not([hidden])){overflow
 const studyInfo=document.querySelector('#studyInfo').content
 const policyLinks=studyInfo.querySelector('.policyLinks').outerHTML
 const $=s=>document.querySelector(s),pages=['home','score','files','errors','plan'],titles=['홈','성적','eBook','오답','플래너'],paths=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M3 3V21H21M7 15L11 10L15 13L21 5','M3 5H10L12 8H21V20H3Z','M5 3H19V21L12 17L5 21ZM9 8H15M9 12H13','M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21M8 15L11 18L16 13'];
-const subjects=['국어','수학','영어','통합사회','통합과학','한국사'];
-const card=s=>'<div class="card">'+s+'</div>',row=(a,b)=>'<div class="row">'+a+b+'</div>',chip=(s,c='')=>'<span class="chip '+c+'">'+s+'</span>',btn=(s,f,c='mini')=>'<button type=button class="'+c+'" onclick="'+f+'">'+s+'</button>',sign=n=>(n>0?'+':'')+n,stat=(k,v,h)=>'<a class="stat" href="#'+h+'"><small>'+k+'</small><b>'+v+'</b></a>',grid=s=>'<div class="cards">'+s+'</div>',filters=(arr,i,fn)=>'<div class="filters">'+arr.map((s,j)=>subjects.includes(s)?subjectButton(s,fn+'('+j+')',i===j):btn(s,fn+'('+j+')',i===j?'on':'').replace('<button ','<button aria-pressed="'+(i===j)+'" ')).join('')+'</div>';
-const colors=['#f7cf40','#a7db61','#ff8b77','#c5abfa','#7dcefa','#aa7652'],reasons=['개념 부족','발상 부족','독해 오류','판단 오류','계산 실수','시간 부족','집중력 저하','미응시'],steps=[1,3,7,14,30],key='sn:csat28:v1',max=j=>j<3?100:50,abs=j=>j===2||j===5,esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),date=(n=0)=>{let d=new Date();d.setDate(d.getDate()+n);return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)},source=['이감','시대인재','평가원','교육청','EBS','기타'],opt=a=>a.map(x=>'<option>'+esc(x)+'</option>').join(''),head=(x,y='')=>row('<h2>'+sectionLabel(x)+'</h2>',y),sm=x=>'<small>'+x+'</small>',field=(x,y)=>'<label>'+x+y+'</label>',gap=e=>e.c.length?e.v-e.c[0]:null,show=e=>gap(e)==null?'—':sign(gap(e)),grade=e=>{let i=e.c.findIndex(x=>e.v>=x);return i>=0?i+1:e.c.length===8?9:null},base=(j,v)=>Array.from({length:abs(j)?8:4},(_,i)=>v-i*(j===2?10:j===5?5:j<2?7:4))
+const defaultSubjects=['국어','수학','영어','통합사회','통합과학','한국사'];
+const card=s=>'<div class="card">'+s+'</div>',row=(a,b)=>'<div class="row">'+a+b+'</div>',chip=(s,c='')=>'<span class="chip '+c+'">'+s+'</span>',btn=(s,f,c='mini')=>'<button type=button class="'+c+'" onclick="'+f+'">'+s+'</button>',sign=n=>(n>0?'+':'')+n,stat=(k,v,h)=>'<a class="stat" href="#'+h+'"><small>'+k+'</small><b>'+v+'</b></a>',grid=s=>'<div class="cards">'+s+'</div>',filters=(arr,i,fn)=>'<div class="filters">'+arr.map((s,j)=>btn(s,fn+'('+j+')',i===j?'on':'').replace('<button ','<button aria-pressed="'+(i===j)+'" ')).join('')+'</div>';
+const defaultColors=['#f7cf40','#a7db61','#ff8b77','#c5abfa','#7dcefa','#aa7652'],reasons=['개념 부족','발상 부족','독해 오류','판단 오류','계산 실수','시간 부족','집중력 저하','미응시'],steps=[1,3,7,14,30],key='sn:csat28:v1',max=j=>j<3||j>=8?100:50,abs=j=>j===2||j===5,esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),date=(n=0)=>{let d=new Date();d.setDate(d.getDate()+n);return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)},source=['이감','시대인재','평가원','교육청','EBS','기타'],opt=a=>a.map(x=>'<option>'+esc(x)+'</option>').join(''),head=(x,y='')=>row('<h2>'+sectionLabel(x)+'</h2>',y),sm=x=>'<small>'+x+'</small>',field=(x,y)=>'<label>'+x+y+'</label>',gap=e=>e.c.length?e.v-e.c[0]:null,show=e=>gap(e)==null?'—':sign(gap(e)),grade=e=>{let i=e.c.findIndex(x=>e.v>=x);return i>=0?i+1:e.c.length===8?9:null},base=(j,v)=>Array.from({length:abs(j)?8:4},(_,i)=>v-i*(j===2?10:j===5?5:j<2?7:4))
 let day=date()
 let D={target:'2027-11-18',e:[],m:[],w:[],plans:{},t:0,start:0,day,demo:false},j=0,f=0,r=0,src='',ms='',query='',mode=0,count=3
 
@@ -2235,9 +2409,65 @@ function trackDuoReader(){
 }
 if(navigator.standalone===true)trackDuoReader()
 function subjectDot(i,palette=colors){return '<i class="subjectDot" style="--subject:'+palette[i]+'"></i>'}
-function subjectButton(s,action,on){
- const i=subjects.indexOf(s)
- return `<button type="button" class="subjectBtn ${on?'on':''}" style="--subject:${colors[i]}" aria-pressed="${on}" onclick="${action}">${s}</button>`
+// ID 6 means rest in the timer and 기타 in the planner. ID 7 is timer 기타.
+// Keep identities stable across renames, deletes, and imports from older versions.
+let subjects={...defaultSubjects},colors={...defaultColors},activeSubjectIds=[],subjectRows=[]
+function getSubjectRows(){
+ const byId=new Map(defaultSubjects.map((name,id)=>[id,{id,name,color:defaultColors[id],deleted:false}]))
+ for(const row of D.subjects||[])byId.set(row.id,{...row})
+ const rows=[...byId.values()]
+ // Two offline devices can each remove the other's last active subject.
+ if(rows.every(x=>x.deleted))rows[0].deleted=false
+ return rows
+}
+function commitSubject({id,name,color,deleted}){
+ const rows=getSubjectRows(),current=rows.find(x=>x.id===id)
+ if(id!=null&&!current||!name||name.length>16||name!==name.trim()||/[\x00-\x1f\x7f<>]/.test(name)||!colorOK(color))return false
+ if(deleted&&(!current||D.start&&D.track===id||!rows.some(x=>x.id!==id&&!x.deleted)))return false
+ if(id==null){
+  do{
+   const [a,b]=crypto.getRandomValues(new Uint32Array(2))
+   id=8+a*65536+(b&65535)
+  }while(rows.some(x=>x.id===id))
+ }
+ const prior=D.subjects||[],row={...prior.find(x=>x.id===id),id,name,color,deleted}
+ const changes={subjects:prior.some(x=>x.id===id)?prior.map(x=>x.id===id?row:x):[...prior,row]}
+ if(deleted&&D.track===id)changes.track=rows.find(x=>x.id!==id&&!x.deleted).id
+ if(!commitRecords(changes))return false
+ draw()
+ return true
+}
+function refreshSubjects(){
+ subjectRows=getSubjectRows()
+ subjects=Object.fromEntries(subjectRows.map(x=>[x.id,x.name]))
+ colors=Object.fromEntries(subjectRows.map(x=>[x.id,x.color]))
+ activeSubjectIds=subjectRows.filter(x=>!x.deleted).map(x=>x.id)
+ timerSubjects={...subjects,6:'휴식',7:'기타'}
+ timerColors={...colors,6:'#bdc9d5',7:'#93a5c4'}
+ timerOrder=[...activeSubjectIds,7,6]
+ if(!activeSubjectIds.includes(j)&&(!subjects[j]||!list(j).length))j=activeSubjectIds[0]
+ if(f&&!activeSubjectIds.includes(f-1))f=0
+ if(r&&!activeSubjectIds.includes(r-1))r=0
+ reconcileSubject()
+ if(!timerFocus.hidden)$('#focusPick').innerHTML=timerOptions(D.track)
+}
+function reconcileSubject(){
+ if(!D.start&&!timerOrder.includes(D.track)){
+  D.track=activeSubjectIds[0];D.label='';D.limit=0;D.nextRoutine=-1
+ }
+}
+function subjectOptions(k,planner=false){
+ const items=subjectRows.filter(x=>!x.deleted||x.id===k)
+ if(planner)items.push({id:6,name:'기타'})
+ return join(items.map(({id,name,deleted})=>`<option value="${id}" ${k===id?'selected':''}>${esc(name)}${deleted?' (삭제됨)':''}</option>`))
+}
+function subjectFilters(current,fn,history){
+ const all=fn!=='pick'
+ const rows=subjectRows.filter(x=>!x.deleted||history(x.id))
+ return '<div class="filters">'+(all?`<button type="button" class="${current===0?'on':''}" aria-pressed="${current===0}" onclick="${fn}(0)">전체</button>`:'')+join(rows.map(({id,name,color,deleted})=>{
+  const key=all?id+1:id,on=key===current
+  return `<button type="button" class="subjectBtn ${on?'on':''}" style="--subject:${color}" aria-pressed="${on}" onclick="${fn}(${key})">${esc(name)}${deleted?' (삭제됨)':''}</button>`
+ }))+'</div>'
 }
 function trendEntry(e){
  const scaled=e.full!==max(e.j)
@@ -2254,6 +2484,42 @@ function closeIcon(){
  return `<button type="button" class="closeIcon" aria-label="닫기" onclick="this.closest('dialog').close()"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5L19 19M19 5L5 19"/></svg></button>`
 }
 function popup(title,body,fn){let b=$('#box');b.innerHTML=row('<h2 id="popupTitle">'+title+'</h2>',closeIcon())+'<form>'+body+(fn?'<button class="primary">저장</button>':'')+'</form>';b.querySelector('form').onsubmit=e=>{e.preventDefault();if(fn&&fn(Object.fromEntries(new FormData(e.target)))!==false){b.close();draw()}};b.showModal()}
+// Only a Settings child gets a back arrow. Other dialogs keep their normal close action.
+function settingsBack(action,dialog=$('#box')){
+ if(!action)return
+ const button=dialog.querySelector('.closeIcon')
+ button.classList.add('settingsBack')
+ button.setAttribute('aria-label','뒤로 가기')
+ button.removeAttribute('onclick')
+ button.querySelector('path').setAttribute('d','M20 12H4m7-7-7 7 7 7')
+ button.onclick=()=>action()
+ return button
+}
+$('#box').addEventListener('cancel',e=>{
+ const back=$('#box .settingsBack')
+ if(back){e.preventDefault();back.click()}
+})
+function settingsChild(title,body,back){
+ const box=$('#box'),form=box.querySelector('form')
+ let parent=box.open&&form?.settingsParent
+ if(box.open&&form?.querySelector('.syncMenu')){
+  // Keep live inputs, including the selected backup file and unsaved widget choices.
+  const nodes=[...box.childNodes],top=form.scrollTop,focus=document.activeElement
+  const date=D.target,name=D.targetName||'수능'
+  parent=()=>{
+   box.replaceChildren(...nodes)
+   const fields=form.elements
+   if(fields.d.value===date)fields.d.value=D.target
+   if(fields.targetName.value===name)fields.targetName.value=D.targetName||'수능'
+   $('#syncstate').textContent=$('#cloud').textContent
+   form.scrollTop=top
+   if(form.contains(focus))focus.focus({preventScroll:true})
+  }
+ }
+ popup(title,body)
+ $('#box form').settingsParent=parent
+ settingsBack(back||parent)
+}
 function splitDockSetting(){
  if(!document.documentElement.classList.contains('ios-web-app'))return ''
  const side=document.documentElement.dataset.dockSide
@@ -2360,11 +2626,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.5.3'
+const driveRevision='1.6.0'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-28',changes:['스마트폰 가로 화면에서 타이머 메뉴 겹침과 전체화면 여백 개선, 저장 오류 안내 보완']},
+ {version:driveRevision,date:'2026-12-28',changes:['자료함에서 HTML 문서와 기본 수식 읽기 지원','설정 하위 화면 뒤로 가기와 날짜 이동 버튼 정렬','달력 높이 조절과 홈 위젯 설정, 미니 월간 달력·사진·성적 추이·주간 순공·오답 복습 위젯 추가','과목·형광펜 색상, 목표 이름·날짜, 메뉴 표시 설정 및 여러 학습 루틴 지원','스마트폰 가로 화면의 모든 탭에서 메뉴와 본문 분리']},
+ {version:'1.5.3',date:'2026-12-28',changes:['스마트폰 가로 화면에서 타이머 메뉴 겹침과 전체화면 여백 개선, 저장 오류 안내 보완']},
  {version:'1.5.2',date:'2026-12-28',changes:['학습 타이머 전체화면에 오늘 순공 시간과 현재 시각 표시']},
  {version:'1.5.1',date:'2026-12-28',changes:['Drive 로그인 복구와 기기 연결 해제 개선, 백업 복원 시 필기 보호, 문항별 필기와 정답 인식 안정화']},
  {version:'1.5.0',date:'2026-12-27',changes:['Google 계정으로 로그인하면 Drive 자동 동기화 및 로그인 유지']},
@@ -2418,7 +2685,149 @@ function releaseNotes(){
   changes.map(note=>'<li>'+esc(note)+'</li>').join('')+'</ul></section>').join('')
  return '<details class="releaseHistory"><summary>버전 기록<span>현재 버전 '+esc(releaseHistory[0].version)+'</span></summary>'+entries+'</details>'
 }
-function settings(){popup('설정',('<div class="syncMenu"><div><b>동기화</b><small id="syncstate">'+esc($('#cloud')?.textContent||'기기에 저장')+'</small></div>'+btn(typeof googleFetch==='function'?'Drive 연결 · 관리':'기기 동기화','cloudInfo()','primary')+'</div><hr>')+field('수능 목표일','<input required type=date name=d value="'+D.target+'">')+splitDockSetting()+'<hr><h3>백업</h3><small>기기를 옮길 땐 원본 파일과 필기가 포함된 전체 이전 파일을 저장하세요. JSON에는 학습 기록과 자료 목록만 담겨요. JSON을 복원해도 이 기기에 있는 필기는 유지돼요. 두 백업 파일 모두 암호화되지 않으니 개인 저장 공간에 보관하세요.</small>'+tools(btn('전체 이전 파일 만들기','exportPack(this)')+btn('JSON 내보내기','backup()')+btn('기기 복구 기록','recoveryList()')+btn('덮어쓴 기록','overwriteList()'))+'<hr><h3>복원</h3><small>백업에 없는 자료·시험 이력·성적·오답은 유지하고 같은 항목은 백업 시점으로 돌려요. 일정과 타이머 기록은 교체돼요.</small><input type=file aria-label="백업 파일 선택" accept=".json,.notes" onchange="restore(this)">'+(D.demo?btn('예시 기록 삭제','clearDemo()'):'')+releaseNotes(),v=>commitRecords({target:v.d}))
+const menuLabels={omr:'OMR 답안지',score:'성적 추이',errors:'오답 노트'}
+const menuPrefKey='studyNotes:hiddenMenu:v1'
+let hiddenMenu=[]
+try{
+ const saved=JSON.parse(localStorage.getItem(menuPrefKey))
+ if(Array.isArray(saved))hiddenMenu=Object.keys(menuLabels).filter(k=>saved.includes(k))
+}catch{}
+function menuSetting(){
+ return `<hr><div class="menuHeading"><h3 id="menuTitle">메뉴 표시</h3><small>이 기기</small></div>
+  <div class="menuChoices" role="group" aria-labelledby="menuTitle">${Object.entries(menuLabels).map(([k,label])=>
+   `<label><input type="checkbox" name="menu-${k}" id="menu-${k}" ${hiddenMenu.includes(k)?'':'checked'}>${label}</label>`).join('')}</div>
+  <small>홈, 타이머, 자료함, 설정은 항상 표시돼요. 체크를 해제해도 기록은 그대로 남아요.</small>`
+}
+function saveMenuSetting(values){
+ const next=Object.keys(menuLabels).filter(k=>!values['menu-'+k])
+ if(next.join()===hiddenMenu.join())return true
+ try{localStorage.setItem(menuPrefKey,JSON.stringify(next))}
+ catch{alert('메뉴 설정을 저장하지 못했어요. 기기의 저장 공간과 브라우저 권한을 확인해 주세요.');return false}
+ const current=location.hash.slice(1),leave=next.includes(current)&&!hiddenMenu.includes(current)
+ hiddenMenu=next
+ if(leave)go('home')
+ else nav()
+ return true
+}
+const widgetLabels={calendar:'기본 달력',mini:'미니 월간 달력',tasks:'오늘 할 일',memo:'하루 메모',recent:'최근 등록',scores:'최근 성적',reviews:'오답 복습',photo:'사진',trend:'성적 추이',week:'이번 주 순공'}
+const widgetPrefKey='studyNotes:homeWidgets:v1'
+let widgetPrefs={calendar:true,mini:false,tasks:true,memo:true,recent:true,scores:true,reviews:false,photo:false,trend:false,week:false}
+try{
+ const saved=JSON.parse(localStorage.getItem(widgetPrefKey))
+ for(const key of Object.keys(widgetPrefs))if(typeof saved?.[key]==='boolean')widgetPrefs[key]=saved[key]
+}catch{}
+function showWidget(key){return widgetPrefs[key]===true}
+function widgetSetting(){
+ return `<details class="widgetSettings"><summary>홈 위젯<small>이 기기</small></summary>
+  <div class="widgetChoices" role="group" aria-label="홈에 표시할 위젯">${Object.entries(widgetLabels).map(([k,label])=>
+   `<label><input type="checkbox" name="widget-${k}" id="widget-${k}" ${showWidget(k)?'checked':''}>${label}</label>`).join('')}</div>
+  <small>홈에 표시할 위젯을 골라 주세요. 위젯을 숨겨도 기록은 그대로 남아요.</small></details>`
+}
+function saveWidgetSetting(values){
+ const keys=Object.keys(widgetLabels)
+ const next=Object.fromEntries(keys.map(k=>[k,!!values['widget-'+k]]))
+ if(keys.every(k=>next[k]===showWidget(k)))return true
+ try{localStorage.setItem(widgetPrefKey,JSON.stringify(next))}
+ catch{alert('홈 위젯 설정을 저장하지 못했어요. 기기의 저장 공간과 브라우저 권한을 확인해 주세요.');return false}
+ widgetPrefs=next
+ return true
+}
+function subjectSettingsButton(){
+ const rows=getSubjectRows().filter(r=>!r.deleted)
+ return `<button id="manageSubjects" type="button" onclick="openSubjectManager()"><b>과목 관리</b><span aria-hidden="true">${rows.slice(0,6).map(r=>`<i style="--swatch:${r.color}"></i>`).join('')}</span><small>${rows.length}개 ›</small></button>`
+}
+function openSubjectManager(){
+ // Keep the original form so returning also restores unsaved settings.
+ const box=$('#box'),previous=[...box.childNodes],top=$('#box form').scrollTop
+ const palette=[['노랑','#f7cf40'],['연두','#a7db61'],['산호','#ff8b77'],['연보라','#c5abfa'],['하늘','#7dcefa'],['갈색','#aa7652'],
+  ['주황','#f59037'],['초록','#18a471'],['분홍','#f278a9'],['보라','#8d69df'],['파랑','#3575d9'],['회색','#838f9f']]
+ function back(){
+  box.replaceChildren(...previous)
+  $('#manageSubjects').outerHTML=subjectSettingsButton()
+  $('#box form').scrollTop=top
+  $('#manageSubjects').focus({preventScroll:true})
+ }
+ function listSubjects(message='',focusId){
+  const rows=getSubjectRows(),active=rows.filter(r=>!r.deleted),removed=rows.filter(r=>r.deleted)
+  function item(r){
+   const name=esc(r.name)
+   return `<div class="subjectRow" data-subject-id="${r.id}"><i style="--swatch:${r.color}" aria-hidden="true"></i><b>${name}</b>${r.deleted?
+    `<button type="button" class="subjectRestore" aria-label="${name} 복원">복원</button>`:
+    `<button type="button" class="subjectEdit" aria-label="${name} 수정">수정</button><button type="button" class="subjectDelete" aria-label="${name} 삭제">삭제</button>`}</div>`
+  }
+  popup('과목 관리',`<div class="subjectActions"><button type="button" class="primary" id="subjectAdd">＋ 과목 추가</button></div>
+   <small role="status">${esc(message)}</small>
+   ${active.map(item).join('')}
+   ${removed.length?`<details class="subjectArchive"><summary>삭제한 과목 · ${removed.length}개</summary>${removed.map(item).join('')}</details>`:''}
+   <small class="subjectHint">기본 과목은 이름을 바꿔도 기존 채점 기준을 유지해요. 새 과목은 100점 만점이에요.</small>`)
+  settingsBack(back).id='subjectBack'
+  $('#subjectAdd').onclick=()=>editSubject()
+  const byId=new Map(rows.map(r=>[r.id,r]))
+  for(const el of box.querySelectorAll('.subjectRow')){
+   const r=byId.get(+el.dataset.subjectId)
+   if(!r.deleted)el.querySelector('.subjectEdit').onclick=()=>editSubject(r)
+   el.querySelector(r.deleted?'.subjectRestore':'.subjectDelete').onclick=()=>{
+    if(!r.deleted){
+     if(active.length===1)return alert('과목은 하나 이상 남겨 주세요.')
+     if(D.start&&D.track===r.id)return alert('지금 공부 중인 과목이에요. 타이머를 멈춘 뒤 삭제해 주세요.')
+     if(!confirm(`‘${r.name}’ 과목을 삭제할까요?\n기존 학습 기록은 그대로 남고, ‘삭제한 과목’에서 다시 복원할 수 있어요.`))return
+    }
+    if(!commitSubject({...r,deleted:!r.deleted}))return alert('변경을 저장하지 못했어요. 과목 목록을 확인하고 다시 시도해 주세요.')
+    listSubjects(r.deleted?'과목을 복원했어요.':'과목을 삭제했어요. 기록은 그대로 남아 있어요.',r.deleted?r.id:undefined)
+   }
+  }
+  const target=focusId==null?$('#subjectAdd'):box.querySelector(`[data-subject-id="${focusId}"] .subjectEdit`)
+  target?.focus()
+ }
+ function editSubject(r){
+  const rows=getSubjectRows(),initial=r?.color||palette.find(([,hex])=>!rows.some(row=>row.color===hex))?.[1]||palette[rows.length%palette.length][1]
+  popup(r?'과목 수정':'과목 추가',`
+   <label>과목 이름<input id="subjectName" name="subjectName" type="text" maxlength="16" autocomplete="off" aria-describedby="subjectIssue" placeholder="과목 이름을 입력하세요" value="${esc(r?.name||'')}"></label>
+   <label class="subjectCustom">과목 색상<span></span>직접 선택<input id="subjectColor" type="color" aria-label="과목 색상 직접 선택" value="${initial}"></label>
+   <div class="subjectPalette" role="group" aria-label="추천 색상">${palette.map(([label,color])=>`<button type="button" data-swatch="${color}" style="--swatch:${color}" aria-label="${label}"></button>`).join('')}</div>
+   <small class="subjectHint">${r?'이름과 색상은 기존 학습 기록에도 적용돼요.':'새 과목은 100점 만점이에요.'}</small>
+   <p id="subjectIssue" role="alert"></p><div class="subjectActions"><button type="button" id="subjectCancel">취소</button><button type="submit" id="subjectSave" class="primary">저장</button></div>`)
+  const input=$('#subjectName'),pick=$('#subjectColor'),issue=$('#subjectIssue'),chips=box.querySelectorAll('[data-swatch]')
+  const refresh=()=>{
+   $('#box .subjectCustom span').textContent=pick.value.toUpperCase()
+   for(const chip of chips)chip.setAttribute('aria-pressed',String(chip.dataset.swatch===pick.value))
+  }
+  for(const chip of chips)chip.onclick=()=>{pick.value=chip.dataset.swatch;refresh()}
+  pick.oninput=pick.onchange=refresh
+  refresh()
+  const cancel=()=>listSubjects('',r?.id)
+  settingsBack(cancel)
+  $('#subjectCancel').onclick=cancel
+  input.oninput=()=>{issue.textContent='';input.removeAttribute('aria-invalid')}
+  input.form.onsubmit=e=>{
+   e.preventDefault()
+   const name=input.value.trim(),color=pick.value
+   function invalid(text){issue.textContent=text;input.setAttribute('aria-invalid','true');input.focus()}
+   if(!name||name.length>16||/[\x00-\x1f\x7f<>]/.test(name))return invalid('과목 이름은 <, > 없이 1~16자로 입력해 주세요.')
+   const key=s=>s.normalize('NFC').toLowerCase()
+   if(['기타','휴식','전체'].includes(key(name)))return invalid('기타, 휴식, 전체는 이미 앱에서 쓰는 이름이에요.')
+   const duplicate=getSubjectRows().find(row=>row.id!==r?.id&&key(row.name)===key(name))
+   if(duplicate)return invalid(duplicate.deleted?'삭제한 과목에 같은 이름이 있어요. 해당 과목을 복원해 주세요.':'이미 사용하는 과목 이름이에요.')
+   if(!/^#[0-9a-f]{6}$/i.test(color)){issue.textContent='과목 색상을 선택해 주세요.';pick.focus();return}
+   if(!commitSubject({id:r?.id??null,name,color,deleted:false})){issue.textContent='과목을 저장하지 못했어요. 다시 시도해 주세요.';return}
+   listSubjects(r?'과목을 수정했어요.':'과목을 추가했어요.',r?.id??getSubjectRows().find(row=>row.name===name)?.id)
+  }
+  input.focus()
+ }
+ listSubjects()
+}
+function settings(){popup('설정',('<div class="syncMenu"><div><b>동기화</b><small id="syncstate">'+esc($('#cloud')?.textContent||'기기에 저장')+'</small></div>'+btn(typeof googleFetch==='function'?'Drive 연결 · 관리':'기기 동기화','cloudInfo()','primary')+'</div>')+subjectSettingsButton()+'<hr>'+
+  '<div class="targetFields">'+field('목표 이름',`<input required name="targetName" id="targetName" maxlength="24" placeholder="예) 자격증 시험" value="${esc(D.targetName||'수능')}">`)+
+  field('목표일','<input required type=date name=d value="'+esc(D.target)+'">')+'</div>'+menuSetting()+widgetSetting()+splitDockSetting()+'<hr><h3>백업</h3><small>기기를 옮길 땐 원본 파일과 필기가 포함된 전체 이전 파일을 저장하세요. JSON에는 학습 기록과 자료 목록만 담겨요. JSON을 복원해도 이 기기에 있는 필기는 유지돼요. 두 백업 파일 모두 암호화되지 않으니 개인 저장 공간에 보관하세요.</small>'+tools(btn('전체 이전 파일 만들기','exportPack(this)')+btn('JSON 내보내기','backup()')+btn('기기 복구 기록','recoveryList()')+btn('덮어쓴 기록','overwriteList()'))+'<hr><h3>복원</h3><small>백업에 없는 자료·시험 이력·성적·오답은 유지하고 같은 항목은 백업 시점으로 돌려요. 일정과 타이머 기록은 교체돼요.</small><input type=file aria-label="백업 파일 선택" accept=".json,.notes" onchange="restore(this)">'+(D.demo?btn('예시 기록 삭제','clearDemo()'):'')+releaseNotes(),v=>{
+  const targetName=v.targetName.trim()
+  if(!targetName||targetName.length>24||/[\x00-\x1f\x7f<>]/.test(targetName)){
+   alert('목표 이름은 <, > 없이 1~24자로 입력해 주세요.')
+   $('#targetName').focus()
+   return false
+  }
+  if((v.d!==D.target||targetName!==(D.targetName||'수능'))&&!commitRecords({target:v.d,targetName}))return false
+  return saveWidgetSetting(v)&&saveMenuSetting(v)
+ })
  $('#box form').append(studyInfo.cloneNode(true))
 }
 // User-triggered measurements stay separate from the study data and Drive backups.
@@ -2448,6 +2857,7 @@ function openDockCheck(){
    <textarea readonly hidden aria-label="복사할 진단 결과"></textarea>
   </section>`
  document.body.append(diag)
+ settingsBack(()=>diag.close(),diag)
  diag.onclose=()=>diag.remove()
  const find=s=>diag.querySelector(s),copyButton=find('[data-copy]'),reset=find('[data-reset]')
  const notice=find('[data-notice]'),manual=find('textarea')
@@ -2625,7 +3035,7 @@ function keepTimerProgress(data,run){
  if(!live&&!stopped&&!D.timerCancels?.[run]&&!records.some(x=>x.stoppedAt))return false
  data.logs=[...(data.logs||[]).filter(row=>row.manual||row.timerRun!==run),...copy(records)]
  if(live){
-  for(const k of ['start','track','label','limit','nextRoutine','timerCursor','timerRoot','timerBooked','timerCutoff','auto','queue']){
+  for(const k of ['start','track','label','limit','nextRoutine','timerCursor','timerRoot','timerBooked','timerCutoff','auto','queue','activeRoutine']){
    if(D[k]===undefined)delete data[k];else data[k]=copy(D[k])
   }
  }
@@ -2720,6 +3130,17 @@ async function restoreData(load,el,recovery=false){
    if(data.start&&!continuing)resetSession(data)
    data.diary={...D.diary,...data.diary}
   }
+  // A transfer can omit newer subjects, including subjects still linked to
+  // books, reviews and an in-progress timer. Keep every missing identity.
+  for(const kind of ['subjects','routines']){
+   const catalog=new Map((D[kind]||[]).map(row=>[row.id,copy(row)]))
+   for(const row of sourceSnapshot[kind]||[])catalog.set(row.id,copy(row))
+   if(catalog.size)data[kind]=[...catalog.values()]
+  }
+  if(data.activeRoutine){
+   const selected=data.routines?.find(x=>x.id===data.activeRoutine&&!x.deleted)
+   if(!selected||!same(selected.queue,data.queue)||selected.auto!==!!data.auto)data.activeRoutine=''
+  }
   if(sources.length)data.customSources=sources
   identify(data)
   data.removed=copy(D.removed||{})
@@ -2791,7 +3212,8 @@ function commitRecords(changes){
  Object.assign(D,changes)
  let saved=false
  try{return saved=save()}
- finally{if(!saved)for(const key of Object.keys(changes)){
+ // save() may stamp top-level fields even if the storage write fails.
+ finally{if(!saved)for(const key of [...Object.keys(changes),'_times','_queueIds']){
   if(Object.hasOwn(previous,key))D[key]=previous[key];else delete D[key]
  }}
 }
@@ -2815,7 +3237,7 @@ function safeMaterialURL(raw){
   return url.username||url.password?'':url.href
  }catch{return ''}
 }
-function linkRow(m){let i=D.m.indexOf(m);return '<div class="line"><div class="grow">'+sm(subjects[m.j]+' · '+esc(m.src))+(safeMaterialURL(m.url)?'<a style="display:block" target="_blank" rel="noopener noreferrer" href="'+esc(safeMaterialURL(m.url))+'">'+esc(m.n)+' ↗</a>':'<b>'+esc(m.n)+'</b>')+sm(esc(m.u))+'</div>'+btn(['미풀이','푸는 중','완료'][m.s],'D.m['+i+'].s=(D.m['+i+'].s+1)%3;draw()',m.s===2?'ok':'')+'</div>'}
+function linkRow(m){let i=D.m.indexOf(m);return '<div class="line"><div class="grow">'+sm(esc(subjects[m.j])+' · '+esc(m.src))+(safeMaterialURL(m.url)?'<a style="display:block" target="_blank" rel="noopener noreferrer" href="'+esc(safeMaterialURL(m.url))+'">'+esc(m.n)+' ↗</a>':'<b>'+esc(m.n)+'</b>')+sm(esc(m.u))+'</div>'+btn(['미풀이','푸는 중','완료'][m.s],'D.m['+i+'].s=(D.m['+i+'].s+1)%3;draw()',m.s===2?'ok':'')+'</div>'}
 // Keep the latest explicit choice per name when merging older Drive copies.
 function sourceHistory(...docs){
  const states=new Map()
@@ -2892,7 +3314,7 @@ function addSource(){
  })
 }
 function filterMat(i){f=i;materials()}
-function addMat(){popup('웹 자료 저장','<select name=j>'+pickList(subjects,Math.max(0,f-1))+'</select><select name=src aria-label="출처">'+sourceOptions(newSource||ms)+'</select><input required name=n placeholder="제목"><input name=u required placeholder="단원 · 종류"><input name=url required type=url pattern="https?://.+" placeholder="웹 주소 (https://…)">',v=>{
+function addMat(){popup('웹 자료 저장','<select name=j>'+subjectOptions(activeSubjectIds.includes(f-1)?f-1:activeSubjectIds[0])+'</select><select name=src aria-label="출처">'+sourceOptions(newSource||ms)+'</select><input required name=n placeholder="제목"><input name=u required placeholder="단원 · 종류"><input name=url required type=url pattern="https?://.+" placeholder="웹 주소 (https://…)">',v=>{
  v.n=v.n.trim();v.u=v.u.trim()
  v.url=safeMaterialURL(v.url)
  if(!v.url){alert('계정 정보가 포함되지 않은 웹 주소를 입력해 주세요.');return false}
@@ -2924,12 +3346,12 @@ function saveExamChanges(changes,deleted={}){
  return commitRecords({...changes,removed})
 }
 function exam(original=null){
- const k=original?.j??j,prior=examReviews(original)
+ const k=original?.j??(activeSubjectIds.includes(j)?j:activeSubjectIds[0]),prior=examReviews(original)
  const cuts=original&&!abs(k)?original.c.join(', '):''
  const wrong=prior.map(w=>w.q).join(', ')
- const maxQ=subject=>subjects[subject]+' 오답 번호 (1~'+lengths28[subject]+'번, 선택)'
- popup(original?'성적 수정':subjects[k]+' 모의고사',
-  field('과목','<select name=j>'+pickList(subjects,k)+'</select>')+
+ const maxQ=subject=>subjects[subject]+' 오답 번호 (1~'+(lengths28[subject]??200)+'번, 선택)'
+ popup(original?'성적 수정':esc(subjects[k])+' 모의고사',
+  field('과목','<select name=j>'+subjectOptions(k)+'</select>')+
   field('응시일','<input name=d required type=date value="'+esc(original?.d||day)+'">')+
   field('출처','<select name=src aria-label="출처">'+sourceOptions(original?.src||src)+'</select>')+
   field('시험명','<input name=n required placeholder="시험명" value="'+esc(original?.n||'')+'">')+
@@ -2947,7 +3369,7 @@ function exam(original=null){
    const c=abs(j)?base(j,j===2?90:40):v.c.trim()?v.c.trim().split(/[,\s]+/).map(Number):[]
    if(!abs(j)&&c.length>4||c.some((x,i)=>!Number.isFinite(x)||x<0||x>max(j)||i&&x>=c[i-1]))return warn('등급컷은 과목 만점 이내에서 높은 순서로 입력하세요.')
    const parts=v.q.trim()?v.q.trim().split(/[,\s]+/):[]
-   if(parts.some(s=>!/^\d+$/.test(s)||+s<1||+s>lengths28[j]))return warn(subjects[j]+' 오답 번호는 1~'+lengths28[j]+' 사이의 정수로 입력하세요.')
+   if(parts.some(s=>!/^\d+$/.test(s)||+s<1||+s>(lengths28[j]??200)))return warn(subjects[j]+' 오답 번호는 1~'+(lengths28[j]??200)+' 사이의 정수로 입력하세요.')
    const keep=new Set(parts.map(Number))
    if(original&&(!uniqueRecord('e',original)||D.attempts?.some(x=>x.id===id)||!sameContent(prior,examReviews(original))))return warn('원본 기록이 바뀌었어요. 닫고 다시 시도하세요.')
    const deleted=prior.filter(w=>!keep.has(+w.q))
@@ -3010,7 +3432,7 @@ function deleteExam(record,graded){
  }
  const original=copy(target)
  popup(graded?'채점 기록 삭제':'성적 삭제',
-  '<h3>'+esc(record.n)+'</h3>'+sm(subjects[record.j]+' · '+esc(record.d))+
+  '<h3>'+esc(record.n)+'</h3>'+sm(esc(subjects[record.j])+' · '+esc(record.d))+
   '<p>'+(graded?'채점 기록과 연결된 성적을 함께 삭제해요. 원본 교재와 작성 중인 답안지는 남아요.':'이 성적을 성적통지표와 그래프에서 삭제해요.')+'</p>'+
   (target.w.length?'<label><input type="checkbox" id="removeExamReviews"> 이 시험의 오답 '+target.w.length+'개와 복습 이력도 삭제</label>'+sm('선택하지 않으면 오답 노트에 그대로 남아요.'):'')+
   tools('<button type="button" class="plain" onclick="this.closest(\'dialog\').close()">취소</button><button type="button" class="removeRecord" id="confirmRemoveExam">삭제</button>'))
@@ -3041,7 +3463,7 @@ function scoreSummary(e){
  return `<div class="scoreTop"><div class="scoreNow"><strong>${e.scaled?'환산 ':''}${esc(e.v)}점</strong>${level?`<b>${level}등급</b>`:''}</div>${btn('상세 보기',scoreAction(e))}</div><small class="scoreMeta">${meta.filter(Boolean).join(' · ')}</small>`
 }
 function report(){$('#score').style.setProperty('--subject',colors[j]);let a=list(j).filter(e=>!src||e.src===src),v=a.slice(-count).map(gap).filter(x=>x!=null),avg=v.reduce((p,x)=>p+x,0)/v.length
-$('#score').innerHTML=head('성적 추이',tools(btn('OMR',"go('omr')")+btn('＋ 성적 입력','exam()','primary')))+filters(subjects,j,'pick')+choose(src,'src=this.value;report()')+(a.length?card(scoreSummary(a.at(-1))+'<div class="graphChoice">'+filters(['등급 구간','1컷과의 차이'],mode,'change')+'<select aria-label="그래프 회차" onchange="period(this.selectedIndex)">'+[3,5,10].map(n=>'<option '+(n===count?'selected':'')+'>최근 '+n+'회</option>').join('')+'</select></div>'+(mode&&a.every(e=>gap(e)==null)?'<p>1등급컷을 입력한 시험이 없어요.</p>':graph(a))+'<div class="hint">'+(v.length?'컷이 있는 '+v.length+'회 평균은 1컷 대비 <b>'+sign(+avg.toFixed(1))+'점</b>이에요.':'1등급컷을 입력하면 차이를 볼 수 있어요.')+'</div>')+head('성적통지표')+card('<table><tr><th>시험</th><th>점수</th><th>1컷</th><th>차이</th><th>등급</th></tr>'+a.slice().reverse().map(e=>'<tr><td>'+btn(esc(e.n),scoreAction(e),'plain')+sm(esc(e.d))+'</td><td>'+(e.scaled?'환산 ':'')+esc(e.v)+'</td><td>'+esc(e.c[0]??'—')+'</td><td>'+chip(show(e),gap(e)<0?'bad':'ok')+'</td><td>'+(grade(e)||'미정')+'</td></tr>').join('')+'</table>'):src?card(sm('이 출처에 등록된 성적이 없어요.')):trendPreview())}
+$('#score').innerHTML=head('성적 추이',tools(btn('OMR',"go('omr')")+btn('＋ 성적 입력','exam()','primary')))+subjectFilters(j,'pick',id=>list(id).length)+choose(src,'src=this.value;report()')+(a.length?card(scoreSummary(a.at(-1))+'<div class="graphChoice">'+filters(['등급 구간','1컷과의 차이'],mode,'change')+'<select aria-label="그래프 회차" onchange="period(this.selectedIndex)">'+[3,5,10].map(n=>'<option '+(n===count?'selected':'')+'>최근 '+n+'회</option>').join('')+'</select></div>'+(mode&&a.every(e=>gap(e)==null)?'<p>1등급컷을 입력한 시험이 없어요.</p>':graph(a))+'<div class="hint">'+(v.length?'컷이 있는 '+v.length+'회 평균은 1컷 대비 <b>'+sign(+avg.toFixed(1))+'점</b>이에요.':'1등급컷을 입력하면 차이를 볼 수 있어요.')+'</div>')+head('성적통지표')+card('<table><tr><th>시험</th><th>점수</th><th>1컷</th><th>차이</th><th>등급</th></tr>'+a.slice().reverse().map(e=>'<tr><td>'+btn(esc(e.n),scoreAction(e),'plain')+sm(esc(e.d))+'</td><td>'+(e.scaled?'환산 ':'')+esc(e.v)+'</td><td>'+esc(e.c[0]??'—')+'</td><td>'+chip(show(e),gap(e)<0?'bad':'ok')+'</td><td>'+(grade(e)||'미정')+'</td></tr>').join('')+'</table>'):src?card(sm('이 출처에 등록된 성적이 없어요.')):trendPreview())}
 function period(i){count=[3,5,10][i];report()}function change(i){mode=i;report()}
 function filterWrong(i){r=i;errors()}
 function revealSubjectFilter(){
@@ -3147,12 +3569,12 @@ function reviewItem(w,group){
   group===1?sm(esc(w.due)):btn('×　또 틀림','solve('+i+',false)')+btn('○　맞힘','solve('+i+',true)')
  return `<div class="reviewItem" data-review="${i}"><b>${esc(reviewLabel(w))}번 · ${esc(w.n)}</b>
   <button type="button" class="reviewMore" aria-label="${esc(reviewLabel(w))}번 더보기" aria-haspopup="dialog" onclick="reviewOptions(${i},this,false)">•••</button>
-  <div class="reviewMeta"><span>${subjectDot(w.j)}${subjects[w.j]} · ${progress}</span>
+  <div class="reviewMeta"><span>${subjectDot(w.j)}${esc(subjects[w.j])} · ${progress}</span>
    <button type="button" class="chip" aria-haspopup="dialog" onclick="reviewOptions(${i},this,true)">${esc(reasons[w.r])}</button>${reviewLink(w)}</div>
   <div class="reviewSide">${controls}</div></div>`
 }
 function errors(){let a=D.w.filter(w=>!r||w.j===r-1).sort((a,b)=>a.due.localeCompare(b.due)),groups=reasons.map((x,i)=>a.filter(w=>w.r===i).length)
-$('#errors').innerHTML=head('오답 노트',sm('복습 주기  1 · 3 · 7 · 14 · 30일'))+filters(['전체',...subjects],r,'filterWrong')+(a.length?card('<b>실점 원인</b><div class="causes">'+groups.map((n,i)=>[n,i]).filter(x=>x[0]).sort((x,y)=>y[0]-x[0]).map(([n,i])=>`<div class="cause"><span>${reasons[i]}</span><div class="track"><div style="width:${100*n/Math.max(...groups)}%"></div></div><span>${n}</span></div>`).join('')+'</div>')+['오늘 다시 풀기','예정된 복습','복습 완료'].map((t,k)=>{let l=a.filter(w=>(w.k>=steps.length?2:w.due<=day?0:1)===k);if(!l.length&&k)return '';return head(t,sm(l.length+'문제'))+card(l.map(w=>reviewItem(w,k)).join('')||sm('오늘 복습할 문제를 모두 마쳤어요.'))}).join('')+sm('원인 태그를 눌러 수정할 수 있어요. 다시 틀린 문제는 내일부터 복습해요.'):card('<h3>아직 등록된 오답이 없어요</h3><p>OMR에서 채점하거나 자료함에서 오답을 표시하면 이곳에 모여요.</p>'+tools(btn('OMR 열기',"go('omr')",'primary')+btn('자료함 열기',"go('files')"))))}
+$('#errors').innerHTML=head('오답 노트',sm('복습 주기  1 · 3 · 7 · 14 · 30일'))+subjectFilters(r,'filterWrong',id=>D.w.some(w=>w.j===id))+(a.length?card('<b>실점 원인</b><div class="causes">'+groups.map((n,i)=>[n,i]).filter(x=>x[0]).sort((x,y)=>y[0]-x[0]).map(([n,i])=>`<div class="cause"><span>${reasons[i]}</span><div class="track"><div style="width:${100*n/Math.max(...groups)}%"></div></div><span>${n}</span></div>`).join('')+'</div>')+['오늘 다시 풀기','예정된 복습','복습 완료'].map((t,k)=>{let l=a.filter(w=>(w.k>=steps.length?2:w.due<=day?0:1)===k);if(!l.length&&k)return '';return head(t,sm(l.length+'문제'))+card(l.map(w=>reviewItem(w,k)).join('')||sm('오늘 복습할 문제를 모두 마쳤어요.'))}).join('')+sm('원인 태그를 눌러 수정할 수 있어요. 다시 틀린 문제는 내일부터 복습해요.'):card('<h3>아직 등록된 오답이 없어요</h3><p>OMR에서 채점하거나 자료함에서 오답을 표시하면 이곳에 모여요.</p>'+tools(btn('OMR 열기',"go('omr')",'primary')+btn('자료함 열기',"go('files')"))))}
 function draw(){init();home();materials();report();errors();timerPage();sheet();save();tick()}
 
 let focusDate=day,periodIx=innerWidth<920?2:1,statsIx=0
@@ -3168,6 +3590,7 @@ function init(){
  if(!D.start)delete D.timerRoot
  if(D.timerCutoff&&(!D.start||D.auto||D.timerCutoff!==timerRun(D)))delete D.timerCutoff
  updateTimerDay();advanceTimer(D);D.day=day
+ refreshSubjects()
  D.m.forEach(x=>x.id??=uid())
 }
 let menu=['home','timer','files','omr','score','errors']
@@ -3187,14 +3610,14 @@ const navItems={
 function nav(){
  let p=location.hash.slice(1)||'home'
  if(!menu.includes(p)){location.hash='home';return}
- $('nav').innerHTML=join([...menu,'settings'].map(v=>{
+ $('nav').innerHTML=join([...menu,'settings'].filter(v=>!hiddenMenu.includes(v)).map(v=>{
   const [name,icon]=navItems[v]
   const action=v==='settings'?`role="button" aria-haspopup="dialog" onclick="event.preventDefault();settings()" onkeydown="if(event.key===' '){event.preventDefault();settings()}"`:''
   return `<a href="#${v}" aria-label="${name}" ${v===p?'class="active" aria-current="page"':''} ${action}><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linejoin="round">${icon}</svg><span>${name}</span></a>`
  }))
  if(p==='home'&&home.pending)home()
  if(p==='home')$('#home .desk')?.scrollTo(0,0)
- if(p==='timer')$('main').scrollTop=0
+ $('main').scrollTo(0,0)
  scrollTo(0,0)
 }
 onhashchange=nav
@@ -3251,7 +3674,7 @@ function plan(i=-1,d=focusDate,time='09:00'){
  popup(editing?'일정 수정':'일정 추가',`<div class="planEditor">
   ${field('할 일',`<input name="n" required placeholder="일정 이름" value="${esc(x[1])}">`)}
   <div class="planPair">
-   ${field('영역',`<select name="j">${pickList([...subjects,'기타'],x[5]??6)}</select>`)}
+   ${field('영역',`<select name="j">${subjectOptions(x[5]??6,true)}</select>`)}
    ${field('연결할 eBook',`<select name="b"><option value="">없음</option>${books}${missing}</select>`)}
   </div>
   <div class="planTimes">
@@ -3472,7 +3895,7 @@ function completePlan(i,box){
 function agenda(){
  return join(byDay().map((x,i)=>{
  let k=D.m.findIndex(m=>m.id===x[6])
- return `<div class="todo" style="--c:${colors[x[5]]||'#717783'}"><input type=checkbox aria-label="완료" ${x[3]?'checked':''} onchange="completePlan(${i},this)"><button onclick="plan(${i})">${esc(x[1])}${sm(x[0]+' · '+(subjects[x[5]]||'기타')+' · '+x[2]+'분'+(x[8]?' · 반복':''))}</button>${k>=0?btn('책', 'readBook('+k+')'):''}<button aria-label="타이머 시작" onclick="startTask(${i})">▷</button></div>`
+ return `<div class="todo" style="--c:${colors[x[5]]||'#717783'}"><input type=checkbox aria-label="완료" ${x[3]?'checked':''} onchange="completePlan(${i},this)"><button onclick="plan(${i})">${esc(x[1])}${sm(x[0]+' · '+(esc(subjects[x[5]]||'기타'))+' · '+x[2]+'분'+(x[8]?' · 반복':''))}</button>${k>=0?btn('책', 'readBook('+k+')'):''}<button aria-label="타이머 시작" onclick="startTask(${i})">▷</button></div>`
  }))
 }
 function monthBoard(){
@@ -3519,9 +3942,10 @@ function quickStudy(){
  summary.append(caption)
  panel.replaceChildren(summary,detail)
  $('#home .dateHead').append(panel)
- const scores=$('#home .calendarBox').nextElementSibling
+ const scores=$('#home .calendarBox')?.nextElementSibling
  if(periodIx===1 && scores)$('#home .desk>aside').append(scores)
  $('#home').append(quickStudyBar())
+ if(!showWidget('calendar'))return
  const buttons=$('#home .toolbar .tools').children
  for(const i of [0,2]){
   buttons[i].setAttribute('aria-label',i?'다음 기간':'이전 기간')
@@ -3545,15 +3969,201 @@ function quickStudyBar(){
 const calendarWide=matchMedia('(min-width:920px) and (min-height:420px)')
 const calendarScroll={mode:null,weekY:null,left:0,right:0,lift:0}
 calendarWide.addEventListener('change',home)
+// Keep the timetable's 54px hour scale, and keep every week visible in a month.
+// These are local display preferences, independent of the study records.
+function mountCalendarResize(week){
+ const board=week||$('#home .datesGrid')
+ if(!board)return
+ // The two-column timetable is itself the left scroller. Only compact a
+ // two-column month when there is another card to reveal underneath.
+ const wide=matchMedia('(min-width:920px)').matches
+ if(wide&&(week||!board.parentElement.nextElementSibling))return
+ const desk=$('#home .desk'),rows=week?1:board.children.length/7-1
+ const pref=key+':calendarHeight:'+(week?'week':wide?'month-wide':'month')
+ const bar=document.createElement('div')
+ bar.className='calResize'
+ bar.innerHTML='<div role="slider" tabindex="0" aria-orientation="vertical" aria-label="달력 높이" title="위아래로 끌어 달력 높이 조절"></div><button type="button" class="plain" aria-label="달력 높이 초기화">기본 높이</button>'
+ board.after(bar)
+ const grip=bar.firstElementChild,reset=bar.lastElementChild
+ if(!week)for(const cell of board.querySelectorAll('.calDate:has(.calTask)')){
+  cell.dataset.count=cell.querySelectorAll('.calTask').length+Number(cell.querySelector('em')?.textContent||0)
+ }
+ let saved=Number(safeGet(pref))||0,drag,min,max,normal,current
+ function paint(size){
+  current=Math.max(min,Math.min(max,Math.round(size)))
+  if(week)board.style.maxHeight=current+'px'
+  else if(wide&&current===108){
+   board.style.removeProperty('--cal-row')
+   delete board.dataset.size
+  }
+  else{
+   board.style.setProperty('--cal-row',current+'px')
+   board.dataset.size=current<62?'mini':current<82?'short':'full'
+  }
+  grip.setAttribute('aria-valuenow',current)
+  grip.setAttribute('aria-valuetext',(week?'':'한 줄 ')+current+'픽셀')
+  reset.disabled=!saved&&current===normal
+ }
+ function measure(){
+  if(drag||!board.isConnected||!board.offsetWidth)return
+  const pane=getComputedStyle(desk).overflowY==='auto'
+  const top=board.getBoundingClientRect().top-desk.getBoundingClientRect().top+desk.scrollTop
+  const room=pane?desk.clientHeight-top-bar.offsetHeight-6:innerHeight*.58
+  min=week?156:44
+  max=week?Math.max(220,Math.min(860,Math.floor(innerHeight*.82))):108
+  normal=wide?108:week?Math.max(min,Math.min(max,Math.floor(room))):
+   Math.max(62,Math.min(innerWidth<=530?82:108,Math.floor((room-board.firstElementChild.offsetHeight)/rows)))
+  grip.setAttribute('aria-valuemin',min)
+  grip.setAttribute('aria-valuemax',max)
+  paint(saved||normal)
+ }
+ function store(size){
+  paint(size||normal)
+  saved=size?current:0
+  reset.disabled=!saved
+  try{if(saved)localStorage.setItem(pref,String(saved));else localStorage.removeItem(pref)}catch{}
+ }
+ grip.onpointerdown=e=>{
+  if(drag||e.button!==0)return
+  e.preventDefault()
+  grip.focus({preventScroll:true})
+  const id=e.pointerId,startY=e.clientY,startSize=current
+  drag=new AbortController()
+  const opts={capture:true,signal:drag.signal}
+  // Moving the handle changes its hit area. Keep tracking until release,
+  // even when the browser drops capture or coalesces all move events.
+  const move=ev=>{
+   if(ev.pointerId===id)paint(startSize+(ev.clientY-startY)/rows)
+  }
+  const finish=ev=>{
+   if(ev.type!=='blur'&&ev.pointerId!==id)return
+   drag.abort()
+   drag=null
+   if(!board.isConnected)return
+   if(ev.type!=='pointerup'){paint(saved||normal);return}
+   move(ev)
+   if(current!==startSize)store(current)
+  }
+  window.addEventListener('pointermove',move,opts)
+  for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,finish,event==='blur'?{signal:drag.signal}:opts)
+  try{grip.setPointerCapture(id)}catch{}
+ }
+ grip.onkeydown=e=>{
+  const step=week?27:5
+  const next={ArrowUp:current-step,ArrowDown:current+step,Home:min,End:max,Enter:0}
+  if(!Object.hasOwn(next,e.key))return
+  e.preventDefault()
+  store(next[e.key])
+ }
+ reset.onclick=()=>{store(0);grip.focus({preventScroll:true})}
+ measure()
+ if(wide)return
+ home.observer=new ResizeObserver(measure)
+ home.observer.observe(desk)
+ home.observer.observe($('#home .dateHead'))
+ home.observer.observe($('#home .toolbar'))
+}
 function weekCaption(d){
  const start=shift(d,-weekday(d)),end=shift(start,6)
  const md=x=>Number(x.slice(5,7))+'월 '+Number(x.slice(8))+'일'
  return md(start)+' – '+(start.slice(0,7)===end.slice(0,7)?Number(end.slice(8))+'일':md(end))
 }
+let trendSubject
+try{const value=localStorage.getItem('studyNotes:trendSubject');if(value!==null)trendSubject=Number(value)}catch{}
+function selectTrendSubject(id){
+ trendSubject=id
+ try{localStorage.setItem('studyNotes:trendSubject',String(id))}catch{}
+ const card=$('#home .trendWidget')
+ card.outerHTML=trendWidget()
+ $('#home .trendWidget select')?.focus({preventScroll:true})
+}
+function miniMonth(first=focusDate.slice(0,7)+'-01'){
+ const month=first.slice(0,7),y=+first.slice(0,4),m=+first.slice(5,7)
+ const days=new Date(Date.UTC(y,m,0)).getUTCDate()
+ const move=(n,label)=>`<button type="button" class="plain" aria-label="미니 달력 ${label}" onclick="moveMiniMonth(this,${n})"><svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${n<0?'M13 4l-6 6 6 6':'M7 4l6 6-6 6'}"/></svg></button>`
+ return `<div class="card miniMonth" data-month="${month}" role="group" aria-label="미니 월간 달력">
+  <div class="miniMonthHead"><h2 aria-live="polite">${y}년 ${m}월</h2>${move(-1,'이전 달')}<button type="button" class="plain" aria-label="미니 달력 오늘" onclick="pickMiniDate(day)">오늘</button>${move(1,'다음 달')}</div>
+  <div class="miniDays">${join([...weekdays].map(w=>'<span>'+w+'</span>'))}
+   ${'<i></i>'.repeat(weekday(first))}${join(Array.from({length:days},(_,i)=>{
+    const d=month+'-'+pad(i+1),tasks=byDay(d)
+    return `<button type="button" aria-pressed="${focusDate===d}" ${d===day?'aria-current="date"':''} aria-label="${m}월 ${i+1}일 · 일정 ${tasks.length}개" onclick="pickMiniDate('${d}')"><b>${i+1}</b>${tasks.length?'<i></i>':''}</button>`
+   }))}</div>
+ </div>`
+}
+function moveMiniMonth(button,n){
+ const box=button.closest('.miniMonth'),next=new Date(box.dataset.month+'-01T00:00:00Z')
+ next.setUTCMonth(next.getUTCMonth()+n)
+ if(next.getUTCFullYear()<100||next.getUTCFullYear()>9999)return
+ box.outerHTML=miniMonth(next.toISOString().slice(0,10))
+ $('#home .miniMonthHead button:'+(n<0?'first-of-type':'last-of-type')).focus({preventScroll:true})
+}
+function pickMiniDate(d){
+ focusDate=d
+ home()
+ $('#home .miniDays [aria-pressed=true]')?.focus({preventScroll:true})
+}
+function trendWidget(){
+ const entries=subjectRows.map(row=>({...row,rows:list(row.id).filter(e=>Number.isFinite(e.v)).slice(-6)})).filter(x=>x.rows.length)
+ const title='<span class="withIcon">'+deskIcon(4)+'성적 추이</span>'
+ if(!entries.length)return card(head(title,btn('성적 입력','exam()','plain'))+sm('성적을 등록하면 최근 6회 점수가 표시돼요.'))
+ const {id,name,rows}=entries.find(x=>x.id===trendSubject)||entries.reduce((a,b)=>a.rows.at(-1).d>=b.rows.at(-1).d?a:b)
+ const choices=join(entries.map(x=>`<option value="${x.id}" ${x.id===id?'selected':''}>${esc(x.name)}</option>`))
+ const limit=max(id),latest=rows.at(-1),diff=latest.v-rows.at(-2)?.v
+ const summary=Number.isFinite(diff)?(diff?'직전 대비 '+sign(Math.round(diff*10)/10)+'점':'직전과 동일'):'첫 기록'
+ const points=rows.map((e,i)=>[rows.length===1?155:22+266*i/(rows.length-1),85-65*Math.min(1,Math.max(0,e.v/limit))])
+ const aria=name+' 최근 점수 '+rows.map(e=>e.d+' '+e.v+'점').join(', ')
+ const svg=`<svg class="miniTrend" role="img" aria-label="${esc(aria)}" viewBox="0 0 310 112">
+  <path d="M12 20H298M12 52.5H298M12 85H298" stroke="var(--line)" stroke-dasharray="3 3"/>
+  ${rows.length>1?`<polyline points="${points.join(' ')}" stroke="var(--blue)" stroke-linejoin="round" stroke-width="2.5" fill="none"/>`:''}
+  ${join(points.map(([x,y],i)=>`<g text-anchor="middle"><title>${esc(rows[i].n)}</title>
+   <circle cx="${x}" cy="${y}" r="4" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.5"/>
+   <text x="${x}" y="${y-8}" fill="var(--ink)" font-weight="650">${rows[i].v}</text>
+   <text x="${x}" y="106" fill="var(--secondary)">${esc(rows[i].d.slice(5).replace('-','.'))}</text></g>`))}
+ </svg>`
+ return `<div class="card trendWidget">${head(title,btn('상세 ›','pick('+id+')','plain'))}
+ <div class="trendInfo"><label>${subjectDot(id)}<select aria-label="성적 추이 과목" onchange="selectTrendSubject(+this.value)">${choices}</select></label>
+ <small>${summary}</small></div>${svg}${sm(limit+'점 만점'+(rows.some(x=>x.scaled)?' · 환산 점수 포함':''))}</div>`
+}
+function weekWidget(){
+ const title='<span class="withIcon">'+deskIcon(6)+'이번 주 순공</span>'
+ return `<div class="card weekWidget">${head(title,btn('리포트 ›',"reportDay=day;go('timer');statsMode(1);requestAnimationFrame(()=>document.querySelector('#timer .reportHead')?.scrollIntoView({block:'start'}))",'plain'))}
+ <div class="weekTotal"></div><div class="weekBars"></div></div>`
+}
+function updateWeekWidget(net){
+ const widget=$('#home .weekWidget')
+ if(!widget||!widget.offsetWidth)return
+ const key=day+'/'+Math.floor(net/60)
+ if(key===widget.dataset.minute)return
+ const first=shift(day,-weekday(day)),logs=D.logs.filter(x=>x.j!==6&&x.d>=first&&x.d<day)
+ const amounts=countedDurations(logs),values=Array(7).fill(0)
+ for(const x of logs)values[weekday(x.d)]+=amounts.get(x)??x.t
+ const current=weekday(day)
+ values[current]=net
+ const peak=Math.max(60,...values)
+ const sum=values.reduce((a,b)=>a+b,0)
+ widget.dataset.minute=key
+ widget.querySelector('.weekTotal').textContent=goalText(Math.floor(sum/60))||'0분'
+ widget.querySelector('.weekBars').innerHTML=join(values.map((t,i)=>{
+  const time=i>current?'':Math.floor(t/3600)+':'+pad(Math.floor(t/60)%60)
+  return `<div ${i===current?'aria-current="date"':''} aria-label="${weekdays[i]}요일 ${time||'예정'}">
+   <span>${time}</span><div><i style="height:${100*t/peak}%"></i></div><b>${weekdays[i]}</b></div>`
+ }))
+}
+function reviewWidget(){
+ const count=dueCount()
+ return card(head('<span class="withIcon">'+deskIcon(3)+'오답 복습</span>',btn('오답 노트 ›',"filterWrong(0);go('errors')",'plain'))+
+  (count?'<b>오늘 복습할 문제 '+count+'개</b>':sm('오늘 남은 복습이 없어요.')))
+}
 function home(){
  // Defer hidden redraws until the calendar can be measured and scrolled.
  if(location.hash&&location.hash!=='#home'){home.pending=true;return}
  home.pending=false
+ const calendar=showWidget('calendar')
+ if(!calendar){
+  if(!showWidget('mini')||home.calendar!==false)focusDate=day
+  periodIx=2
+ }
+ home.calendar=calendar
  home.observer?.disconnect()
  const view=calendarScroll,changed=view.mode!==periodIx
  const deskY=changed?0:$('#home .desk')?.scrollTop
@@ -3561,20 +4171,28 @@ function home(){
  let a=byDay(),done=a.filter(x=>x[3]).length,n=(Date.parse(D.target)-Date.parse(day))/864e5
  let dates=focusDate.split('-').map(Number),label=dates[1]+'월 '+dates[2]+'일 '+weekdays[weekday(focusDate)]+'요일'
  let title=(i,t)=>'<span class="withIcon">'+deskIcon(i)+t+'</span>'
- let plans='<div class="card dayTasks">'+head(title(0,focusDate===day?'오늘 할 일':dates[1]+'월 '+dates[2]+'일 할 일'))+(a.length?row(sm(done+' / '+a.length+' 완료'),sm('계획 '+a.reduce((p,x)=>p+Number(x[2]),0)+'분'))+'<div class="track"><div style="width:'+100*done/a.length+'%"></div></div>'+agenda():'<small>예정된 일정이 없어요.</small>')+'</div>'
- let info=D.m.length?card(head(title(1,'최근 등록'),btn('＋ 등록','newBook()','plain'))+join(D.m.slice(0,3).map((m,i)=>line(btn(esc(m.n),'readBook('+i+')','grow plain')+sm(subjects[m.j]))))):''
+ let plans='<div class="card dayTasks">'+head(title(0,focusDate===day?'오늘 할 일':dates[1]+'월 '+dates[2]+'일 할 일'),calendar?'':btn('＋ 일정 추가','plan()','plain'))+(a.length?row(sm(done+' / '+a.length+' 완료'),sm('계획 '+a.reduce((p,x)=>p+Number(x[2]),0)+'분'))+'<div class="track"><div style="width:'+100*done/a.length+'%"></div></div>'+agenda():'<small>예정된 일정이 없어요.</small>')+'</div>'
+ let info=showWidget('recent')&&D.m.length?card(head(title(1,'최근 등록'),btn('＋ 등록','newBook()','plain'))+join(D.m.slice(0,3).map((m,i)=>line(btn(esc(m.n),'readBook('+i+')','grow plain')+sm(esc(subjects[m.j])))))):''
  let notes=card(head(title(5,'하루 메모'),sm(label))+`<textarea placeholder="오늘 꼭 기억할 한 가지" oninput="D.diary['${focusDate}']=this.value;save()">${esc(D.diary[focusDate]||'')}</textarea>`)
- let scores=(D.e.length||D.attempts?.length)?card(head(title(4,'최근 성적'),btn('추이 보기 ›',"go('score')",'plain'))+join(subjects.map((s,i)=>{let e=list(i).at(-1);return e?line(btn(subjectDot(i)+s+' · '+esc(e.n),'pick('+i+')','grow plain')+strong((e.scaled?'환산 ':'')+esc(e.v)+'점')+chip('1컷 '+show(e))):''}))):''
+ let scores=showWidget('scores')&&(D.e.length||D.attempts?.length)?card(head(title(4,'최근 성적'),btn('추이 보기 ›',"go('score')",'plain'))+join(subjectRows.map(({id:i,name:s})=>{let e=list(i).at(-1);return e?line(btn(subjectDot(i)+esc(s)+' · '+esc(e.n),'pick('+i+')','grow plain')+strong((e.scaled?'환산 ':'')+esc(e.v)+'점')+chip('1컷 '+show(e))):''}))):''
+ if(!showWidget('tasks'))plans=''
+ if(!showWidget('memo'))notes=''
+ const mini=showWidget('mini')?miniMonth():''
+ const widgets=(showWidget('photo')?photoWidget():'')+(showWidget('week')?weekWidget():'')+
+  (showWidget('trend')?trendWidget():'')+(showWidget('reviews')?reviewWidget():'')
  let bar=`<div class="toolbar">${filters(['일간','주간','월간'],2-periodIx,'calTab')}${tools(btn('‹','moveCal(-1)')+btn(relativePeriod(),'moveCal(0)')+btn('›','moveCal(1)')+btn('＋ 일정 추가','plan()','primary'))}</div>`
+ const calendarCard=calendar?`<div class="card calendarBox">${bar}${periodIx===1?timetable():periodIx===2?dayStrip():monthBoard()}</div>`:''
  let timer=hero().replace('오늘 순공',deskIcon(6)+'오늘 순공')
- $('#home').innerHTML=`<div class="dateHead"><div><small>${dates[0]}년　·　수능 ${n?'D'+sign(-n):'D-DAY'}</small><h1>${periodIx===1?weekCaption(focusDate):periodIx?label:dates[1]+'월 일정'}</h1></div></div><div class="desk"><section><div class="card calendarBox">${bar}${periodIx===1?timetable():periodIx===2?dayStrip():monthBoard()}</div>${periodIx===2?plans:''}${scores}</section><aside>${timer}${periodIx===2?'':plans}${info}${notes}</aside></div>`
+ $('#home').innerHTML=`<div class="dateHead"><div><small>${dates[0]}년　·　${esc(D.targetName||'수능')} <span>${n?'D'+sign(-n):'D-DAY'}</span></small><h1>${periodIx===1?weekCaption(focusDate):periodIx?label:dates[1]+'월 일정'}</h1></div></div><div class="desk"><section>${calendarCard||mini}${periodIx===2?plans:''}${scores}</section><aside>${timer}${calendar?mini:''}${periodIx===2?'':plans}${widgets}${info}${notes}</aside></div>`
  quickStudy()
+ if(showWidget('photo'))mountPhotoWidget()
  const el=$('#home .scroll'),left=$('#home .desk>section'),right=$('#home .desk>aside')
  const date=$('#home .dateHead'),barEl=$('#home .toolbar')
  left.prepend(date)
+ mountCalendarResize(el)
  if(deskY)left.parentElement.scrollTop=deskY
  const initialY=view.weekY??Math.max(0,Math.min(7,...Array.from({length:7},(_,i)=>byDay(shift(focusDate,i-weekday(focusDate)))[0]).filter(Boolean).map(x=>+x[0].slice(0,2)))*54-14)
- if(calendarWide.matches){
+ if(calendarWide.matches&&calendar){
   right.scrollTop=view.right
   right.onscroll=()=>{if(right.clientHeight&&calendarWide.matches)view.right=Math.max(0,right.scrollTop)}
   // Keep the same hour visible when scrolling moves between the column and the timetable.
@@ -3608,7 +4226,7 @@ function trendPreview(){
  let cuts=j===2?[90,90,90,90,90,90]:j===5?[40,40,40,40,40,40]:m===100?[87,89,84,88,86,90]:[45,46,42,44,45,46]
  let delta=j===2?10:j===5?5:m===100?7:4
  let sample=scores.map((v,i)=>({v,c:[cuts[i],cuts[i]-delta,cuts[i]-2*delta]}))
- return card(row('<b>'+subjects[j]+' 모의고사 - 예시</b>','')+filters(['등급 구간','1컷과의 차이'],mode,'change')+graph(sample))
+ return card(row('<b>'+esc(subjects[j])+' 모의고사 - 예시</b>','')+filters(['등급 구간','1컷과의 차이'],mode,'change')+graph(sample))
 }
 // start is the original start of the current stage; timerCursor is the last
 // persisted midnight boundary. Keep both in the same device/Drive snapshot.
@@ -3729,6 +4347,7 @@ function advanceTimer(d,now=Date.now()){
  return changed
 }
 function refreshClock(){
+ reconcileSubject()
  if(location.hash!=='#timer'||!$('#timer .instantKeys'))return draw()
  const panel=$('#timer .hero')
  panel.querySelectorAll('.instantKeys button').forEach((b,i)=>b.setAttribute('aria-pressed',String(timerOrder[i]===D.track)))
@@ -3761,7 +4380,7 @@ function setAutoAdvance(auto){
  // Record the user's choice for this run even if another timer is started
  // and stopped before this device goes online again.
  const cutoff=!auto&&D.start&&D.limit&&D.nextRoutine>=0?timerRun(D):0
- const saved=commitRecords({auto,timerCutoff:cutoff})
+ const saved=commitRecords(routineChanges({auto,timerCutoff:cutoff}))
  // A stage transition during tick() may have replaced the original checkbox.
  const control=$('#timer input[type=checkbox]')
  if(control)control.checked=!!D.auto
@@ -3770,13 +4389,13 @@ function setAutoAdvance(auto){
 function removeRoutine(i){
  if(!D.queue[i])return
  tick()
- if(commitRecords({queue:D.queue.filter((_,k)=>k!==i),nextRoutine:i<D.nextRoutine?D.nextRoutine-1:D.nextRoutine}))draw()
+ if(commitRecords(routineChanges({queue:D.queue.filter((_,k)=>k!==i),nextRoutine:i<D.nextRoutine?D.nextRoutine-1:D.nextRoutine})))timerPage()
 }
 function play(i){begin(...D.queue[i],i)}
 function begin(k,n='',min=0,seq=-1){advanceTimer(D);updateTimerDay();if(D.start&&D.track===k&&!n&&!min&&!D.label&&!D.limit)return;stopWatch();setTimerStage(D,k,n,min,seq,Date.now());refreshClock();retryLocal()}
 function startTask(i){let x=byDay()[i];begin(subjects[x[5]]?x[5]:7,x[1],x[2]);go('timer')}
 function subjectShortcuts(){
- const choices=timerOrder.map(i=>`<button type="button" style="--subject:${timerColors[i]}" aria-pressed="${D.track===i}" onclick="begin(${i})"><i style="--dot:${timerColors[i]}"></i>${timerSubjects[i]}</button>`)
+ const choices=timerOrder.map(i=>`<button type="button" style="--subject:${timerColors[i]}" aria-pressed="${D.track===i}" onclick="begin(${i})"><i style="--dot:${timerColors[i]}"></i><span title="${esc(timerSubjects[i])}">${esc(timerSubjects[i])}</span></button>`)
  return `<div class="instant"><div class="instantKeys" role="group" aria-label="과목별 시작">${join(choices)}</div></div>`
 }
 function editDailyGoal(){
@@ -3791,7 +4410,7 @@ function hero(){return `<div class="hero">${row('<div class="dailyGoal">오늘 �
 function tick(){
  const dateChanged=updateTimerDay()||D.day!==day,timerChanged=advanceTimer(D)
  if(dateChanged||timerChanged){
-  D.day=day;save();retryLocal()
+  reconcileSubject();D.day=day;save();retryLocal()
   // Leave OMR inputs, PDF selection and open editors mounted at rollover.
   timerPage()
   if(dateChanged){errors();home()}
@@ -3802,6 +4421,7 @@ function tick(){
  if(timerNoticePending&&!document.hidden){timerNoticePending=false;setTimeout(()=>alert('설정한 시간이 끝났어요.'),0)}
  const net=total()
  updateNetCaption(net)
+ updateWeekWidget(net)
  if(!timerFocus.hidden)renderTimerFocus(net)
  const times=$('#quickStudy .quickTimes')
  if(times){
@@ -3811,11 +4431,125 @@ function tick(){
  document.querySelectorAll('.clock').forEach(x=>x.textContent=clock(net))
  document.querySelectorAll('.fill').forEach(x=>x.style.width=Math.min(100,net/D.goal/0.6)+'%');document.querySelectorAll('.goalPct').forEach(x=>x.textContent=Math.floor(net/D.goal/0.6)+'%');document.querySelectorAll('.live').forEach(x=>x.textContent=D.start?clock(elapsed())+(D.limit?' / '+D.limit+'분':''):'')
 }
-function queueAdd(){popup('학습 루틴 추가',field('과목 또는 휴식',`<select name=j>${timerOptions(0)}</select>`)+field('이름','<input name=n required>')+field('분','<input name=m type=number min=1 max=1440 required value=50>'),v=>{
- if(!v.n.trim()){alert('루틴 이름을 입력하세요.');return false}
+// The live timer reads a separate queue so an incoming preset never rewrites a run.
+function selectedRoutine(){
+ return D.routines?.find(x=>!x.deleted&&x.id===D.activeRoutine&&x.auto===!!D.auto&&same(x.queue,D.queue))
+}
+function routineChanges(changes){
+ const current=selectedRoutine()
+ if(!current)return D.activeRoutine?{...changes,activeRoutine:''}:changes
+ const routines=copy(D.routines),row=routines.find(x=>x.id===current.id)
+ row.queue=copy(changes.queue??D.queue)
+ row.auto=changes.auto??!!D.auto
+ return {...changes,routines}
+}
+function routineSnapshot(){
+ const state=()=>[D.activeRoutine,selectedRoutine()?.name,D.queue,!!D.auto],before=copy(state())
+ return ()=>{
+  tick()
+  if(same(before,state()))return true
+  alert('루틴이 변경됐어요. 닫고 다시 열어 주세요.')
+  return false
+ }
+}
+function canSwitchRoutine(){
  tick()
- return commitRecords({queue:[...D.queue,[+v.j,v.n.trim(),+v.m]]})
- })}
+ if(!D.start||!(D.nextRoutine>=0))return true
+ alert('실행 중인 루틴을 먼저 멈춰 주세요.')
+ return false
+}
+function freeRoutineName(routines){
+ const names=new Set(routines.filter(x=>!x.deleted).map(x=>x.name))
+ let n=1
+ while(names.has('루틴 '+n))n++
+ return '루틴 '+n
+}
+// An old import could contain blank labels or fractional minutes. Let users
+// repair those stages in place before copying them into stricter named records.
+function validLegacyRoutine(){
+ if(selectedRoutine())return true
+ const index=D.queue.findIndex(x=>x.length!==3||!x[1].trim()||!Number.isInteger(x[2])||x[2]<1||x[2]>1440)
+ if(index<0)return true
+ alert('기존 루틴의 '+(index+1)+'번째 순서를 눌러 이름과 시간(1~1440분, 정수)을 먼저 수정해 주세요.')
+ return false
+}
+// Preserve an existing unnamed queue when it is first switched out.
+function preservedRoutines(){
+ const routines=copy(D.routines||[])
+ if(D.queue.length&&!selectedRoutine())routines.push({id:uid(),name:freeRoutineName(routines),queue:copy(D.queue),auto:!!D.auto,deleted:false})
+ return routines
+}
+function activateRoutine(routines,row){
+ return commitRecords({routines,activeRoutine:row?.id||'',queue:copy(row?.queue||[]),auto:!!row?.auto,nextRoutine:-1})
+}
+function switchRoutine(control){
+ const row=D.routines?.find(x=>!x.deleted&&x.id===control.value)
+ if(!row||!canSwitchRoutine()||!validLegacyRoutine()||!activateRoutine(preservedRoutines(),row)){
+  control.value=selectedRoutine()?.id||''
+  return
+ }
+ timerPage()
+}
+function editRoutineName(rename=false){
+ if(!validLegacyRoutine()||(!rename&&!canSwitchRoutine()))return
+ const valid=routineSnapshot(),active=selectedRoutine()
+ const suggested=rename?active?.name||freeRoutineName(D.routines||[]):freeRoutineName(preservedRoutines())
+ const duplicate=!rename&&D.queue.length?'<label><input name="duplicate" type="checkbox"> 현재 루틴의 순서 복사</label>':''
+ popup(rename?'루틴 이름 변경':'루틴 추가',
+  field('루틴 이름','<input required maxlength="40" name="routineName" autocomplete="off" value="'+esc(suggested)+'">')+duplicate,v=>{
+   if(!valid()||!rename&&!canSwitchRoutine())return false
+   const name=v.routineName.trim().normalize('NFC')
+   if(!name||name.length>40||/[<>\u0000-\u001f\u007f]/.test(name)){alert('루틴 이름은 꺾쇠 없이 1~40자로 입력해 주세요.');return false}
+   const routines=rename?copy(D.routines||[]):preservedRoutines()
+   if(routines.some(x=>!x.deleted&&x.name===name&&(!rename||x.id!==active?.id))){alert('이미 사용 중인 루틴 이름이에요.');return false}
+   if(rename&&active){
+    routines.find(x=>x.id===active.id).name=name
+    return commitRecords({routines})
+   }
+   const row={id:uid(),name,queue:rename||v.duplicate?copy(D.queue):[],auto:!!D.auto,deleted:false}
+   routines.push(row)
+   return rename?commitRecords({routines,activeRoutine:row.id}):activateRoutine(routines,row)
+  })
+ $('#box [name=routineName]').select()
+}
+function deleteRoutine(){
+ if(!canSwitchRoutine())return
+ const active=selectedRoutine()
+ if(!confirm('‘'+(active?.name||'기존 루틴')+'’을 삭제할까요? 공부 기록은 남아요.'))return
+ const routines=copy(D.routines||[])
+ if(active)routines.find(x=>x.id===active.id).deleted=true
+ if(activateRoutine(routines,routines.find(x=>!x.deleted)))timerPage()
+}
+function queueAdd(index=-1){
+ const stage=D.queue[index],valid=routineSnapshot()
+ popup(stage?'순서 수정':'순서 추가',
+  field('과목 또는 휴식','<select name="j">'+timerOptions(stage?.[0])+'</select>')+
+  field('순서 이름','<input name="n" required value="'+esc(stage?.[1]||'')+'" placeholder="예시 · 독서 기출">')+
+  field('시간(분)','<input name="m" type="number" min="1" max="1440" required value="'+esc(stage?.[2]??50)+'">'),v=>{
+   if(!valid())return false
+   if(!v.n.trim()){alert('순서 이름을 입력해 주세요.');return false}
+   if(!timerOrder.includes(+v.j)&&+v.j!==stage?.[0]){alert('과목이 변경됐어요. 다시 선택해 주세요.');return false}
+   const queue=D.queue.slice()
+   queue[stage?index:queue.length]=[+v.j,v.n.trim(),+v.m]
+   return commitRecords(routineChanges({queue}))
+  })
+}
+function routineCard(){
+ const routines=(D.routines||[]).filter(x=>!x.deleted),current=selectedRoutine()
+ const title=head('학습 루틴',btn('＋ 루틴 추가','editRoutineName()'))
+ if(!routines.length&&!D.queue.length)return card(title+sm('루틴을 만들고 과목과 휴식을 순서대로 추가해 보세요.'))
+ const options=(current?'':'<option value="" selected disabled>'+(D.queue.length?'기존 루틴':'루틴 선택')+'</option>')+
+  join(routines.map(x=>'<option value="'+esc(x.id)+'" '+(x===current?'selected':'')+'>'+esc(x.name)+'</option>'))
+ const pick='<select aria-label="학습 루틴 선택" onchange="switchRoutine(this)">'+options+'</select>'
+ const actions='<div class="routineActions">'+btn('이름 변경','editRoutineName(true)','plain')+btn('루틴 삭제','deleteRoutine()','plain')+'</div>'
+ const stages=join(D.queue.map(([i,n,m],k)=>`<div class="routineStage">
+  <button type="button" class="stageEdit" aria-label="${esc(n)} 순서 수정" onclick="queueAdd(${k})">${esc(n.trim()||'순서 '+(k+1))}${sm(subjectDot(i,timerColors)+esc(timerSubjects[i])+' · '+esc(m)+'분')}</button>
+  <button type="button" aria-label="${esc(n)} 시작" onclick="play(${k})">▶</button>
+  <button type="button" aria-label="${esc(n)} 순서 삭제" onclick="removeRoutine(${k})">×</button></div>`))
+ const auto=`<label><input type="checkbox" ${D.auto?'checked':''} onchange="if(!setAutoAdvance(this.checked))this.checked=!!D.auto"> 다음 순서 자동 시작</label>`
+ return '<div class="card routineCard">'+title+pick+(current||D.queue.length?actions+stages+btn('＋ 순서 추가','queueAdd()','mini addStage')+auto+
+  sm('순서 이름을 눌러 수정하고 ▶로 시작해요. 화면 잠금 중 지난 순서는 화면을 다시 열 때 정리돼요.'):'')+'</div>'
+}
 function statsMode(i){statsIx=i;timerPage(true)}
 let reportDay=day
 // Keep a full calendar date for daily reports and the add-record form.
@@ -3865,9 +4599,12 @@ function selfRank(){
  return card(head('내 순공 기록',chip('TOP 5'))+join(best.map(([d,t],i)=>line(chip(i+1)+esc(d)+'<b class="grow" style="text-align:right">'+clock(t)+'</b>')))+sm('날짜별로 완료한 공부 시간을 비교해요.'))
 }
 // Stored timer ID 6 is always rest. Planner ID 6 is miscellaneous study.
-const timerSubjects=[...subjects,'휴식','기타'],timerColors=[...colors,'#bdc9d5','#93a5c4'],timerOrder=[0,1,2,3,4,5,7,6]
+let timerSubjects={},timerColors={},timerOrder=[]
 const logSubject=j=>timerSubjects[j]||'기타'
-const timerOptions=k=>join(timerOrder.map(i=>`<option value="${i}" ${i===k?'selected':''}>${timerSubjects[i]}</option>`))
+function timerOptions(k){
+ const ids=timerOrder.includes(k)||!subjects[k]?timerOrder:[k,...timerOrder]
+ return join(ids.map(i=>`<option value="${i}" ${i===k?'selected':''}>${esc(timerSubjects[i])}${timerOrder.includes(i)?'':' (삭제됨)'}</option>`))
+}
 function addStudyLog(){
  const now=new Date(),d=reportDay>day?day:reportDay
  const end=d===day?now.getHours()*60+now.getMinutes():18*60
@@ -3921,7 +4658,7 @@ function editLogEnd(i){
   const start=readTime(v.begin,v.beginSec),rawEnd=readTime(v.end,v.sec)
   const end=rawEnd===0?86400:rawEnd,t=end-start
   let error=''
-  if(!timerOrder.includes(+v.j))error='과목을 선택하세요.'
+  if(+v.j!==x.j&&!timerOrder.includes(+v.j))error='과목을 선택하세요.'
   else if(!Number.isInteger(t))error='시작과 종료 시각을 확인하세요. 초는 0~59로 입력하세요.'
   else if(t<=0)error='시작보다 늦은 종료 시각을 입력하세요.'
   else if(day+end*1000>Date.now())error='미래 시각은 저장할 수 없어요.'
@@ -4086,9 +4823,15 @@ timerFocus.addEventListener('keydown',e=>{
 function timerPage(updateReport=false,keepPosition=false){
  $('#timer').style.setProperty('--running-subject',timerColors[D.track] || timerColors[7])
  const [a,b,periodLabel]=reportPeriod()
- let logs=D.logs.filter(x=>x.d>=a&&x.d<=b),amounts=countedDurations(logs),times=timerSubjects.map((_,i)=>logs.filter(x=>x.j===i).reduce((p,x)=>p+(amounts.get(x)??x.t),0)),sum=times.reduce((p,x)=>p+x,0)
+ let logs=D.logs.filter(x=>x.d>=a&&x.d<=b),amounts=countedDurations(logs),times={6:0},sum=0
+ for(const x of logs){
+  const t=amounts.get(x)??x.t
+  times[x.j]=(times[x.j]||0)+t;sum+=t
+ }
+ const reportOrder=[...subjectRows.filter(x=>!x.deleted||Object.hasOwn(times,x.id)).map(x=>x.id),7,6]
+ const peak=Object.values(times).reduce((a,b)=>Math.max(a,b),1)
  const summaryHtml=`<div class="metrics">${metric('순공',clock(sum-times[6]))+metric('휴식',clock(times[6]))+metric('학습 비중',sum?Math.round(100*(sum-times[6])/sum)+'%':'—')}</div>`
- const results=sm((a===b?a:a+' ~ '+b)+' · 종료한 기록 기준')+join(timerOrder.map(i=>{const x=times[i],tint=timerColors[i];return `<div class="row${i===6?' restRow':''}"><i class="subjectDot" style="--subject:${tint}"></i><span>${timerSubjects[i]}</span><div class="track"><div style="background:${tint};width:${100*x/(Math.max(...times)||1)}%"></div></div><span>${clock(x)}</span></div>`}))
+ const results=sm((a===b?a:a+' ~ '+b)+' · 종료한 기록 기준')+join(reportOrder.map(i=>{const x=times[i]||0,tint=timerColors[i];return `<div class="row${i===6?' restRow':''}"><i class="subjectDot" style="--subject:${tint}"></i><span title="${esc(timerSubjects[i])}">${esc(timerSubjects[i])}</span><div class="track"><div style="background:${tint};width:${100*x/peak}%"></div></div><span>${clock(x)}</span></div>`}))
  // Keep the active date picker and period controls mounted on Safari.
  const output=$('#timer .reportResults')
  if(updateReport && output){
@@ -4108,11 +4851,118 @@ function timerPage(updateReport=false,keepPosition=false){
   return
  }
  const paneY=Array.from(document.querySelectorAll('#timer>.grid>*'),el=>el.scrollTop)
- $('#timer').innerHTML=`<div class="grid"><section>${head('학습 타이머',timerFocusButton)}${timerHero()}${card('<div class="reportHead"><div>'+head('학습 리포트')+filters(['일간','주간','월간'],statsIx,'statsMode')+'<span class="reportPicker"><span aria-hidden="true"></span><input class="reportDay" type="date" onchange="changeReportDay(this)"></span>'+'</div><div class="reportSummary">'+summaryHtml+'</div></div><div class="reportResults">'+results+'</div>')}</section><aside>${logPanel(logs,a,b,amounts)}${selfRank()}${card(head('학습 루틴',btn('＋ 루틴 추가','queueAdd()'))+join(D.queue.map(([i,n,m],k)=>line(`<div class="grow">${esc(n)}${sm(timerSubjects[i]+' · '+esc(m)+'분')}</div>`+btn('▶',`play(${k})`)+btn('×',`removeRoutine(${k})`))))+`<label><input type=checkbox ${D.auto?'checked':''} onchange="if(!setAutoAdvance(this.checked))this.checked=!!D.auto"> 다음 순서 자동 시작</label>`+sm('▶를 누르면 다음 순서를 자동 시작해요. 화면 잠금 중 지난 순서는 화면을 다시 열 때 정리돼요.'))}</aside></div>`
+ $('#timer').innerHTML=`<div class="grid"><section>${head('학습 타이머',timerFocusButton)}${timerHero()}${card('<div class="reportHead"><div>'+head('학습 리포트')+filters(['일간','주간','월간'],statsIx,'statsMode')+'<span class="reportPicker"><span aria-hidden="true"></span><input class="reportDay" type="date" onchange="changeReportDay(this)"></span>'+'</div><div class="reportSummary">'+summaryHtml+'</div></div><div class="reportResults">'+results+'</div>')}</section><aside>${logPanel(logs,a,b,amounts)}${selfRank()}${routineCard()}</aside></div>`
  syncReportPicker(periodLabel)
  document.querySelectorAll('#timer>.grid>*').forEach((el,i)=>el.scrollTop=paneY[i]||0)
 }
 
+
+// A compound IndexedDB key is disjoint from book, ink and upload IDs.
+// Only a re-encoded JPEG is stored. No source file, metadata or entry in D.
+const homePhotoKey=['homePhoto',key]
+let homePhotoRead=0,homePhotoSaving=''
+function photoWidget(){
+ return `<div class="card" id="homePhotoWidget">
+  <div class="row"><h2><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="m3 17 5-4 3 2 5-5 5 5"/></svg>사진</h2>
+   <div class="photoTools" hidden><button type="button" class="plain photoChange" aria-label="사진 변경">변경</button><button type="button" class="plain photoRemove" aria-label="사진 삭제">삭제</button></div>
+  </div>
+  <input hidden type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif,image/gif" aria-label="홈 사진 선택">
+  <img hidden alt="홈에 추가한 사진">
+  <button type="button" class="photoAdd" disabled>＋ 사진 추가</button>
+  <small role="status">이 기기의 브라우저에만 저장돼요.</small>
+ </div>`
+}
+async function homePhotoBytes(file){
+ if(!file.size||file.size>32*1024*1024)throw Error('32MB 이하의 사진을 선택하세요.')
+ const bytes=new Uint8Array(await file.slice(0,16).arrayBuffer())
+ const start=String.fromCharCode(...bytes)
+ const valid=start.startsWith('\xff\xd8\xff')||start.startsWith('\x89PNG\r\n\x1a\n')||/^GIF8[79]a/.test(start)||
+  start.startsWith('RIFF')&&start.slice(8,12)==='WEBP'||/^ftyp(heic|heix|hevc|hevx|mif1|msf1|avif|avis)/.test(start.slice(4))
+ if(!valid||file.type&&!/^image\/(jpe?g|png|gif|webp|heic|heif|avif)$/i.test(file.type))throw Error('JPG, PNG 등 사진 파일을 선택하세요.')
+ let canvas
+ try{
+  canvas=await bookPhotoRaster({file,turn:0},1280)
+  const jpeg=await new Promise(ok=>canvas.toBlob(ok,'image/jpeg',.84))
+  if(!jpeg?.size||jpeg.type!=='image/jpeg')throw Error()
+  return await jpeg.arrayBuffer()
+ }catch{throw Error('사진을 열 수 없어요. JPG 또는 PNG로 다시 시도하세요.')}
+ finally{if(canvas)canvas.width=canvas.height=0}
+}
+// Compare the revision and replace it in one transaction, including deletes.
+// An image still decoding in another tab cannot overwrite a newer selection.
+function replaceHomePhoto(revision,next){
+ return withBooks('readwrite',tx=>new Promise((ok,no)=>{
+  const store=tx.objectStore('books'),read=store.get(homePhotoKey)
+  let changed=false
+  read.onsuccess=()=>{
+   if(read.result?.revision!==revision)return
+   if(next)store.put(next,homePhotoKey)
+   else store.delete(homePhotoKey)
+   changed=true
+  }
+  tx.oncomplete=()=>ok(changed)
+  tx.onabort=()=>no(tx.error)
+ }))
+}
+async function mountPhotoWidget(message=''){
+ const root=$('#homePhotoWidget')
+ if(!root)return
+ const read=++homePhotoRead,current=()=>read===homePhotoRead&&root.isConnected
+ const find=s=>root.querySelector(s),status=find('small'),input=find('input'),add=find('.photoAdd'),image=find('img')
+ const controls=root.querySelectorAll('button')
+ controls.forEach(b=>b.disabled=true)
+ if(homePhotoSaving){status.textContent=homePhotoSaving;return}
+ let prior
+ try{prior=await deviceStore(homePhotoKey)}
+ catch{
+  if(!current())return
+  status.textContent='사진을 읽을 수 없어요. 브라우저의 저장 권한을 확인하세요.'
+  add.hidden=false;add.textContent='다시 시도';add.disabled=false;add.onclick=()=>mountPhotoWidget()
+  return
+ }
+ if(!current())return
+ async function change(file){
+  if(!current()||homePhotoSaving)return
+  if(!file&&!confirm('홈 사진을 삭제할까요? 앨범의 원본은 그대로 남아요.'))return
+  homePhotoSaving=status.textContent=file?'사진을 저장하고 있어요.':'사진을 삭제하고 있어요.'
+  controls.forEach(b=>b.disabled=true)
+  let result=''
+  try{
+   const next=file?{revision:uid(),bytes:await homePhotoBytes(file)}:null
+   if(!await replaceHomePhoto(prior?.revision,next))result='다른 탭에서 사진이 바뀌었어요. 최신 사진을 불러왔어요.'
+  }catch(e){result=e.name==='Error'?e.message:'사진을 저장하지 못했어요. 저장 공간과 권한을 확인하세요.'}
+  finally{homePhotoSaving='';mountPhotoWidget(result)}
+ }
+ add.onclick=find('.photoChange').onclick=()=>input.click()
+ find('.photoRemove').onclick=()=>change(null)
+ input.onchange=()=>{
+  const file=input.files?.[0]
+  input.value=''
+  if(file)change(file)
+ }
+ find('.photoTools').hidden=!prior
+ add.hidden=!!prior
+ add.textContent='＋ 사진 추가'
+ if(prior){
+  let url
+  try{
+   if(!(prior.bytes instanceof ArrayBuffer)||!prior.bytes.byteLength)throw Error()
+   url=URL.createObjectURL(new Blob([prior.bytes],{type:'image/jpeg'}))
+   image.src=url
+   await image.decode()
+   if(!current())return
+   image.hidden=false
+  }catch{
+   if(!current())return
+   image.hidden=true;image.removeAttribute('src')
+   message='저장된 사진을 열 수 없어요. 사진을 변경하거나 삭제하세요.'
+  }finally{if(url)URL.revokeObjectURL(url)}
+ }else{
+  image.hidden=true;image.removeAttribute('src')
+ }
+ controls.forEach(b=>b.disabled=false)
+ status.textContent=message||'이 기기의 브라우저에만 저장돼요.'
+}
 
 let db,view=[],bookIndex
 // A write is durable only once the full IndexedDB transaction commits.
@@ -4164,7 +5014,8 @@ async function deviceStore(k,v){
 }
 const fileInput=(id,more='')=>`<input type=file id="${id}" accept=".pdf,application/pdf,image/*,.txt,.csv,text/plain,text/csv${more}">`
 const isBookPDF=file=>/\.pdf$/i.test(file.name)||file.type==='application/pdf'
-const isBookText=file=>!isBookPDF(file)&&(/\.(txt|csv)$/i.test(file.name)||/^text\/(plain|csv)(;|$)/i.test(file.type))
+const isBookHTML=file=>!!file&&!isBookPDF(file)&&(/\.html?$/i.test(file.name)||/^text\/html(?:;|$)/i.test(file.type))
+const isBookText=file=>!isBookPDF(file)&&!isBookHTML(file)&&(/\.(txt|csv)$/i.test(file.name)||/^text\/(plain|csv)(;|$)/i.test(file.type))
 async function readBookText(file){
  const data=new Uint8Array(await file.arrayBuffer())
  const bom=data[0]===255&&data[1]===254?'utf-16le':data[0]===254&&data[1]===255?'utf-16be':'utf-8'
@@ -4173,8 +5024,18 @@ async function readBookText(file){
  catch{text=new TextDecoder('euc-kr',{fatal:true}).decode(data)}
  return text
 }
+async function readBookHTML(file){
+ if(!file.size||file.size>16*1024*1024)throw Error('HTML 파일은 16MB까지 열 수 있어요.')
+ let html
+ try{html=await readBookText(file)}catch{throw Error('HTML을 읽지 못했어요. UTF-8로 저장한 파일을 선택하세요.')}
+ if(html.includes('\0')||!/<(?:!doctype\s+html\b|[a-z][\w:-]*(?:\s|\/?>))/i.test(html))throw Error('HTML 문서인지 확인해 주세요.')
+ return html
+}
 async function verifyBookFile(file){
  if(!file.size)return '비어 있는 파일이에요.'
+ if(isBookHTML(file)){
+  try{await readBookHTML(file);return ''}catch(e){return e.message}
+ }
  if(isBookText(file)){
   try{
    const text=await readBookText(file)
@@ -4191,7 +5052,7 @@ async function verifyBookFile(file){
   return ''
  }catch(e){
   if(e?.name==='PasswordException')return '암호가 걸린 PDF는 열 수 없어요.'
-  return isBookPDF(file)?'PDF를 열 수 없어요. 원본과 연결 상태를 확인하세요.':'이미지를 열 수 없어요. PDF, 이미지, TXT, CSV 파일을 선택하세요.'
+  return isBookPDF(file)?'PDF를 열 수 없어요. 원본과 연결 상태를 확인하세요.':'이미지를 열 수 없어요. PDF, 이미지, HTML, TXT, CSV 파일을 선택하세요.'
  }finally{await doc?.destroy?.()}
 }
 // Keep the originals in the picker session. Only the corrected pages are
@@ -4359,7 +5220,7 @@ function bookPhotoFields({box,form,submit,paper,answer,clear,msg,current,status}
     '<div class="bpItem" data-i="'+i+'" role="group" aria-label="'+label+' '+(i+1)+'쪽"><img alt="" src="'+item.thumb+'"><div><div><b>'+(i+1)+'쪽</b>'+action('rotate','회전')+action('crop',item.corners?'보정 수정':'테두리 보정')+'</div><div>'+action('up','앞으로',i?'':'disabled')+action('down','뒤로',i<items.length-1?'':'disabled')+action('remove','삭제')+'</div></div></div>').join('')
    const single=input.files[0]
    info.textContent=items.length?label+' 사진 '+items.length+'장을 위 순서대로 PDF로 저장해요. 촬영 원본은 따로 보관하세요.':
-    single&&(isBookPDF(single)||isBookText(single))?'사진을 추가하면 선택한 파일을 대체해요.':''
+    single&&(isBookPDF(single)||isBookHTML(single)||isBookText(single))?'사진을 추가하면 선택한 파일을 대체해요.':''
   }
   camera.onchange=gallery.onchange=e=>{
    const files=Array.from(e.target.files)
@@ -4447,12 +5308,12 @@ function bookPhotoFields({box,form,submit,paper,answer,clear,msg,current,status}
 }
 function newBook(toExam=false){
  popup('내 자료 등록',
-  '<div class="bookInfo">'+field('과목','<select name=j>'+pickList(subjects,toExam?j:Math.max(0,f-1))+'</select>')+
+  '<div class="bookInfo">'+field('과목','<select name=j>'+subjectOptions(activeSubjectIds.includes(toExam?j:f-1)?(toExam?j:f-1):activeSubjectIds[0])+'</select>')+
   field('출처','<select name=src>'+sourceOptions(newSource||ms)+'</select>')+'</div>'+
   field('자료 이름','<input name=n placeholder="비우면 파일명 사용">')+
-  field('시험지 또는 학습 자료',fileInput('paper'))+field('해설지 또는 정답표 (선택)',fileInput('answer'))+
+  field('시험지 또는 학습 자료',fileInput('paper',',.html,.htm,text/html'))+field('해설지 또는 정답표 (선택)',fileInput('answer',',.html,.htm,text/html'))+
   '<button type="button" class="plain" id="clearAnswer" hidden>해설지 선택 해제</button>'+
-  sm('PDF · 이미지 · TXT · CSV를 이 기기에 저장해요. Drive를 연결하면 원본도 동기화해요. 원본 파일은 따로 보관하세요.')+
+  sm('PDF · 이미지 · HTML · TXT · CSV를 이 기기에 저장해요. HTML은 한 파일에 담긴 자료를 권장해요. Drive를 연결하면 원본도 동기화해요. 원본 파일은 따로 보관하세요.')+
   '<p id="uploadMsg" role="status"></p>',values=>{
    if(!submit.disabled)register(values)
    return false
@@ -4485,6 +5346,8 @@ function newBook(toExam=false){
    written=true
    if(!current())return
    const m={id,addedAt:Date.now(),j:+v.j,n:v.n.trim()||files[0].name||'학습 자료',src:v.src,u:files[1]?'시험지 · 해설':'개인 자료',s:0,local:true,pair:!!files[1]}
+   if(isBookHTML(files[0])){m.html=true;m.u=files[1]?'HTML · 해설':'HTML'}
+   if(isBookHTML(files[1]))m.u=(m.html?'HTML':'시험지')+' · HTML 해설'
    committed=commitRecords({m:[m,...D.m]})
    if(!committed)status('자료 목록을 저장하지 못했어요. 기기 저장 상태를 확인하고 다시 시도하세요.')
   }catch(e){
@@ -4504,7 +5367,7 @@ function materials(){
  $('#files').innerHTML=head('자료함',tools(
   '<button type="button" class="mini" aria-label="출처 관리" onclick="manageSources()">출처<span class="fileVerb"> 관리</span></button>'+
   '<button type="button" class="mini" aria-label="웹 자료 저장" onclick="addMat()">웹<span class="fileExtra"> 자료</span><span class="fileVerb"> 저장</span></button>'+
-  '<button type="button" class="primary" id="fileRegister" aria-label="파일·사진 등록" onclick="newBook()">＋ 파일<span class="filePhoto">·사진</span> 등록</button>'))+filters(['전체',...subjects],f,'filterMat')+row(`<input class="grow" aria-label="제목 · 단원 검색" placeholder="제목 · 단원 검색" value="${esc(query)}" oninput="query=this.value;if(query&&!searchingFiles){searchingFiles=true;showFileSearch()}results()" onkeydown="if(event.key==='Escape')searchMaterials(false)">`,`<div>${choose(ms,'newSource=\'\';ms=this.value;results()')}</div><select id="librarySort" aria-label="자료 정렬" onchange="sortMaterials(this.value)"><option value="latest">최신순</option><option value="name"${libraryOrder==='name'?' selected':''}>이름순</option></select><button type="button" id="fileSearchToggle" onclick="searchMaterials(!searchingFiles)"></button><button type="button" id="fileListToggle" aria-controls="results" onclick="toggleLibraryView()"></button>`)+`<div class="books" id="results"></div><p>${sm('Drive 동기화 완료 전에는 기기 데이터를 삭제하지 마세요. JSON 백업에는 원본 파일이 들어가지 않아요.')}</p>`
+  '<button type="button" class="primary" id="fileRegister" aria-label="파일·사진 등록" onclick="newBook()">＋ 파일<span class="filePhoto">·사진</span> 등록</button>'))+subjectFilters(f,'filterMat',id=>D.m.some(m=>m.j===id))+row(`<input class="grow" aria-label="제목 · 단원 검색" placeholder="제목 · 단원 검색" value="${esc(query)}" oninput="query=this.value;if(query&&!searchingFiles){searchingFiles=true;showFileSearch()}results()" onkeydown="if(event.key==='Escape')searchMaterials(false)">`,`<div>${choose(ms,'newSource=\'\';ms=this.value;results()')}</div><select id="librarySort" aria-label="자료 정렬" onchange="sortMaterials(this.value)"><option value="latest">최신순</option><option value="name"${libraryOrder==='name'?' selected':''}>이름순</option></select><button type="button" id="fileSearchToggle" onclick="searchMaterials(!searchingFiles)"></button><button type="button" id="fileListToggle" aria-controls="results" onclick="toggleLibraryView()"></button>`)+`<div class="books" id="results"></div><p>${sm('Drive 동기화 완료 전에는 기기 데이터를 삭제하지 마세요. JSON 백업에는 원본 파일이 들어가지 않아요.')}</p>`
  showFileSearch()
  results()
 }
@@ -4579,7 +5442,7 @@ function bookMenu(button,i){
   const old={n:m.n,j:m.j,src:m.src}
   popup('자료 정보 수정','<div class="bookEditor">'+
    field('자료 이름','<input required name="title" id="bookTitleEdit" autocomplete="off" value="'+esc(old.n)+'">')+
-   field('과목','<select name="j" required>'+pickList(subjects,old.j)+'</select>')+
+   field('과목','<select name="j" required>'+subjectOptions(old.j)+'</select>')+
    field('출처','<select name="src">'+(!old.src?'<option value="">출처 없음</option>':'')+sourceOptions(old.src)+'</select>')+
    sm('원본과 필기, 기존 시험·학습 기록은 그대로 유지돼요.')+'</div>',v=>{
     const name=v.title.trim(),subject=Number(v.j)
@@ -4649,7 +5512,8 @@ function bookInfo(m){
 function bookSubjectLine(m){
  const name=subjects[m.j],color=colors[m.j]
  if(!name||!color)return esc(bookInfo(m))
- const night=['#886400','#386c19','#a03732','#6841af','#086688','#87522e'][m.j]
+ const night=color===defaultColors[m.j]?['#886400','#386c19','#a03732','#6841af','#086688','#87522e'][m.j]:
+  'color-mix(in srgb,'+color+' 42%,#11151d)'
  return '<span class="bookSubject" style="--subject:'+color+';--night-marker:'+night+'">'+esc(name)+'</span>'+(m.src?'<span class="bookOrigin">'+esc(m.src)+'</span>':'')
 }
 function libraryEntry(m,i,expanded){
@@ -4657,13 +5521,13 @@ function libraryEntry(m,i,expanded){
  const more=`<button type="button" class="bookMore" aria-label="${name} 더보기" aria-haspopup="dialog" aria-expanded="false" onclick="bookMenu(this,${i})">${qIcon('more',20)}</button>`
  const status=`<button type="button" class="bookState" data-state="${m.s}" aria-label="${name} · ${state}, 상태 변경" onclick="bookStatus(${i})"><i></i>${state}</button>`
  const details=`<div class="bookDetails"><button type="button" class="bookTitle" onclick="readBook(${i})" title="${name}" aria-label="${name} 열기"><span>${name}${m.local?'':' ↗'}</span></button>
-  <small>${esc(m.u)}${m.page?.[0]?' · '+esc(m.page[0])+'쪽':''}</small></div>`
+  <small>${esc(m.u)}${!m.html&&m.page?.[0]?' · '+esc(m.page[0])+'쪽':''}</small></div>`
  const expand=`<button type="button" class="bookExpand" aria-label="${name} 학습 메뉴" aria-controls="actions-${i}" aria-expanded="${expanded}" onclick="expandBook(${i})">${qIcon('down',17)}</button>`
  return `<div class="book" id="material-${i}"${list&&expanded?' open':''}>
   <div class="bookFace">
    <div class="bookLead">${list?details:'<span class="bookSource" title="'+info+'">'+bookSubjectLine(m)+'</span>'}${status}${list?expand:''}${more}</div>
    ${list?'':details}
-   <div class="bookActions" id="actions-${i}">${m.local?btn('문항별 학습','questionBook('+i+')','bookStudy'):''}${btn('OMR','setup('+i+')','bookOMR')}</div>
+   <div class="bookActions" id="actions-${i}">${m.local?(m.html?btn('HTML 열기','readBook('+i+')','bookStudy'):btn('문항별 학습','questionBook('+i+')','bookStudy')):''}${btn('OMR','setup('+i+')','bookOMR')}</div>
   </div>${list?'<div class="bookTray" inert>'+bookActions(i,true)+'</div>':''}</div>`
 }
 // Native horizontal scrolling lets the browser arbitrate between the row and vertical scrolling.
@@ -4742,8 +5606,221 @@ async function delBook(i){
   draw()
  }finally{assetsBusy--}
 }
+// Small, bounded TeX subset for offline study documents. Unrecognized or
+// malformed expressions stay as their original text, including delimiters.
+function formatStudyMath(fragment){
+ const doc=fragment.ownerDocument
+ const skip=new Set('code pre kbd samp var script noscript style template title textarea select option button canvas svg math'.split(' '))
+ const letters={alpha:'α',beta:'β',gamma:'γ',delta:'δ',epsilon:'ϵ',theta:'θ',lambda:'λ',mu:'μ',pi:'π',rho:'ρ',sigma:'σ',tau:'τ',phi:'ϕ',chi:'χ',psi:'ψ',omega:'ω',Gamma:'Γ',Delta:'Δ',Sigma:'Σ',Phi:'Φ',Omega:'Ω',infty:'∞'}
+ const operators={le:'≤',leq:'≤',ge:'≥',geq:'≥',ne:'≠',neq:'≠',approx:'≈',sim:'∼',times:'×',cdot:'⋅',div:'÷',pm:'±',to:'→',rightarrow:'→',Rightarrow:'⇒',Longrightarrow:'⟹',sum:'∑',prod:'∏',int:'∫',in:'∈',partial:'∂',ldots:'…',cdots:'⋯','%':'%','{':'{','}':'}'}
+ const space={quad:'1em',qquad:'2em',',':'0.167em',':':'0.222em',';':'0.278em','!':'-0.167em',' ':'0.333em'}
+ let budget=20000
+ function el(name,...children){
+  if(--budget<0)throw new RangeError()
+  const node=doc.createElementNS('http://www.w3.org/1998/Math/MathML',name)
+  node.append(...children)
+  return node
+ }
+ function displayStyle(child){
+  const style=el('mstyle',child)
+  style.setAttribute('displaystyle','true')
+  style.setAttribute('scriptlevel','0')
+  return style
+ }
+ function parse(source,block){
+  const tokens=source.match(/\\[a-zA-Z]+|\\.|[^\s]/gu)||[]
+  let i=0
+  function group(depth){
+   if(tokens[i++]!=='{')throw new SyntaxError()
+   return row('}',depth+1)
+  }
+  function fence(){
+   const token=tokens[i++]
+   if(token==='.')return el('mrow')
+   if(!['(',')','[',']','|','\\{','\\}'].includes(token))throw new SyntaxError()
+   const node=el('mo',token.slice(-1))
+   node.setAttribute('stretchy','true')
+   return node
+  }
+  function atom(depth){
+   if(depth>32||i>=tokens.length)throw new SyntaxError()
+   const token=tokens[i++]
+   if(token==='{')return row('}',depth+1)
+   if(/^[0-9]$/.test(token))return el('mn',token)
+   if(/^[a-zA-Z]$/.test(token))return el('mi',token)
+   if(token.length===1&&'+-=*/()[]|:;!,.<>%'.includes(token))return el('mo',token==='-'?'−':token)
+   if(!token.startsWith('\\'))throw new SyntaxError()
+   const name=token.slice(1)
+   if(Object.hasOwn(letters,name))return el('mi',letters[name])
+   if(Object.hasOwn(operators,name))return el('mo',operators[name])
+   if(Object.hasOwn(space,name)){
+    const gap=el('mspace')
+    gap.setAttribute('width',space[name])
+    return gap
+   }
+   switch(name){
+    case 'left':return el('mrow',fence(),row('\\right',depth+1),fence())
+    case 'sqrt':return el('msqrt',group(depth))
+    case 'frac':case 'dfrac':{
+     const fraction=el('mfrac',group(depth),group(depth))
+     return name==='dfrac'?displayStyle(fraction):fraction
+    }
+    case 'overline':{
+     const bar=el('mo','¯')
+     bar.setAttribute('stretchy','true')
+     const result=el('mover',group(depth),bar)
+     result.setAttribute('accent','true')
+     return result
+    }
+    case 'mathrm':case 'mathbf':{
+     if(tokens[i++]!=='{')throw new SyntaxError()
+     let word=''
+     while(i<tokens.length&&/^[A-Za-z0-9.]$/.test(tokens[i]))word+=tokens[i++]
+     if(!word||tokens[i++]!=='}')throw new SyntaxError()
+     const node=el(/^[\d.]+$/.test(word)?'mn':'mi',word)
+     node.setAttribute('mathvariant',name==='mathbf'?'bold':'normal')
+     if(name==='mathbf')node.setAttribute('style','font-weight:700;font-style:normal')
+     return node
+    }
+    default:throw new SyntaxError()
+   }
+  }
+  function row(end,depth){
+   const out=el('mrow')
+   let large=false
+   while(i<tokens.length&&tokens[i]!==end){
+    if(tokens[i]==='\\displaystyle'){large=true;i++;continue}
+    const limits=tokens[i]==='\\sum'||tokens[i]==='\\prod'
+    let base,sub,sup
+    if(/^\d$/.test(tokens[i])){
+     let number=tokens[i++]
+     while(i<tokens.length&&/^\d$/.test(tokens[i]))number+=tokens[i++]
+     if(tokens[i]==='.'&&/^\d$/.test(tokens[i+1])){
+      number+=tokens[i++]
+      while(i<tokens.length&&/^\d$/.test(tokens[i]))number+=tokens[i++]
+     }
+     base=el('mn',number)
+    }else base=atom(depth)
+    while(tokens[i]==='_'||tokens[i]==='^'){
+     if(tokens[i++]==='_'){
+      if(sub)throw new SyntaxError()
+      sub=atom(depth+1)
+     }else{
+      if(sup)throw new SyntaxError()
+      sup=atom(depth+1)
+     }
+    }
+    if(sub&&sup)base=el(limits?'munderover':'msubsup',base,sub,sup)
+    else if(sub)base=el(limits?'munder':'msub',base,sub)
+    else if(sup)base=el(limits?'mover':'msup',base,sup)
+    out.append(base)
+   }
+   if(!out.firstChild||(end&&tokens[i++]!==end))throw new SyntaxError()
+   return large?displayStyle(out):out
+  }
+  const math=el('math',row(null,0))
+  math.setAttribute('display',block?'block':'inline')
+  return math
+ }
+ // Visit only HTML text, pruning foreign markup and literal code subtrees.
+ const walker=doc.createTreeWalker(fragment,5,{acceptNode(node){
+  if(node.nodeType===3)return 1
+  return node.namespaceURI!=='http://www.w3.org/1999/xhtml'||skip.has(node.localName)?2:3
+ }})
+ const targets=[]
+ let remaining=2_000_000
+ for(let node;(node=walker.nextNode());){
+  remaining-=node.data.length+32
+  if(remaining<0)break
+  if(/\\\(|\\\[|\$\$/.test(node.data))targets.push(node)
+ }
+ for(const node of targets){
+  if(budget<=0)break
+  const text=node.data, start=/\\\(|\\\[|\$\$/g, result=doc.createDocumentFragment()
+  let copied=0, match
+  while(budget>0&&(match=start.exec(text))){
+   const close=match[0]==='\\('?'\\)':match[0]==='\\['?'\\]':'$$'
+   const end=text.indexOf(close,start.lastIndex)
+   if(end<0)break
+   const from=start.lastIndex
+   start.lastIndex=end+2
+   if(end-from>1024)continue
+   let math
+   try{math=parse(text.slice(from,end),match[0]!=='\\(')}
+   catch(error){
+    if(error instanceof SyntaxError||error instanceof RangeError)continue
+    throw error
+   }
+   result.append(text.slice(copied,match.index),math)
+   copied=start.lastIndex
+  }
+  if(copied){
+   result.append(text.slice(copied))
+   node.replaceWith(result)
+  }
+ }
+}
+
+// Parse in an inert template. Only a static document ever reaches the sandbox,
+// never the reader DOM. No execution, external resources or navigable links.
+function studyHTMLFrame(text){
+ const tpl=document.createElement('template')
+ tpl.innerHTML=text
+ const root=tpl.content
+ const forbidden='script,link,base,meta,title,iframe,frame,frameset,object,embed,applet,template,noscript,noembed,noframes,portal,fencedframe,textarea,input,select,button,audio,video,source,track,canvas,foreignObject,animate,animateMotion,animateTransform,set,discard'
+ root.querySelectorAll(forbidden).forEach(el=>el.remove())
+ const permitted=/^(?:class|id|lang|dir|style|title|alt|role|aria-label|open|width|height|colspan|rowspan|scope|start|value|type|reversed|hidden|align|valign|viewbox|preserveaspectratio|d|points|x|y|dx|dy|x1|x2|y1|y2|r|rx|ry|cx|cy|rotate|transform|fill|fill-opacity|fill-rule|stroke|stroke-width|stroke-dasharray|stroke-dashoffset|stroke-linecap|stroke-linejoin|stroke-opacity|opacity|text-anchor|dominant-baseline|font-family|font-size|font-weight|font-style|stop-color|stop-opacity|offset|mathvariant|display|displaystyle|stretchy|accent|linethickness)$/i
+ for(const el of root.querySelectorAll('*')){
+  for(const attr of [...el.attributes]){
+   if(permitted.test(attr.name))continue
+   if(el.localName==='img'&&attr.name==='src'&&/^data:image\/(?:png|jpe?g|webp|avif|gif);base64,/i.test(attr.value))continue
+   if(el.localName==='use'&&attr.name==='href'&&/^#[\w.-]+$/.test(attr.value))continue
+   el.removeAttributeNode(attr)
+  }
+ }
+ // Move styles ahead of the body so viewer constraints follow the document styles.
+ const styles=[...root.querySelectorAll('style')].map(el=>{
+  el.remove()
+  return el.textContent.replace(/<\/style/gi,'<\\/style')
+ }).join('\n')
+ formatStudyMath(root)
+ const frame=document.createElement('iframe')
+ frame.className='studyHTML'
+ frame.title='HTML 학습 자료'
+ frame.setAttribute('sandbox','')
+ frame.referrerPolicy='no-referrer'
+ frame.srcdoc=`<!doctype html><html lang="ko"><head><meta charset="utf-8">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:">
+ <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <style>${styles}</style><style>
+ html{overflow:auto;overscroll-behavior:contain;-webkit-text-size-adjust:100%}
+ body{overflow-wrap:anywhere}
+ img,svg{max-width:100%}
+ pre,table{max-width:100%;overflow-x:auto}
+ math{font-family:math;line-height:normal;max-width:100%}
+ math[display=block]{display:block math;overflow-x:auto;padding:6px 0}
+ @media(max-width:720px){
+  div,li,section,article{min-width:0}
+  .slide,.chapter-banner{margin:12px auto}
+  .slide-header,.slide-body,.slide-footer,.chapter-banner{padding:16px}
+  .slide-header{gap:8px;flex-wrap:wrap}
+  .slide-header h2,.chapter-banner h1{font-size:22px}
+  .slide-body :is(p,li,div),.chapter-banner p{font-size:min(17px,1em)!important}
+  .slide-body :is(.sec,.sub-sec){font-size:19px!important}
+  .slide-body :is(.fb,.app-box,.insight,.ccard,.warn-box,.ex-box){padding:12px}
+  .slide-body :is(.compare,[style*="grid-template-columns"]){grid-template-columns:minmax(0,1fr)!important}
+  .slide-body div[style*="display:flex"]{flex-wrap:wrap}
+  .slide-body p,.slide-body li,.slide-body div,.slide-body span{max-width:100%}
+  .slide-body p,.slide-body li,.slide-body div,.chapter-banner{overflow-x:auto}
+  math{font-size:1em}
+ }
+ </style></head><body>${tpl.innerHTML}</body></html>`
+ return frame
+}
+
 async function openDoc(file){
  if(!file)throw Error('파일 없음')
+ if(isBookHTML(file))throw Error('HTML 자료는 자료함에서 열어 주세요. 정답은 직접 입력할 수 있어요.')
  if(isBookPDF(file)){
  let pdf=await import('./pdf.min.js');pdf.GlobalWorkerOptions.workerSrc='./pdf.worker.min.js'
  // Resolve relative to the deployed app, including a GitHub Pages project path.
@@ -4782,7 +5859,16 @@ async function openDoc(file){
  if(!img.width||!img.height){img.close?.();throw Error('이미지 크기 확인 필요')}
  return {count:1,text:async()=>'',paint:async(n,c,size)=>{let z=size?Math.min(2,size/img.width,size*26/18/img.height):Math.min(1,2600/Math.max(img.width,img.height));c.width=Math.max(1,img.width*z);c.height=Math.max(1,img.height*z);c.getContext('2d').drawImage(img,0,0,c.width,c.height)},destroy:()=>img.close?.()}
 }
-function download(file){let a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+function download(file){
+ // Keep original bytes but prevent inline rendering of active content if
+ // a browser opens the object URL instead of honoring the download name.
+ const blob=isBookHTML(file)?file.slice(0,file.size,'application/octet-stream'):file
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(blob)
+ a.download=file.name
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
 // A queued dialog close may arrive after another book has already opened.
 function finishReaderInk(){
  view.forEach(v=>v.finishStroke?.())
@@ -4790,7 +5876,7 @@ function finishReaderInk(){
 }
 function releaseReader(){
  finishReaderInk()
- for(const v of view)v.doc?.destroy?.()
+ for(const v of view){if(v.html)v.el.replaceChildren();v.doc?.destroy?.()}
  view=[]
  if(bookState){
   bookState.stop=true
@@ -4809,10 +5895,19 @@ async function readBook(i,side=0,fromQuestion){
  try{
  let files=await fileStore(m.id,undefined,m,true);if(!box.open||view!==session)return;if(!files?.[0])throw Error()
  readerTop(m,i,!!files[1])
- for(let [k,file] of files.entries()){if(!file)continue;let el=document.createElement('div');el.className='pane';$('.sheets').append(el);view[k]={el,file};el.innerHTML='불러오는 중…'}
+ for(let [k,file] of files.entries()){if(!file)continue;let el=document.createElement('div');el.className='pane';$('.sheets').append(el);view[k]={el,file,html:isBookHTML(file)};el.innerHTML='불러오는 중…'}
  if(m.pair&&!files[1])$('.sheets').insertAdjacentHTML('beforebegin',sm('해설지를 가져오지 못해 문제지만 표시해요. 원본이나 Drive 연결을 확인한 뒤 교재를 다시 여세요.'))
  layout(files[1]?side:0)
  await Promise.all(view.map(async(v,k)=>{try{
+  if(v.html){
+   const text=await readBookHTML(v.file)
+   if(!box.open||view!==session)return
+   const frame=studyHTMLFrame(text)
+   frame.title=k?'해설 HTML':'학습 자료 HTML'
+   v.el.classList.add('htmlDocument')
+   v.el.replaceChildren(frame)
+   return
+  }
   v.doc=await openDoc(v.file)
   if(!box.open||view!==session){v.doc.destroy?.();return}
   const ranges=fromQuestion?.[k?'a':'q']
@@ -4848,7 +5943,7 @@ for(const k of Object.keys(inkColors)){
  if(colorOK(c))inkColors[k]=c
 }
 let eraseMode=toolPref('eraser','stroke')==='pixel'?'pixel':'stroke'
-function chooseColor(mode,refresh){
+function chooseColor(mode,refresh,subjectColor){
  if($('#weightBox'))return
  const box=document.createElement('dialog'),name=mode==='marker'?'형광펜 색상':'펜 색상'
  box.id='weightBox';box.setAttribute('aria-label',name)
@@ -4862,6 +5957,7 @@ function chooseColor(mode,refresh){
  const recent=toolPref('recent:'+mode,'').split(',').filter(colorOK).slice(0,6)
  const buttons=list=>list.map(c=>'<button type="button" data-color="'+c+'" aria-label="'+c+'" style="--tone:'+c+'"></button>').join('')
  box.innerHTML=`<div><b>${name}</b><button type="button" data-edit aria-pressed="false">편집</button>${iconKey('done','완료')}</div>
+ ${mode==='marker'&&colorOK(subjectColor)?`<button type="button" data-color="${subjectColor}" class="resetMarker"><i style="background:${subjectColor}"></i>과목 색상 사용</button>`:''}
  <div class="swatches savedTones"></div>
  ${recent.length?'<small>최근 색상</small><div class="swatches">'+buttons(recent)+'</div>':''}
  <label class="customTone">사용자 지정 <output></output><input type="color" aria-label="사용자 지정 색상"></label>
@@ -4962,7 +6058,9 @@ function chooseWidth(mode,refresh){
  set(inkWidths[mode]);box.showModal()
 }
 let penOnly=toolPref('penOnly','0')==='1'
-function makePalette(bar,toggle,command){
+function makePalette(bar,toggle,command,subjectColor){
+ // Every book starts with its own marker. A manual selection affects new strokes only.
+ if(colorOK(subjectColor))inkColors.marker=subjectColor
  const tools={hand:'손으로 이동',write:'잉크',marker:'형광펜',erase:'지우개',undo:'실행 취소',redo:'다시 실행',done:'필기 종료'}
  const state={mode:''}
  bar.innerHTML=Object.entries(tools).map(([k,label])=>iconKey(k,label)).join('')
@@ -5008,7 +6106,7 @@ function makePalette(bar,toggle,command){
   }
   const {icon,palette,kind,size}=b.dataset
   if(icon==='undo'||icon==='redo')return command(icon)
-  if(palette!=null)return chooseColor(state.mode,()=>select(state.mode))
+  if(palette!=null)return chooseColor(state.mode,()=>select(state.mode),subjectColor)
   if(size!=null||kind!=null||icon===state.mode&&['write','marker','erase'].includes(icon))return chooseWidth(state.mode,()=>select(state.mode))
   select(icon==='done'?'':icon||state.mode)
  }
@@ -5275,7 +6373,7 @@ function readerTop(m,i,paired){
  <button type="button" class="goQuestions" aria-label="문항별 학습" onclick="questionBook(${i})">${readerGlyph('questions')}<span>문항별 학습</span></button>
  <button type="button" id="readWrite">${readerGlyph('write')}필기</button>
  ${iconKey('more','더보기')}
- <div class="readMenu" hidden>${btn('문항별 학습','questionBook('+i+')')+(draft()?.book===m.id?btn('OMR','paperOMR()'):'')+btn('문제 원본 저장','download(view[0].file)')+(paired?btn('해설 원본 저장','download(view[1].file)'):'')+btn('학습 완료','bookStatus('+i+',2,true)')}</div>
+ <div class="readMenu" hidden>${btn('문항별 학습','questionBook('+i+')','readQuestions')+(draft()?.book===m.id?btn('OMR','paperOMR()'):'')+btn(paired?'문제 원본 저장':'원본 저장','download(view[0].file)')+(paired?btn('해설 원본 저장','download(view[1].file)'):'')+btn('학습 완료','bookStatus('+i+',2,true)')}</div>
  </div><div class="sheets"></div><div class="inkDock" hidden></div>`
  const more=$('.readTop [data-icon=more]'),menu=$('.readMenu')
  function open(on){menu.hidden=!on;more.setAttribute('aria-expanded',on)}
@@ -5285,11 +6383,17 @@ function readerTop(m,i,paired){
  $('.readTop').onkeydown=e=>{if(e.key==='Escape'&&!menu.hidden){e.preventDefault();open(false);more.focus()}}
  const session=view
  session.active=0
- session.palette=makePalette($('.inkDock'),$('#readWrite'),action=>session[session.active]?.edits?.run(action))
+ session.palette=makePalette($('.inkDock'),$('#readWrite'),action=>session[session.active]?.edits?.run(action),colors[m.j])
 }
 function layout(k){
  view.forEach((v,i)=>v.el.hidden=k!==2&&i!==k)
+ const writable=view.findIndex(v=>v&&!v.el.hidden&&!v.html)
  if(k!==2)view.active=k
+ else if(view[view.active]?.html)view.active=Math.max(0,writable)
+ const ink=$('#readWrite')
+ if(writable<0&&view.palette?.mode)ink.click()
+ ink.hidden=writable<0
+ document.querySelectorAll('.readTop .goQuestions,.readMenu .readQuestions').forEach(button=>button.hidden=!!view[0]?.html||writable<0)
  document.querySelectorAll('.readTabs button').forEach((btn,i)=>btn.setAttribute('aria-pressed',k===i))
 }
 function pageTools(v,k,p,navigation){
@@ -5426,7 +6530,7 @@ function pointsFields(e){
    join((lang?[3]:[1.5,2,2.5]).map((v,i)=>field(v+'점 문항',`<input id="group${i}" value="${esc(e.groups[i])}" placeholder="${v===2?'나머지 문항 자동 적용':'문항 번호 입력'}" oninput="editPoints(${i},this.value)">`)))+
    '<div role="status" id="pointMsg" class="'+(status.error?'':'valid')+'">'+(status.error||status.text)+'</div></div>'
  }
- return (e.standard&&e.j===1?'<div class="pointBlock"><b>수학 · 2028 예시문항 배점</b>'+sm('1~3번 2점 · 4~13번 3점 · 14~21번 4점<br>22~25번 3점 · 26~30번 4점')+btn('기본값 복원',"updateSheet('points',math28.join(' '));document.querySelector('#pts').value=draft().points")+'</div>':'')+
+ return (e.standard&&e.j===1?'<div class="pointBlock"><b>'+esc(subjects[e.j])+' · 2028 예시문항 배점</b>'+sm('1~3번 2점 · 4~13번 3점 · 14~21번 4점<br>22~25번 3점 · 26~30번 4점')+btn('기본값 복원',"updateSheet('points',math28.join(' '));document.querySelector('#pts').value=draft().points")+'</div>':'')+
  field(e.standard?'배점 확인 · 시험지와 다르면 수정':'문항별 배점 · 비우면 정답률로 환산',`<textarea id=pts placeholder="2 3 2 2 3" oninput="updateSheet('points',this.value)">${esc(e.points)}</textarea>`)
 }
 function loadWeights(e,b){
@@ -5447,24 +6551,32 @@ function loadWeights(e,b){
 }
 
 function setup(i=-1){
- let m=D.m[i],k=m?.j??j
+ let m=D.m[i],k=m?.j??(activeSubjectIds.includes(j)?j:activeSubjectIds[0])
  if(draft()&&!confirm('작성 중인 답안지를 새 답안지로 교체할까요?'))return
- popup('새 OMR 답안지',field('자료 연결',`<select name=b onchange="syncBook(this.value)"><option value="">연결하지 않음</option>${join(D.m.map((x,h)=>`<option value="${h}" ${i===h?'selected':''}>${esc(x.n)}</option>`))}</select>`)+field('시험명',`<input name=n required value="${esc(m?.n||'')}">`)+row(field('과목',`<select name=j onchange="defaultCount(+this.value)">${pickList(subjects,k)}</select>`),field('출처',`<select name=src>${sourceOptions()}</select>`))+row(field('응시일',`<input type=date required name=d value="${day}">`),field('문항 수',`<input type=number name=q required readonly min=1 max=150 value="${[45,30,45,25,25,20][k]}">`))+`<div id="paperHint">${paperHint(k)}</div><label><input type=checkbox name=custom onchange="customPaper(this.checked)"> 직접 구성 · 문항 수, 유형, 배점 변경</label>`,v=>{
+ popup('새 OMR 답안지',field('자료 연결',`<select name=b onchange="syncBook(this.value)"><option value="">연결하지 않음</option>${join(D.m.map((x,h)=>`<option value="${h}" ${i===h?'selected':''}>${esc(x.n)}</option>`))}</select>`)+field('시험명',`<input name=n required value="${esc(m?.n||'')}">`)+row(field('과목',`<select name=j onchange="defaultCount(+this.value)">${subjectOptions(k)}</select>`),field('출처',`<select name=src>${sourceOptions()}</select>`))+row(field('응시일',`<input type=date required name=d value="${day}">`),field('문항 수',`<input type=number name=q required readonly min=1 max=150 value="${lengths28[k]??30}">`))+`<div id="paperHint">${paperHint(k)??""}</div><label><input type=checkbox name=custom onchange="customPaper(this.checked)"> 직접 구성 · 문항 수, 유형, 배점 변경</label>`,v=>{
  if(!v.n.trim()||/^[-—_ㅡ]+$/.test(v.n.trim())){alert('시험명을 입력하세요.');return false}
  const next={id:uid(),n:v.n.trim(),j:+v.j,src:v.src,d:v.d,book:D.m[v.b]?.id||'',a:Array.from({length:+v.q},()=>''),keys:'',points:'',short:{},cuts:'',page:1}
- if(!v.custom)setPaper(next);else{next.standard=false;next.template=false}
+ if(!v.custom&&lengths28[next.j])setPaper(next);else{next.standard=false;next.template=false}
  if(!commitRecords({sheet:next}))return false
  j=+v.j;go('omr')
  })
  $('#box [name=src]').value=m?.src||sourceList()[0]
+ defaultCount()
 }
 function customPaper(on){
  const k=+$('#box [name=j]').value,q=$('#box [name=q]')
  q.readOnly=!on;if(!on)q.value=lengths28[k]
  $('#paperHint').textContent=on?'각 문항의 단답·객관 버튼으로 유형을 바꿀 수 있어요.':paperHint(k)
 }
-function defaultCount(){customPaper($('#box [name=custom]').checked)}
-function syncBook(i){let m=D.m[i];if(!m)return;for(let k of ['n','j','src'])$('#box [name='+k+']').value=m[k];defaultCount(m.j)}
+function defaultCount(){
+ const form=$('#box form').elements,k=+form.j.value,custom=form.custom
+ if(!lengths28[k]){
+  if(!custom.checked)form.q.value=30
+  custom.checked=true;custom.disabled=true
+ }else if(custom.disabled){custom.disabled=false;custom.checked=false}
+ customPaper(custom.checked)
+}
+function syncBook(i){let m=D.m[i];if(!m)return;$('#box [name=j]').innerHTML=subjectOptions(m.j);for(let k of ['n','j','src'])$('#box [name='+k+']').value=m[k];defaultCount(m.j)}
 const nums=s=>String(s||'').trim().replace(/[①②③④⑤]/g,c=>' '+('①②③④⑤'.indexOf(c)+1)+' ').split(/[,;\s|]+/).filter(Boolean)
 function parseAnswer(t,n,scan={}){
  const partial=()=>{scan.partial=true;return [[],[]]}
@@ -5674,13 +6786,13 @@ function switchType(i){
 function bookButtons(e){let i=D.m.findIndex(x=>x.id===e.book);return i<0?'':btn('시험지',`readBook(${i})`)+(D.m[i].pair?btn('해설지',`readBook(${i},1)`):'')}
 function cutInput(e){return (abs(e.j)?sm('만점이 과목 기준과 같으면 절대평가를 적용해요.'):field('1~8등급컷 (선택)',`<input placeholder="88 80 72" value="${esc(e.cuts)}" oninput="updateSheet('cuts',this.value)">`))}
 function gradingFields(e){
- return '<div class="gradeMeta">'+field('과목',`<select id="gradeSubject" onchange="changeExamSubject(+this.value)">${pickList(subjects,e.j)}</select>`)+field('시험명',`<input id="gradeName" required value="${esc(e.n)}" oninput="draft().n=this.value;save();document.querySelector('.examTop strong').textContent=this.value">` )+'</div>'
+ return '<div class="gradeMeta">'+field('과목',`<select id="gradeSubject" onchange="changeExamSubject(+this.value)">${subjectOptions(e.j)}</select>`)+field('시험명',`<input id="gradeName" required value="${esc(e.n)}" oninput="draft().n=this.value;save();document.querySelector('.examTop strong').textContent=this.value">` )+'</div>'
 }
 function changeExamSubject(k){
  const e=draft()
  if(e.j===k)return
  if(e.standard||e.template){
-  const count=lengths28[k]
+  const count=lengths28[k]??e.a.length
   if(!confirm('과목에 맞춰 '+count+'문항으로 바꿀까요? 같은 번호에서 새 유형에 맞는 답은 유지하고 나머지 답, 정답표, 배점, 등급컷은 초기화해요.')){$('#gradeSubject').value=e.j;return}
   const next={...e,j:k,a:Array.from({length:count},(_,i)=>e.a[i]||''),keys:'',cuts:''}
   setPaper(next)
@@ -5690,7 +6802,7 @@ function changeExamSubject(k){
  }
  if(!commitRecords({sheet:{...e,j:k,cuts:''}})){$('#gradeSubject').value=e.j;return}
  $('#omr').style.setProperty('--subject',colors[k])
- $('#omr .examTop small').innerHTML=subjectDot(k)+subjects[k]+' · '+esc(e.d)
+ $('#omr .examTop small').innerHTML=subjectDot(k)+esc(subjects[k])+' · '+esc(e.d)
  $('#cutField').innerHTML=cutInput(draft())
  $('#verified').checked=false
 }
@@ -5718,8 +6830,9 @@ function syncOmrJump(){
   const bar=$('#omr .omrJump')
   if(!bar||!bar.offsetWidth)return
   const grade=bar.parentElement.lastElementChild.getBoundingClientRect()
-  const top=Math.max(0,bar.getBoundingClientRect().bottom)
-  const atEnd=scrollY>0&&scrollY+innerHeight>=document.documentElement.scrollHeight-1
+  const page=$('main'),scroller=getComputedStyle(page).overflowY==='auto'?page:document.scrollingElement
+  const top=Math.max(scroller===page?page.getBoundingClientRect().top:0,bar.getBoundingClientRect().bottom)
+  const atEnd=scroller.scrollTop>0&&scroller.scrollTop+scroller.clientHeight>=scroller.scrollHeight-1
   const grading=grade.top<=top+(innerHeight-top)*0.4||atEnd
   const current=grading?bar.lastElementChild:bar.firstElementChild
   if(current.hasAttribute('aria-current'))return
@@ -5729,6 +6842,7 @@ function syncOmrJump(){
 }
 const omrSize=new ResizeObserver(syncOmrJump)
 window.addEventListener('scroll',syncOmrJump,{passive:true})
+$('main').addEventListener('scroll',syncOmrJump,{passive:true})
 window.addEventListener('resize',syncOmrJump)
 window.addEventListener('hashchange',syncOmrJump)
 function omrJump(toGrade){
@@ -5741,7 +6855,7 @@ function omrJump(toGrade){
 }
 function sheet(){
  let e=draft();upgradePaper(e);$('#omr').style.setProperty('--subject',colors[e?.j]||'var(--area)')
- $('#omr').innerHTML=head('OMR 답안지',e?btn('새 시험','setup()'):'')+(e?'<div class="omrDesk"><div class="omrJump" role="group" aria-label="답안지 이동">'+btn('마킹 · 미응답 '+e.a.filter(x=>!x).length+'개','omrJump(false)','markJump')+btn('정답 및 채점','omrJump(true)')+'</div>'+card(`<div class="sticky"><div class="examTop"><div><small>${subjectDot(e.j)}${subjects[e.j]} · ${esc(e.d)}</small><strong>${esc(e.n)}</strong></div><b id="answered">${e.a.filter(Boolean).length} / ${e.a.length} 완료</b></div><progress id="progressOMR" aria-label="마킹 진행률" value="${e.a.filter(Boolean).length}" max="${e.a.length}"></progress><div class="markTools">${btn('답안 사진 읽기','photoStart()')}<button id="unmarked" type="button" onclick="jumpBlank()" ${e.a.every(Boolean)?'disabled':''}>${e.a.every(Boolean)?'모두 마킹함':'미응답 '+e.a.filter(x=>!x).length+'개'}</button>${btn('채점으로 ↓',"document.querySelector('#gradeSubject').scrollIntoView({block:'center'})",'primary')}</div>${numberStrip(e)}</div>${bookButtons(e)?tools(bookButtons(e)):''}<p class="markHint">${e.standard?paperHint(e.j):'단답·객관 버튼으로 형식을 바꿔요.'} · 선택한 번호를 다시 누르면 취소돼요.</p><div class="mark" style="--rows:${Math.ceil(e.a.length/2)}">${join(e.a.map((_,i)=>bubbles(e,i)))}</div>`)+card(head('정답 확인 및 채점')+gradingFields(e)+'<details class="extract"><summary>해설지에서 정답 불러오기</summary>'+sm('연결된 해설지를 사용하거나 다른 파일을 선택하세요. 한 페이지에 정답만 나열된 표 또는 한 줄에 번호,정답,배점 순서인 CSV를 지원해요.')+fileInput('keyfile')+tools(`해설지 쪽 <input id=answerPage type=number style="width:75px" min=1 value="${esc(e.page)}" onchange="updateSheet('page',this.value)"><label><input type=checkbox id=ocr> 숫자 OCR 재시도</label>`+btn('정답 추출','recognize()','primary'))+'<p id="scan" role="status"></p><details><summary>추출한 글자 보기</summary><div id="extracted" style="white-space:pre-wrap"></div></details></details>'+field('정답 (공백 또는 쉼표로 구분)',`<textarea id=keys placeholder="3 2 5 1 4" oninput="updateSheet('keys',this.value)">${esc(e.keys)}</textarea>`)+'<div id="weightArea">'+pointsFields(e)+'</div>'+'<div id="cutField">'+cutInput(e)+'</div>'+`<label><input id=verified type=checkbox> 정답과 배점을 원본과 대조했어요.</label>`+tools(btn('채점하고 성적에 저장','gradeSheet()','primary')+btn('작성 취소',`if(confirm('작성 중인 답을 삭제할까요?')&&commitRecords({sheet:null}))draw()`)))+'</div>' :card('<h2>답안 입력 방법을 선택하세요</h2><p>종이 시험지는 답안 사진이나 직접 입력으로 시작하세요. 파일이 있다면 문제지와 해설지를 함께 열 수 있어요.</p>'+tools(btn('사진 또는 직접 입력','setup()','primary')+btn('시험지와 해설지 등록','newBook(true)'))))+head('채점 기록')+card(join((D.attempts||[]).map((x,i)=>line(btn(subjectDot(x.j)+subjects[x.j]+' · '+esc(x.n),`result(${i})`,'grow plain')+sm(esc(x.d))+strong(x.hits+' / '+x.a.length))))||sm('채점하면 여기서 정오표를 다시 볼 수 있어요.'))
+ $('#omr').innerHTML=head('OMR 답안지',e?btn('새 시험','setup()'):'')+(e?'<div class="omrDesk"><div class="omrJump" role="group" aria-label="답안지 이동">'+btn('마킹 · 미응답 '+e.a.filter(x=>!x).length+'개','omrJump(false)','markJump')+btn('정답 및 채점','omrJump(true)')+'</div>'+card(`<div class="sticky"><div class="examTop"><div><small>${subjectDot(e.j)}${esc(subjects[e.j])} · ${esc(e.d)}</small><strong>${esc(e.n)}</strong></div><b id="answered">${e.a.filter(Boolean).length} / ${e.a.length} 완료</b></div><progress id="progressOMR" aria-label="마킹 진행률" value="${e.a.filter(Boolean).length}" max="${e.a.length}"></progress><div class="markTools">${btn('답안 사진 읽기','photoStart()')}<button id="unmarked" type="button" onclick="jumpBlank()" ${e.a.every(Boolean)?'disabled':''}>${e.a.every(Boolean)?'모두 마킹함':'미응답 '+e.a.filter(x=>!x).length+'개'}</button>${btn('채점으로 ↓',"document.querySelector('#gradeSubject').scrollIntoView({block:'center'})",'primary')}</div>${numberStrip(e)}</div>${bookButtons(e)?tools(bookButtons(e)):''}<p class="markHint">${e.standard?paperHint(e.j):'단답·객관 버튼으로 형식을 바꿔요.'} · 선택한 번호를 다시 누르면 취소돼요.</p><div class="mark" style="--rows:${Math.ceil(e.a.length/2)}">${join(e.a.map((_,i)=>bubbles(e,i)))}</div>`)+card(head('정답 확인 및 채점')+gradingFields(e)+'<details class="extract"><summary>해설지에서 정답 불러오기</summary>'+sm('연결된 해설지를 사용하거나 다른 파일을 선택하세요. 한 페이지에 정답만 나열된 표 또는 한 줄에 번호,정답,배점 순서인 CSV를 지원해요.')+fileInput('keyfile')+tools(`해설지 쪽 <input id=answerPage type=number style="width:75px" min=1 value="${esc(e.page)}" onchange="updateSheet('page',this.value)"><label><input type=checkbox id=ocr> 숫자 OCR 재시도</label>`+btn('정답 추출','recognize()','primary'))+'<p id="scan" role="status"></p><details><summary>추출한 글자 보기</summary><div id="extracted" style="white-space:pre-wrap"></div></details></details>'+field('정답 (공백 또는 쉼표로 구분)',`<textarea id=keys placeholder="3 2 5 1 4" oninput="updateSheet('keys',this.value)">${esc(e.keys)}</textarea>`)+'<div id="weightArea">'+pointsFields(e)+'</div>'+'<div id="cutField">'+cutInput(e)+'</div>'+`<label><input id=verified type=checkbox> 정답과 배점을 원본과 대조했어요.</label>`+tools(btn('채점하고 성적에 저장','gradeSheet()','primary')+btn('작성 취소',`if(confirm('작성 중인 답을 삭제할까요?')&&commitRecords({sheet:null}))draw()`)))+'</div>' :card('<h2>답안 입력 방법을 선택하세요</h2><p>종이 시험지는 답안 사진이나 직접 입력으로 시작하세요. 파일이 있다면 문제지와 해설지를 함께 열 수 있어요.</p>'+tools(btn('사진 또는 직접 입력','setup()','primary')+btn('시험지와 해설지 등록','newBook(true)'))))+head('채점 기록')+card(join((D.attempts||[]).map((x,i)=>line(btn(subjectDot(x.j)+esc(subjects[x.j])+' · '+esc(x.n),`result(${i})`,'grow plain')+sm(esc(x.d))+strong(x.hits+' / '+x.a.length))))||sm('채점하면 여기서 정오표를 다시 볼 수 있어요.'))
  omrSize.disconnect()
  const bar=$('#omr .omrJump')
  if(bar){
@@ -5769,7 +6883,7 @@ function gradeSheet(){
   e.points=st.points;p=nums(e.points).map(Number)
  }
  if(e.standard&&e.j===1){
-  if(p.length!==30||p.reduce((a,b)=>a+b,0)!==100||p.some(v=>![2,3,4].includes(v)))return alert('수학은 2·3·4점 배점으로 총 100점이어야 해요.')
+  if(p.length!==30||p.reduce((a,b)=>a+b,0)!==100||p.some(v=>![2,3,4].includes(v)))return alert(subjects[e.j]+' 과목은 2·3·4점 배점으로 총 100점이어야 해요.')
  }
  if(e.a.some((v,i)=>v&&!e.short[i]&&!/^[1-5]$/.test(v)))return alert('객관식 답을 1~5 중에서 다시 선택하세요.')
  if(p.length&&(p.length!==n||p.some(x=>!Number.isInteger(x*2)||x<=0)))return alert('문항마다 0.5점 단위의 양수 배점을 입력하세요.')
@@ -5794,13 +6908,13 @@ function detail(i){
  if(!e)return
  const k=(D.attempts||[]).findIndex(x=>e.id&&x.id===e.id)
  if(k>=0)return result(k)
- popup('성적 상세','<h3>'+esc(e.n)+'</h3>'+sm(subjects[e.j]+' · '+esc(e.d)+' · '+esc(e.src||'기타'))+scoreInfo(e)+sm('직접 입력한 시험이에요.')+
+ popup('성적 상세','<h3>'+esc(e.n)+'</h3>'+sm(esc(subjects[e.j])+' · '+esc(e.d)+' · '+esc(e.src||'기타'))+scoreInfo(e)+sm('직접 입력한 시험이에요.')+
   tools('<button type="button" class="primary" id="editScore">성적 수정</button><button type="button" class="removeRecord" id="removeScore">성적 삭제</button>'))
  $('#editScore').onclick=()=>exam(e)
  $('#removeScore').onclick=()=>deleteExam(e,false)
 }
 function resultNumber(e,k){
- const m=D.m.find(x=>x.id===e.book&&x.local)
+ const m=D.m.find(x=>x.id===e.book&&x.local&&!x.html)
  return m?`<button class="resultNumber" type="button" aria-label="${k+1}번 문제와 해설" onclick="questionBook(${D.m.indexOf(m)},null,${k+1},${e.a.length})">${k+1}</button>`:'<b>'+(k+1)+'</b>'
 }
 function itemStats(e){
@@ -5816,7 +6930,7 @@ function scoreInfo(e){return `<div class="metrics">${metric(e.scaled?'환산 점
 function correctExam(i){
  const original=D.attempts[i],e=original
  const keepLink=e.book&&!D.m.some(m=>m.local&&m.id===e.book)?`<option selected value="${esc(e.book)}">기존 연결 유지</option>`:''
- popup('시험 정보 수정',field('시험명',`<input name=n required value="${esc(e.n)}">`)+field('과목',`<select name=j>${pickList(subjects,e.j)}</select>`)+field('문제지 · 해설지',`<select name=book><option value="">연결하지 않음</option>${keepLink}${join(D.m.map(m=>m.local?`<option value="${esc(m.id)}" ${m.id===e.book?'selected':''}>${esc(m.n)}</option>`:''))}</select>`)+sm('과목을 변경하면 기존 등급컷과 표준점수, 백분위가 초기화돼요.'),v=>{
+ popup('시험 정보 수정',field('시험명',`<input name=n required value="${esc(e.n)}">`)+field('과목',`<select name=j>${subjectOptions(e.j)}</select>`)+field('문제지 · 해설지',`<select name=book><option value="">연결하지 않음</option>${keepLink}${join(D.m.map(m=>m.local?`<option value="${esc(m.id)}" ${m.id===e.book?'selected':''}>${esc(m.n)}</option>`:''))}</select>`)+sm('과목을 변경하면 기존 등급컷과 표준점수, 백분위가 초기화돼요.'),v=>{
   if(!v.n.trim()||/^[-—_ㅡ]+$/.test(v.n.trim())){alert('시험명을 입력하세요.');return false}
   if(D.attempts[i]!==original)return false
   const e={...original,n:v.n.trim(),book:v.book}
@@ -5839,7 +6953,7 @@ function correctExam(i){
 }
 function result(i,only=false){
  let e=D.attempts[i]
- popup('채점 결과',`<h3>${esc(e.n)}</h3>${sm(`${subjects[e.j]} · ${esc(e.d)} · ${e.full?e.full+'점 만점':'배점 미입력'}`)}`+scoreInfo(e)+sm(e.full===max(e.j)?'성적 추이에 원점수로 반영했어요.':'성적 추이에 환산 '+trendEntry(e).v+'점으로 반영했어요. 등급 산정 제외')+`<p>정답 ${e.hits}　오답 ${e.a.filter(Boolean).length-e.hits}　미응답 ${e.a.filter(x=>!x).length}</p>`+tools(btn('성적 추이',`document.querySelector('#box').close();mode=0;pick(${e.j})`,'primary')+btn('시험 정보 수정',`correctExam(${i})`)+bookButtons(e)+btn(only?'전체 문항':'오답만 보기',`result(${i},${!only})`)+btn('다시 풀기',`retry(${i})`)+'<button type="button" class="removeRecord" id="removeAttempt">채점 기록 삭제</button>')+'<details><summary>성적표 수치 추가</summary>'+row(field('표준점수',`<input type=number step=any value="${esc(e.std||'')}" onchange="if(this.checkValidity())extra(${i},'std',this.value)">`),field('백분위',`<input type=number min=0 max=100 step=any value="${esc(e.pct||'')}" onchange="if(this.checkValidity())extra(${i},'pct',this.value)">`))+'</details>'+itemStats(e)+sm((D.m.some(x=>x.id===e.book&&x.local)?'번호를 누르면 문제와 해설이 열려요. ':'')+'초록은 정답, 빨강은 잘못 고른 답입니다.')+join(e.a.map((x,k)=>only&&e.correct[k]===x?'':bubbles(e,k,true)+sm(`내 답 ${esc(x||'미응답')}　정답 ${esc(e.correct[k])}　${e.weights[k]?e.weights[k]+'점':''}`))))
+ popup('채점 결과',`<h3>${esc(e.n)}</h3>${sm(`${esc(subjects[e.j])} · ${esc(e.d)} · ${e.full?e.full+'점 만점':'배점 미입력'}`)}`+scoreInfo(e)+sm(e.full===max(e.j)?'성적 추이에 원점수로 반영했어요.':'성적 추이에 환산 '+trendEntry(e).v+'점으로 반영했어요. 등급 산정 제외')+`<p>정답 ${e.hits}　오답 ${e.a.filter(Boolean).length-e.hits}　미응답 ${e.a.filter(x=>!x).length}</p>`+tools(btn('성적 추이',`document.querySelector('#box').close();mode=0;pick(${e.j})`,'primary')+btn('시험 정보 수정',`correctExam(${i})`)+bookButtons(e)+btn(only?'전체 문항':'오답만 보기',`result(${i},${!only})`)+btn('다시 풀기',`retry(${i})`)+'<button type="button" class="removeRecord" id="removeAttempt">채점 기록 삭제</button>')+'<details><summary>성적표 수치 추가</summary>'+row(field('표준점수',`<input type=number step=any value="${esc(e.std||'')}" onchange="if(this.checkValidity())extra(${i},'std',this.value)">`),field('백분위',`<input type=number min=0 max=100 step=any value="${esc(e.pct||'')}" onchange="if(this.checkValidity())extra(${i},'pct',this.value)">`))+'</details>'+itemStats(e)+sm((D.m.some(x=>x.id===e.book&&x.local)?'번호를 누르면 문제와 해설이 열려요. ':'')+'초록은 정답, 빨강은 잘못 고른 답입니다.')+join(e.a.map((x,k)=>only&&e.correct[k]===x?'':bubbles(e,k,true)+sm(`내 답 ${esc(x||'미응답')}　정답 ${esc(e.correct[k])}　${e.weights[k]?e.weights[k]+'점':''}`))))
  $('#removeAttempt').onclick=()=>deleteExam(e,true)
 }
 function updateAttempt(i,e){
@@ -5875,17 +6989,56 @@ function realDate(value){
  return typeof value==='string'&&/^\d{4}-\d\d-\d\d$/.test(value)&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value
 }
 const wallTime=value=>typeof value==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(value)
+function validPreferenceName(name,max){
+ return typeof name==='string'&&name.length>0&&name.length<=max&&name.trim()===name&&!/[\u0000-\u001f\u007f<>]/.test(name)
+}
+function validPreference(row,fields){
+ const stamp=n=>Number.isSafeInteger(n)&&n>=0&&n<8640000000000000
+ return row&&typeof row==='object'&&!Array.isArray(row)&&typeof row.deleted==='boolean'&&
+  Object.keys(row).every(k=>fields.includes(k)||['id','_at','_times'].includes(k)||k==='_queueIds'&&fields.includes('queue'))&&
+  (row._at===undefined||stamp(row._at))&&
+  (row._times===undefined||row._times&&typeof row._times==='object'&&!Array.isArray(row._times)&&
+    Object.entries(row._times).every(([key,t])=>fields.includes(key)&&stamp(t)))
+}
+// Always resolve references within the snapshot being read. Soft-deleted
+// subjects remain valid in historical records and backups from other devices.
+function subjectIds(doc){
+ const ids=new Set([0,1,2,3,4,5]),edited=new Set()
+ if(doc.subjects===undefined)return ids
+ if(!Array.isArray(doc.subjects))throw Error('과목 목록 확인 필요')
+ for(const row of doc.subjects){
+  if(!validPreference(row,['name','color','deleted'])||!Number.isSafeInteger(row.id)||row.id<0||
+    row.id===6||row.id===7||row.id>Number.MAX_SAFE_INTEGER-2||edited.has(row.id)||
+    !validPreferenceName(row.name,16)||typeof row.color!=='string'||!/^#[0-9a-f]{6}$/i.test(row.color))
+   throw Error('과목 정보 확인 필요')
+  edited.add(row.id);ids.add(row.id)
+ }
+ return ids
+}
 function checkRecord(d){
+ const ids=subjectIds(d)
  const num=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0
  const arr=(a,fn)=>Array.isArray(a)&&a.every(fn)
- const test=e=>e&&realDate(e.d)&&Number.isInteger(e.j)&&subjects[e.j]&&typeof e.n==='string'&&arr(e.a,x=>typeof x==='string')&&e.a.length>0&&e.short&&typeof e.short==='object'&&num(+e.page)&&typeof e.keys==='string'&&(!e.groups||arr(e.groups,s=>typeof s==='string'))
- const subjectNo=n=>Number.isInteger(n)&&n>=0&&n<timerSubjects.length
+ const test=e=>e&&realDate(e.d)&&ids.has(e.j)&&typeof e.n==='string'&&arr(e.a,x=>typeof x==='string')&&e.a.length>0&&(e.j<8||e.a.length<=200)&&e.short&&typeof e.short==='object'&&num(+e.page)&&typeof e.keys==='string'&&(!e.groups||arr(e.groups,s=>typeof s==='string'))
+ const subjectNo=n=>n===6||n===7||ids.has(n)
+ const routines=new Set()
+ if(d.routines!==undefined&&!arr(d.routines,r=>{
+  if(!validPreference(r,['name','queue','auto','deleted'])||typeof r.id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(r.id)||routines.has(r.id)||
+    !validPreferenceName(r.name,40)||typeof r.auto!=='boolean'||
+    !arr(r.queue,x=>Array.isArray(x)&&x.length===3&&subjectNo(x[0])&&typeof x[1]==='string'&&x[1].trim()&&
+      Number.isInteger(x[2])&&x[2]>=1&&x[2]<=1440))return false
+  if(r._queueIds!==undefined&&(!arr(r._queueIds,k=>typeof k==='string'&&k)||
+    r._queueIds.length!==r.queue.length||new Set(r._queueIds).size!==r.queue.length))return false
+  routines.add(r.id);return true
+ }))throw Error('학습 루틴 확인 필요')
+ if(d.activeRoutine!==undefined&&d.activeRoutine!==''&&!routines.has(d.activeRoutine))throw Error('선택한 루틴 확인 필요')
+ if(d.targetName!==undefined&&!validPreferenceName(d.targetName,24))throw Error('목표 이름 확인 필요')
  if(!d||typeof d!=='object'||!d.plans||Array.isArray(d.plans)||typeof d.plans!=='object'||
     !subjectNo(d.track??0)||!Number.isSafeInteger(d.start)||d.start<0||!Number.isFinite(+new Date(d.start))||
     !realDate(d.target)||d.diary!=null&&(typeof d.diary!=='object'||Array.isArray(d.diary)||!Object.values(d.diary).every(x=>typeof x==='string'))||
     !arr(d.logs??[],x=>x&&subjectNo(x.j)&&realDate(x.d)&&wallTime(x.time)&&num(x.t)&&(!x._sid||typeof x._sid==='string'))||
     !arr(d.queue??[],x=>Array.isArray(x)&&subjectNo(x[0])&&typeof x[1]==='string'&&num(x[2]))||
-    !Object.entries(d.plans).every(([date,rows])=>realDate(date)&&arr(rows,x=>Array.isArray(x)&&wallTime(x[0])&&typeof x[1]==='string'&&num(+x[2])&&(x[5]==null||Number.isInteger(x[5])&&x[5]>=0&&x[5]<=subjects.length))))throw Error('날짜, 시간 또는 학습 기록 형식 확인 필요')
+    !Object.entries(d.plans).every(([date,rows])=>realDate(date)&&arr(rows,x=>Array.isArray(x)&&wallTime(x[0])&&typeof x[1]==='string'&&num(+x[2])&&(x[5]==null||x[5]===6||ids.has(x[5])))))throw Error('날짜, 시간 또는 학습 기록 형식 확인 필요')
  if(d.timerCancels!=null&&(typeof d.timerCancels!=='object'||Array.isArray(d.timerCancels)||
     Object.entries(d.timerCancels).some(([run,at])=>!/^\d+$/.test(run)||!Number.isSafeInteger(+run)||+run<=0||!Number.isSafeInteger(at)||at<+run)))throw Error('타이머 취소 기록 확인 필요')
  if(d.start&&d.timerCursor!=null&&(!Number.isSafeInteger(d.timerCursor)||!Number.isFinite(+new Date(d.timerCursor))))throw Error('타이머 시각 확인 필요')
@@ -5893,6 +7046,7 @@ function checkRecord(d){
     (!Number.isSafeInteger(d.timerBooked)||d.timerBooked<0||d.timerBooked>Math.ceil((timerCursor(d)-d.start)/1000))))
   throw Error('타이머 정산 시각과 누적 시간을 확인하세요.')
  if(d.sheet&&!test(d.sheet)||!arr(d.attempts||[],x=>test(x)&&num(x.hits)&&num(x.v)&&num(x.full)&&arr(x.correct,y=>typeof y==='string')&&arr(x.weights,num)&&arr(x.c,num))||!num(d.goal??360)||!num(d.limit??0)||!arr(d.m,x=>(!x.page||arr(x.page,num))&&(!x.stars||arr(x.stars,a=>arr(a,num)))))throw Error()
+ return ids
 }
 
 
@@ -6343,7 +7497,9 @@ async function questionBook(i,num,target,count){
  if(!current())return
  if(m.pair&&!files?.[1])b.keyUnavailable=true
  if(!files?.[0])throw Error('자료 파일을 찾지 못했어요.')
+ if(isBookHTML(files[0]))return readBook(i)
  for(const f of files){
+  if(isBookHTML(f)){b.htmlAnswer=true;b.docs.push(null);continue}
   let doc=null
   try{if(f)doc=await openDoc(f)}
   catch(e){
@@ -6370,7 +7526,7 @@ async function questionBook(i,num,target,count){
  if(qList().length)showQuestion();else qOptions()
  }catch(e){if(!current())return;prev.innerHTML=esc(e.message)+closeIcon()}
 }
-function qHead(){return (bookState.keyUnavailable?sm('해설지를 열 수 없어요. 문제지와 메모는 계속 사용할 수 있어요.'):'')+row(`<b>${esc(bookM().n)} · 문항별 학습</b>`,tools(btn('전체 페이지',`toBook()`)+closeIcon()))}
+function qHead(){return (bookState.htmlAnswer?sm('HTML 해설은 전체 페이지에서 열어 주세요.'):bookState.keyUnavailable?sm('해설지를 열 수 없어요. 문제지와 메모는 계속 사용할 수 있어요.'):'')+row(`<b>${esc(bookM().n)} · 문항별 학습</b>`,tools(btn('전체 페이지',`toBook()`)+closeIcon()))}
 function toBook(){
  const id=bookM()?.id,reader=$('#reader'),dialog=$('#box')
  const origin=dialog.open&&dialog.querySelector('form')
@@ -8615,7 +9771,7 @@ function showQuestion(){
  <b>${esc(m.n)}</b><div class="deskTabs"><button type="button" aria-pressed="true" onclick="openQuestionPicker(false)">문항</button>${btn('페이지','toBook()')}</div>
  <button type="button" aria-label="즐겨찾기" aria-pressed="${!!x.f[0]}" onclick="flagQ(0)">${qIcon('star',20)}</button>
  <button type="button" id="deskMore" aria-label="더보기" aria-expanded="false">${qIcon('more',20)}</button></div>
- ${b.keyUnavailable?sm('해설지를 열 수 없어요. 문제와 메모는 계속 사용할 수 있어요.') : ''}
+ ${b.htmlAnswer?sm('HTML 해설은 전체 페이지에서 열어 주세요.'):b.keyUnavailable?sm('해설지를 열 수 없어요. 문제와 메모는 계속 사용할 수 있어요.') : ''}
  <div class="deskBody">
  <div class="deskViewport"><div class="deskScroll"><div id="piece0">${empty(0)}</div>
  <textarea placeholder="풀이 메모" aria-label="풀이 메모" oninput="qList()[bookState.i].memo=this.value;save()">${esc(x.memo||'')}</textarea></div></div>
@@ -8720,7 +9876,7 @@ function bindPieceZoom(area,palette,label){
  }
 function deskWriting(desk,m){
  const pages=new Map(),edits=inkEdits(persist)
- const palette=makePalette(desk.querySelector('.inkDock'),desk.querySelector('#deskWrite'),edits.run)
+ const palette=makePalette(desk.querySelector('.inkDock'),desk.querySelector('#deskWrite'),edits.run,colors[m.j])
  const finishers=Array.from(desk.querySelectorAll('.deskScroll'),area=>
   bindPieceZoom(area,palette,area.firstElementChild.id==='piece0'?'문제':'해설'))
  bookState.finishStroke=()=>finishers.forEach(finish=>finish())
@@ -9400,6 +10556,9 @@ function timeOf(row,key){
  const stamp=key===undefined?clock:fields?.[key]??clock
  return Number.isSafeInteger(stamp)&&stamp>=0?stamp:0
 }
+function initialSubject(id){
+ if(id<6)return {id,name:defaultSubjects[id],color:defaultColors[id],deleted:false}
+}
 // Compare the data with the last successful save, never the last Drive push.
 // A new timestamp belongs only to the edited keys. When an older row has no
 // per-key clocks, freeze the other keys at its previous timestamp (even 0).
@@ -9408,7 +10567,7 @@ function stampChanges(data,prior,opts={}){
  const now=legacy?(Number.isSafeInteger(opts.legacyTime)&&opts.legacyTime>0?opts.legacyTime:0):Date.now()
  const next=(old,current)=>legacy?current>old?current:now:
   Math.max(now,Math.max(old,opts.restore?0:current)+1)
- const skipped=new Set(['id','_sid','_at','_times'])
+ const skipped=new Set(['id','_sid','_at','_times','_queueIds'])
  const technical=new Set(['page','inks','inkMap','cloudFiles','qs'])
  // The slot can outlive a draft (e.g. clear and reopen in one millisecond).
  const previousSheet=Math.max(timeOf(prior,'sheet'),timeOf(prior?.sheet))
@@ -9472,6 +10631,19 @@ function stampChanges(data,prior,opts={}){
   if(kind!=='logs'&&Object.keys(stamps).length)row[times]=stamps
   else delete row[times]
  }
+ for(const kind of ['subjects','routines']){
+  if(!data[kind]?.length)continue
+  const priorRows=new Map((prior?.[kind]||[]).map(row=>[row.id,row]))
+  for(const row of data[kind]){
+   const old=priorRows.get(row.id)??(kind==='subjects'?initialSubject(row.id):undefined)
+   stamp(kind,row,old)
+   if(kind==='routines'){
+    if(!same(row.queue,old?.queue))trackQueue(row,old,legacy?(opts.snapshotId||String(now)):null)
+    else if(old?._queueIds)row._queueIds=old._queueIds.slice()
+    else delete row._queueIds
+   }
+  }
+ }
  for(const kind of ['e','attempts','w','logs','m']){
   const existing=new Map((prior?.[kind]||[]).map(row=>[recordKey(kind,row),row]))
   for(const row of data[kind]||[]){
@@ -9493,7 +10665,7 @@ function stampChanges(data,prior,opts={}){
  if(!same(data.queue||[],prior?.queue||[]))trackQueue(data,prior,legacy?(opts.snapshotId||String(now)):null)
  else if(prior?._queueIds)data._queueIds=prior._queueIds.slice()
  else delete data._queueIds
- const settings={goal:360,target:'2027-11-18',auto:false,track:0,queue:[],sheet:null}
+ const settings={goal:360,target:'2027-11-18',targetName:'수능',auto:false,track:0,queue:[],activeRoutine:'',sheet:null}
  const clocks={...prior?._times,...(opts.restore?{}:data._times)}
  for(const [k,empty] of Object.entries(settings)){
   if(k==='track'&&(data.start||prior?.start))continue
@@ -9605,9 +10777,9 @@ function protectReviewRanges(data,sources,events){
  const scores=new Map(data.e.filter(e=>e.id&&!attempts.has(e.id)).map(e=>[e.id,e]))
  data.w=data.w.filter(w=>{
   const e=!w.question&&scores.get(w.id)
-  if(!e||e.j===w.j||!(+w.q>lengths28[e.j]))return true
+  if(!e||e.j===w.j||!(+w.q>(e.j>=8?200:lengths28[e.j])))return true
   const old=sources.map(doc=>doc.e.find(x=>x.id===e.id&&x.j===w.j)).find(Boolean)
-  if(!old||!(+w.q<=lengths28[old.j]))return true
+  if(!old||!(+w.q<=(old.j>=8?200:lengths28[old.j])))return true
   let entry=groups.get(e.id)
   if(!entry){
    entry={kind:'exam',id:e.id,field:'@group',label:e.n+' · 과목 변경 전 오답',
@@ -9844,7 +11016,7 @@ function trackQueue(data,prior,legacyKey){
  data._queueIds=items.map((row,i)=>available.get(stableValue(row))?.shift()||
   (legacyKey?'legacy:'+legacyKey+':'+i:uid()))
 }
-function mergeQueue(base,local,remote,stage,events,out){
+function mergeQueue(base,local,remote,stage,events,out,info){
  const b=base.queue||[],l=local.queue||[],r=remote.queue||[]
  const running=stage.start&&Number.isInteger(stage.nextRoutine)&&stage.nextRoutine>=0
  const lt=timeOf(local,'queue'),rt=timeOf(remote,'queue')
@@ -9882,7 +11054,7 @@ function mergeQueue(base,local,remote,stage,events,out){
  if((other.queue||[]).some((row,i)=>{
   cursor=indexed?ids.indexOf(more[i],cursor+1):rows.findIndex((x,j)=>j>cursor&&same(row,x))
   return cursor<0
- }))events.push({kind:'queue',id:'queue',field:'@row',label:'학습 루틴',before:copy(other.queue),after:copy(rows),
+ }))events.push({kind:'queue',id:'queue',field:'@row',label:'학습 루틴',...info,before:copy(other.queue),after:copy(rows),
    otherAt:left?rt:lt,at:left?lt:rt})
  return rows
 }
@@ -9919,6 +11091,8 @@ async function storeOverwrites(entries,account=owner){
 }
 function archivedLabel({kind,label,field}){
  const fields={
+  subjects:{name:'과목명',color:'색상',deleted:'삭제 여부'},
+  routines:{name:'루틴명',auto:'자동 시작',queue:'학습 순서',deleted:'삭제 여부'},
   m:{s:'풀이 상태',n:'자료명',u:'메모',src:'출처'},
   qs:{'f:0':'즐겨찾기','f:1':'헷갈림','f:2':'오답 표시',q:'문제 범위',a:'해설 범위'},
   w:{r:'오답 원인','@group':'복습 상태'},
@@ -9936,7 +11110,8 @@ function archivedValue(entry,value){
   '\n답안 '+value.a.map((x,i)=>value.short?.[i]?'['+(x||'–')+']':x||'–').join(' ')+(value.keys?'\n정답 '+value.keys:'')
  if(kind==='sheet'&&field.startsWith('a:'))return (value.short?'단답형':'객관식')+' · '+(value.answer||'미응답')
  if(kind==='logs'&&field==='@row')return value.d+' · '+logSubject(value.j)+' · '+value.time+' 시작 · '+clock(value.t)+(value.label?' · '+value.label:'')
- if(kind==='queue'&&Array.isArray(value))return value.map(([j,n,m])=>(n||logSubject(j))+' '+m+'분').join(' → ')||'없음'
+ if((kind==='queue'||kind==='routines'&&field==='queue')&&Array.isArray(value))return value.map(([j,n,m])=>(n||logSubject(j))+' '+m+'분').join(' → ')||'없음'
+ if((kind==='subjects'||kind==='routines')&&field==='deleted')return value?'삭제':'사용 중'
  if(kind==='w'&&field==='r')return reasons[value]??String(value)
  if(kind==='m'&&field==='s')return ['미풀이','푸는 중','완료'][value]??String(value)
  if(field==='v')return value+'점'
@@ -9995,14 +11170,22 @@ function restoreArchivedValue(data,entry,displaced=[]){
   }else if(/^[0-68]$/.test(field))item[Number(field)]=value
   else invalid()
   if(Number(field)===0)list.sort((a,b)=>a[0].localeCompare(b[0]))
+ }else if(kind==='subjects'||kind==='routines'){
+  const row=data[kind]?.find(r=>r.id===id)
+  if(!row||!(kind==='subjects'?['name','color','deleted']:['name','auto','queue','deleted']).includes(field))invalid()
+  assign(row,field,value)
+  if(kind==='routines'&&data.activeRoutine===id&&(field==='queue'||field==='auto'||row.deleted))data.activeRoutine=''
+  if(field==='queue')delete row._queueIds
  }else if(kind==='queue'){
   if(data.start&&data.nextRoutine>=0)throw Error('실행 중인 루틴을 마친 뒤 되돌려 주세요.')
   if(!Array.isArray(value))invalid()
   data.queue=value
+  if(data.activeRoutine)data.activeRoutine=''
  }else if(kind==='settings'){
-  if(!['goal','target','auto','track'].includes(field))invalid()
+  if(!['goal','target','targetName','auto','track'].includes(field))invalid()
   if(field==='track'&&data.start)throw Error('타이머를 마친 뒤 과목을 되돌려 주세요.')
   data[field]=value
+  if(field==='auto'&&data.activeRoutine)data.activeRoutine=''
   if(field==='auto')data.timerCutoff=!value&&data.start&&data.limit&&data.nextRoutine>=0?timerRun(data):0
  }else if(kind==='sheet'&&field==='@row'){
   data.sheet=value
@@ -10078,8 +11261,8 @@ async function restoreOverwrite(entry,button,account,raw){
 }
 async function overwriteList(){
  const account=owner,raw=lastRaw
- popup('덮어쓴 기록','<div id="overwrites">'+sm(account?'이 기기에서 현재 계정의 최근 50건을 보관해요. 밀려난 값으로 되돌리면 새 수정으로 동기화돼요.':'이 기기에서 연결 전에 보관한 기록만 보여요.')+
-  '<p id="overwriteStatus" role="status">기록을 불러오고 있어요.</p><div id="overwriteRows"></div>'+btn('설정으로','settings()')+'</div>')
+ settingsChild('덮어쓴 기록','<div id="overwrites">'+sm(account?'이 기기에서 현재 계정의 최근 50건을 보관해요. 밀려난 값으로 되돌리면 새 수정으로 동기화돼요.':'이 기기에서 연결 전에 보관한 기록만 보여요.')+
+  '<p id="overwriteStatus" role="status">기록을 불러오고 있어요.</p><div id="overwriteRows"></div></div>')
  const panel=$('#overwriteRows'),state=$('#overwriteStatus')
  panel.account=account
  const present=()=>panel.isConnected&&$('#box').open
@@ -10294,6 +11477,25 @@ function mergeSameSubmissions(base,local,remote,data){
   return false
  })
 }
+// An absent preference is not an instruction to erase it. Only deleted=true
+// hides a row, so its identity survives stale or pre-catalog Drive clients.
+function mergePreferences(kind,base,local,remote,events){
+ const [prior,left,right]=[base,local,remote].map(doc=>new Map((doc[kind]||[]).map(row=>[row.id,row])))
+ const ids=new Set([...prior.keys(),...left.keys(),...right.keys()])
+ const subjects=kind==='subjects',fields=subjects?['name','color','deleted']:['name','auto','deleted']
+ return [...ids].sort(subjects?(a,b)=>a-b:undefined).map(id=>{
+  const l=left.get(id),r=right.get(id),b=prior.get(id)??(subjects?initialSubject(id):undefined)
+  if(!l||!r)return copy(l||r||b)
+  const row=combinedTimes({id},l,r)
+  const info={kind,id,label:(subjects?'과목 · ':'루틴 · ')+(b?.name||l.name)}
+  for(const field of fields){
+   const old=!prior.has(id)&&timeOf(l,field)&&timeOf(r,field)?undefined:b?.[field]
+   row[field]=selectField(row,field,old,l[field],r[field],l,r,events,{...info,field})
+  }
+  if(!subjects)row.queue=mergeQueue(b||{},l,r,{},events,row,{...info,field:'queue'})
+  return row
+ })
+}
 function combined(base,local,remote,events=[]){
  if(!remote)return copy(local)
  if(!Array.isArray(events))events=[]
@@ -10302,12 +11504,15 @@ function combined(base,local,remote,events=[]){
  const branch=timerBranches(base,local,remote)
  const x={}
  for(const k of new Set([...Object.keys(local),...Object.keys(remote)])){
-  if(['removed','_times','_at','_queueIds','e','m','w','attempts','logs','plans','diary','queue','sheet'].includes(k))continue
+  if(['removed','_times','_at','_queueIds','e','m','w','attempts','logs','plans','diary','queue','sheet','subjects','routines','activeRoutine','targetName'].includes(k))continue
   const b=base[k],l=local[k],r=remote[k]
   const value=same(l,b)?r:same(r,b)||same(l,r)?l:l===undefined||r===undefined?undefined:l
   if(value!==undefined)x[k]=value
  }
  combinedTimes(x,local,remote)
+ for(const kind of ['subjects','routines']){
+  if(base[kind]||local[kind]||remote[kind])x[kind]=mergePreferences(kind,base,local,remote,events)
+ }
  if(local.customSources||remote.customSources)x.customSources=[...new Set([...(remote.customSources||[]),...(local.customSources||[])])]
  const context={events,exams:examChoices(base,local,remote,events),
   examIds:new Set([local,remote].flatMap(doc=>[...doc.e,...doc.attempts||[]].map(row=>row.id)))}
@@ -10335,13 +11540,40 @@ function combined(base,local,remote,events=[]){
    !same(local.start,base.start)?local:!same(remote.start,base.start)?remote:
    stageFields.some(k=>!same(local[k],base[k]))?local:remote)
  for(const k of stageFields){if(stageSource[k]===undefined)delete x[k];else x[k]=stageSource[k]}
- x.queue=mergeQueue(base,local,remote,stageSource,events,x)
- const names={goal:'목표 시간',target:'수능 목표일',auto:'루틴 자동 시작',track:'학습 과목'}
- for(const [k,empty] of Object.entries({goal:360,target:'2027-11-18',auto:false,track:0})){
+ const names={goal:'목표 시간',target:'목표일',targetName:'목표 이름',auto:'루틴 자동 시작',track:'학습 과목'}
+ for(const [k,empty] of Object.entries({goal:360,target:'2027-11-18',targetName:'수능',auto:false,track:0})){
+  if(k==='targetName'&&(local[k]==null||remote[k]==null)){
+   const value=local[k]??remote[k]??base[k]
+   if(value!=null)x[k]=value
+   continue
+  }
   if(k==='track'&&(local.start||remote.start||base.start)||local[k]==null&&remote[k]==null)continue
   x[k]=selectField(x,k,base[k]??empty,local[k]??empty,remote[k]??empty,local,remote,events,
     {kind:'settings',field:k,id:k,label:names[k]})
  }
+ // Loading two different presets must not concatenate unrelated stages.
+ // A running timer always retains its own queue and next-stage cursor.
+ if(local.activeRoutine||remote.activeRoutine||base.activeRoutine){
+  const running=x.start&&x.nextRoutine>=0
+  const selected=running?stageSource.activeRoutine:selectField(x,'activeRoutine',base.activeRoutine||'',
+   local.activeRoutine||'',remote.activeRoutine||'',local,remote)
+  const preset=x.routines?.find(r=>!r.deleted&&r.id===selected)
+  const other=local.activeRoutine===selected?local:remote
+  const source=running?stageSource:preset||other
+  x.queue=copy(source.queue||[])
+  if(source._queueIds)x._queueIds=source._queueIds.slice()
+  x.auto=!!source.auto
+  x.activeRoutine=preset&&same(preset.queue,x.queue)&&preset.auto===x.auto?selected:''
+  // A pre-preset client can edit the live queue without updating the
+  // selected preset. Archive displaced, unsaved stages for local recovery.
+  for(const doc of [local,remote]){
+   if(!doc.queue?.length||same(doc.queue,x.queue)||same(doc.queue,base.queue))continue
+   if(doc.routines?.some(r=>r.id===doc.activeRoutine&&same(r.queue,doc.queue))||
+      x.routines?.some(r=>!r.deleted&&same(r.queue,doc.queue)))continue
+   events.push({kind:'queue',id:'queue',field:'@row',label:'기존 학습 루틴',
+    before:copy(doc.queue),after:copy(x.queue),at:timeOf(source,'queue'),otherAt:timeOf(doc,'queue')})
+  }
+ }else x.queue=mergeQueue(base,local,remote,stageSource,events,x)
  if(x.start){
   const current='timer:'+x.start+':'+localDay(timerCursor(x))
   x.logs=x.logs.filter(row=>!(row.snapshot===true&&!row.manual&&!row.edited&&row._sid===current))
@@ -10382,7 +11614,7 @@ function notice(id,message){
 }
 function safeGet(k){try{return localStorage.getItem(k)}catch{return null}}
 function validateData(data){
- checkRecord(data)
+ const ids=checkRecord(data)
  if(data.sourceChanges!=null&&(!Array.isArray(data.sourceChanges)||!data.sourceChanges.every(x=>typeof x?.name==='string'&&x.name.trim()&&Number.isSafeInteger(x.at)&&x.at>0&&typeof x.deleted==='boolean')))throw Error('출처 변경 기록 확인 필요')
  if(data.customSources!=null&&(!Array.isArray(data.customSources)||!data.customSources.every(x=>typeof x==='string'&&x.trim())))throw Error('출처 목록 확인 필요')
  if(!data.e.every(x=>realDate(x.d)&&typeof x.n==='string'&&Number.isFinite(x.v)&&Array.isArray(x.c)&&x.c.every(Number.isFinite))||
@@ -10390,7 +11622,7 @@ function validateData(data){
     !data.m.every(x=>typeof x.n==='string'&&typeof x.u==='string'&&Number.isInteger(x.s)&&(!x.local||typeof x.id==='string'&&x.id.length)&&(!x.inks||Array.isArray(x.inks)))||
     !Object.values(data.plans).every(a=>Array.isArray(a)&&a.every(x=>Array.isArray(x)&&typeof x[0]==='string'))||
     !Number.isFinite(data.t)||!Number.isFinite(data.start)||!/^\d{4}-\d\d-\d\d$/.test(data.target)||
-    !Object.keys(protectedKinds).every(k=>Array.isArray(data[k]??(k==='attempts'?[]:null))&&(data[k]||[]).every(x=>Number.isInteger(x.j)&&subjects[x.j]))||
+    !Object.keys(protectedKinds).every(k=>Array.isArray(data[k]??(k==='attempts'?[]:null))&&(data[k]||[]).every(x=>ids.has(x.j)))||
     !(data.attempts||[]).every(x=>typeof x.d==='string'&&x.correct.length===x.a.length&&x.short&&(!x.weights.length||x.weights.length===x.a.length)))throw Error('기록 형식 확인 필요')
  return data
 }
@@ -10471,6 +11703,8 @@ function revisionReason(prev,next){
  if(!prev)return ''
  let prior
  try{prior=JSON.parse(prev)[0];if(!Array.isArray(prior?.m))return ''}catch{return ''}
+ if(!sameContent(prior.subjects||[],next.subjects||[]))return '과목 변경 전'
+ if(!sameContent(prior.routines||[],next.routines||[]))return '학습 루틴 변경 전'
  if(!sameContent(prior.e,next.e)||!sameContent(prior.attempts||[],next.attempts||[]))return '성적·시험 변경 전'
  if(prior.m.length!==next.m.length)return '자료 목록 변경 전'
  if(prior.sheet&&prior.sheet.id!==next.sheet?.id)return '답안지 변경 전'
@@ -10534,16 +11768,16 @@ async function pruneInk(){
  }catch{} // If we cannot prove a revision is unreferenced, keep it.
 }
 async function recoveryList(){
- const box=$('#box')
+ const box=$('#box'),source=$('#box form')
  try{
   const points=(await historyTx(s=>s.getAll())).filter(x=>x.reason&&x.reason!=='최근 저장').sort((a,b)=>b.at-a.at)
-  if(!box.open)return
+  if(!box.open||$('#box form')!==source)return
   const available=[]
   for(const {at,reason,raw} of points){
    try{const [data]=decodeCache(raw);available.push({at,reason,data})}catch{}
   }
-  popup('기기 복구 기록',sm('삭제·복원·동기화 전 사본과 주요 변경 전 사본을 각각 최근 12개까지 보관해요. 기기 데이터를 지우면 이 사본도 삭제돼요.')+
-   tools(btn('지금 복구 지점 만들기','manualPoint()')+btn('설정으로','settings()'))+
+  settingsChild('기기 복구 기록',sm('삭제·복원·동기화 전 사본과 주요 변경 전 사본을 각각 최근 12개까지 보관해요. 기기 데이터를 지우면 이 사본도 삭제돼요.')+
+   tools(btn('지금 복구 지점 만들기','manualPoint()'))+
    (available.map(({at,reason,data},i)=>'<div class="recoveryRow"><div><b>'+esc(reason)+'</b>'+sm(new Date(at).toLocaleString('ko-KR'))+sm(countRecords(data))+'</div>'+tools(btn('복구',`recoverAt(${i})`))+'</div>').join('')||sm('아직 복구 기록이 없어요.')))
   recoveryList.items=available
  }catch{alert('기기 복구 기록을 열 수 없어요. 브라우저 저장 권한을 확인하세요.')}
@@ -10551,7 +11785,10 @@ async function recoveryList(){
 function countRecords(data){
  return '자료 '+data.m.length+'개 · 시험 '+(data.attempts||[]).length+'회 · 성적 '+data.e.length+'건'
 }
-async function manualPoint(){if(await checkpoint('직접 저장'))await recoveryList()}
+async function manualPoint(){
+ const form=$('#box form')
+ if(await checkpoint('직접 저장')&&form?.isConnected&&$('#box').open)await recoveryList()
+}
 async function recoverAt(i){
  const point=recoveryList.items?.[i]
  if(!point)return
@@ -10761,7 +11998,7 @@ function cloudInfo(){
   endDriveSession()
   if(rememberedSession())renewDrive()
  }
- popup('Google Drive 동기화',`<div class="drivePanel"><h3 id="syncstate" role="status">${esc($('#cloud').textContent)}</h3><p>일정, 타이머, 성적, OMR, 오답, 메모, 교재와 필기를 Drive 앱 전용 공간에 저장해요. 기기마다 같은 Google 계정으로 로그인하세요.</p>${policyLinks}<div id="driveActions"></div><small>처음 연결하면 두 곳의 기록을 합쳐요. 같은 항목은 한 기기에서만 편집하고 동기화가 끝난 뒤 다른 기기에서 열어 주세요.</small>${btn('백업 설정','settings()')}</div>`)
+ settingsChild('Google Drive 동기화',`<div class="drivePanel"><h3 id="syncstate" role="status">${esc($('#cloud').textContent)}</h3><p>일정, 타이머, 성적, OMR, 오답, 메모, 교재와 필기를 Drive 앱 전용 공간에 저장해요. 기기마다 같은 Google 계정으로 로그인하세요.</p>${policyLinks}<div id="driveActions"></div><small>처음 연결하면 두 곳의 기록을 합쳐요. 같은 항목은 한 기기에서만 편집하고 동기화가 끝난 뒤 다른 기기에서 열어 주세요.</small>${btn('백업 설정','settings()')}</div>`)
  driveActions()
 }
 function endDriveSession(){
@@ -11039,6 +12276,10 @@ function retentionCovers(older,current,issue={}){
    if(row.qs?.some(q=>!q.id||!questions.has(q.id)))return gap(row.n+' 문항')
   }
  }
+ for(const kind of ['subjects','routines']){
+  const present=new Set((current[kind]||[]).map(row=>row.id))
+  if(older[kind]?.some(row=>!present.has(row.id)))return gap(kind==='subjects'?'과목':'학습 루틴')
+ }
  // Clearing a diary entry explicitly preserves the date with an empty value.
  return Object.keys(older.diary||{}).every(date=>Object.hasOwn(current.diary||{},date))||gap('날짜별 메모')
 }
@@ -11234,7 +12475,7 @@ async function reviewHeldPlans({graph,id,prior,details,status,resume,enabled,ens
 async function reviewDriveCopy(){
  if(busy||authBusy||changed||queued||!driveReady()||!same(D,baseDoc)||assetsBusy||inkDrafts.size)
   return alert('먼저 동기화를 마친 뒤 다시 눌러 주세요.')
- popup('보류 사본 확인','<div class="drivePanel" id="copyReview"><p id="copyInfo"></p><div id="copyDetails"></div><small role="status" id="copyStatus">Drive 사본을 확인하고 있어요.</small><button type="button" class="primary" id="resumeTrim" hidden></button>'+btn('Drive 관리로 돌아가기','cloudInfo()')+'</div>')
+ settingsChild('보류 사본 확인','<div class="drivePanel" id="copyReview"><p id="copyInfo"></p><div id="copyDetails"></div><small role="status" id="copyStatus">Drive 사본을 확인하고 있어요.</small><button type="button" class="primary" id="resumeTrim" hidden></button></div>',cloudInfo)
  const panel=$('#copyReview'),info=$('#copyInfo'),details=$('#copyDetails'),status=$('#copyStatus'),resume=$('#resumeTrim')
  const raw=lastRaw,account=owner,head=version,enabled=trimEnabled(),access=token
  const visible=()=>panel.isConnected&&$('#box').open
@@ -11538,7 +12779,7 @@ async function launch(){
  if(stored&&lastRaw===raw&&latest?.raw!==raw)mirror(lastRaw)
  addEventListener('storage',e=>{if(e.key===syncKey||e.key===null)currentTab()})
  addEventListener('beforeunload',e=>{if(!stored&&!broken&&!blocked){e.preventDefault();e.returnValue=true}})
- changed=baseDoc?!same(D,baseDoc):!!(D.sourceChanges?.length||D.customSources?.length||D.attempts?.length||D.e.length||D.m.length||D.w.length||D.logs.length||D.start||D.sheet||D.queue.length||Object.keys(D.diary).length||Object.keys(D.plans).length||D.goal!==360||D.target!=='2027-11-18')
+ changed=baseDoc?!same(D,baseDoc):!!(D.subjects?.length||D.routines?.length||D.targetName||D.auto||D.track||D.sourceChanges?.length||D.customSources?.length||D.attempts?.length||D.e.length||D.m.length||D.w.length||D.logs.length||D.start||D.sheet||D.queue.length||Object.keys(D.diary).length||Object.keys(D.plans).length||D.goal!==360||D.target!=='2027-11-18')
  badge(owner?'Drive 재연결':'Drive 연결')
  resumeDriveSession()
  function retrySync(){
@@ -11787,7 +13028,11 @@ async function sync(){
  if(!stored||!currentTab()||restoring||inkDrafts.size||assetsBusy)return
  // A valid but incomplete local cache is also possible on a 204 response.
  const missingDiary=baseDoc&&Object.keys(baseDoc.diary||{}).some(k=>!Object.hasOwn(D.diary||{},k))
- const missingLocal=missingDiary||baseDoc&&[...Object.keys(protectedKinds),'logs','plans'].some(k=>{
+ const missingPrefs=baseDoc&&['subjects','routines'].some(kind=>{
+  const ids=new Set((D[kind]||[]).map(row=>row.id))
+  return baseDoc[kind]?.some(row=>!ids.has(row.id))
+ })
+ const missingLocal=missingDiary||missingPrefs||baseDoc?.targetName&&!D.targetName||baseDoc&&[...Object.keys(protectedKinds),'logs','plans'].some(k=>{
   const idsOf=doc=>k==='plans'?Object.values(doc.plans).flat().map(row=>row[7]):(doc[k]||[]).map(row=>recordKey(k,row))
   const ids=new Set(idsOf(D))
   return idsOf(baseDoc).some(id=>!ids.has(id)&&D.removed?.[k]?.[id]!==true)

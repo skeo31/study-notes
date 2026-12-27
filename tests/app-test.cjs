@@ -47,8 +47,8 @@ async function test(){
  const area={firstElementChild:{id:'piece0',contains:()=>true},after(){},setPointerCapture(){},addEventListener:(k,f)=>handlers[k]=f}
  const desk={querySelectorAll:()=>[area],querySelector:()=>null}
  const inkDrafts=new Map(),inkWrites=new Map(),inkKeys=()=>new Set(),penOnly=false,inkWidths={erase:4}
- const makePalette=()=>({mode:'write',stroke:()=>({pts:[],weight:.001,color:'#222222'})}),fileStore=async(name,v)=>saved.push([name,v.length])
- const bind=deskWriting(desk,{id:'paper'})
+ const colors={8:"#556677"},makePalette=(_bar,_toggle,_command,color)=>{assert.equal(color,colors[8]);return ({mode:'write',stroke:()=>({pts:[],weight:.001,color:'#222222'})})},fileStore=async(name,v)=>saved.push([name,v.length])
+ const bind=deskWriting(desk,{id:'paper',j:8})
  await bind(target,0,1,0,0,80)
  const fire=(type,id,kind='pen')=>handlers[type]({type,button:0,target,pointerId:id,pointerType:kind,clientX:12,clientY:20})
  fire('pointerdown',1);fire('pointermove',1)

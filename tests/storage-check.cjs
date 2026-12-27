@@ -96,6 +96,27 @@ async function checks(){
   alerts=[];stored=false
   await restoreHere(loader)
   check(alerts.length===1&&lastRaw===prior&&(await read(replace.books[0].strokes[0][0]))===undefined,'failed local save reverses inserted strokes')
+  alerts=[];stored=true
+  const custom={id:9001,name:'물리',color:'#1133aa',deleted:true},other={...custom,id:9002,name:'독서',deleted:false}
+  const r={id:'exam',name:'기말고사',queue:[[custom.id,'연습',30]],auto:true,deleted:false}
+  const here={...r,id:'later',name:'독서 연습',queue:[[other.id,'읽기',20]]}
+  D.subjects=[custom];D.routines=[r];D.activeRoutine=r.id;D.queue=copy(r.queue);D.auto=true;D.targetName='기말고사'
+  D.m[0].j=custom.id
+  save()
+  const snapshot=backupSnapshot()
+  await exportPack({})
+  const pack=await unpack(file)
+  check(same(snapshot.subjects,pack.data.subjects)&&same(snapshot.routines,pack.data.routines)&&pack.data.targetName==='기말고사','JSON + full transfer include custom settings')
+  const newer=copy(D)
+  newer.subjects=[other];newer.routines=[here];newer.activeRoutine=here.id;newer.queue=copy(here.queue)
+  newer.m=[{id:uid(),n:'책',s:0,u:'',j:other.id}];delete newer.targetName
+  for(const load of [async()=>({data:copy(snapshot)}),()=>unpack(file)]){
+   D=copy(newer);save()
+   await restoreHere(load)
+   check(!alerts.length&&D.subjects.some(row=>row.id===custom.id&&row.deleted)&&
+    D.subjects.some(row=>row.id===other.id)&&D.routines.length===2&&D.activeRoutine===r.id&&
+    D.m.length===2&&D.m.some(m=>m.j===other.id)&&D.targetName==='기말고사','restoring custom subjects retains later books and routines '+alerts.join(','))
+  }
   return cases
 }
 eval('('+checks.toString().replace('const day=',()=>code+'\nconst day=')+')()').then(console.log).catch(e=>{console.error(e);process.exitCode=1})
