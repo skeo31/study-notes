@@ -16,7 +16,7 @@ const code=[
  part('function statsMode(i)', 'function studyByDay('),
  part('function addStudyLog()', 'function editLogEnd('),
  part('function briefLog(', '// Fullscreen is a view'),
- part('function timerPage(updateReport=', '// A compound IndexedDB key')
+ part('function subjectReportCard(', '// A compound IndexedDB key')
 ].join('\n')
 function app(logs=[],supportsMonth=true){
  let now=Date.parse('2026-12-31T23:59:30')
@@ -32,14 +32,16 @@ function app(logs=[],supportsMonth=true){
   const button=()=>({classList:{toggle(){}},setAttribute(k,v){this[k]=v},focus(){this.focused=true}})
   const tabs=[button(),button(),button()],moves=[button(),button(),button()]
   const fieldInput=()=>({...button(),previousElementSibling:{},form:{}})
-  const input=fieldInput(),hint={},reportInput={...fieldInput(),closest:()=>({querySelectorAll:()=>[]})}
+  const input=fieldInput(),hint={},reportInput={...fieldInput(),parentElement:{dataset:{}}},reportButton={...button(),firstElementChild:{}},compact={}
   const panel={querySelector:s=>s==='input'?input:hint,querySelectorAll:s=>s==='[data-mode]'?tabs:moves}
   const box={close(){this.open=false}},list={},results={parentElement:{}},periodButton=button()
   const elements={'#box':box,'#box .logPeriod':panel,'#timer .logPanel':list,'#timer .logItems':{},
    '#timer .logPeriodButton':periodButton,'#timer':{style:{setProperty(){}}},'#timer .reportDay':reportInput,
+   '#timer .reportPeriodButton':reportButton,'#timer .reportShort':compact,
    '#timer .reportResults':results,'#timer .reportSummary':{},'#logWarning':{}}
   const $=s=>elements[s],popup=(_,html,fn)=>{box.open=true;markup=html;submit=fn}
   return {D,studyPeriod,chooseLogPeriod,logPanel,logView,box,input,hint,list,results,periodButton,
+   reportInput,reportButton,compact,subjectReportCard,
    changeReportDay,statsMode,report:()=>[statsIx,reportDay],addStudyLog,markup:()=>markup,submit:v=>submit(v),
    fail:v=>failed=v,midnight:()=>{advance();updateTimerDay()},
    tab:i=>tabs[i].onclick(),step:n=>moves[n+1].onclick(),set:v=>{input.value=v;input.onchange()},
@@ -98,4 +100,31 @@ test('manual entry uses the selected day, writes both dates together, and keeps 
  const b=app()
  b.changeReportDay({type:'date',value:'2024-01-01'});b.midnight()
  assert.equal(b.logView.anchor,'2027-01-01');assert.deepEqual(b.report(),[0,'2024-01-01'])
+})
+
+test('subject report title, dropdown and direct date picker stay together and independent of recorded logs',()=>{
+ const a=app()
+ const card=a.subjectReportCard('summary','rows')
+ assert.match(card,/<h2>과목별 리포트<\/h2><div class="logActions"><button[^>]*onclick="chooseLogPeriod\(true\)".*?<\/button><span class="reportPicker">.*?<input class="reportDay"/)
+ assert.doesNotMatch(card,/class="filters"/)
+ a.chooseLogPeriod(true);a.tab(1);a.set('2027-01-03');a.apply()
+ assert.deepEqual(a.report(),[1,'2027-01-03'])
+ assert.ok(a.reportButton.focused)
+ assert.equal(a.reportButton.firstElementChild.textContent,'주간')
+ assert.equal(a.compact.textContent,'12.28–01.03')
+ assert.equal(a.reportInput.parentElement.dataset.compact,'01.03')
+ assert.match(a.reportInput['aria-label'],/2026\.12\.28.*2027\.01\.03/)
+ assert.match(a.results.innerHTML,/2026-12-28 ~ 2027-01-03/)
+ assert.equal(a.reportInput.type,'date')
+ a.chooseLogPeriod(true);a.tab(2);a.set('2024-02');a.box.close()
+ assert.deepEqual(a.report(),[1,'2027-01-03'])
+ a.chooseLogPeriod(true);a.tab(2);a.set('2024-02');a.apply()
+ assert.equal(a.reportInput.type,'month')
+ assert.equal(a.reportInput.value,'2024-02')
+ assert.equal(a.reportButton.firstElementChild.textContent,'월간')
+ assert.equal(a.compact.textContent,'2024년 2월')
+ a.changeReportDay({type:'month',value:'2024-03'})
+ assert.match(a.results.innerHTML,/2024-03-01 ~ 2024-03-31/)
+ assert.deepEqual(a.logView,{mode:0,anchor:'2026-12-31'})
+ assert.equal(a.list.outerHTML,undefined)
 })

@@ -11,7 +11,8 @@ function surface(y,outer,host='desk'){
  document.scrollingElement=node()
  const parent={desk,main,page:document.scrollingElement}[host]
  parent.scrollTop=outer
- inner.closest=s=>s==='.desk'?desk:main
+ inner.parentElement=desk;desk.parentElement=main;main.parentElement=document.scrollingElement
+ for(const el of [desk,main,document.scrollingElement])if(el!==parent)el.overflowY='visible'
  bind(document,el=>el,fn=>frames.push(fn))(inner)
  function emit(type,values={},cancelable=true){
   const e=Object.assign(new Event(type,{cancelable}),values)
@@ -48,11 +49,32 @@ test('one continuous gesture uses only the remainder after reaching the top',()=
  assert(!a.move(80))
  assert.deepEqual(a.pos(),[10,70])
 })
-test('native scrolling, taps, pinch, horizontal pans and noncancelable events are left alone',()=>{
- const top=surface(60,0)
- top.begin()
- assert(!top.move(50))
- for(const action of [a=>a.move(5),a=>a.move(13,55),a=>a.move(20,10,false),a=>a.emit('touchmove',{touches:[{},{}]}),a=>a.emit('touchend')]){
+test('the timetable scrolls first in both directions, even with the heading already visible',()=>{
+ for(const outer of [0,90,700]){
+  const a=surface(120,outer)
+  a.begin()
+  assert(a.move(40))
+  assert.deepEqual(a.pos(),[90,outer])
+  assert(a.move(-140))
+  assert.deepEqual(a.pos(),[270,outer])
+  assert(a.move(-520))
+  assert.deepEqual(a.pos(),[650,outer])
+  assert(a.move(-590))
+  assert.deepEqual(a.pos(),[700,Math.min(700,outer+20)])
+  a.move(-540)
+  assert.deepEqual(a.pos(),[650,Math.min(700,outer+20)])
+ }
+})
+test('native scrolling when there is just one scroll surface, taps, pinch and horizontal pans',()=>{
+ for(const target of ['parent','inner']){
+  const a=surface(0,0)
+  a[target].scrollHeight=a[target].clientHeight
+  a.document.scrollingElement.scrollHeight=400
+  a.begin()
+  assert(!a.move(-40))
+  assert(!a.emit('wheel',{deltaY:50}))
+ }
+ for(const action of [a=>a.move(13,55),a=>a.move(20,10,false),a=>a.emit('touchmove',{touches:[{},{}]}),a=>a.emit('touchend')]){
   const a=surface(10,100)
   assert(!a.begin())
   assert(!action(a))
@@ -60,25 +82,35 @@ test('native scrolling, taps, pinch, horizontal pans and noncancelable events ar
   assert.deepEqual(a.pos(),[10,100])
  }
 })
-test('trackpad passes residual motion up once, and respects zoom gestures',()=>{
+test('trackpad passes residual motion only once, and respects zoom gestures',()=>{
  const a=surface(30,100)
  assert(!a.emit('wheel',{deltaY:-45,ctrlKey:true}))
- assert(!a.emit('wheel',{deltaY:-25}))
- assert(a.emit('wheel',{deltaY:-45}))
+ assert(a.emit('wheel',{deltaY:-25}))
+ assert.deepEqual(a.pos(),[5,100])
+ assert(a.emit('wheel',{deltaY:-20}))
  assert.deepEqual(a.pos(),[0,85])
  assert(a.emit('wheel',{deltaY:-1,deltaMode:1}))
  assert.deepEqual(a.pos(),[0,69])
+ assert(a.emit('wheel',{deltaY:2,deltaMode:2}))
+ assert.deepEqual(a.pos(),[700,169])
  assert(!a.emit('wheel',{deltaY:-50},false))
  assert(!a.emit('wheel',{deltaY:-10,deltaX:30}))
 })
-test('touching outside the timetable interrupts momentum, and no listener is bound in wide mode',()=>{
- const a=surface(0,200)
- a.begin()
- a.move(46)
- a.emit('touchend')
- assert.equal(a.frames.length,1)
- a.document.dispatchEvent(new Event('touchstart'))
- a.frames.shift()(performance.now()+20)
- assert.deepEqual(a.pos(),[0,164])
- assert.match(src,/if\(calendarWide.matches&&calendar\)[^]*?\}else if\(el\)\{\s*bindWeekScroll\(el\)/)
+test('touching outside the timetable interrupts momentum in both directions',()=>{
+ for(const dy of [36,-36]){
+  const a=surface(330,200)
+  a.begin()
+  a.move(10+dy)
+  a.emit('touchend')
+  assert.equal(a.frames.length,1)
+  a.document.dispatchEvent(new Event('touchstart'))
+  a.frames.shift()(performance.now()+20)
+  assert.deepEqual(a.pos(),[330-dy,200])
+ }
+})
+test('wide mode gives the grid an independent viewport and never moves the heading on grid scroll',()=>{
+ assert.ok(src.includes('board.style.maxHeight=Math.max(156,current-chrome)'))
+ assert.ok(src.includes('if(el){\n  bindWeekScroll(el)\n  bindWeekZoom(el)'))
+ assert.ok(src.includes('if(wide&&el){\n  left.scrollTop=changed?0:view.weekOuter||0'))
+ assert.ok(!src.includes('view.weekY=y-lift'))
 })

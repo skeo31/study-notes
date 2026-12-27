@@ -118,7 +118,6 @@ nav{position:fixed;inset:auto 8px calc(10px + env(safe-area-inset-bottom));max-w
 }
 @media screen and (max-width:919px){
 .desk{display:flex;flex-direction:column;gap:0}.desk>section,.desk>aside{display:contents}
-.desk section>.card:first-child{order:-5}.desk .hero{order:-4}.desk .card:has(.track){order:-3}.desk .fast{order:-2}.desk aside .card{order:-1}
 .card,.hero{padding:15px;margin-bottom:12px}.desk .hero{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px}
 .desk .hero .row:first-child{grid-column:1/-1}.desk .hero .track{grid-column:1/-1;grid-row:3;margin:8px 0 2px}
 .desk .hero .clock{font-size:31px;margin:0}.desk .hero .row:last-child{justify-content:end;font-size:14px}.desk .hero button.primary{padding:8px 14px}
@@ -137,13 +136,10 @@ header>button,#cloud{font-size:12px;padding:4px}nav a{font-size:11px}
 #cloud{color:#91daba!important}
 }
 @media screen{
-#score>.card:has(.chart){margin-top:16px}
 #score .card:has(.chart) .filters{display:flex;max-width:max-content}
-#score .card:has(.chart)>.filters{margin-top:14px}
 #score .chart{display:block;margin:12px auto}
 #score .card:has(.chart)>.tools{margin:18px 0 0}
 #score .chart+small{display:block;text-align:center}
-#score .card:has(.chart)>.row{margin-bottom:8px}
 #score select{margin-bottom:10px}
 #score .chart text{fill:var(--secondary)}
 #score .chart text[font-weight]{fill:var(--ink)}
@@ -189,8 +185,6 @@ header>button,#cloud{font-size:12px;padding:4px}nav a{font-size:11px}
 .desk .calendarBox .toolbar{padding:0 4px}
 }
 @media screen and (max-width:919px){
-#home .desk .calendarBox{order:-7}
-#home .desk .dayTasks{order:-6}
 #home .desk .hero{order:-5}
 #home .desk .shortcuts{order:-4}
 #home .desk .hero .row:first-child small{color:var(--ink);font-size:14px;font-weight:600}
@@ -336,13 +330,7 @@ nav a.active,nav a.active svg{color:color-mix(in srgb,var(--navink,var(--blue)) 
 #timer .logPanel>.row{gap:4px}
 #timer .logActions{margin-left:auto;display:flex;gap:6px;align-items:center;white-space:nowrap}
 #timer .logActions button{min-height:44px;padding:6px 10px;font-size:14px}
-#timer .logPeriodButton{display:inline-flex;align-items:center;justify-content:center;gap:5px;color:var(--blue);background:var(--soft)}
-@container(max-width:310px){
- #timer .logPanel h2{font-size:16px}
- #timer .logPanel h2 .withIcon{gap:4px}
- #timer .logActions button{padding-inline:6px;font-size:13px}
-}
-@container(max-width:263px){#timer .logPanel>.row{flex-wrap:wrap}#timer .logPanel h2{white-space:nowrap}}
+#timer :is(.logPeriodButton,.reportPeriodButton){display:inline-flex;align-items:center;justify-content:center;gap:5px;color:var(--blue);background:var(--soft)}
 #box .logPeriod{display:grid;gap:14px}
 #box .logPeriod .filters{width:100%;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:13px;gap:3px;padding:4px}
 #box .logPeriod button{min-height:44px;padding:5px 10px}
@@ -367,7 +355,7 @@ nav a.active,nav a.active svg{color:color-mix(in srgb,var(--navink,var(--blue)) 
 #logWarning{color:var(--attention)}
 #timer>.row:first-child .tools button{padding-inline:10px}
 }
-@media screen and (max-width:850px){#timer .grid:has(.hero) .logPanel{order:-1}#timer .grid:has(.hero) .hero{order:-3}}
+@media screen and (max-width:850px){#timer .grid:has(.hero) .hero{order:-3}}
 @media screen and (max-width:430px){#timer>.row:first-child .tools{margin:0;gap:4px}#timer>.row:first-child .tools button{font-size:13px;padding:7px 8px}}
 @media screen{
 .logItem{grid-template-columns:4px minmax(0,1fr) auto auto;grid-template-rows:auto auto;gap:3px 9px}
@@ -387,20 +375,10 @@ nav a.active,nav a.active svg{color:color-mix(in srgb,var(--navink,var(--blue)) 
  --half:calc(var(--hour) / 2);
  background-image:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px var(--half),color-mix(in srgb,var(--line) 53%,transparent) var(--half) calc(var(--half) + 1px),transparent calc(var(--half) + 1px) var(--hour))
 }
-#home .toolbar .weekZoom{
- position:relative;display:flex;gap:5px;align-items:center;justify-content:center;flex:none;
- min-height:44px;margin:0 0 0 auto;color:var(--secondary);font-size:13px;white-space:nowrap;cursor:pointer
-}
-#home .weekZoom b{color:var(--blue);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
-#home .weekZoom::after{content:"";width:6px;height:6px;border:solid var(--blue);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);margin-right:3px}
-#home .weekZoom:focus-within{outline:2px solid var(--blue);border-radius:8px}
-#home .weekZoom select{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:16px}
+/* Own pinch within the timetable only. Single-finger pans still scroll normally. */
+#home .calendarBox .scroll{touch-action:pan-x pan-y;overflow-anchor:none}
+#home .calendarBox .scroll:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 #home .week .slots .event{min-width:0;min-height:0;padding-block:1px;line-height:1.15;overflow:hidden}
-@media(max-width:350px){#home .toolbar .weekZoom span{display:none}}
-@media(min-width:541px) and (max-width:600px){
- #home .toolbar .weekZoom+.tools{width:100%;justify-content:space-between}
- #home .toolbar .weekZoom+.tools .primary{margin-left:auto}
-}
 #home .week .time{background:var(--surface)}
 #home .week .time span:not(:first-child){transform:translateY(-50%)}
 #home .week>button{white-space:nowrap;font-size:12px;display:flex;align-items:center;justify-content:center;gap:2px}
@@ -480,11 +458,7 @@ body dialog#box{border-radius:26px;padding-bottom:20px}
 .week .event{background:color-mix(in srgb,var(--c) 30%,var(--surface))}
 .calTask{background:color-mix(in srgb,var(--tint) 30%,var(--surface))}
 .toolbar .tools button.primary{font-size:14px;line-height:1.3;background:var(--blue);color:var(--surface);padding:8px 12px;margin-left:6px}
-.calendarBox .toolbar{flex-wrap:wrap}
-.calendarBox .toolbar .tools{margin-left:auto}
 @media(max-width:540px){
- .calendarBox .toolbar .tools{width:100%;justify-content:flex-start}
- .calendarBox .toolbar .tools button.primary{margin-left:auto}
  :is(#files,#errors,#score)>.filters button.subjectBtn:not(.on)::before{display:none}
  :is(#files,#errors,#score)>.filters button.subjectBtn:not(.on){box-shadow:inset 0 -3px var(--subject)}
 }
@@ -530,14 +504,10 @@ body nav a{min-width:0;white-space:nowrap}
 .runningInfo .live,.runningName,.hero button.primary{flex:none;font-variant-numeric:tabular-nums}
 .hero button.primary{min-width:76px}
 #timer .card:has(.reportHead){container-type:inline-size}
-.reportHead{display:grid;gap:10px;align-items:center}
-#timer .reportHead .filters{margin:0 0 8px}
 #timer .reportSummary .metrics{display:grid;grid-template-columns:1fr 1fr .8fr;gap:5px;margin:0}
 #timer .reportSummary .metrics>div{min-width:0;padding:12px 2px;text-align:center}
 #timer .reportSummary strong{font-size:clamp(14px,4.8cqi,20px);font-variant-numeric:tabular-nums}
 @container(min-width:475px){
- .reportHead{grid-template-columns:182px 1fr}
- #timer .reportHead .filters button{padding-inline:10px}
  #timer .reportSummary strong{font-size:clamp(15px,3cqi,22px)}
  #timer .reportSummary .metrics>div{padding:20px 2px}
 }
@@ -584,26 +554,31 @@ body dialog .closeIcon svg{display:block;overflow:visible;border-radius:0}
 }
 #reader>.row:first-child:has(.closeIcon)>b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #reader>.row:first-child>.tools:has(.closeIcon){flex:none;flex-wrap:nowrap;margin:0}
-#timer .reportHead{grid-template-columns:minmax(0,1fr);gap:14px}
-#timer .reportHead>div{min-width:0}
+#timer .reportHead{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+#timer .reportHead>.row{flex-wrap:wrap;gap:6px;margin:0}
+#timer .reportHead h2{white-space:nowrap}
 #timer .reportPicker{
- position:relative;display:grid;place-items:center;width:100%;min-width:0;
- height:44px;box-sizing:border-box;padding:0 4px;border:1px solid var(--line);
+ position:relative;display:grid;place-items:center;min-width:104px;
+ height:34px;box-sizing:border-box;padding:0 8px;border:1px solid var(--line);
  border-radius:11px;background:var(--surface);color:var(--ink);text-align:center;
- font-size:14px;line-height:1.3;font-variant-numeric:tabular-nums;word-break:keep-all
+ font-size:14px;line-height:1.3;font-variant-numeric:tabular-nums
 }
 #timer .reportPicker:focus-within{outline:2px solid var(--blue);outline-offset:2px}
 #timer .reportPicker input.reportDay{
- position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;
+ position:absolute;inset:-5px 0;width:100%;height:44px;min-width:0;
  margin:0;padding:0;box-sizing:border-box;opacity:0;cursor:pointer;font-size:16px
 }
 #timer .reportDay::-webkit-calendar-picker-indicator{
  position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer
 }
-#timer .reportHead .filters{max-width:100%;width:182px;display:flex;flex-wrap:nowrap;box-sizing:border-box}
-#timer .reportHead .filters button{flex:1;min-width:0;white-space:nowrap;padding-inline:4px}
-@container(min-width:510px){
- #timer .reportHead{grid-template-columns:182px minmax(0,1fr);gap:16px}
+#timer .reportShort{display:none}
+@container(max-width:450px){
+ #timer .reportLong{display:none}
+ #timer .reportShort{display:inline}
+}
+@container(max-width:359px){
+ #timer .reportHead .logActions button{padding-inline:6px}
+ #timer .reportPicker{min-width:96px;padding-inline:4px}
 }
 #scanGrade:not(:empty){padding:12px;background:var(--soft);font-weight:700;color:var(--ink);border-radius:10px}
 #confirmScan details{padding:10px 0;box-shadow:none}
@@ -747,6 +722,8 @@ body nav a svg{display:none}
  body main:has(#timer:target){height:100%;display:flex;flex-direction:column}
  main #timer:target{width:100%;max-width:none;display:flex;flex-direction:column;flex:1;min-height:0}
  #timer>.grid:has(.hero){display:grid;grid-template-columns:minmax(0,1fr) minmax(282px,30%);grid-template-rows:minmax(0,1fr);gap:16px;flex:1;min-height:0}
+ #timer>.grid:has(>aside:empty){grid-template-columns:minmax(0,1fr);gap:0}
+ #timer>.grid>aside:empty{display:none}
  #timer>.grid>section,#timer>.grid>aside{display:block;overflow:auto;min-height:0;overscroll-behavior:contain;padding:2px 2px calc(20px + env(safe-area-inset-bottom))}
  main:has(#timer:target) footer{display:none}
 }
@@ -757,13 +734,11 @@ body nav a svg{display:none}
  #home .desk .dateHead{margin:0;padding:12px 0 14px;background:var(--canvas)}
  #home .desk section .dateHead{position:sticky;top:var(--lift,0px);z-index:6}
  #home .desk .calendarBox .toolbar{position:sticky;top:var(--shown,0px);background:var(--canvas);z-index:5;margin:0;padding-block:6px}
- #home .desk .calendarBox .scroll{overflow:visible;padding-bottom:0}
+ #home .desk .calendarBox .scroll{overflow:auto;flex:none;padding-bottom:0}
+ #home .desk>section:has(.week) .dateHead{position:static}
+ #home .desk>section:has(.week) .toolbar{top:0}
  #home .calendarBox .calResize{position:sticky;bottom:0;z-index:5;background:var(--canvas);height:calc(44px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px)}
- #home .week>button{top:calc(var(--shown,0px) + var(--bar,52px))}
-}
-@media screen and (orientation:landscape){
- #score>.filters{display:inline-flex;vertical-align:middle;margin:0 12px 16px 0;max-width:calc(100% - 142px);flex-wrap:nowrap;overflow-x:auto}
- #score>.filters+select{display:inline-block;vertical-align:middle;width:130px;height:46px;margin:0 0 16px}
+ #home .week>button{top:0}
 }
 @media screen{
  #quickStudy{left:auto;right:max(12px,env(safe-area-inset-right));transform:none;width:min(344px,100vw - 24px)}
@@ -775,13 +750,13 @@ body nav a svg{display:none}
  #home .desk>aside{grid-row:1;padding-bottom:8px}
  #home #quickStudy{position:static;grid-area:2/2;width:100%;margin:8px 0 calc(14px + env(safe-area-inset-bottom))}
 }
-#home .toolbar .filters button.on,#timer .reportHead .filters button.on{background:#305bb5;color:#fff;font-weight:700;box-shadow:none}
+#home .toolbar .filters button.on{background:#305bb5;color:#fff;font-weight:700;box-shadow:none}
 body main #home .desk .card.calendarBox{padding:0;margin:0 0 14px;border:0;box-shadow:none;overflow:visible}
 #home .desk .calendarBox .toolbar{margin:0;padding:6px 4px}
 #home .toolbar .filters{display:grid;grid-template-columns:repeat(3,1fr);width:162px;flex:none;margin:10px 0;gap:0;padding:3px}
-#home .toolbar .filters button,#timer .reportHead .filters button{height:34px;min-height:34px;padding:0;line-height:1.2;transform:none;transition:none;white-space:nowrap}
+#home .toolbar .filters button{height:34px;min-height:34px;padding:0;line-height:1.2;transform:none;transition:none;white-space:nowrap}
 @media screen and (min-width:920px) and (min-height:420px){
- #home .desk>section:has(.strip) .dayTasks{margin-bottom:max(0px,100dvh - 350px)}
+ #home .desk>section.nestedWeek :is(.dateHead,.toolbar,.calResize){position:static}
  #home .desk .dateHead{flex-wrap:nowrap}
  #home .desk .dateHead .hero{flex:1;justify-content:flex-end;gap:6px;white-space:nowrap;flex-wrap:nowrap}
  #home .desk .dailyGoal{flex:none;flex-wrap:nowrap}
@@ -925,14 +900,6 @@ body main #home .desk .card.calendarBox{padding:0;margin:0 0 14px;border:0;box-s
  #home .dateHead .hero button{margin-left:auto}
  #home .toolbar .filters{margin:0}
 }
-@container(max-width:509px){
- #timer .reportHead>div:first-child{display:grid;align-items:center;gap:8px}
- #timer .reportHead .filters{width:100%;margin:0}
- #timer .reportHead>div>.row{grid-column:1/-1;margin:0}
-}
-@container(min-width:310px) and (max-width:509px){
- #timer .reportHead>div:first-child{grid-template-columns:minmax(0,1fr) 46%}
-}
 #files .row>div:has(>select[aria-label="출처"]){min-width:0;max-width:min(39vw,210px)}
 :is(#files,#score)>.row:first-child>.tools{margin-block:0}
 @media screen{
@@ -960,7 +927,8 @@ body main #home .desk .card.calendarBox{padding:0;margin:0 0 14px;border:0;box-s
 #score .scoreMeta{overflow-wrap:anywhere}
 @media screen and (min-width:830px){
  #score>.card:has(figure){display:grid;grid-template-columns:minmax(0,1fr) 62%;column-gap:24px;align-content:center;align-items:center;grid-template-rows:repeat(5,auto)}
- #score .card>figure{grid-column:2;grid-row:1/-1}
+ #score>.card:has(>.filters+figure){grid-template-rows:auto auto}
+ #score .card>figure{grid-column:2;grid-row:2/-1}
  #score .card>figure .chart{max-height:330px;margin:0 auto 6px}
  #score .card:has(figure)>.filters{justify-self:start;margin:8px 0;max-width:100%}
 }
@@ -987,16 +955,31 @@ body main #home .desk .card.calendarBox{padding:0;margin:0 0 14px;border:0;box-s
 #box .releaseHistory li+li{margin-top:4px}
 #box .syncMenu{background:var(--soft);padding:14px;border-radius:12px}
 #box .menuHeading{display:flex;justify-content:space-between;align-items:baseline}
-#box :is(.menuChoices,.widgetChoices){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 8px}
-#box :is(.menuChoices,.widgetChoices) label{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;padding:6px;background:var(--soft);border-radius:12px;color:var(--secondary);font-size:14px;cursor:pointer;word-break:keep-all;overflow-wrap:anywhere}
-#box :is(.menuChoices,.widgetChoices) label:has(:checked){background:var(--accent);color:var(--blue)}
-#box :is(.menuChoices,.widgetChoices) input{flex:none;margin:0;accent-color:var(--brand)}
-#box .widgetChoices{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
-#box .widgetChoices label{margin:0;justify-content:flex-start;padding-inline:12px}
+#box .settingsOrder{margin:6px 0 8px}
+#box .settingsOrder>div{display:flex;align-items:center;gap:6px;min-height:46px}
+#box .settingsOrder>div+div{border-top:1px solid var(--line)}
+#box .settingsOrder>div>:is(label,span){margin:0;display:flex;flex:1;align-items:center;justify-content:space-between;gap:8px;min-height:44px;color:var(--ink);font-size:15px;font-weight:550}
+#box .settingsOrder label{cursor:pointer}
+#box .settingsOrder small{color:var(--secondary);font-size:12px;font-weight:500}
+#box form .settingsOrder input[role=switch]{
+ -webkit-appearance:none;appearance:none;display:flex;align-items:center;flex:none;
+ width:42px;height:25px;min-height:0;padding:3px;margin:0;cursor:pointer;
+ border:0;border-radius:20px;background:var(--secondary)
+}
+#box .settingsOrder input[role=switch]::before{content:"";width:19px;height:19px;border-radius:50%;background:white}
+#box form .settingsOrder input[role=switch]:checked{background:var(--brand);justify-content:flex-end}
+:is(#box,#timer) button.orderHandle{
+ display:grid;place-items:center;width:var(--tap);height:var(--tap);margin:0;padding:0;
+ background:none;color:var(--secondary);touch-action:none;cursor:grab;
+ user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
+}
+:is(#box,#timer) .movingRow .orderHandle{color:var(--blue);cursor:grabbing}
+:is(#box,#timer) .ordering>.movingRow{position:relative;z-index:2;background:var(--surface);box-shadow:0 4px 14px #0002;border-radius:10px}
+@media(prefers-reduced-motion:no-preference){
+ :is(#box,#timer) .ordering>:not(.movingRow){transition:transform .14s ease-out}
+}
 #box [data-save-section][hidden]{display:none}
 #box [data-save-section]{min-height:44px}
-@media(max-width:449px){#box .menuChoices label{flex-direction:column;padding:10px 2px;font-size:13px;text-align:center}}
-@media(max-width:400px){#box .widgetChoices label{padding-inline:7px;font-size:13px;gap:5px}}
 #box .targetFields{display:grid;grid-template-columns:minmax(0,1fr) minmax(165px,40%);gap:12px}
 #box .targetFields>label{display:grid;grid-template-rows:auto 46px;gap:6px;align-content:end}
 #box form .targetFields>label>input{display:block;width:100%;margin:0;height:46px;min-height:46px;padding:0 10px;font-size:16px;line-height:normal}
@@ -1933,7 +1916,7 @@ html:has(#reader[open]>.studyDesk){overflow:hidden;overscroll-behavior:none}
  html body main article select,html body #box :is(button,select){min-height:var(--tap);min-width:var(--tap)}
  html body main article>.filters{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;max-width:100%}
  html body main article>.filters button{flex-shrink:0;white-space:nowrap}
- html body #home .toolbar .filters button.on,html body #score .card .filters button.on,html body #timer .reportHead .filters button.on{background:var(--brand);color:white}
+ html body #home .toolbar .filters button.on,html body #score .card .filters button.on{background:var(--brand);color:white}
  html body :is(#files,#score,#errors)>.filters button.on,html body #timer .instantKeys button[aria-pressed=true]{background:var(--accent);color:var(--blue);border-color:transparent;box-shadow:inset 0 0 0 1px var(--blue)}
  #home .todo button:last-child{width:var(--tap);height:var(--tap);background:var(--soft);color:var(--blue)}
  #home .todo input{position:relative;accent-color:var(--brand)}
@@ -1983,10 +1966,13 @@ html:has(#reader[open]>.studyDesk){overflow:hidden;overscroll-behavior:none}
 @media screen{
  html body main :is(#score,#errors,#files)>.filters{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}
  html body main :is(#score,#errors,#files)>.filters button{padding-inline:12px;min-width:var(--tap);min-height:var(--tap)}
+ /* Use the strip's padding to keep a 44px touch area around each 40px subject. */
+ html body main :is(#score,#files)>.filters button{position:relative;min-height:40px}
+ html body main :is(#score,#files)>.filters button::after{content:"";position:absolute;inset:-2px 0}
  @media(max-width:540px){
   html body main :is(#score,#errors,#files)>.filters button{padding-inline:3px}
  }
- html body #home .toolbar :is(.filters,.tools) button,html body #timer .reportHead .filters button{min-height:var(--tap)}
+ html body #home .toolbar :is(.filters,.tools) button{min-height:var(--tap)}
  html body #home .calendarBox .toolbar .tools button{min-width:var(--tap)}
  #home .desk .dateHead .hero .dailyGoal{min-width:0}
 }
@@ -2035,9 +2021,6 @@ html:has(#reader[open]>.studyDesk){overflow:hidden;overscroll-behavior:none}
 #timer .rankTitle .withIcon{white-space:nowrap}
 #timer .card:has(.rankTitle){container-type:inline-size}
 @container(max-width:310px){
- #timer .rankTitle{font-size:16px;gap:4px}
- #timer .rankTitle .withIcon{gap:3px}
- #timer :is(.logPanel,.card:has(.rankTitle)) h2 .sym{width:20px;flex:none}
  #timer .rankDetail{font-size:13px;padding-inline:1px}
 }
 #box .studyMonth{container-type:inline-size;font-variant-numeric:tabular-nums}
@@ -2060,14 +2043,18 @@ html body #box .studyDays button.hasStudy{background:color-mix(in srgb,var(--bra
 #box .studyDays button[aria-current=date]{box-shadow:inset 0 0 0 1.5px var(--blue)}
 #box .studyDays button b{font-size:clamp(10px,3.7cqi,14px);font-weight:650;white-space:nowrap}
 #box .studyDays button:not(.hasStudy) b{font-weight:400;color:var(--secondary)}
-#timer .routineCard>select{width:100%;min-width:0;max-width:100%;font-size:16px;font-weight:600;text-overflow:ellipsis}
-#timer .routineActions{display:flex;justify-content:space-between;gap:6px}
-#timer .routineActions button{color:var(--blue);padding:0 4px;background:none;font-size:14px;min-height:var(--tap)}
-#timer .routineActions button:last-child{color:var(--danger)}
-#timer .routineStage{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:center;gap:6px;padding-block:8px;border-top:1px solid var(--line)}
-#timer .routineStage button{min-height:var(--tap);font-size:16px;padding:0;border-radius:12px;background:var(--soft);color:var(--blue)}
-#timer .routineStage button:last-child{font-size:21px;color:var(--secondary)}
-#timer .routineStage .stageEdit{text-align:left;background:none;color:var(--ink);font-size:15px;font-weight:600;overflow-wrap:anywhere;white-space:normal}
+#timer .routineCard>.row button{position:relative;height:34px;min-height:34px;padding-block:0;white-space:nowrap}
+#timer .routineCard>.row button::after{content:"";position:absolute;inset:-5px 0}
+#timer .routinePicker{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#timer .routinePicker select{flex:1;min-width:0;width:100%;margin:0;font-size:16px;font-weight:600;text-overflow:ellipsis}
+#timer .routinePicker button{flex:none;min-height:var(--tap);padding-inline:2px;font-size:14px;color:var(--blue)}
+#box form .removePreset{display:block;margin:14px auto 0;color:var(--danger);background:none}
+#timer .routineStage{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,var(--tap));align-items:center;padding-block:8px;border-top:1px solid var(--line)}
+#timer .routineStage:only-child{grid-template-columns:minmax(0,1fr) repeat(2,var(--tap))}
+#timer .routineStage .stageControl{width:var(--tap);height:var(--tap);display:grid;place-items:center;background:none;border-radius:50%;padding:0;margin:0;color:var(--secondary)}
+#timer .routineStage .stageControl svg{width:34px;height:34px;padding:6px;box-sizing:border-box;background:var(--soft);border-radius:50%}
+#timer .routineStage .stagePlay svg{background:var(--accent);color:var(--blue)}
+#timer .routineStage .stageEdit{min-height:var(--tap);text-align:left;padding:0 4px 0 0;background:none;color:var(--ink);font-size:15px;font-weight:600;overflow-wrap:anywhere;white-space:normal}
 #timer .stageEdit small{display:block;font-size:13px;font-weight:500;color:var(--secondary)}
 #timer .routineCard .addStage{width:100%;min-height:var(--tap);margin:6px 0;background:var(--accent);color:var(--blue)}
 #timer button.logItem:hover{background:var(--soft)}
@@ -2143,7 +2130,6 @@ html body #box .studyDays button.hasStudy{background:color-mix(in srgb,var(--bra
  #omr .bad,#score .bad{color:var(--danger)}
 }
 /* iOS enlarges text in wide blocks, which upset the title and caption sizes. */
-#files{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media screen{
  #files .bookGroup{margin-top:18px}
  #files .bookGroup:first-child{margin-top:4px}
@@ -2306,49 +2292,77 @@ html body #home .calendarBox .toolbar .filters button::after{content:"";position
 #reader .bookWait>button:not([hidden]){display:block;width:100%;min-height:44px;border-radius:12px;background:var(--soft);color:var(--blue);font-weight:650}
 #reader .bookWait>button[hidden]{display:none}
 #reader .pane.htmlDocument .studyHTML{display:block;width:100%;flex:1 1 0;min-height:110px;border:0;background:white;border-radius:10px}
-/* Match the date arrows to the segmented control when they wrap to a second row. */
-#home .calendarBox .toolbar .tools{flex-wrap:nowrap}
-html body #home .calendarBox .toolbar .tools button{height:44px;font-size:14px;font-weight:600;white-space:nowrap}
-html body #home .calendarBox .toolbar .tools button:nth-child(2){min-width:70px;width:max-content}
+/* Keep the calendar controls in reading order, even in a narrow split pane.
+   Equal side tracks center the tabs until one of the sides needs more room. */
+#home .desk .calendarBox>.toolbar{
+ display:grid;grid-template-columns:1fr auto 1fr;column-gap:4px;
+ align-items:center;padding-inline:0;container:calendar-bar / inline-size
+}
+#home .calendarBox .toolbar .tools{flex-wrap:nowrap;min-height:44px;margin:0;gap:0;width:max-content}
+#home .calendarBox .toolbar .tools:last-child{justify-self:end}
+html body #home .calendarBox .toolbar .filters{margin-block:0;width:clamp(104px,35cqi,162px);overflow:visible;grid-template-columns:repeat(3,minmax(0,1fr))}
+html body #home .calendarBox .toolbar .filters button{min-width:0;padding-inline:0}
+html body #home .calendarBox .toolbar .tools button{position:relative;height:34px;min-height:34px;font-size:14px;font-weight:600;white-space:nowrap}
+html body #home .calendarBox .toolbar .tools:first-child button:is(:first-child,:nth-child(3)){width:34px;min-width:34px;margin-inline:5px;padding:0}
+html body #home .calendarBox .toolbar .tools button:nth-child(2){min-width:70px;max-width:86px;padding:0}
+html body #home .calendarBox .toolbar .tools button:nth-child(2) span{overflow:hidden;text-overflow:ellipsis}
+html body #home .calendarBox .toolbar .tools button:not(.primary)::after{content:"";position:absolute;inset:-5px}
+html body #home .calendarBox .toolbar .tools button:nth-child(2)::after{inset-inline:0}
+html body #home .calendarBox .toolbar .tools button.primary{margin:0;padding-inline:10px;gap:3px}
+@media(hover:none){
+ html body #home .calendarBox .toolbar .tools button:not(.primary):hover:not(:active){background:transparent;filter:none}
+}
+@container calendar-bar (width<430px){
+ html body #home .calendarBox .toolbar .tools:first-child button:is(:first-child,:nth-child(3)){margin-inline:0}
+ html body #home .calendarBox .toolbar .tools button:not(.primary)::after{inset-inline:0}
+ html body #home .calendarBox .toolbar .tools button:nth-child(2){min-width:44px;max-width:66px}
+ html body #home .calendarBox .toolbar .tools button.primary{padding-inline:6px}
+}
+@container calendar-bar (width<354px){
+ html body #home .calendarBox .toolbar .tools:first-child button:is(:first-child,:nth-child(3)){width:30px;min-width:30px}
+ html body #home .calendarBox .toolbar .tools button:nth-child(2){max-width:54px}
+ html body #home .calendarBox .toolbar .tools button.primary{padding-inline:4px}
+}
+@container calendar-bar (width<318px){
+ html body #home .calendarBox .toolbar .tools button.primary span{display:none}
+}
+@container calendar-bar (width<272px){
+ html body #home .calendarBox .toolbar .tools:first-child button:is(:first-child,:nth-child(3)){width:24px;min-width:24px}
+ html body #home .calendarBox .toolbar .tools button:nth-child(2){max-width:44px}
+ html body #home .calendarBox .toolbar .filters{width:94px}
+}
 /* Align the divider with the calendar edges, including a pinned wide toolbar. */
-#home .desk .dateHead+.calendarBox>.toolbar{border-top:1px solid var(--line)}
+#home .desk .calendarBox>.toolbar{border-top:1px solid var(--line)}
 @media screen and (width<920px) and (min-height:420px){
- #home .desk .dateHead+.calendarBox>.toolbar{padding-top:8px}
+ #home .desk .calendarBox>.toolbar{padding-top:8px}
 }
-/* Keep the subject and source controls on the same row in landscape. */
-@media screen and (orientation:portrait){
- #score>.filters{margin-bottom:14px}
- #score>.filters+select{display:block;margin:0 0 16px}
-}
-@media screen and (orientation:landscape){
- #score>.filters,#score>.filters+select{margin-bottom:14px}
-}
-#score>.filters+select+.card{margin-top:0}
+#score>.filters{margin-bottom:14px}
+#score>.filters+.card{margin-top:0}
+#score .scoreHeading{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+#score .scoreHeading>div{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+#score .scoreHeading .chip{color:var(--secondary);background:var(--soft)}
+#score .scoreSource{position:relative;display:flex;align-items:center;flex:none;margin-left:auto;max-width:min(47%,200px);height:34px;padding:0 11px;gap:8px;background:var(--soft);color:var(--blue);font-size:14px;font-weight:600;border-radius:11px}
+#score .scoreSource span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#score .scoreSource::after{content:"";width:6px;height:6px;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+#score .scoreSource:focus-within{outline:2px solid var(--blue)}
+#score .scoreSource select{position:absolute;inset:-5px 0;width:100%;height:44px;opacity:0;cursor:pointer;margin:0;font-size:16px}
 #score .card .filters{overflow:visible}
 /* Keep the existing type sizes and 44px hit areas. */
 html body #score .card .filters button,
 html body #files>.row:first-child>.tools button,
 html body #files .book .bookActions button,
 html body #home .calendarBox .toolbar .tools button.primary,
-html body #timer .logPanel .logActions button{
+html body #timer .logActions button{
  position:relative;height:34px;min-height:34px;padding-block:0
 }
 html body #home .calendarBox .toolbar .tools button.primary,
-html body #timer .logPanel .logActions button{display:inline-flex;align-items:center;justify-content:center}
+html body #timer .logActions button{display:inline-flex;align-items:center;justify-content:center}
 html body #score .card .filters button::after,
 html body #files>.row:first-child>.tools button::after,
 html body #files .book .bookActions button::after,
 html body #home .calendarBox .toolbar .tools button.primary::after,
-html body #timer .logPanel .logActions button::after{content:"";position:absolute;inset:-5px 0}
-@media(max-width:540px){
- #home .calendarBox .toolbar .tools{gap:2px;width:100%;display:grid;grid-template-columns:44px max-content 44px 1fr}
- #home .calendarBox .toolbar .tools button.primary{justify-self:end;margin-left:0}
-}
-@media(max-width:350px){
- html body #home .calendarBox .toolbar .tools button.primary{padding-inline:7px}
-}
-#home .desk .miniMonth{padding-block:9px 14px;order:-5}
-#home .desk:not(:has(.calendarBox)) .miniMonth{order:-7}
+html body #timer .logActions button::after{content:"";position:absolute;inset:-5px 0}
+#home .desk .miniMonth{padding-block:9px 14px}
 #home .miniMonthHead{display:flex;align-items:center;max-width:380px;margin:0 auto 4px}
 #home .miniMonthHead h2{margin:0 auto 0 0;font-size:16px;font-weight:700}
 #home .miniMonthHead button{display:grid;place-items:center;padding:0;min-width:40px;min-height:44px;font-size:14px;color:var(--blue)}
@@ -2412,6 +2426,9 @@ html body #timer .logPanel .logActions button::after{content:"";position:absolut
 :is(#home,#timer) .heightControl [role=slider]::before{content:"";width:46px;height:5px;border-radius:8px;background:var(--secondary);opacity:.48;transition:width .09s,height .09s,background .09s,opacity .09s}
 :is(#home,#timer) .heightControl [role=slider]:is(:focus-visible,:active)::before{opacity:1}
 :is(#home,#timer) .heightControl [role=slider].atDefault::before{width:66px;height:7px;background:var(--blue);opacity:1}
+/* The calendar grip sits in a break in the divider, including on a sticky toolbar. */
+#home .calResize::before,#home .calResize [role=slider]{grid-area:1/1}
+#home .calResize::before{content:"";width:100%;height:1px;pointer-events:none;background:linear-gradient(to right,var(--line) calc(50% - 40px),transparent calc(50% - 40px) calc(50% + 40px),var(--line) calc(50% + 40px))}
 #home .datesGrid[data-size]>:is(.calDate,.outer){height:var(--cal-row);overflow:hidden}
 #home .datesGrid[data-size]>.calDate{padding:3px 2px;gap:2px}
 #home .datesGrid[data-size] .calDate b{min-width:20px;height:20px;flex:none}
@@ -2508,6 +2525,57 @@ html body #timer .logPanel .logActions button::after{content:"";position:absolut
  html.bar-phone:not(.ios-duo) #omr .sticky,html.bar-phone:not(.ios-duo) #omr .omrDesk>.card:last-child{top:0}
  html.bar-phone:not(.ios-duo) :is(#safety:not(:empty),#errors .reviewNotice){bottom:calc(var(--dock-gap) + 62px)}
  html.bar-phone:not(.ios-duo) main:is(:has(#home:target),:not(:has(article:target))) #safety:not(:empty){bottom:calc(var(--dock-gap) + 128px)}
+}
+/* Match headings by level, regardless of which column hosts a widget. */
+@media screen{
+ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ main article .card :is(h2,h3),main article>.row:not(:first-child)>h2,
+ #home .miniMonthHead h2,#score .scoreHeading>div>b,#errors .card>b:has(+.causes),
+ #omr .examTop strong,#files .bookGroup h3,#files .bookGroup h3 .bookSubject,
+ #box form:has(.syncMenu) h3,#box form>h3,#box .studyMonthNav h3{
+  font-size:18px;font-weight:720;letter-spacing:-.035em;line-height:1.4
+ }
+ main article .card h2 .withIcon,#homePhotoWidget h2{display:flex;align-items:center;gap:6px}
+ main article .card h2 .sym,#homePhotoWidget h2>svg{width:20px;height:20px;flex:none}
+ #files .bookGroup h3 .bookOrigin{letter-spacing:-.022em}
+ dialog#box>.row h2,#dockCheck h2,dialog.reviewOptions>.row h2,dialog>:is(h2,h3):first-child{
+  font-size:21px;font-weight:700;letter-spacing:-.035em;line-height:1.3
+ }
+}
+/* Leave room for the actions without changing the heading or dropping the row. */
+@media screen and (min-width:851px){
+ #timer>.grid>aside>.card{padding-inline:clamp(12px,calc(15vw - 128px),20px)}
+}
+#timer :is(.logPanel,.reportHead)>.row{
+ display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:nowrap;min-height:44px
+}
+#timer :is(.logPanel,.reportHead) h2{flex:none;white-space:nowrap}
+#timer .logActions{flex:none;justify-content:flex-end}
+#timer .reportPicker::before{display:none;content:attr(data-compact)}
+@container(max-width:310px){
+ #timer :is(.logPanel,.reportHead) .logActions{gap:4px}
+ #timer :is(.logPanel,.reportHead) .logActions button{gap:3px;padding-inline:5px;font-size:13px}
+ #timer .reportPicker{padding-inline:5px;min-width:60px;font-size:13px}
+ #timer .reportPicker .reportShort{display:none}
+ #timer .reportPicker::before{display:block}
+ #timer .card:has(.rankTitle)>.row{gap:3px}
+ #timer .rankTitle{gap:4px}
+ #timer .rankTitle .chip{padding-inline:4px;white-space:nowrap}
+}
+@container(max-width:278px){
+ #timer :is(.logPanel,.reportHead) .logActions button{padding-inline:3px;gap:2px}
+ #timer .logActions button svg{width:10px}
+ #timer .reportPicker{padding-inline:3px;min-width:52px}
+}
+@container(max-width:264px){
+ #timer .rankTitle .chip{padding-inline:2px}
+}
+@container(max-width:247px){
+ #timer .addLog .logText{display:none}
+ #timer .logPanel .logActions button.addLog{min-width:34px;width:34px;font-size:18px}
+}
+@container(max-width:230px){
+ #timer :is(.logPanel,.reportHead)>.row{flex-wrap:wrap}
 }
 </style></head><body><nav></nav><div id="printout"></div><main><noscript>브라우저에서 JavaScript를 켜 주세요.</noscript><div class="statusline"><button id="cloud" onclick="cloudInfo()">Drive 연결</button></div><div id="msg"></div><div id="safety" role="alert"></div><template id="studyInfo"><section aria-label="수능 Notes 안내"><p class="policyAbout"><b>Study Notes · 수능 Notes</b>일정과 공부 시간, 교재 필기와 오답을 관리하고 Google Drive로 동기화할 수 있어요.</p>
 <div class="policyLinks"><a href="./privacy.html" target="_blank" rel="noopener noreferrer">개인정보처리방침</a><a href="./terms.html" target="_blank" rel="noopener noreferrer">이용약관</a></div></section></template><article id="home"></article><article id="files"></article><article id="score"></article><article id="errors"></article><article id="timer"></article><article id="omr"></article><footer>2028　 /　 STUDY NOTES　 ·　 수능 대비</footer></main>
@@ -2647,7 +2715,7 @@ function go(p){location.hash=p;nav()}
 function closeIcon(){
  return `<button type="button" class="closeIcon" aria-label="닫기" onclick="this.closest('dialog').close()"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5L19 19M19 5L5 19"/></svg></button>`
 }
-function popup(title,body,fn){let b=$('#box');b.innerHTML=row('<h2 id="popupTitle">'+title+'</h2>',closeIcon())+'<form>'+body+(fn?'<button class="primary">저장</button>':'')+'</form>';b.querySelector('form').onsubmit=e=>{e.preventDefault();if(fn&&fn(Object.fromEntries(new FormData(e.target)))!==false){b.close();draw()}};b.showModal()}
+function popup(title,body,fn,afterSave=draw){let b=$('#box');b.innerHTML=row('<h2 id="popupTitle">'+title+'</h2>',closeIcon())+'<form>'+body+(fn?'<button class="primary">저장</button>':'')+'</form>';b.querySelector('form').onsubmit=e=>{e.preventDefault();if(fn&&fn(Object.fromEntries(new FormData(e.target)))!==false){b.close();afterSave()}};b.showModal()}
 // Only a Settings child gets a back arrow. Other dialogs keep their normal close action.
 function settingsBack(action,dialog=$('#box')){
  if(!action)return
@@ -2690,7 +2758,7 @@ function splitDockSetting(){
  const side=document.documentElement.dataset.dockSide
  const options=[['auto','자동'],['left','왼쪽 고정'],['right','오른쪽 고정']].map(([value,label])=>
   `<option value="${value}" ${side===value?'selected':''}>${label}</option>`).join('')
- return `<label class="duoDockSetting">분할 화면 독 위치<select name="dockSide" onchange="saveDockSide(this.value)">${options}</select><small>선택하면 바로 적용돼요. 자동에서는 독을 밀어 옮겨도 창을 바꾸면 다시 바깥쪽에 표시돼요.</small></label>
+ return `<div class="duoDockSetting"><h3 id="dockSideTitle">분할 화면 독 위치</h3><select aria-labelledby="dockSideTitle" name="dockSide" onchange="saveDockSide(this.value)">${options}</select><small>선택하면 바로 적용돼요. 자동에서는 독을 밀어 옮겨도 창을 바꾸면 다시 바깥쪽에 표시돼요.</small></div>
  <button type="button" class="dockCheckLink" aria-haspopup="dialog" onclick="openDockCheck()">독 위치 진단</button>`
 }
 function saveDockSide(side){
@@ -2791,11 +2859,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.6.4'
+const driveRevision='1.6.5'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-28',changes:['주간 시간표 칸 간격과 스크롤 개선, 월간 달력에 미완료 일정 우선 표시','일반 휴대폰 세로 홈에서 스크롤할 때 하단 타이머 축소','달력·시간대별 기록·과목별 리포트 높이 조절과 기본 높이 맞춤','학습 리포트 TOP 3에 순공 달력 바로가기 추가','홈·타이머·자료함·성적의 주요 버튼 높이와 성적 화면 간격 조정','홈과 분할 화면 독 위치 설정에 구분선 추가, 목표 입력칸 정렬과 홈 위젯 간격 개선']},
+ {version:driveRevision,date:'2026-12-28',changes:['메뉴·홈 위젯·학습 타이머 위젯의 표시와 순서 설정','홈 달력 상단 버튼을 한 줄로 정리하고 주간 시간표에 두 손가락 확대·축소와 양방향 스크롤 연결 추가','위젯 제목과 아이콘 간격 통일, 기간과 날짜 선택을 제목 옆에 배치','학습 루틴 편집과 순서 이동 추가, 순서 저장 시 스크롤 위치 유지 및 카드 높이 조절 중 자동 스크롤','성적 추이 제목 옆에 출처 선택 배치, 과목 버튼과 범례 정리']},
+ {version:'1.6.4',date:'2026-12-28',changes:['주간 시간표 칸 간격과 스크롤 개선, 월간 달력에 미완료 일정 우선 표시','일반 휴대폰 세로 홈에서 스크롤할 때 하단 타이머 축소','달력·시간대별 기록·과목별 리포트 높이 조절과 기본 높이 맞춤','학습 리포트 TOP 3에 순공 달력 바로가기 추가','홈·타이머·자료함·성적의 주요 버튼 높이와 성적 화면 간격 조정','홈과 분할 화면 독 위치 설정에 구분선 추가, 목표 입력칸 정렬과 홈 위젯 간격 개선']},
  {version:'1.6.3',date:'2026-12-28',changes:['일반 휴대폰은 세로에서 하단 독, 가로에서 상단 독 사용. iPad와 iPhone Duo는 기존 배치 유지','문항별 학습에서 문제지를 먼저 열어도 해설을 계속 받고 준비되면 바로 표시']},
  {version:'1.6.2',date:'2026-12-28',changes:['목표·메뉴 표시·홈 위젯을 항목별로 저장하고 과목 관리 행을 간결하게 변경','넓은 화면에서도 주간·월간 달력 높이 조절 지원','내 순공 기록 TOP 3와 월별 순공 달력 추가','시간대별 기록 높이 조절 및 학습 리포트와 별도로 일간·주간·월간 조회 지원','PDF 뷰어 사전 준비, 문제지·해설 동시 로딩 및 Drive 다운로드 개선']},
  {version:'1.6.1',date:'2026-12-28',changes:['월간 달력의 일정 수를 과목색 점으로 표시','대용량 PDF를 나눠 읽고, Drive 다운로드 진행률과 재시도 및 문제지 먼저 열기 지원','기기 간 루틴 병합, 타이머와 일정 저장, 삭제한 과목의 기존 기록 표시 개선']},
@@ -2854,56 +2923,165 @@ function releaseNotes(){
   changes.map(note=>'<li>'+esc(note)+'</li>').join('')+'</ul></section>').join('')
  return '<details class="releaseHistory"><summary>버전 기록<span>현재 버전 '+esc(releaseHistory[0].version)+'</span></summary>'+entries+'</details>'
 }
+// The handle owns the gesture. Scrolling and tapping elsewhere in a row stay native.
+function orderHandle(label){
+ return `<button type="button" class="orderHandle" aria-label="${esc(label)} 순서 이동" aria-keyshortcuts="ArrowUp ArrowDown" title="끌어서 이동하거나 위아래 방향키를 누르세요"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h14M4 14h14"/></svg></button>`
+}
+function bindOrderList(list,onMove){
+ let dragging=false
+ list.addEventListener('keydown',event=>{
+  if(!event.target.closest('.orderHandle')||!['ArrowUp','ArrowDown'].includes(event.key))return
+  event.preventDefault()
+  if(dragging)return
+  const from=Array.from(list.children).findIndex(row=>row.contains(event.target))
+  const to=from+(event.key==='ArrowUp'?-1:1)
+  if(from>=0&&list.children[to]&&onMove(from,to)!==false){
+   list.children[to]?.querySelector('.orderHandle')?.scrollIntoView({block:'nearest'})
+  }
+ })
+ list.addEventListener('pointerdown',event=>{
+  const handle=event.target.closest('.orderHandle')
+  if(!handle||event.button!==0||dragging||list.children.length<2)return
+  const rows=Array.from(list.children),from=rows.findIndex(row=>row.contains(handle))
+  if(from<0)return
+  event.preventDefault()
+  const id=event.pointerId,active=rows[from],start=event.clientY
+  const controller=new AbortController(),options={signal:controller.signal}
+  // Preview by translating rows, without committing a move on pointercancel.
+  const offsets=rows.map(row=>row.getBoundingClientRect().top)
+  const first=offsets[0],bottom=rows.at(-1).getBoundingClientRect().bottom
+  const height=active.getBoundingClientRect().height
+  const centers=rows.map((row,i)=>offsets[i]+row.getBoundingClientRect().height/2)
+  let scroller=list.parentElement
+  while(scroller&&!(scroller.scrollHeight>scroller.clientHeight&&/^(auto|scroll)$/.test(getComputedStyle(scroller).overflowY)))scroller=scroller.parentElement
+  scroller=scroller||document.scrollingElement
+  const scrollStart=scroller.scrollTop
+  let y=start,to=from,frame=0
+  function preview(){
+   const delta=Math.min(bottom-height-offsets[from],Math.max(first-offsets[from],y-start+scroller.scrollTop-scrollStart))
+   const center=centers[from]+(y-start)+(scroller.scrollTop-scrollStart)
+   to=from
+   while(to>0&&center<(centers[to]+centers[to-1])/2)to--
+   while(to<rows.length-1&&center>(centers[to]+centers[to+1])/2)to++
+   for(const [i,row] of rows.entries()){
+    const dy=i===from?delta:i>=to&&i<from?height:i<=to&&i>from?-height:0
+    row.style.transform=dy?'translateY('+dy+'px)':''
+   }
+  }
+  function scroll(){
+   if(!list.isConnected)return finish(false)
+   const bounds=scroller===document.scrollingElement?{top:0,bottom:innerHeight}:scroller.getBoundingClientRect()
+   const top=Math.max(0,bounds.top),end=Math.min(innerHeight,bounds.bottom)
+   const speed=y<top+38&&to>0?-1:y>end-38&&to<rows.length-1?1:0
+   const before=scroller.scrollTop
+   if(speed)scroller.scrollTop+=speed*9
+   if(before!==scroller.scrollTop){preview();frame=requestAnimationFrame(scroll)}
+   else frame=0
+  }
+  function finish(commit){
+   controller.abort()
+   cancelAnimationFrame(frame)
+   dragging=false
+   list.classList.remove('ordering')
+   active.classList.remove('movingRow')
+   for(const row of rows)row.style.transform=''
+   if(handle.hasPointerCapture(id))handle.releasePointerCapture(id)
+   if(commit&&to!==from&&list.isConnected)onMove(from,to)
+  }
+  handle.setPointerCapture(id)
+  dragging=true
+  list.classList.add('ordering')
+  active.classList.add('movingRow')
+  handle.addEventListener('pointermove',e=>{
+   if(e.pointerId!==id)return
+   y=e.clientY;preview()
+   if(!frame)frame=requestAnimationFrame(scroll)
+  },options)
+  handle.addEventListener('pointerup',e=>{if(e.pointerId===id){y=e.clientY;preview();finish(true)}},options)
+  for(const type of ['pointercancel','lostpointercapture'])handle.addEventListener(type,e=>{if(e.pointerId===id)finish(false)},options)
+  window.addEventListener('blur',()=>finish(false),options)
+  window.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();finish(false)}},options)
+ })
+}
 const menuLabels={omr:'OMR 답안지',score:'성적 추이',errors:'오답 노트'}
-const menuPrefKey='studyNotes:hiddenMenu:v1'
-let hiddenMenu=[]
-try{
- const saved=JSON.parse(localStorage.getItem(menuPrefKey))
- if(Array.isArray(saved))hiddenMenu=Object.keys(menuLabels).filter(k=>saved.includes(k))
-}catch{}
+const allMenuLabels={home:'홈',timer:'학습 타이머',files:'자료함',...menuLabels,settings:'설정'}
+const widgetLabels={calendar:'기본 달력',tasks:'오늘 할 일',mini:'미니 월간 달력',photo:'사진',week:'이번 주 순공',trend:'성적 추이',reviews:'오답 복습',recent:'최근 등록',memo:'하루 메모',scores:'최근 성적'}
+const timerWidgetLabels={logs:'시간대별 기록',subjects:'과목별 리포트',rank:'학습 리포트',routine:'학습 루틴'}
+const menuPrefKey='studyNotes:hiddenMenu:v1',widgetPrefKey='studyNotes:homeWidgets:v1'
+const timerWidgetPrefKey='studyNotes:timerWidgets:v1'
+function validOrder(keys,order){
+ const known=new Set(keys)
+ return [...new Set([...(Array.isArray(order)?order:[]).filter(k=>known.has(k)),...keys])]
+}
+// Visibility and order are committed together. Accept pre-ordering menu arrays
+// and home preference objects without resetting existing choices.
+function readLayout(key,labels,defaults){
+ let saved
+ try{saved=JSON.parse(localStorage.getItem(key))}catch{}
+ // Preserve the original two-column timer (report on the left, logs on the right)
+ // on first use. An explicit order applies to both orientations.
+ const initial=key===timerWidgetPrefKey&&typeof matchMedia==='function'&&matchMedia('(min-width:851px)').matches?['subjects','logs']:null
+ const keys=Object.keys(labels),order=validOrder(keys,saved?.order??initial)
+ const visible={...defaults}
+ for(const k of Object.keys(defaults)){
+  if(key===menuPrefKey&&Array.isArray(saved))visible[k]=!saved.includes(k)
+  else if(typeof saved?.[k]==='boolean')visible[k]=saved[k]
+ }
+ return {key,labels,order,visible}
+}
+const layouts={
+ menu:readLayout(menuPrefKey,allMenuLabels,{omr:true,score:true,errors:true}),
+ widget:readLayout(widgetPrefKey,widgetLabels,{calendar:true,mini:false,tasks:true,memo:true,recent:true,scores:true,reviews:false,photo:false,trend:false,week:false}),
+ timerWidget:readLayout(timerWidgetPrefKey,timerWidgetLabels,{logs:true,subjects:true,rank:true,routine:true})
+}
+function showWidget(key){return layouts.widget.visible[key]===true}
 function sectionSaveButton(section,title){
  return `<button type="button" class="primary" data-save-section="${section}" aria-label="${title} 저장" hidden>저장</button>`
 }
-function settingChoices(section,title,labels,enabled,hint){
+function settingChoices(section,title,hint){
+ const {labels,order,visible}=layouts[section]
  return `<hr><div class="menuHeading"><h3 id="${section}Title">${title}</h3><small>이 기기</small></div>
-  <div class="${section}Choices" role="group" aria-labelledby="${section}Title">${Object.entries(labels).map(([k,label])=>
-   `<label><input type="checkbox" name="${section}-${k}" id="${section}-${k}" ${enabled(k)?'checked':''}>${label}</label>`).join('')}</div>
-  <small>${hint}</small>${sectionSaveButton(section,title)}`
+  <input type="hidden" name="${section}Order" value="${order.join()}">
+  <div class="settingsOrder" data-order-list="${section}" role="group" aria-labelledby="${section}Title">${order.map(k=>{
+   const name=section+'-'+k
+   const item=k in visible?
+    `<label>${labels[k]}<input type="checkbox" role="switch" name="${name}" id="${name}" ${visible[k]?'checked':''}></label>`:
+    `<span>${labels[k]}<small>항상 표시</small></span>`
+   return `<div data-key="${k}">${item}${orderHandle(labels[k])}</div>`
+  }).join('')}</div><small>${hint}</small>${sectionSaveButton(section,title)}`
+}
+function bindSettingOrder(form,list,refresh){
+ const field=form.elements[list.dataset.orderList+'Order']
+ bindOrderList(list,(from,to)=>{
+  const row=list.children[from],focused=row.contains(document.activeElement)
+  list.insertBefore(row,list.children[to+(to>from?1:0)]||null)
+  field.value=Array.from(list.children,r=>r.dataset.key).join()
+  refresh()
+  if(focused)row.querySelector('.orderHandle').focus({preventScroll:true})
+ })
 }
 function menuSetting(){
- return settingChoices('menu','메뉴 표시',menuLabels,k=>!hiddenMenu.includes(k),
-  '홈, 타이머, 자료함, 설정은 항상 표시돼요. 체크를 해제해도 기록은 그대로 남아요.')
+ return settingChoices('menu','메뉴 표시','오른쪽 손잡이를 위아래로 끌어 메뉴 순서를 바꿀 수 있어요.')
 }
-function saveMenuSetting(values){
- const next=Object.keys(menuLabels).filter(k=>!values['menu-'+k])
- if(next.join()===hiddenMenu.join())return true
- try{localStorage.setItem(menuPrefKey,JSON.stringify(next))}
- catch{alert('메뉴 설정을 저장하지 못했어요. 기기의 저장 공간과 브라우저 권한을 확인해 주세요.');return false}
- const current=location.hash.slice(1),leave=next.includes(current)&&!hiddenMenu.includes(current)
- hiddenMenu=next
- if(leave)go('home')
- else nav()
- return true
-}
-const widgetLabels={calendar:'기본 달력',mini:'미니 월간 달력',tasks:'오늘 할 일',memo:'하루 메모',recent:'최근 등록',scores:'최근 성적',reviews:'오답 복습',photo:'사진',trend:'성적 추이',week:'이번 주 순공'}
-const widgetPrefKey='studyNotes:homeWidgets:v1'
-let widgetPrefs={calendar:true,mini:false,tasks:true,memo:true,recent:true,scores:true,reviews:false,photo:false,trend:false,week:false}
-try{
- const saved=JSON.parse(localStorage.getItem(widgetPrefKey))
- for(const key of Object.keys(widgetPrefs))if(typeof saved?.[key]==='boolean')widgetPrefs[key]=saved[key]
-}catch{}
-function showWidget(key){return widgetPrefs[key]===true}
 function widgetSetting(){
- return settingChoices('widget','홈 위젯',widgetLabels,showWidget,
-  '홈에 표시할 위젯을 골라 주세요. 위젯을 숨겨도 기록은 그대로 남아요.')
+ return settingChoices('widget','홈 위젯','위젯을 숨겨도 기록은 그대로 남아요.')
 }
-function saveWidgetSetting(values){
- const keys=Object.keys(widgetLabels)
- const next=Object.fromEntries(keys.map(k=>[k,!!values['widget-'+k]]))
- if(keys.every(k=>next[k]===showWidget(k)))return true
- try{localStorage.setItem(widgetPrefKey,JSON.stringify(next))}
- catch{alert('홈 위젯 설정을 저장하지 못했어요. 기기의 저장 공간과 브라우저 권한을 확인해 주세요.');return false}
- widgetPrefs=next
+function timerWidgetSetting(){
+ return settingChoices('timerWidget','학습 타이머 위젯','측정 버튼과 과목 선택은 항상 맨 위에 표시돼요.')
+}
+function saveLayout(section,values){
+ const group=layouts[section],keys=Object.keys(group.visible)
+ const order=validOrder(Object.keys(group.labels),values[section+'Order']?.split(',')||group.order)
+ const visible=Object.fromEntries(keys.map(k=>[k,!!values[section+'-'+k]]))
+ if(order.join()===group.order.join()&&keys.every(k=>visible[k]===group.visible[k]))return true
+ try{localStorage.setItem(group.key,JSON.stringify({...visible,order}))}
+ catch{alert('화면 설정을 저장하지 못했어요. 기기의 저장 공간과 브라우저 권한을 확인해 주세요.');return false}
+ const current=location.hash.slice(1)
+ const leave=section==='menu'&&group.visible[current]&&visible[current]===false
+ Object.assign(group,{order,visible})
+ if(leave)go('home')
+ else if(section==='menu')nav()
+ if(section==='timerWidget'){revealSubjectReport=false;timerPage()}
  return true
 }
 function subjectSettingsButton(){
@@ -2994,8 +3172,10 @@ function refreshSectionSaves(form){
  const fields=form.elements
  const pending={
   target:fields.targetName.value.trim()!==(D.targetName||'수능')||fields.d.value!==D.target,
-  menu:Object.keys(menuLabels).some(k=>fields['menu-'+k].checked===hiddenMenu.includes(k)),
-  widget:Object.keys(widgetLabels).some(k=>fields['widget-'+k].checked!==showWidget(k))
+ }
+ for(const [section,{order,visible}] of Object.entries(layouts)){
+  pending[section]=fields[section+'Order'].value!==order.join()||
+   Object.keys(visible).some(k=>fields[section+'-'+k].checked!==visible[k])
  }
  for(const button of form.querySelectorAll('[data-save-section]'))button.hidden=!pending[button.dataset.saveSection]
 }
@@ -3012,8 +3192,8 @@ function saveTargetSetting(v){
 }
 function settings(){popup('설정',('<div class="syncMenu"><div><b>동기화</b><small id="syncstate">'+esc($('#cloud')?.textContent||'기기에 저장')+'</small></div>'+btn(typeof googleFetch==='function'?'Drive 연결 · 관리':'기기 동기화','cloudInfo()','primary')+'</div>')+subjectSettingsButton()+'<hr>'+
   '<div class="targetFields">'+field('목표 이름',`<input required name="targetName" id="targetName" maxlength="24" placeholder="예) 자격증 시험" value="${esc(D.targetName||'수능')}">`)+
-  field('목표일','<input required type=date name=d value="'+esc(D.target)+'">')+'</div>'+sectionSaveButton('target','목표')+menuSetting()+widgetSetting()+splitDockSetting()+'<hr><h3>백업</h3><small>기기를 옮길 땐 원본 파일과 필기가 포함된 전체 이전 파일을 저장하세요. JSON에는 학습 기록과 자료 목록만 담겨요. JSON을 복원해도 이 기기에 있는 필기는 유지돼요. 두 백업 파일 모두 암호화되지 않으니 개인 저장 공간에 보관하세요.</small>'+tools(btn('전체 이전 파일 만들기','exportPack(this)')+btn('JSON 내보내기','backup()')+btn('기기 복구 기록','recoveryList()')+btn('덮어쓴 기록','overwriteList()'))+'<hr><h3>복원</h3><small>백업에 없는 자료·시험 이력·성적·오답은 유지하고 같은 항목은 백업 시점으로 돌려요. 일정과 타이머 기록은 교체돼요.</small><input type=file aria-label="백업 파일 선택" accept=".json,.notes" onchange="restore(this)">'+(D.demo?btn('예시 기록 삭제','clearDemo()'):'')+releaseNotes(),v=>{
-  const ok=saveTargetSetting(v)&&saveWidgetSetting(v)&&saveMenuSetting(v)
+  field('목표일','<input required type=date name=d value="'+esc(D.target)+'">')+'</div>'+sectionSaveButton('target','목표')+menuSetting()+widgetSetting()+timerWidgetSetting()+splitDockSetting()+'<hr><h3>백업</h3><small>기기를 옮길 땐 원본 파일과 필기가 포함된 전체 이전 파일을 저장하세요. JSON에는 학습 기록과 자료 목록만 담겨요. JSON을 복원해도 이 기기에 있는 필기는 유지돼요. 두 백업 파일 모두 암호화되지 않으니 개인 저장 공간에 보관하세요.</small>'+tools(btn('전체 이전 파일 만들기','exportPack(this)')+btn('JSON 내보내기','backup()')+btn('기기 복구 기록','recoveryList()')+btn('덮어쓴 기록','overwriteList()'))+'<hr><h3>복원</h3><small>백업에 없는 자료·시험 이력·성적·오답은 유지하고 같은 항목은 백업 시점으로 돌려요. 일정과 타이머 기록은 교체돼요.</small><input type=file aria-label="백업 파일 선택" accept=".json,.notes" onchange="restore(this)">'+(D.demo?btn('예시 기록 삭제','clearDemo()'):'')+releaseNotes(),v=>{
+  const ok=saveTargetSetting(v)&&['widget','timerWidget','menu'].every(section=>saveLayout(section,v))
   if(!ok){refreshSectionSaves($('#box form'));home();tick()}
   return ok
  })
@@ -3023,14 +3203,16 @@ function settings(){popup('설정',('<div class="syncMenu"><div><b>동기화</b>
  form.addEventListener('input',refresh)
  form.addEventListener('change',refresh)
  // Save only the selected group. Keep the live form, drafts and scroll position.
- const writers={target:saveTargetSetting,menu:saveMenuSetting,widget:saveWidgetSetting}
+ const values=()=>Object.fromEntries(new FormData(form))
+ for(const list of form.querySelectorAll('[data-order-list]'))bindSettingOrder(form,list,refresh)
  for(const button of form.querySelectorAll('[data-save-section]')){
   const section=button.dataset.saveSection
   button.onclick=()=>{
    if(section==='target'&&(!form.elements.targetName.reportValidity()||!form.elements.d.reportValidity()))return
-   if(!writers[section](Object.fromEntries(new FormData(form))))return
+   if(!(section==='target'?saveTargetSetting(values()):saveLayout(section,values())))return
    refresh()
-   if(section!=='menu'){home();tick()}
+   if(section==='target'||section==='widget')home()
+   if(section!=='menu')tick()
   }
  }
 }
@@ -3660,14 +3842,38 @@ function deleteExam(record,graded){
 }
 function graph(a){
 let l=a.slice(-count),v=l.map(e=>mode?gap(e):e.v),all=mode?[0,...v.filter(x=>x!=null)]:l.flatMap(e=>[e.v,...e.c.slice(0,3)]),hi=Math.max(...all)+3,lo=Math.min(...all)-3,X=i=>27+(i+.5)*288/l.length,Y=x=>15+117*(hi-x)/(hi-lo),h=144/l.length
-return '<figure><svg class="chart" viewBox="0 0 320 165" font-size="10" text-anchor="middle">'+(mode?'':l.map((e,i)=>e.c.slice(0,3).map((x,k)=>'<rect x="'+(X(i)-h)+'" y="'+Y(k?e.c[k-1]:hi)+'" width="'+2*h+'" height="'+(Y(x)-Y(k?e.c[k-1]:hi))+'" fill="'+['#becdfd','#dbe4ff','#edf2ff'][k]+'"/>').join('')).join(''))+[hi,Math.round((hi+lo)/2),lo].map(x=>'<path d="M27 '+Y(x)+'H315" stroke="#dee4f0"/><text x="12" y="'+(Y(x)+3)+'" fill="#637491">'+x+'</text>').join('')+(mode?'<path d="M27 '+Y(0)+'H315" stroke="#172340"/>':'<polyline stroke="#243973" fill="none" stroke-width="2" points="'+v.map((x,i)=>X(i)+','+Y(x)).join(' ')+'"/>')+v.map((x,i)=>'<text x="'+X(i)+'" y="154" fill="#64758a">'+(a.length-l.length+i+1)+'회</text>'+(x==null?'':(mode?'<rect x="'+(X(i)-h*.56)+'" width="'+h*1.12+'" y="'+Math.min(Y(x),Y(0))+'" height="'+Math.abs(Y(x)-Y(0))+'" rx="3" fill="'+(x>=0?'#18835e':'#df6069')+'"/>':'<circle cx="'+X(i)+'" cy="'+Y(x)+'" r="4" fill="#243973"/>')+'<text font-weight="bold" x="'+X(i)+'" y="'+(Y(x)+(mode&&x<0?12:-8))+'">'+(mode?sign(x):x)+'</text>')).join('')+'</svg>'+(l.some(e=>e.scaled)?sm('환산 점수는 득점 비율 또는 정답률을 과목 만점에 맞춘 값이에요. 등급과 컷 비교에서는 제외해요.'):'')+sm(mode?'0점이 1등급컷 · 컷 미입력 시 공란':'진한 순서로 1·2·3등급 구간 · 선은 내 점수')+'</figure>'}
+return '<figure><svg class="chart" viewBox="0 0 320 165" font-size="10" text-anchor="middle">'+(mode?'':l.map((e,i)=>e.c.slice(0,3).map((x,k)=>'<rect x="'+(X(i)-h)+'" y="'+Y(k?e.c[k-1]:hi)+'" width="'+2*h+'" height="'+(Y(x)-Y(k?e.c[k-1]:hi))+'" fill="'+['#becdfd','#dbe4ff','#edf2ff'][k]+'"/>').join('')).join(''))+[hi,Math.round((hi+lo)/2),lo].map(x=>'<path d="M27 '+Y(x)+'H315" stroke="#dee4f0"/><text x="12" y="'+(Y(x)+3)+'" fill="#637491">'+x+'</text>').join('')+(mode?'<path d="M27 '+Y(0)+'H315" stroke="#172340"/>':'<polyline stroke="#243973" fill="none" stroke-width="2" points="'+v.map((x,i)=>X(i)+','+Y(x)).join(' ')+'"/>')+v.map((x,i)=>'<text x="'+X(i)+'" y="154" fill="#64758a">'+(a.length-l.length+i+1)+'회</text>'+(x==null?'':(mode?'<rect x="'+(X(i)-h*.56)+'" width="'+h*1.12+'" y="'+Math.min(Y(x),Y(0))+'" height="'+Math.abs(Y(x)-Y(0))+'" rx="3" fill="'+(x>=0?'#18835e':'#df6069')+'"/>':'<circle cx="'+X(i)+'" cy="'+Y(x)+'" r="4" fill="#243973"/>')+'<text font-weight="bold" x="'+X(i)+'" y="'+(Y(x)+(mode&&x<0?12:-8))+'">'+(mode?sign(x):x)+'</text>')).join('')+'</svg>'+(l.some(e=>e.scaled)?sm('환산 점수는 득점 비율 또는 정답률을 과목 만점에 맞춘 값이에요. 등급과 컷 비교에서는 제외해요.'):'')+sm(mode?'0점이 1등급컷 · 컷 미입력 시 공란':'진한 순서로 1·2·3등급 구간 · 점은 내 점수')+'</figure>'}
 function scoreSummary(e){
  const level=e.scaled?'':grade(e),diff=gap(e)
  const meta=[esc(e.n),esc(e.d),diff==null?'':diff?'1컷보다 '+sign(diff)+'점':'1컷과 같은 점수',e.std?'표준점수 '+esc(e.std):'',e.pct?'백분위 '+esc(e.pct):'']
  return `<div class="scoreTop"><div class="scoreNow"><strong>${e.scaled?'환산 ':''}${esc(e.v)}점</strong>${level?`<b>${level}등급</b>`:''}</div>${btn('상세 보기',scoreAction(e))}</div><small class="scoreMeta">${meta.filter(Boolean).join(' · ')}</small>`
 }
-function report(){$('#score').style.setProperty('--subject',colors[j]);let a=list(j).filter(e=>!src||e.src===src),v=a.slice(-count).map(gap).filter(x=>x!=null),avg=v.reduce((p,x)=>p+x,0)/v.length
-$('#score').innerHTML=head('성적 추이',tools(btn('OMR',"go('omr')")+btn('＋ 성적 입력','exam()','primary')))+subjectFilters(j,'pick',id=>list(id).length)+choose(src,'src=this.value;report()')+(a.length?card(scoreSummary(a.at(-1))+'<div class="graphChoice">'+filters(['등급 구간','1컷과의 차이'],mode,'change')+'<select aria-label="그래프 회차" onchange="period(this.selectedIndex)">'+[3,5,10].map(n=>'<option '+(n===count?'selected':'')+'>최근 '+n+'회</option>').join('')+'</select></div>'+(mode&&a.every(e=>gap(e)==null)?'<p>1등급컷을 입력한 시험이 없어요.</p>':graph(a))+'<div class="hint">'+(v.length?'컷이 있는 '+v.length+'회 평균은 1컷 대비 <b>'+sign(+avg.toFixed(1))+'점</b>이에요.':'1등급컷을 입력하면 차이를 볼 수 있어요.')+'</div>')+head('성적통지표')+card('<table><tr><th>시험</th><th>점수</th><th>1컷</th><th>차이</th><th>등급</th></tr>'+a.slice().reverse().map(e=>'<tr><td>'+btn(esc(e.n),scoreAction(e),'plain')+sm(esc(e.d))+'</td><td>'+(e.scaled?'환산 ':'')+esc(e.v)+'</td><td>'+esc(e.c[0]??'—')+'</td><td>'+chip(show(e),gap(e)<0?'bad':'ok')+'</td><td>'+(grade(e)||'미정')+'</td></tr>').join('')+'</table>'):src?card(sm('이 출처에 등록된 성적이 없어요.')):trendPreview())}
+function scoreHeading(example){
+ const title=esc(subjects[j])+' 모의고사'
+ const sourcePicker=choose(src,'src=this.value;report()')
+ return `<div class="scoreHeading"><div><b>${title}</b>${example?chip('예시'):''}</div>
+  <label class="scoreSource"><span aria-hidden="true">${esc(src||'전체 출처')}</span>${sourcePicker}</label></div>`
+}
+function report(){
+ const page=$('#score')
+ page.style.setProperty('--subject',colors[j])
+ const a=list(j).filter(e=>!src||e.src===src)
+ const header=head('성적 추이',tools(btn('OMR',"go('omr')")+btn('＋ 성적 입력','exam()','primary')))+
+  subjectFilters(j,'pick',id=>list(id).length)
+ const heading=scoreHeading(!a.length&&!src)
+ if(!a.length){
+  page.innerHTML=header+card(heading+(src?sm('이 출처에 등록된 성적이 없어요.'):trendPreview()))
+  return
+ }
+ const v=a.slice(-count).map(gap).filter(x=>x!=null)
+ const hint=v.length?'컷이 있는 '+v.length+'회 평균은 1컷 대비 <b>'+sign(+(v.reduce((p,x)=>p+x,0)/v.length).toFixed(1))+'점</b>이에요.':'1등급컷을 입력하면 차이를 볼 수 있어요.'
+ const choice='<div class="graphChoice">'+filters(['등급 구간','1컷과의 차이'],mode,'change')+
+  '<select aria-label="그래프 회차" onchange="period(this.selectedIndex)">'+[3,5,10].map(n=>'<option '+(n===count?'selected':'')+'>최근 '+n+'회</option>').join('')+'</select></div>'
+ const chart=mode&&a.every(e=>gap(e)==null)?'<p>1등급컷을 입력한 시험이 없어요.</p>':graph(a)
+ const table='<table><tr><th>시험</th><th>점수</th><th>1컷</th><th>차이</th><th>등급</th></tr>'+a.slice().reverse().map(e=>
+  '<tr><td>'+btn(esc(e.n),scoreAction(e),'plain')+sm(esc(e.d))+'</td><td>'+(e.scaled?'환산 ':'')+esc(e.v)+'</td><td>'+esc(e.c[0]??'—')+'</td><td>'+chip(show(e),gap(e)<0?'bad':'ok')+'</td><td>'+(grade(e)||'미정')+'</td></tr>').join('')+'</table>'
+ page.innerHTML=header+card(heading+scoreSummary(a.at(-1))+choice+chart+'<div class="hint">'+hint+'</div>')+head('성적통지표')+card(table)
+}
 function period(i){count=[3,5,10][i];report()}function change(i){mode=i;report()}
 function filterWrong(i){r=i;errors()}
 function revealSubjectFilter(){
@@ -3797,7 +4003,8 @@ function init(){
  refreshSubjects()
  D.m.forEach(x=>x.id??=uid())
 }
-let menu=['home','timer','files','omr','score','errors']
+let menu=Object.keys(allMenuLabels).filter(k=>k!=='settings')
+let revealSubjectReport=false
 function sectionLabel(title){
  let i=({'자료함':1,'성적 추이':4,'학습 타이머':6,'OMR 답안지':2,'오답 노트':3,'정답 확인 및 채점':4,'채점 기록':5,'과목별 리포트':0,'학습 리포트':8,'학습 루틴':2,'과목별 시작':6,'시간대별 기록':7,'오늘 다시 풀기':3,'예정된 복습':0,'복습 완료':4,'성적통지표':5})[title]
  return Number.isInteger(i)?'<span class="withIcon">'+deskIcon(i)+title+'</span>':title
@@ -3814,7 +4021,8 @@ const navItems={
 function nav(){
  let p=location.hash.slice(1)||'home'
  if(!menu.includes(p)){location.hash='home';return}
- $('nav').innerHTML=join([...menu,'settings'].filter(v=>!hiddenMenu.includes(v)).map(v=>{
+ if(p!=='timer'&&revealSubjectReport){revealSubjectReport=false;timerPage()}
+ $('nav').innerHTML=join(layouts.menu.order.filter(v=>layouts.menu.visible[v]!==false).map(v=>{
   const [name,icon]=navItems[v]
   const action=v==='settings'?`role="button" aria-haspopup="dialog" onclick="event.preventDefault();settings()" onkeydown="if(event.key===' '){event.preventDefault();settings()}"`:''
   return `<a href="#${v}" aria-label="${name}" ${v===p?'class="active" aria-current="page"':''} ${action}><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linejoin="round">${icon}</svg><span>${name}</span></a>`
@@ -4046,24 +4254,90 @@ function calTab(i){calMode(2-i)}
 function calMode(i){if(periodIx!==i){periodIx=i;home()}}
 function dayPick(d){focusDate=d;periodIx=2;home()}
 // The height of the viewport and the size of each hour are independent.
-const weekScales=[40,50,60,75,85,100,125,150]
 const weekScaleKey=key+':weekScale'
 let weekScale=Number(safeGet(weekScaleKey))
-if(!weekScales.includes(weekScale))weekScale=100
+if(!(weekScale>=40&&weekScale<=150))weekScale=100
 function hourHeight(){return 54*weekScale/100}
-function weekZoomPicker(){
- return `<label class="weekZoom"><span>칸 간격</span><b>${weekScale}%</b><select aria-label="주간 시간표 칸 간격" onchange="setWeekScale(+this.value)">${join(weekScales.map(n=>`<option value="${n}" ${n===weekScale?'selected':''}>${n}%${n===100?' (기본)':''}</option>`))}</select></label>`
-}
-function setWeekScale(n){
- if(!weekScales.includes(n)||weekScale===n||periodIx!==1)return
- const pane=calendarWide.matches?$('#home .desk>section'):$('#home .scroll')
- const top=Math.max(0,pane.scrollTop-(calendarWide.matches?calendarScroll.lift:0))
- // Preserve the first visible time even when moving between one and two columns.
- calendarScroll.weekY=top*n/weekScale
- weekScale=n
- try{localStorage.setItem(weekScaleKey,String(n))}catch{}
- home()
- $('#home .weekZoom select')?.focus({preventScroll:true})
+function bindWeekZoom(inner,pane=inner){
+ const week=inner.querySelector('.week'),time=week.querySelector('.time'),labels=time.children
+ const now=week.querySelector('.now')
+ const columns=Array.from(week.querySelectorAll('.slots'),el=>({day:el.dataset.day,buttons:el.querySelectorAll('.event')}))
+ let pinch,gesture,wheelTimer
+ function saveScale(){
+  clearTimeout(wheelTimer)
+  try{localStorage.setItem(weekScaleKey,String(weekScale))}catch{}
+ }
+ function anchor(y){
+  return {y,scale:weekScale,offset:pane.scrollTop,position:y-time.getBoundingClientRect().top}
+ }
+ function zoom(start,n,y=start.y){
+  if(!Number.isFinite(n))return
+  const next=Math.max(40,Math.min(150,Math.round(n*10)/10))
+  if(next!==weekScale){
+   // Keep the original touch targets mounted so the gesture survives every frame.
+   weekScale=next
+   const hour=hourHeight()
+   week.style.setProperty('--hour',hour+'px')
+   for(let i=0;i<labels.length;i++)labels[i].style.top=i*hour+'px'
+   if(now)now.style.top=nowLineY()+'px'
+   for(const {day,buttons} of columns){
+    if(!buttons.length)continue
+    weekEvents(day).forEach((ev,i)=>{buttons[i].style.cssText=weekEventStyle(ev)})
+   }
+  }
+  // Keep the time between the fingers under their moving midpoint, independent
+  // of the sticky date header or the position of earlier widgets.
+  pane.scrollTop=start.offset+start.position*(next/start.scale-1)+start.y-y
+ }
+ const distance=(a,b)=>Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY)
+ const center=(a,b)=>(a.clientY+b.clientY)/2
+ function finish(){
+  if(pinch||gesture)saveScale()
+  pinch=gesture=null
+ }
+ inner.addEventListener('touchstart',e=>{
+  if(e.touches.length!==2)return finish()
+  const [a,b]=e.touches
+  if(!inner.contains(a.target)||!inner.contains(b.target))return
+  const d=distance(a,b)
+  if(!d)return
+  e.preventDefault()
+  gesture=null
+  pinch={...anchor(center(a,b)),d}
+ },{passive:false})
+ inner.addEventListener('touchmove',e=>{
+  if(!pinch||e.touches.length!==2)return
+  e.preventDefault()
+  const [a,b]=e.touches
+  zoom(pinch,pinch.scale*distance(a,b)/pinch.d,center(a,b))
+ },{passive:false})
+ for(const name of ['touchend','touchcancel'])inner.addEventListener(name,finish,{passive:true})
+ // Safari trackpads can emit gesture events in place of Ctrl+wheel.
+ inner.addEventListener('gesturestart',e=>{
+  e.preventDefault()
+  if(!pinch)gesture=anchor(e.clientY)
+ },{passive:false})
+ inner.addEventListener('gesturechange',e=>{
+  e.preventDefault()
+  if(gesture)zoom(gesture,gesture.scale*e.scale)
+ },{passive:false})
+ inner.addEventListener('gestureend',()=>{if(gesture)finish()})
+ inner.addEventListener('wheel',e=>{
+  if(!e.ctrlKey||!e.cancelable)return
+  e.preventDefault()
+  if(pinch||gesture)return
+  const units=e.deltaMode===1?16:e.deltaMode===2?pane.clientHeight:1
+  zoom(anchor(e.clientY),weekScale*Math.exp(-e.deltaY*units/300))
+  clearTimeout(wheelTimer)
+  wheelTimer=setTimeout(saveScale,180)
+ },{passive:false})
+ inner.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||!['+','=','-','0'].includes(e.key))return
+  e.preventDefault()
+  const middle=pane.getBoundingClientRect().top+pane.clientHeight/2
+  zoom(anchor(middle),e.key==='0'?100:weekScale+(e.key==='-'?-10:10))
+  saveScale()
+ })
 }
 function slot(e,d){
  if(e.target!==e.currentTarget)return
@@ -4093,22 +4367,26 @@ function weekEvents(d){
     label:origin===d?x[0]:'전날 '+x[0]+'부터'})
   })
  }
- return events.sort((a,b)=>a.y-b.y)
-}
-function timetable(){
- let ds=[...weekdays].map((_,i)=>shift(focusDate,i-weekday(focusDate)))
- const top=nowLineY(),hour=hourHeight()
- return '<div class="scroll"><div class="week" style="--hour:'+hour+'px"><button aria-label="이번 주로 이동" onclick="moveCal(0)">시간</button>'+join(ds.map((d,i)=>btn(weekdays[i]+' <b>'+Number(d.slice(-2))+'</b>',"focusDate='"+d+"';home()",focusDate===d?'selected':'')))+
- '<div class="time">'+join(Array.from({length:24},(_,i)=>'<span style="top:'+i*hour+'px">'+pad(i)+':00</span>'))+'</div>'+
- join(ds.map(d=>{
- const events=weekEvents(d)
+ events.sort((a,b)=>a.y-b.y)
  let lanes=[],group=[]
  for(let ev of events){
  if(lanes.every(v=>v<=ev.y+1e-8)){lanes=[];group=[]}
  let col=lanes.findIndex(v=>v<=ev.y+1e-8)
  ev.col=col<0?lanes.length:col;lanes[ev.col]=ev.y+ev.h;group.push(ev);for(let v of group)v.cols=lanes.length
  }
- return `<div class="slots ${focusDate===d?'chosen':''}" onclick="slot(event,'${d}')">${d===day?'<i class="now" style="top:'+top+'px"></i>':''}${join(events.map(({x,i,y,h,col,cols,origin,label})=>`<button title="${esc(label+' '+x[1])}" class="event" style="--c:${colors[x[5]]||'#687687'};top:${y}px;height:${h}px;left:calc(${100*col/cols}% + 2px);width:calc(${100/cols}% - 4px);opacity:${x[3]?.58:1}" onclick="plan(${i},'${origin}')">${x[3]?'✓ ':''}${esc(x[1])}${sm(esc(label))}</button>`))}</div>`
+ return events
+}
+function weekEventStyle({x,y,h,col,cols}){
+ return `--c:${colors[x[5]]||'#687687'};top:${y}px;height:${h}px;left:calc(${100*col/cols}% + 2px);width:calc(${100/cols}% - 4px);opacity:${x[3]?.58:1}`
+}
+function timetable(){
+ let ds=[...weekdays].map((_,i)=>shift(focusDate,i-weekday(focusDate)))
+ const top=nowLineY(),hour=hourHeight()
+ return '<div class="scroll" tabindex="0" role="group" aria-label="주간 시간표" aria-description="두 손가락을 벌리거나 모아 시간 간격을 조절하세요. 키보드에서는 더하기와 빼기, 0으로 기본 간격 복원."><div class="week" style="--hour:'+hour+'px"><button aria-label="이번 주로 이동" onclick="moveCal(0)">시간</button>'+join(ds.map((d,i)=>btn(weekdays[i]+' <b>'+Number(d.slice(-2))+'</b>',"focusDate='"+d+"';home()",focusDate===d?'selected':'')))+
+ '<div class="time">'+join(Array.from({length:24},(_,i)=>'<span style="top:'+i*hour+'px">'+pad(i)+':00</span>'))+'</div>'+
+ join(ds.map(d=>{
+ const events=weekEvents(d)
+ return `<div data-day="${d}" class="slots ${focusDate===d?'chosen':''}" onclick="slot(event,'${d}')">${d===day?'<i class="now" style="top:'+top+'px"></i>':''}${join(events.map(ev=>{const {x,i,origin,label}=ev;return `<button title="${esc(label+' '+x[1])}" class="event" style="${weekEventStyle(ev)}" onclick="plan(${i},'${origin}')">${x[3]?'✓ ':''}${esc(x[1])}${sm(esc(label))}</button>`}))}</div>`
  }))+'</div></div>'
 }
 function completePlan(i,box){
@@ -4193,6 +4471,12 @@ function relativePeriod(){
  const text=periodIx===0&&a<=12?['','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열','열한','열두'][a]+' 달':a+['개월','주','일'][periodIx]
  return text+(n<0?' 전':' 후')
 }
+function calendarToolbar(){
+ const dates=tools(btn('‹','moveCal(-1)')+btn('<span>'+relativePeriod()+'</span>','moveCal(0)')+btn('›','moveCal(1)'))
+ const tabs=filters(['일간','주간','월간'],2-periodIx,'calTab')
+ const add=tools('<button type="button" class="primary" aria-label="일정 추가" onclick="plan()">＋<span>일정 추가</span></button>')
+ return '<div class="toolbar">'+dates+tabs+add+'</div>'
+}
 function updateNetCaption(net){
  const caption=$('#netCaption')
  if(!caption)return
@@ -4239,8 +4523,6 @@ function quickStudy(){
  summary.append(caption)
  panel.replaceChildren(summary,detail)
  $('#home .dateHead').append(panel)
- const scores=$('#home .calendarBox')?.nextElementSibling
- if(periodIx===1 && scores)$('#home .desk>aside').append(scores)
  $('#home').append(quickStudyBar())
  if(!showWidget('calendar'))return
  const buttons=$('#home .toolbar .tools').children
@@ -4267,7 +4549,7 @@ const calendarWide=matchMedia('(min-width:920px) and (min-height:420px)')
 const calendarScroll={mode:null,weekY:null,left:0,right:0,lift:0}
 calendarWide.addEventListener('change',home)
 // Shared handles use pointer capture, keyboard controls and device-only storage.
-function mountHeightControl(board,{name,label,pref,step,rows=1,bounds,apply}){
+function mountHeightControl(board,{name,label,pref,step,rows=1,bounds,apply,autoScroll=true}){
  const bar=document.createElement('div')
  bar.className='heightControl '+name
  bar.innerHTML=`<div role="slider" tabindex="0" aria-orientation="vertical" aria-label="${label} 높이" title="위아래로 끌어 조절 · 두 번 누르거나 Enter로 기본 높이 복원"></div>`
@@ -4303,27 +4585,67 @@ function mountHeightControl(board,{name,label,pref,step,rows=1,bounds,apply}){
   const opts={capture:true,signal:drag.signal}
   let moved=false,offset=(startSize-normal)*rows
   grip.classList.toggle('atDefault',startSize===normal)
-  // Moving the handle changes its hit area. Keep tracking until release,
-  // even when the browser drops capture or coalesces all move events.
-  const move=ev=>{
-   if(ev.pointerId!==id)return
-   const dy=ev.clientY-startY
-   if(!moved&&Math.abs(dy)<4)return
-   moved=true
+  // The list itself must not scroll while the user is widening its viewport.
+  // A pane that currently fits can start overflowing as soon as the grip moves.
+  let outer=autoScroll?bar.parentElement:null
+  while(outer&&outer!==document.scrollingElement&&
+    !/^(auto|scroll|overlay)$/.test(window.getComputedStyle(outer).overflowY))outer=outer.parentElement
+  const originalTop=outer?.scrollTop
+  let pointerY=startY,extension=0,frame=0,previous
+  function resize(){
    // Measure in screen pixels even when one row changes the entire month.
    // Catch a skipped crossing within the release band, but allow a fast swipe through.
-   const next=(startSize-normal)*rows+dy
+   const next=(startSize-normal)*rows+pointerY-startY+extension
    const radius=current===normal||offset*next<0?18:9
    paint(Math.abs(next)<=radius?normal:normal+next/rows)
    offset=next
   }
+  function stopEdge(){
+   if(frame)window.cancelAnimationFrame(frame)
+   frame=0
+   previous=undefined
+  }
+  function extend(now){
+   frame=0
+   if(opts.signal.aborted)return
+   if(!board.isConnected||!board.offsetWidth)return finish({type:'blur'})
+   const vv=window.visualViewport,screenBottom=vv?vv.offsetTop+vv.height:window.innerHeight
+   const bottom=outer===document.scrollingElement?screenBottom:Math.min(screenBottom,outer.getBoundingClientRect().bottom)
+   const edge=Math.min(1,(pointerY-bottom+64)/64)
+   if(edge<=0||current>=max)return stopEdge()
+   const elapsed=previous==null?16:Math.min(32,Math.max(0,now-previous))
+   previous=now
+   const before=current,top=outer.scrollTop
+   extension+=elapsed*(.075+.32*edge)
+   resize()
+   // Grow first so the handle can continue past the old end of the scroll range.
+   if(current>before)outer.scrollTop=top+(current-before)*rows
+   if(current<max)frame=window.requestAnimationFrame(extend)
+   else stopEdge()
+  }
+  const move=ev=>{
+   if(ev.pointerId!==id)return
+   if(!moved&&Math.abs(ev.clientY-startY)<4)return
+   moved=true
+   const down=ev.clientY>=pointerY
+   pointerY=ev.clientY
+   resize()
+   if(!down||current>=max)stopEdge()
+   else if(outer&&drag&&!frame)frame=window.requestAnimationFrame(extend)
+  }
   const finish=ev=>{
    if(ev.type!=='blur'&&ev.pointerId!==id)return
+   stopEdge()
    drag.abort()
    drag=null
    grip.classList.remove('atDefault')
    if(!board.isConnected)return
-   if(ev.type!=='pointerup'){lastTap=null;measure();return}
+   if(ev.type!=='pointerup'){
+    lastTap=null
+    measure()
+    if(extension)outer.scrollTop=originalTop
+    return
+   }
    move(ev)
    if(moved){
     lastTap=null
@@ -4350,21 +4672,29 @@ function mountHeightControl(board,{name,label,pref,step,rows=1,bounds,apply}){
  measure()
  return measure
 }
-// On iOS a touch can stay locked to the timetable after it reaches midnight.
-// Only take over a one-finger return toward the top when Home can also scroll.
-// Wide layouts already have a single scroll surface for this column.
+// The two surfaces have independent offsets, including on wide screens.
+// A single gesture spends its distance on the inner surface first, in either direction.
 function bindWeekScroll(inner){
  let touch,glide
  function parent(){
-  for(const el of [inner.closest('.desk'),inner.closest('main'),document.scrollingElement]){
-   if(el&&el.scrollHeight>el.clientHeight&&el.scrollTop>0&&
-    (el===document.scrollingElement||['auto','scroll'].includes(getComputedStyle(el).overflowY)))return el
+  for(let el=inner.parentElement;el;el=el.parentElement){
+   if(el.scrollHeight<=el.clientHeight||!el.clientHeight)continue
+   if(el===document.scrollingElement||/^(auto|scroll|overlay)$/.test(getComputedStyle(el).overflowY))return el
   }
  }
- function move(outer,distance){
-  const y=Math.max(0,inner.scrollTop)
-  inner.scrollTop=Math.max(0,y-distance)
-  if(distance>y)outer.scrollTop=Math.max(0,outer.scrollTop-(distance-y))
+ function move(outer,delta){
+  let moved=false
+  for(const el of [inner,outer]){
+   const max=Math.max(0,el.scrollHeight-el.clientHeight)
+   const y=Math.min(max,Math.max(0,el.scrollTop))
+   const target=y+delta,next=Math.min(max,Math.max(0,target))
+   if(next!==el.scrollTop)el.scrollTop=next
+   if(next!==y)moved=true
+   // Do not leak fractional scroll rounding to the other pane.
+   if(next===target)break
+   delta=target-next
+  }
+  return moved
  }
  function stop(){
   touch=null
@@ -4375,9 +4705,9 @@ function bindWeekScroll(inner){
   stop()
   if(e.touches.length!==1)return
   const outer=parent()
-  if(!outer)return
+  if(!outer||inner.scrollHeight<=inner.clientHeight)return
   const {identifier,clientX,clientY}=e.touches[0]
-  touch={outer,identifier,x:clientX,y:clientY,time:e.timeStamp,active:false}
+  touch={outer,identifier,x:clientX,y:clientY,time:e.timeStamp,speed:0,active:false}
  },{passive:true})
  inner.addEventListener('touchmove',e=>{
   if(!touch)return
@@ -4385,61 +4715,63 @@ function bindWeekScroll(inner){
   if(!e.cancelable||e.touches.length!==1||p.identifier!==touch.identifier)return stop()
   const dy=touch.y-p.clientY
   if(!touch.active){
-   if(Math.abs(dy)<Math.abs(touch.x-p.clientX)||dy>0)return stop()
-   if(dy===0)return
+   if(Math.abs(dy)<Math.abs(touch.x-p.clientX))return stop()
+   if(!dy)return
    touch.active=true
   }
   e.preventDefault()
   const dt=Math.max(8,e.timeStamp-touch.time)
-  touch.speed=Math.min(3.5,-dy/dt)
+  const speed=Math.max(-2.5,Math.min(2.5,dy/dt))
+  touch.speed=touch.speed*speed>0&&dt<65 ? .55*touch.speed+.45*speed : speed
   touch.y=p.clientY
   touch.time=e.timeStamp
-  move(touch.outer,-dy)
+  move(touch.outer,dy)
  },{passive:false})
  inner.addEventListener('touchcancel',stop,{passive:true})
  inner.addEventListener('touchend',e=>{
   const drag=touch
   touch=null
-  if(!drag?.active||e.timeStamp-drag.time>80||drag.speed<.15)return
+  if(!drag?.active||e.timeStamp-drag.time>70||Math.abs(drag.speed)<.15)return
   const controller=glide=new AbortController()
-  // A new touch anywhere on the page stops the flick immediately.
   const opts={capture:true,passive:true,signal:controller.signal}
   for(const name of ['touchstart','pointerdown','wheel'])document.addEventListener(name,stop,opts)
   let last=performance.now()
   function coast(now){
    if(controller.signal.aborted)return
-   if(!inner.isConnected||!inner.clientHeight||drag.speed<.045||inner.scrollTop<=0&&drag.outer.scrollTop<=0)return stop()
+   if(!inner.isConnected||!inner.clientHeight||Math.abs(drag.speed)<.045)return stop()
    const dt=Math.min(32,Math.max(0,now-last))
    last=now
-   move(drag.outer,drag.speed*dt)
+   if(dt&&!move(drag.outer,drag.speed*dt))return stop()
    drag.speed*=Math.exp(-dt/165)
    requestAnimationFrame(coast)
   }
   requestAnimationFrame(coast)
  },{passive:true})
  inner.addEventListener('wheel',e=>{
-  if(!e.cancelable||e.ctrlKey||e.shiftKey||e.deltaY>=0||Math.abs(e.deltaX)>-e.deltaY)return
-  const distance=-e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?inner.clientHeight:1)
-  if(distance<=Math.max(0,inner.scrollTop))return
+  if(!e.cancelable||e.ctrlKey||e.shiftKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return
   const outer=parent()
-  if(!outer)return
+  if(!outer||inner.scrollHeight<=inner.clientHeight)return
   e.preventDefault()
-  move(outer,distance)
+  move(outer,e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?inner.clientHeight:1))
  },{passive:false})
 }
 // The month handle changes all rows together. The week handle only changes the viewport.
 // These are local display preferences, independent of the study records.
-function mountCalendarResize(week){
+function mountCalendarResize(week,wide=calendarWide.matches){
  const board=week||$('#home .datesGrid')
  if(!board)return
- // On a wide screen the left column scrolls the timetable and its sticky
- // headers together. Resize that column, leaving the right widgets alone.
- const wide=calendarWide.matches
+ // Size the time grid independently of the date heading. Only the outer
+ // column can move that heading, after the grid reaches midnight.
  const desk=$('#home .desk'),rows=week?1:board.children.length/7-1
- const pane=wide?$('#home .desk>section'):desk,viewport=wide?$('#home'):desk
+ const pane=calendarWide.matches?$('#home .desk>section'):desk,viewport=wide?$('#home'):pane
  const pref=key+':calendarHeight:'+(week?'week':'month')+(wide?'-wide':'')
+ let chrome=0
  function apply(current){
-  if(week)(wide?pane:board).style.maxHeight=current+'px'
+  if(week&&wide){
+   pane.style.maxHeight=current+'px'
+   board.style.maxHeight=Math.max(156,current-chrome)+'px'
+  }
+  else if(week)board.style.maxHeight=current+'px'
   else if(wide&&current===108){
    board.style.removeProperty('--cal-row')
    delete board.dataset.size
@@ -4451,18 +4783,20 @@ function mountCalendarResize(week){
  }
  function bounds(bar){
   const top=board.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop
-  const room=wide||getComputedStyle(desk).overflowY==='auto'?viewport.clientHeight-top-bar.offsetHeight-6:innerHeight*.58
+  const room=calendarWide.matches&&!wide?innerHeight*.58:
+   wide||getComputedStyle(desk).overflowY==='auto'?viewport.clientHeight-top-bar.offsetHeight-6:innerHeight*.58
   let min=week?156:44
   let max=week?Math.max(220,Math.min(860,Math.floor(innerHeight*.82))):108
   let normal=week?Math.max(min,Math.min(max,Math.floor(room))):
    Math.max(62,Math.min(innerWidth<=530?82:108,Math.floor((room-board.firstElementChild.offsetHeight)/rows)))
   if(week&&wide){
+   chrome=board.previousElementSibling.offsetHeight+bar.offsetHeight+2
    max=normal=viewport.clientHeight
    min=Math.min(max-54,Math.ceil(top)+bar.offsetHeight+156)
   }
   return {min,max,normal}
  }
- const measure=mountHeightControl(board,{name:'calResize',label:'달력',pref,step:week?27:5,rows,bounds,apply})
+ const measure=mountHeightControl(board,{name:'calResize',label:'달력',pref,step:week?27:5,rows,bounds,apply,autoScroll:!(week&&wide)})
  if(wide)return measure
  home.observer=new ResizeObserver(measure)
  home.observer.observe(desk)
@@ -4472,8 +4806,10 @@ function mountCalendarResize(week){
 // The summary and date picker stay visible. Observe the unbounded inner
 // results, since changing periods can also change the set of subjects.
 function mountReportResize(){
- const board=$('#timer .reportBody'),results=board.firstElementChild
  mountReportResize.observer?.disconnect()
+ const board=$('#timer .reportBody')
+ if(!board)return
+ const results=board.firstElementChild
  const measure=mountHeightControl(board,{
   name:'reportResize',label:'과목별 리포트',pref:key+':reportHeight',step:36,
   bounds(){
@@ -4597,6 +4933,14 @@ function reviewWidget(){
  return card(head('<span class="withIcon">'+deskIcon(3)+'오답 복습</span>',btn('오답 노트 ›',"filterWrong(0);go('errors')",'plain'))+
   (count?'<b>오늘 복습할 문제 '+count+'개</b>':sm('오늘 남은 복습이 없어요.')))
 }
+function homeColumns(cards,mode){
+ const keys=layouts.widget.order.filter(k=>showWidget(k)&&cards[k])
+ const calendar=keys.indexOf('calendar')
+ // In wide mode the calendar ends the left column, except for the day's first card.
+ const cut=calendar<0?Math.ceil(keys.length/2):calendar+1+(mode===2?1:0)
+ return {first:keys.slice(0,cut).map(k=>cards[k]).join(''),second:keys.slice(cut).map(k=>cards[k]).join(''),
+  nested:calendar>0&&mode===1}
+}
 function home(){
  // Defer hidden redraws until the calendar can be measured and scrolled.
  if(location.hash&&location.hash!=='#home'){home.pending=true;return}
@@ -4621,49 +4965,59 @@ function home(){
  if(!showWidget('tasks'))plans=''
  if(!showWidget('memo'))notes=''
  const mini=showWidget('mini')?miniMonth():''
- const widgets=(showWidget('photo')?photoWidget():'')+(showWidget('week')?weekWidget():'')+
-  (showWidget('trend')?trendWidget():'')+(showWidget('reviews')?reviewWidget():'')
- let bar=`<div class="toolbar">${filters(['일간','주간','월간'],2-periodIx,'calTab')}${periodIx===1?weekZoomPicker():''}${tools(btn('‹','moveCal(-1)')+btn(relativePeriod(),'moveCal(0)')+btn('›','moveCal(1)')+btn('＋ 일정 추가','plan()','primary'))}</div>`
+ const bar=calendarToolbar()
  const calendarCard=calendar?`<div class="card calendarBox">${bar}${periodIx===1?timetable():periodIx===2?dayStrip():monthBoard()}</div>`:''
+ const columns=homeColumns({calendar:calendarCard,mini,tasks:plans,recent:info,scores,memo:notes,
+  photo:showWidget('photo')?photoWidget():'',week:showWidget('week')?weekWidget():'',
+  trend:showWidget('trend')?trendWidget():'',reviews:showWidget('reviews')?reviewWidget():''},periodIx)
  let timer=hero().replace('오늘 순공',deskIcon(6)+'오늘 순공')
- $('#home').innerHTML=`<div class="dateHead"><div><small>${dates[0]}년　·　${esc(D.targetName||'수능')} <span>${n?'D'+sign(-n):'D-DAY'}</span></small><h1>${periodIx===1?weekCaption(focusDate):periodIx?label:dates[1]+'월 일정'}</h1></div></div><div class="desk"><section>${calendarCard||mini}${periodIx===2?plans:''}${scores}</section><aside>${timer}${calendar?mini:''}${periodIx===2?'':plans}${widgets}${info}${notes}</aside></div>`
+ $('#home').innerHTML=`<div class="dateHead"><div><small>${dates[0]}년　·　${esc(D.targetName||'수능')} <span>${n?'D'+sign(-n):'D-DAY'}</span></small><h1>${periodIx===1?weekCaption(focusDate):periodIx?label:dates[1]+'월 일정'}</h1></div></div><div class="desk"><section class="${columns.nested?'nestedWeek':''}">${columns.first}</section><aside>${timer}${columns.second}</aside></div>`
  quickStudy()
  if(showWidget('photo'))mountPhotoWidget()
  const el=$('#home .scroll'),left=$('#home .desk>section'),right=$('#home .desk>aside')
  const date=$('#home .dateHead'),barEl=$('#home .toolbar')
  left.prepend(date)
- const measureCalendar=mountCalendarResize(el)
+ const wide=calendarWide.matches&&!columns.nested
+ const measureCalendar=mountCalendarResize(el,wide)
  observeCalendarDots()
  if(deskY)left.parentElement.scrollTop=deskY
  const initialY=view.weekY??Math.max(0,Math.min(7,...Array.from({length:7},(_,i)=>byDay(shift(focusDate,i-weekday(focusDate)))[0]).filter(Boolean).map(x=>+x[0].slice(0,2)))*hourHeight()-14)
- if(calendarWide.matches&&calendar){
+ if(calendarWide.matches){
   right.scrollTop=view.right
   right.onscroll=()=>{if(right.clientHeight&&calendarWide.matches)view.right=Math.max(0,right.scrollTop)}
-  // Keep the same hour visible when scrolling moves between the column and the timetable.
+  if(columns.nested)left.scrollTop=changed?0:view.nestedY||0
+  if(columns.nested)left.onscroll=()=>{view.nestedY=left.scrollTop}
+ }
+ if(wide&&el){
+  left.scrollTop=changed?0:view.weekOuter||0
+  left.onscroll=()=>{if(left.clientHeight)view.weekOuter=Math.max(0,left.scrollTop)}
+  home.observer=new ResizeObserver(measureCalendar)
+  for(const node of [$('#home'),date,barEl])home.observer.observe(node)
+ }else if(wide&&calendar){
   let lift=Math.min(date.offsetHeight,view.lift)
-  left.scrollTop=el?initialY+lift:changed?lift:view.left
+  left.scrollTop=changed?lift:view.left
   let last=left.scrollTop
-  function alignWeek(){
+  function alignHeading(){
    if(!left.clientHeight||!calendarWide.matches)return
    const y=Math.max(0,left.scrollTop),height=date.offsetHeight
    lift=Math.max(0,Math.min(height,y,lift+y-last))
    last=view.left=y
    view.lift=lift
-   if(el)view.weekY=y-lift
    left.style.setProperty('--lift',-lift+'px')
    left.style.setProperty('--shown',height-lift+'px')
-   left.style.setProperty('--bar',barEl.offsetHeight+'px')
   }
-  alignWeek()
-  left.onscroll=alignWeek
-  home.observer=new ResizeObserver(()=>{measureCalendar?.();alignWeek()})
+  alignHeading()
+  left.onscroll=alignHeading
+  home.observer=new ResizeObserver(()=>{measureCalendar?.();alignHeading()})
   home.observer.observe($('#home'))
   home.observer.observe(date)
   home.observer.observe(barEl)
- }else if(el){
+ }
+ if(el){
   bindWeekScroll(el)
+  bindWeekZoom(el)
   el.scrollTop=initialY
-  el.onscroll=()=>{if(el.clientHeight&&!calendarWide.matches)view.weekY=Math.max(0,el.scrollTop)}
+  el.onscroll=()=>{if(el.clientHeight)view.weekY=Math.max(0,el.scrollTop)}
  }
  mountPhoneTimerMotion(changed)
  tick()
@@ -4673,7 +5027,7 @@ function trendPreview(){
  let cuts=j===2?[90,90,90,90,90,90]:j===5?[40,40,40,40,40,40]:m===100?[87,89,84,88,86,90]:[45,46,42,44,45,46]
  let delta=j===2?10:j===5?5:m===100?7:4
  let sample=scores.map((v,i)=>({v,c:[cuts[i],cuts[i]-delta,cuts[i]-2*delta]}))
- return card(row('<b>'+esc(subjects[j])+' 모의고사 - 예시</b>','')+filters(['등급 구간','1컷과의 차이'],mode,'change')+graph(sample))
+ return filters(['등급 구간','1컷과의 차이'],mode,'change')+graph(sample)
 }
 // start is the original start of the current stage; timerCursor is the last
 // persisted midnight boundary. Keep both in the same device/Drive snapshot.
@@ -4811,7 +5165,8 @@ function refreshClock(){
  panel.querySelector('button.primary').textContent=D.start?'정지':'시작'
  timerPage(true)
  refreshLogPanel(true)
- $('#timer .logPanel').nextElementSibling.outerHTML=selfRank()
+ const rank=$('#timer .rankTitle')?.closest('.card')
+ if(rank)rank.outerHTML=selfRank()
  home();save();tick()
 }
 function toggle(){
@@ -4843,7 +5198,8 @@ function setAutoAdvance(auto){
 function removeRoutine(i){
  if(!D.queue[i])return
  tick()
- if(commitRecords(routineChanges({queue:D.queue.filter((_,k)=>k!==i),nextRoutine:i<D.nextRoutine?D.nextRoutine-1:D.nextRoutine})))timerPage()
+ if(selectedRoutine()&&!canSwitchRoutine())return
+ if(commitRecords(routineChanges({queue:D.queue.filter((_,k)=>k!==i),nextRoutine:i<D.nextRoutine?D.nextRoutine-1:D.nextRoutine})))refreshRoutineCard()
 }
 function play(i){
  const stage=D.queue[i]
@@ -4950,22 +5306,55 @@ function preservedRoutines(){
 function activateRoutine(routines,row){
  return commitRecords({routines,activeRoutine:row?.id||'',queue:copy(row?.queue||[]),auto:!!row?.auto,nextRoutine:-1})
 }
+function refreshRoutineCard(){
+ const card=$('#timer .routineCard')
+ if(!card?.isConnected)return
+ card.innerHTML=routineContent()
+ mountRoutineOrder()
+}
+// Keep the other widgets and their scroll surfaces mounted. The scrolling
+// ancestor is the document, main, or one timer column depending on the device.
+function routinePopup(title,body,submit){
+ const card=$('#timer .routineCard'),scroll=[]
+ for(let el=card?.parentElement;el;el=el.parentElement){
+  if(el.scrollTop>0)scroll.push([el,el.scrollTop])
+ }
+ const viewport=scroll.length&&window.visualViewport,fullHeight=viewport?.height
+ popup(title,body,submit,refreshRoutineCard)
+ if(!scroll.length)return
+ const box=$('#box'),controller=new AbortController(),signal=controller.signal
+ const restore=()=>{
+  if(signal.aborted||box.open||!card.isConnected||!card.offsetWidth)return
+  for(const [el,y] of scroll)el.scrollTop=y
+ }
+ box.addEventListener('close',()=>{
+  // Safari can move the document again as the software keyboard retracts.
+  // Cancel the correction as soon as the user interacts with the page.
+  for(const type of ['pointerdown','wheel','keydown'])window.addEventListener(type,()=>controller.abort(),{capture:true,passive:true,signal})
+  restore()
+  requestAnimationFrame(restore)
+  if(viewport&&viewport.height<fullHeight-40)
+   viewport.addEventListener('resize',()=>requestAnimationFrame(restore),{signal})
+  setTimeout(()=>controller.abort(),500)
+ },{once:true})
+}
 function switchRoutine(control){
  const row=D.routines?.find(x=>!x.deleted&&x.id===control.value)
  if(!row||!canSwitchRoutine()||!validLegacyRoutine()||!activateRoutine(preservedRoutines(),row)){
   control.value=selectedRoutine()?.id||''
   return
  }
- timerPage()
+ refreshRoutineCard()
 }
 function editRoutineName(rename=false){
- if(!validLegacyRoutine()||(!rename&&!canSwitchRoutine()))return
+ if(!validLegacyRoutine()||!canSwitchRoutine())return
  const valid=routineSnapshot(),active=selectedRoutine()
  const suggested=rename?active?.name||freeRoutineName(D.routines||[]):freeRoutineName(preservedRoutines())
- const duplicate=!rename&&D.queue.length?'<label><input name="duplicate" type="checkbox"> 현재 루틴의 순서 복사</label>':''
- popup(rename?'루틴 이름 변경':'루틴 추가',
-  field('루틴 이름','<input required maxlength="40" name="routineName" autocomplete="off" value="'+esc(suggested)+'">')+duplicate,v=>{
-   if(!valid()||!rename&&!canSwitchRoutine())return false
+ const extra=rename?'<button type="button" class="removePreset">루틴 삭제</button>':
+  D.queue.length?'<label><input name="duplicate" type="checkbox"> 현재 루틴의 순서 복사</label>':''
+ routinePopup(rename?'루틴 편집':'루틴 추가',
+  field('루틴 이름','<input required maxlength="40" name="routineName" autocomplete="off" value="'+esc(suggested)+'">')+extra,v=>{
+   if(!valid()||!canSwitchRoutine())return false
    const name=v.routineName.trim().normalize('NFC')
    if(!name||name.length>40||/[<>\u0000-\u001f\u007f]/.test(name)){alert('루틴 이름은 꺾쇠 없이 1~40자로 입력해 주세요.');return false}
    const routines=rename?copy(D.routines||[]):preservedRoutines()
@@ -4978,7 +5367,10 @@ function editRoutineName(rename=false){
    routines.push(row)
    return rename?commitRecords({routines,activeRoutine:row.id}):activateRoutine(routines,row)
   })
- $('#box [name=routineName]').select()
+ if(rename)$('#box .removePreset').onclick=()=>{
+  if(valid()&&deleteRoutine())$('#box').close()
+ }
+ else $('#box [name=routineName]').select()
 }
 function deleteRoutine(){
  if(!canSwitchRoutine())return
@@ -4986,15 +5378,20 @@ function deleteRoutine(){
  if(!confirm('‘'+(active?.name||'기존 루틴')+'’을 삭제할까요? 공부 기록은 남아요.'))return
  const routines=copy(D.routines||[])
  if(active)routines.find(x=>x.id===active.id).deleted=true
- if(activateRoutine(routines,routines.find(x=>!x.deleted)))timerPage()
+ if(!activateRoutine(routines,routines.find(x=>!x.deleted)))return false
+ refreshRoutineCard()
+ return true
 }
 function queueAdd(index=-1){
- const stage=D.queue[index],valid=routineSnapshot()
- popup(stage?'순서 수정':'순서 추가',
+ // An imported, unnamed queue may need a damaged next step repaired mid-run.
+ const stage=D.queue[index]
+ if((!stage||selectedRoutine())&&!canSwitchRoutine())return
+ const valid=routineSnapshot()
+ routinePopup(stage?'순서 수정':'순서 추가',
   field('과목 또는 휴식','<select name="j">'+timerOptions(stage?.[0])+'</select>')+
   field('순서 이름','<input name="n" required value="'+esc(stage?.[1]||'')+'" placeholder="예시 · 독서 기출">')+
   field('시간(분)','<input name="m" type="number" min="1" max="1440" required value="'+esc(stage?.[2]??50)+'">'),v=>{
-   if(!valid())return false
+   if(!valid()||(!stage||selectedRoutine())&&!canSwitchRoutine())return false
    if(!v.n.trim()){alert('순서 이름을 입력해 주세요.');return false}
    if(!validTimerMinutes(+v.m)){alert('시간은 1~1440분 사이의 정수로 입력해 주세요.');return false}
    if(!timerOrder.includes(+v.j)&&+v.j!==stage?.[0]){alert('과목이 변경됐어요. 다시 선택해 주세요.');return false}
@@ -5003,23 +5400,49 @@ function queueAdd(index=-1){
    return commitRecords(routineChanges({queue}))
   })
 }
+function mountRoutineOrder(){
+ const list=$('#timer .routineStages')
+ if(!list||D.queue.length<2)return
+ const original=D.queue,preset=D.activeRoutine
+ bindOrderList(list,(from,to)=>{
+  if(from===to||!canSwitchRoutine()||!list.isConnected||D.queue!==original||D.activeRoutine!==preset)return false
+  if(!Number.isInteger(from)||!Number.isInteger(to)||!D.queue[from]||!D.queue[to])return false
+  const queue=D.queue.slice()
+  queue.splice(to,0,...queue.splice(from,1))
+  if(!commitRecords(routineChanges({queue})))return false
+  const focused=list.contains(document.activeElement)
+  refreshRoutineCard()
+  if(focused)$('#timer .routineStages')?.children[to]?.querySelector('.orderHandle')?.focus({preventScroll:true})
+  return true
+ })
+}
 function routineCard(){
+ return '<div class="card routineCard">'+routineContent()+'</div>'
+}
+function routineContent(){
  const routines=(D.routines||[]).filter(x=>!x.deleted),current=selectedRoutine()
  const title=head('학습 루틴',btn('＋ 루틴 추가','editRoutineName()'))
- if(!routines.length&&!D.queue.length)return card(title+sm('루틴을 만들고 과목과 휴식을 순서대로 추가해 보세요.'))
+ if(!routines.length&&!D.queue.length)return title+sm('루틴을 만들고 과목과 휴식을 순서대로 추가해 보세요.')
  const options=(current?'':'<option value="" selected disabled>'+(D.queue.length?'기존 루틴':'루틴 선택')+'</option>')+
   join(routines.map(x=>'<option value="'+esc(x.id)+'" '+(x===current?'selected':'')+'>'+esc(x.name)+'</option>'))
  const pick='<select aria-label="학습 루틴 선택" onchange="switchRoutine(this)">'+options+'</select>'
- const actions='<div class="routineActions">'+btn('이름 변경','editRoutineName(true)','plain')+btn('루틴 삭제','deleteRoutine()','plain')+'</div>'
+ const edit=current||D.queue.length?btn('루틴 편집','editRoutineName(true)','plain'):''
+ const picker='<div class="routinePicker">'+pick+edit+'</div>'
+ if(!edit)return title+picker
  const stages=join(D.queue.map(([i,n,m],k)=>`<div class="routineStage">
   <button type="button" class="stageEdit" aria-label="${esc(n)} 순서 수정" onclick="queueAdd(${k})">${esc(n.trim()||'순서 '+(k+1))}${sm(subjectDot(i,timerColors)+esc(timerSubjects[i])+' · '+esc(m)+'분')}</button>
-  <button type="button" aria-label="${esc(n)} 시작" onclick="play(${k})">▶</button>
-  <button type="button" aria-label="${esc(n)} 순서 삭제" onclick="removeRoutine(${k})">×</button></div>`))
+  <button type="button" class="stageControl stagePlay" aria-label="${esc(n)} 시작" onclick="play(${k})"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M7 5.7a1 1 0 0 1 1.5-.86l11 6.3a1 1 0 0 1 0 1.72l-11 6.3A1 1 0 0 1 7 18.3Z"/></svg></button>
+  <button type="button" class="stageControl" aria-label="${esc(n)} 순서 삭제" onclick="removeRoutine(${k})"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5"/></svg></button>
+  ${D.queue.length>1?orderHandle((k+1)+'번째 '+n):''}</div>`))
  const auto=`<label><input type="checkbox" ${D.auto?'checked':''} onchange="if(!setAutoAdvance(this.checked))this.checked=!!D.auto"> 다음 순서 자동 시작</label>`
- return '<div class="card routineCard">'+title+pick+(current||D.queue.length?actions+stages+btn('＋ 순서 추가','queueAdd()','mini addStage')+auto+
-  sm('순서 이름을 눌러 수정하고 ▶로 시작해요. 화면 잠금 중 지난 순서는 화면을 다시 열 때 정리돼요.'):'')+'</div>'
+ return title+picker+'<div class="routineStages">'+stages+'</div>'+btn('＋ 순서 추가','queueAdd()','mini addStage')+auto+
+  sm('화면 잠금 중 지난 순서는 화면을 다시 열 때 정리돼요.')
 }
-function statsMode(i){statsIx=i;timerPage(true)}
+function statsMode(i){
+ statsIx=i
+ if(!$('#timer .reportResults')){revealSubjectReport=true;timerPage()}
+ else timerPage(true)
+}
 let reportDay=day
 // Reports and the log list share calendar arithmetic, with independent dates and modes.
 function reportMonthEnd(ym){
@@ -5054,16 +5477,22 @@ function changeReportDay(input){
 const reportMonthType=Object.assign(document.createElement('input'),{type:'month'}).type==='month'?'month':'date'
 function syncReportPicker(label){
  const input=$('#timer .reportDay')
+ if(!input)return
  const type=statsIx===2?reportMonthType:'date'
  if(input.type!==type)input.type=type
  const value=type==='month'?reportDay.slice(0,7):reportDay
  if(input.value!==value)input.value=value
  input.previousElementSibling.textContent=label
  input.setAttribute('aria-label',['일간 과목별 리포트 날짜','주간 과목별 리포트 기준일','월간 과목별 리포트 월'][statsIx]+' 선택 · '+label)
- input.closest('.reportHead').querySelectorAll('.filters button').forEach((el,i)=>{
-  el.classList.toggle('on',i===statsIx)
-  el.setAttribute('aria-pressed',String(i===statsIx))
- })
+ // Compact week dates fit split windows. The full range remains in the accessible name and results.
+ $('#timer .reportShort').textContent=statsIx===1?
+  studyPeriod(statsIx,reportDay).slice(0,2).map(d=>d.slice(5).replace('-','.')).join('–'):
+  statsIx===0?reportDay.replaceAll('-','.'):label
+ // Keep the full period in the accessible label and the first results row.
+ input.parentElement.dataset.compact=statsIx===2?reportDay.slice(0,7).replace('-','.'):reportDay.slice(5).replace('-','.')
+ const button=$('#timer .reportPeriodButton')
+ button.firstElementChild.textContent=logModes[statsIx]
+ button.setAttribute('aria-label','과목별 리포트 기간 선택 · '+logModes[statsIx])
 }
 // The rankings, calendar and daily report use the same completed sessions.
 function studyByDay(logs){
@@ -5252,9 +5681,13 @@ function clearBriefLogs(from,to){
  if(removeTimeLogs(match))draw()
 }
 const logModes=['일간','주간','월간']
-function chooseLogPeriod(){
- let {mode,anchor}=logView
- popup('기록 기간 선택',`<div class="logPeriod">
+function studyPeriodButton(report=false){
+ const title=report?'과목별 리포트':'기록',label=logModes[report?statsIx:logView.mode]
+ return `<button type="button" class="${report?'report':'log'}PeriodButton" aria-haspopup="dialog" aria-label="${title} 기간 선택 · ${label}" onclick="chooseLogPeriod(${report?'true':''})"><span>${label}</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="m2 4 4 4 4-4"/></svg></button>`
+}
+function chooseLogPeriod(report=false){
+ let {mode,anchor}=report?{mode:statsIx,anchor:reportDay}:logView
+ popup(report?'과목별 리포트 기간 선택':'기록 기간 선택',`<div class="logPeriod">
   <div class="filters" role="group" aria-label="조회 단위">${logModes.map((label,i)=>`<button type="button" data-mode="${i}">${label}</button>`).join('')}</div>
   <label><span></span><input type="date" required></label>
   <div class="logMove"><button type="button" aria-label="이전 기간">‹</button>
@@ -5302,15 +5735,22 @@ function chooseLogPeriod(){
   e.preventDefault()
   const value=pickedStudyDate(input,anchor)
   if(!value){input.focus();return}
-  logView.mode=mode
-  logView.anchor=value
   $('#box').close()
-  refreshLogPanel()
-  $('#timer .logPeriodButton').focus({preventScroll:true})
+  if(report){
+   reportDay=value
+   statsMode(mode)
+   $('#timer .reportPeriodButton')?.focus({preventScroll:true})
+  }else{
+   logView.mode=mode
+   logView.anchor=value
+   refreshLogPanel()
+   $('#timer .logPeriodButton')?.focus({preventScroll:true})
+  }
  }
  render()
 }
 function refreshLogPanel(keepScroll=false){
+ if(!$('#timer .logPanel'))return
  const top=keepScroll?$('#timer .logItems').scrollTop:0
  $('#timer .logPanel').outerHTML=logPanel()
  mountLogResize()
@@ -5322,8 +5762,8 @@ function logPanel(){
  const overlap=logs.some(x=>amounts.get(x)<x.t)
  const short=logs.filter(briefLog).length
  const items=logs.slice().reverse().sort((x,y)=>(y.d+y.time).localeCompare(x.d+x.time))
- const period=`<button type="button" class="logPeriodButton" aria-haspopup="dialog" aria-label="기록 기간 선택 · ${logModes[logView.mode]}" onclick="chooseLogPeriod()">${logModes[logView.mode]}<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="m2 4 4 4 4-4"/></svg></button>`
- return '<div class="card logPanel">'+head('시간대별 기록','<div class="logActions">'+period+btn('＋ 기록 추가','addStudyLog()','primary')+'</div>')+sm((a===b?a:a+' ~ '+b)+' · '+logs.length+'건')+
+ const period=studyPeriodButton()
+ return '<div class="card logPanel">'+head('시간대별 기록','<div class="logActions">'+period+'<button type="button" class="primary addLog" onclick="addStudyLog()" aria-label="기록 추가"><span class="logPlus">+</span><span class="logText">기록 추가</span></button></div>')+sm((a===b?a:a+' ~ '+b)+' · '+logs.length+'건')+
  (overlap?'<p role="status">기기 간 측정 시간이 겹쳐요. 원본은 남겨 두고 먼저 시작한 기록에만 겹친 시간을 반영했어요.</p>':'')+
  (short?btn('5초 미만 자동 기록 '+short+'건 정리',`clearBriefLogs('${a}','${b}')`,'briefLogs'):'')+
  '<div class="logItems">'+(items.length?join(items.map(x=>`<button type="button" class="logItem" onclick="editLogEnd(${D.logs.indexOf(x)})"><i style="background:${timerColors[x.j]||'#a1a6b5'}"></i><span><b>${esc(x.label||logSubject(x.j))}</b>${sm(esc((a===b?'':x.d.slice(5)+' ')+clock(logBegin(x)).slice(0,5)+' – '+logEnd(x)+(x.label?' · '+logSubject(x.j):'')+(x.manual?' · 직접 입력':'')+(amounts.get(x)<x.t?' · 중복 제외 후 '+clock(amounts.get(x)):'')))}</span><strong>${clock(x.t)}</strong><span aria-hidden="true">›</span></button>`)):'<p>측정을 마치거나 직접 기록을 추가하세요.</p>')+'</div></div>'
@@ -5409,7 +5849,18 @@ timerFocus.addEventListener('keydown',e=>{
   if(!e.shiftKey&&e.target===last){e.preventDefault();first.focus()}
  }
 })
+function subjectReportCard(summaryHtml,results){
+ const picker='<span class="reportPicker"><span class="reportShort" aria-hidden="true"></span><span class="reportLong" aria-hidden="true"></span><input class="reportDay" type="date" onchange="changeReportDay(this)"></span>'
+ const title=head('과목별 리포트','<div class="logActions">'+studyPeriodButton(true)+picker+'</div>')
+ return card(`<div class="reportHead">${title}<div class="reportSummary">${summaryHtml}</div></div><div class="reportBody"><div class="reportResults">${results}</div></div>`)
+}
+function timerColumns(render){
+ const {order,visible}=layouts.timerWidget
+ const cards=order.filter(k=>visible[k]||(k==='subjects'&&revealSubjectReport)).map(k=>render[k]())
+ return [cards[0]||'',cards.slice(1).join('')]
+}
 function timerPage(updateReport=false){
+ if(updateReport&&!$('#timer .reportResults'))return
  $('#timer').style.setProperty('--running-subject',timerColors[D.track] || timerColors[7])
  const [a,b,periodLabel]=studyPeriod(statsIx,reportDay)
  let logs=D.logs.filter(x=>x.d>=a&&x.d<=b),amounts=countedDurations(logs),times={6:0},sum=0
@@ -5433,10 +5884,12 @@ function timerPage(updateReport=false){
   return
  }
  const paneY=Array.from(document.querySelectorAll('#timer>.grid>*'),el=>el.scrollTop)
- $('#timer').innerHTML=`<div class="grid"><section>${head('학습 타이머',timerFocusButton)}${timerHero()}${card('<div class="reportHead"><div>'+head('과목별 리포트')+filters(['일간','주간','월간'],statsIx,'statsMode')+'<span class="reportPicker"><span aria-hidden="true"></span><input class="reportDay" type="date" onchange="changeReportDay(this)"></span>'+'</div><div class="reportSummary">'+summaryHtml+'</div></div><div class="reportBody"><div class="reportResults">'+results+'</div></div>')}</section><aside>${logPanel()}${selfRank()}${routineCard()}</aside></div>`
+ const [first,rest]=timerColumns({logs:logPanel,subjects:()=>subjectReportCard(summaryHtml,results),rank:selfRank,routine:routineCard})
+ $('#timer').innerHTML=`<div class="grid"><section>${head('학습 타이머',timerFocusButton)}${timerHero()}${first}</section><aside>${rest}</aside></div>`
  syncReportPicker(periodLabel)
  mountLogResize()
  mountReportResize()
+ mountRoutineOrder()
  document.querySelectorAll('#timer>.grid>*').forEach((el,i)=>el.scrollTop=paneY[i]||0)
 }
 

@@ -6,7 +6,7 @@ const start=src.indexOf('function mountHeightControl('),end=src.indexOf('\n}',st
 assert(start>=0&&end>start)
 const factory=Function('document','window','localStorage','safeGet',src.slice(start,end+2)+'\nreturn mountHeightControl')
 
-function create({saved,normal=200,min=44,max=430,rows=1}={}){
+function create({saved,normal=200,min=44,max=430,rows=1,edge,autoScroll=true}={}){
  const pref='height',storage=new Map(),window=new EventTarget()
  if(saved)storage.set(pref,String(saved))
  const localStorage={setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}
@@ -14,11 +14,29 @@ function create({saved,normal=200,min=44,max=430,rows=1}={}){
  const grip={focus(){},setAttribute(k,v){this[k]=v},classList:{
   toggle(k,on){on?flags.add(k):flags.delete(k)},remove:k=>flags.delete(k)
  }}
- const bar={firstElementChild:grip}
- const board={offsetWidth:300,isConnected:true,after(el){assert.equal(el,bar)}}
- const mount=factory({createElement:()=>bar},window,localStorage,k=>storage.get(k))
+ const bar={firstElementChild:grip},root={scrollTop:0},frames=new Map()
+ let time=0,nextFrame=0,outer
+ window.requestAnimationFrame=fn=>{frames.set(++nextFrame,fn);return nextFrame}
+ window.cancelAnimationFrame=id=>frames.delete(id)
+ function advance(n){
+  for(let i=0;i<n;i++){
+   time+=16
+   const batch=[...frames.values()]
+   frames.clear()
+   for(const fn of batch)fn(time)
+  }
+ }
+ if(edge){
+  window.innerHeight=edge.height||800
+  window.visualViewport=edge.visual
+  window.getComputedStyle=el=>({overflowY:el.overflow||'visible'})
+  outer=edge.root?root:{scrollTop:10,parentElement:root,overflow:'auto',getBoundingClientRect:()=>({bottom:edge.bottom||600})}
+  bar.parentElement={parentElement:outer}
+ }
+ const board={offsetWidth:300,isConnected:true,scrollTop:14,after(el){assert.equal(el,bar)}}
+ const mount=factory({createElement:()=>bar,scrollingElement:root},window,localStorage,k=>storage.get(k))
  let size
- const measure=mount(board,{name:'logResize',label:'기록',pref,step:10,rows,
+ const measure=mount(board,{name:'logResize',label:'기록',pref,step:10,rows,autoScroll,
   bounds:()=>({min,max,normal}),apply:x=>size=x})
  function pointer(type,y=0,id=1,x=100,at=100){
   const e=Object.assign(new Event(type,{cancelable:true}),{clientY:y,clientX:x,pointerId:id,pointerType:'touch',button:0})
@@ -26,7 +44,7 @@ function create({saved,normal=200,min=44,max=430,rows=1}={}){
   if(type==='pointerdown')grip.onpointerdown(e)
   else window.dispatchEvent(e)
  }
- return {grip,board,bar,down:()=>pointer('pointerdown'),move:(y,id)=>pointer('pointermove',y,id),
+ return {grip,board,bar,root,outer,advance,frames,down:(y=0)=>pointer('pointerdown',y),move:(y,id)=>pointer('pointermove',y,id),
   up:y=>pointer('pointerup',y),cancel:()=>pointer('pointercancel'),blur:()=>pointer('blur'),
   tap:(at,x=100)=>{pointer('pointerdown',0,1,x,at);pointer('pointerup',0,1,x,at+25)},
   key:key=>grip.onkeydown({key,preventDefault(){}}),resize:n=>{normal=n;measure()},
@@ -88,4 +106,56 @@ test('keyboard, double click and local double tap restore automatic height',()=>
  a.key('End');a.grip.ondblclick({preventDefault(){}});assert.equal(a.saved(),undefined)
  a.key('End');a.tap(10);a.tap(500);a.tap(680,150);assert.equal(a.saved(),'430')
  a.tap(870,148);assert.equal(a.saved(),undefined);assert.equal(a.size(),200)
+})
+
+test('holding near the bottom expands the list and scrolls only the containing column until release',()=>{
+ const a=create({edge:{bottom:600}})
+ a.down(510);a.move(570)
+ assert.equal(a.size(),260)
+ a.advance(12)
+ const end=a.size()
+ assert(end>260);assert.equal(a.outer.scrollTop,10+end-260)
+ assert.equal(a.board.scrollTop,14);assert.equal(a.root.scrollTop,0)
+ assert.equal(a.saved(),undefined)
+ a.up(570);a.advance(40)
+ assert.equal(a.frames.size,0);assert.equal(a.size(),end);assert.equal(a.saved(),String(end))
+})
+test('mobile page and shorter visual viewport stop at the list limit',()=>{
+ for(const edge of [{root:true,height:600},{bottom:800,visual:{height:550,offsetTop:50}}]){
+  const a=create({edge,max:340})
+  a.down(530);a.move(575);a.advance(120)
+  assert.equal(a.size(),340);assert.equal(a.frames.size,0)
+  assert.equal(a.outer.scrollTop,(edge.root?0:10)+340-245)
+  a.up(575);assert.equal(a.saved(),'340')
+ }
+})
+test('retreat, cancel, blur and removal stop edge scrolling without saving pending changes',()=>{
+ for(const action of ['cancel','blur','detach']){
+  const a=create({edge:{},saved:130})
+  a.down(480);a.move(560);a.advance(10)
+  assert(a.outer.scrollTop>10)
+  a.move(559);const size=a.size();a.advance(4);assert.equal(a.size(),size)
+  a.move(570);a.advance(4)
+  if(action==='detach')a.board.isConnected=false
+  else a[action]()
+  a.advance(10)
+  assert.equal(a.frames.size,0);assert.equal(a.saved(),'130')
+  if(action!=='detach'){assert.equal(a.size(),130);assert.equal(a.outer.scrollTop,10)}
+ }
+})
+test('a tap, a drag away from the edge and a self-resizing wide timetable do not auto-scroll',()=>{
+ for(const [from,to,autoScroll] of [[580,581,true],[300,370,true],[500,580,false]]){
+  const a=create({edge:{},autoScroll})
+  a.down(from);a.move(to);const size=a.size()
+  a.advance(60);assert.equal(a.size(),size);assert.equal(a.outer.scrollTop,10);assert.equal(a.frames.size,0)
+  a.up(to)
+ }
+})
+test('edge extension of a month accounts for all rows',()=>{
+ const a=create({edge:{},rows:5,normal:72,max:108})
+ a.down(520);a.move(570)
+ const before=a.size()
+ a.advance(10);assert(a.size()>before)
+ assert.equal(a.outer.scrollTop,10+(a.size()-before)*5)
+ a.up(570)
 })

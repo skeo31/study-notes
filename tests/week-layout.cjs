@@ -15,19 +15,18 @@ const build=Function('D','Date','safeGet',[
  part('const defaultSubjects=', 'let D={target:'),
  part('const uid=()=>crypto.randomUUID(),join=', 'function init()'),
  'const focusDate=day,colors=defaultColors,cell={},edits=[],plan=(...p)=>edits.push(p)',
- part('const weekScales=', 'function completePlan('),
+ part('const weekScaleKey=', 'function completePlan('),
  part('function calendarTasks(', 'function deskIcon('),
- `const periodIx=1,calendarWide={matches:false},calendarScroll={lift:64},pane={scrollTop:0}
- const stored={},localStorage={setItem:(k,v)=>stored[k]=v},home=()=>{}
- const $=s=>s===(calendarWide.matches?'#home .desk>section':'#home .scroll')?pane:null
- return {hourHeight,nowLineY,weekEvents,timetable,monthBoard,calendarTasks,paintCalendarDots,edits,stored,colors,
-  zoom(n,wide,y){calendarWide.matches=wide;pane.scrollTop=y;setWeekScale(n);return calendarScroll.weekY},
+ part('function relativePeriod(', 'function updateNetCaption('),
+ 'let periodIx=1',
+ `const stored={},localStorage={setItem:(k,v)=>stored[k]=v}
+ return {bar(mode){periodIx=mode;return calendarToolbar()},hourHeight,nowLineY,weekEvents,timetable,monthBoard,calendarTasks,paintCalendarDots,edits,stored,colors,bindWeekZoom,
   tap(y,child=false){slot({target:child?{}:cell,currentTarget:cell,offsetY:y},day)}}`
 ].join('\n'))
 const app=(scale,plans={})=>build({plans},Clock,()=>String(scale))
 const task=(time,name,minutes,done=false,subject=0)=>[time,name,minutes,done,'',subject]
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} vs ${b}`)
-const scales=[40,50,60,75,85,100,125,150]
+const scales=[40,50,60,74.3,75,85,100,125,135.8,150]
 test('week zoom defaults to the original spacing and an empty week has no events',()=>{
  for(const value of ['',0,-1,999,'invalid']){
   const a=app(value)
@@ -57,16 +56,86 @@ test('hour labels, the current time and all 48 half-hour tap targets stay aligne
   assert.deepEqual(a.edits.slice(-2).map(x=>x[2]),['00:00','23:30'])
  }
 })
-test('changing zoom preserves the visible hour in both columns and stores a device preference',()=>{
- for(const wide of [true,false]){
-  const a=app(100),offset=wide?64:0
-  near(a.zoom(50,wide,offset+540),270)
-  assert.deepEqual(Object.values(a.stored),['50'])
-  near(a.zoom(125,wide,offset+270),675)
-  assert.deepEqual(Object.values(a.stored),['125'])
-  near(a.zoom(0,wide,offset+675),675)
-  assert.deepEqual(Object.values(a.stored),['125'])
+// Use event targets for the split-screen scroller and the wide scrolling column.
+// The start of the time grid is below its headings and its position moves as we scroll.
+function surface(wide=false){
+ const a=app(100,{[today]:[task('08:00','one',30),task('08:30','two',60)]})
+ const inner=new EventTarget(),pane=wide?{}:inner,header=wide?178:54
+ const now={style:{}},buttons=[{style:{}},{style:{}}],labels=Array.from({length:24},()=>({style:{}}))
+ Object.assign(pane,{scrollTop:330,clientHeight:420,getBoundingClientRect:()=>({top:60})})
+ const time={children:labels,getBoundingClientRect:()=>({top:60+header-pane.scrollTop})}
+ const week={style:{setProperty(k,v){this[k]=v}},querySelector:s=>s==='.time'?time:now,
+  querySelectorAll:()=>[{dataset:{day:today},querySelectorAll:()=>buttons}]}
+ inner.querySelector=()=>week
+ inner.contains=t=>t===inner||t===buttons[0]
+ a.bindWeekZoom(inner,pane)
+ function send(type,data={}){
+  const event=Object.assign(new Event(type,{cancelable:true}),data)
+  inner.dispatchEvent(event)
+  return event.defaultPrevented
  }
+ const finger=(y,target=inner)=>({clientX:0,clientY:y,target})
+ const touch=(name,top,bottom)=>send('touch'+name,{touches:[finger(top),finger(bottom,buttons[0])]})
+ const hourAt=y=>(y-time.getBoundingClientRect().top)/a.hourHeight()
+ return {...a,inner,pane,send,finger,touch,hourAt,week,now,labels,buttons}
+}
+test('pinch holds the midpoint time in both layouts and updates labels, hour lines, events and the current time in place',()=>{
+ for(const wide of [true,false]){
+  const a=surface(wide),start=a.hourAt(285)
+  assert.ok(a.touch('start',185,385))
+  assert.ok(a.touch('move',235,335))
+  near(a.hourAt(285),start)
+  near(a.hourHeight(),27)
+  assert.equal(a.week.style['--hour'],'27px')
+  assert.equal(a.labels[10].style.top,'270px')
+  assert.equal(a.now.style.top,10.25*27+'px')
+  assert.match(a.buttons[0].style.cssText,/top:216px;.*width:calc\(50%/)
+  assert.ok(a.touch('move',155,405))
+  near(a.hourAt(280),start)
+  near(a.hourHeight(),67.5)
+  assert.match(a.buttons[0].style.cssText,/top:540px;.*width:calc\(100%/)
+  assert.deepEqual(a.stored,{})
+  a.send('touchend')
+  assert.deepEqual(Object.values(a.stored),['125'])
+  assert.equal(a.edits.length,0)
+ }
+})
+test('pinch respects both limits, ignores one finger and skips unrelated touches',()=>{
+ const a=surface(),f=a.finger
+ assert.equal(a.send('touchstart',{touches:[f(10)]}),false)
+ assert.equal(a.send('touchmove',{touches:[f(30)]}),false)
+ assert.equal(a.send('touchstart',{touches:[f(10),f(50,{})]}),false)
+ assert.equal(a.touch('move',30,70),false)
+ a.touch('start',100,200)
+ a.touch('move',140,160)
+ near(a.hourHeight(),21.6)
+ a.touch('move',60,240)
+ near(a.hourHeight(),81)
+ a.send('touchcancel')
+ assert.equal(a.touch('move',100,200),false)
+ near(a.hourHeight(),81)
+ assert.doesNotMatch(src,/weekZoomPicker|class="weekZoom"/)
+ assert.ok(src.includes('bindWeekZoom(el)'))
+})
+test('Ctrl+wheel and Safari gestures zoom locally, and keyboard reset restores the original spacing',()=>{
+ const a=surface(),start=a.hourAt(280)
+ assert.equal(a.send('wheel',{clientY:280,deltaY:-20}),false)
+ assert.ok(a.send('wheel',{ctrlKey:true,clientY:280,deltaY:-20}))
+ assert.ok(a.hourHeight()>54)
+ near(a.hourAt(280),start)
+ assert.equal(a.send('keydown',{ctrlKey:true,key:'0'}),false)
+ assert.ok(a.send('keydown',{key:'0'}))
+ near(a.hourHeight(),54)
+ assert.ok(a.send('gesturestart',{clientY:270}))
+ assert.ok(a.send('gesturechange',{scale:.8}))
+ a.send('gestureend')
+ near(a.hourHeight(),43.2)
+ assert.deepEqual(Object.values(a.stored),['80'])
+})
+test('date arrows have 34px faces, extended tap areas and a divider flanking the calendar grip',()=>{
+ assert.match(src,/\.toolbar \.tools:first-child button:is\(:first-child,:nth-child\(3\)\)\{width:34px;min-width:34px;margin-inline:5px/)
+ assert.match(src,/\.toolbar \.tools button:not\(\.primary\)::after\{[^}]*inset:-5px/)
+ assert.match(src,/#home \.calResize::before\{[^}]*height:1px;[^}]*var\(--line\)/)
 })
 test('a cross-midnight event is clipped to each day and keeps its original edit index',()=>{
  const plans={[yesterday]:[task('19:00','first',60),task('23:15','night',120)]}
@@ -115,4 +184,17 @@ test('month previews prioritize unfinished tasks without changing the editable p
  assert.deepEqual(labels(),['later','early'])
  list[3][3]=true
  assert.deepEqual(labels(),['early','next'])
+})
+
+test('navigation, period tabs and add button share a single responsive row in logical order',()=>{
+ const a=app(100)
+ for(const [mode,label] of ['이번 달','이번 주','오늘'].entries()){
+  const html=a.bar(mode)
+  assert.match(html,new RegExp('moveCal\\(-1\\).*'+label+'.*moveCal\\(1\\).*일간.*주간.*월간.*일정 추가'))
+  assert.ok(html.includes('aria-label="일정 추가"'))
+  assert.equal(html.match(/<button/g).length,7)
+ }
+ assert.match(src,/#home \.desk \.calendarBox>\.toolbar\{\s*display:grid;grid-template-columns:1fr auto 1fr;/)
+ assert.match(src,/@container calendar-bar \(width<318px\)\{\s*[^}]*\.primary span\{display:none\}/)
+ assert.match(src,/#home \.desk \.calendarBox>\.toolbar\{border-top:1px solid var\(--line\)/)
 })
