@@ -13,7 +13,7 @@ const code=[
  part('function realDate(value)', 'const wallTime='),
  part('const logView=', 'function total('),
  part('function updateTimerDay()', 'function recordTimerThrough('),
- part('function statsMode(i)', 'function studyByDay('),
+ part('function openTodayReport()', 'function studyByDay('),
  part('function addStudyLog()', 'function editLogEnd('),
  part('function briefLog(', '// Fullscreen is a view'),
  part('function subjectReportCard(', '// A compound IndexedDB key')
@@ -40,7 +40,7 @@ function app(logs=[],supportsMonth=true){
    '#timer .reportPeriodButton':reportButton,'#timer .reportShort':compact,
    '#timer .reportResults':results,'#timer .reportSummary':{},'#logWarning':{}}
   const $=s=>elements[s],popup=(_,html,fn)=>{box.open=true;markup=html;submit=fn}
-  return {D,studyPeriod,chooseLogPeriod,logPanel,logView,box,input,hint,list,results,periodButton,
+  return {D,elements,studyPeriod,chooseLogPeriod,logPanel,logView,box,input,hint,list,results,periodButton,
    reportInput,reportButton,compact,subjectReportCard,
    changeReportDay,statsMode,report:()=>[statsIx,reportDay],addStudyLog,markup:()=>markup,submit:v=>submit(v),
    fail:v=>failed=v,midnight:()=>{advance();updateTimerDay()},
@@ -150,4 +150,42 @@ test('weekly labels use the Thursday of the same week at all widths, leaving the
  assert.equal(a.reportInput.parentElement.dataset.weekly,'false')
  assert.equal(a.compact.textContent,'2024.03.04')
  assert.equal(a.reportInput.parentElement.dataset.compact,'03.04')
+})
+
+test('home report and log controls work with the timer copies shown or hidden',()=>{
+ for(const hideTimer of [false,true]){
+  const a=app([{d:'2026-12-24',j:1,time:'12:00',t:1220,label:'연습'}])
+  const nodes=a.elements,results={parentElement:{scrollTop:91}},input={previousElementSibling:{},parentElement:{dataset:{}},setAttribute(){}}
+  const control=()=>({offsetWidth:40,firstElementChild:{},setAttribute(){},focus(){this.focused=true}})
+  const report=control(),logs=control()
+  Object.assign(nodes,{'#home .logPanel':{},'#home .logItems':{},'#home .logPeriodButton':logs,
+   '#home .reportResults':results,'#home .reportSummary':{},'#home .reportDay':input,
+   '#home .reportShort':{},'#home .reportPeriodButton':report})
+  if(hideTimer)for(const key of Object.keys(nodes))if(key.startsWith('#timer .'))delete nodes[key]
+  a.chooseLogPeriod(true);a.tab(1);a.set('2026-12-24');a.apply()
+  assert.equal(input.value,'2026-12-24')
+  assert.equal(report.firstElementChild.textContent,'주간')
+  assert.match(results.innerHTML,/2026-12-21 ~ 2026-12-27/)
+  assert.match(nodes['#home .reportSummary'].innerHTML,/00:20:20/)
+  assert.ok(report.focused&&!a.reportButton.focused)
+  assert.equal(results.parentElement.scrollTop,0)
+  if(!hideTimer)assert.equal(a.results.innerHTML,results.innerHTML)
+  const previous=results.innerHTML
+  a.chooseLogPeriod();a.tab(0);a.set('2026-12-24');a.apply()
+  assert.ok(logs.focused&&!a.periodButton.focused)
+  assert.match(nodes['#home .logPanel'].outerHTML,/연습/)
+  if(!hideTimer)assert.equal(nodes['#home .logPanel'].outerHTML,a.list.outerHTML)
+  assert.equal(results.innerHTML,previous)
+ }
+})
+test('today detail temporarily opens a hidden subject report before scrolling to it',()=>{
+ const calls=[],head={scrollIntoView(){calls.push('scroll')}}
+ const api=Function('calls','head',part('function openTodayReport()', 'let reportDay=')+`
+  let reportDay='2026-02-01',statsIx=1,revealSubjectReport=false
+  const day='2026-12-28',$=s=>s==='#timer .reportHead'&&revealSubjectReport?head:null
+  const timerPage=()=>calls.push([reportDay,statsIx,revealSubjectReport])
+  return openTodayReport
+ `)(calls,head)
+ api()
+ assert.deepEqual(calls,[['2026-12-28',0,true],'scroll'])
 })

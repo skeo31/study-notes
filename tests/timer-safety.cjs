@@ -38,7 +38,7 @@ function app(initial={},at='2026-12-31T23:59:30.750'){
   let focusDate=day,reportDay=day,j=0,f=0,r=0,snapshot,submit
   const goal={style:{}},noop=()=>{},document={hidden:true,querySelectorAll:s=>s==='.goalPct'||s==='.fill'?[goal]:[]},timerFocus={hidden:true}
   const $=()=>null,alert=noop,go=noop,list=()=>[],colorOK=c=>/^#[0-9a-f]{6}$/i.test(c)
-  const timerPage=noop,retryLocal=noop,errors=noop,home=noop,updateNetCaption=noop,updateWeekWidget=noop
+  const mountNetWidget=noop,refreshLogPanel=noop,timerPage=noop,retryLocal=noop,errors=noop,home=noop,updateNetCaption=noop,updateWeekWidget=noop
   const popup=(_,html,handler)=>submit=handler
   function save(){
    stampChanges(D,snapshot)
@@ -174,4 +174,24 @@ test('legacy fractional stage deadlines still produce an integer next-stage time
  const a=app({start,limit:0.000012,auto:true,nextRoutine:1,queue:[[0,'기존',0.000012],[1,'정상',2]]})
  assert.equal(a.D.track,1)
  assert.equal(a.saved().start,start+1)
+})
+
+test('fullscreen uses Korean local time and keeps study durations and machine-readable time separate',()=>{
+ let hour=4,minute=17
+ class LocalDate extends Date{constructor(){super(2026,11,28,hour,minute)}}
+ const nodes={},document={getElementById:id=>nodes[id]??={style:{},toggleAttribute(){}}}
+ const render=Function('document','Date',`
+  const D={start:1,track:0,goal:360},timerColors=['#abc'],timerFocus={style:{setProperty(){}}}
+  const $=s=>document.getElementById(s.slice(1)),logSubject=()=>'국어',elapsed=()=>32,goalText=String,pad=n=>String(n).padStart(2,'0')
+  const clock=n=>[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(pad).join(':')
+  ${part('function renderTimerFocus(net)', '// Storage alerts')}
+  return renderTimerFocus
+ `)(document,LocalDate)
+ for(const [h,m,label,stamp] of [[4,17,'4시 17분','04:17'],[4,18,'4시 18분','04:18'],[16,3,'16시 3분','16:03'],[0,0,'0시 0분','00:00']]){
+  hour=h;minute=m;render(3675)
+  assert.equal(nodes.focusNow.textContent,label)
+  assert.equal(nodes.focusNow.dateTime,stamp)
+  assert.equal(nodes.focusNet.textContent,'01:01:15')
+  assert.equal(nodes.focusSession.textContent,'00:00:32')
+ }
 })

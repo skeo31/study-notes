@@ -83,7 +83,7 @@ async function check(browser,mode){
  }
  await page.setViewportSize({width:320,height:568})
  await open()
- await expectTime(0,'00:00:00','23:58')
+ await expectTime(0,'00:00:00','23시 58분')
  await close(true)
  await page.evaluate(()=>{
   D.auto=true
@@ -91,10 +91,10 @@ async function check(browser,mode){
   play(0)
  })
  await open()
- await expectTime(18,'00:00:18','23:58')
- await expectTime(102,'00:00:12','00:00')
- await expectTime(150,'00:00:30','00:01')
- await expectTime(222,'00:01:12','00:02')
+ await expectTime(18,'00:00:18','23시 58분')
+ await expectTime(102,'00:00:12','0시 0분')
+ await expectTime(150,'00:00:30','0시 1분')
+ await expectTime(222,'00:01:12','0시 2분')
  assert.deepEqual(await page.evaluate(()=>D.logs.map(x=>[x.d,x.j,x.t])),[
   ['2026-12-27',0,90],['2026-12-28',0,30],['2026-12-28',6,60]
  ])
@@ -124,7 +124,7 @@ async function check(browser,mode){
  }
  await close(false)
  await open()
- await expectTime(225,'00:01:15','00:02')
+ await expectTime(225,'00:01:15','0시 2분')
  await close(true)
  // A storage warning in inert main used to be invisible while timing.
  await page.setViewportSize({width:932,height:430})

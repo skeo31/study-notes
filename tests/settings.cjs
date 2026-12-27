@@ -23,7 +23,8 @@ function test(){
   getItem(k){return store.get(k)||null}
  }
  function save(){if(fail==='goal')return false;store.set('goal',JSON.stringify(D));return true}
- const document={activeElement:null,scrollingElement:{scrollTop:0}},location={hash:'#omr',replace(hash){this.hash=hash}},dock={}
+ const style=()=>({setProperty(k,v){this[k]=v}})
+ const document={documentElement:{style:style()},activeElement:null,scrollingElement:{scrollTop:0}},location={hash:'#omr',replace(hash){this.hash=hash}},dock={}
  const go=v=>{location.hash='#'+v;nav()},join=a=>a.join(''),timerPage=()=>renders++
  let renders=0
  const noop=()=>{},scrollTo=noop,home=noop,draw=noop,tick=noop,alert=noop,warmPDF=noop,studyInfo={cloneNode:noop}
@@ -57,11 +58,11 @@ function test(){
    assert.equal((body.match(/class="orderHandle"/g)||[]).length,keys.length)
    lists[section]=orderList(section,keys)
   }
-  for(const [,tag,attrs,content] of markup.matchAll(/<(button|input|small|div)\b([^>]*)>([^<]*)/g)){
+  for(const [,tag,attrs,content] of markup.matchAll(/<(button|input|small|div|output)\b([^>]*)>([^<]*)/g)){
    const attr=k=>new RegExp('(?:^|\\s)'+k+'="?([^" >]+)').exec(attrs)?.[1]
    const name=attr('name'),id=attr('id'),section=attr('data-save-section')
    const changed={}
-   const el={value:attr('value')||'',checked:/\bchecked\b/.test(attrs),hidden:/\bhidden\b/.test(attrs),
+   const el={style:style(),value:attr('value')||'',checked:/\bchecked\b/.test(attrs),hidden:/\bhidden\b/.test(attrs),
     textContent:content,getAttribute:k=>changed[k]??attr(k),setAttribute:(k,v)=>changed[k]=String(v),
     type:attr('type'),dataset:{saveSection:section},reportValidity:()=>!!el.value,
     focus(){document.activeElement=el}}
@@ -145,8 +146,20 @@ function test(){
  store.set(widgetPrefKey,JSON.stringify({calendar:false,week:true,memo:'yes'}))
  assert.deepEqual(read(defaults.widget).visible,{...defaults.widget.visible,calendar:false,week:true})
  store.set(timerWidgetPrefKey,JSON.stringify({logs:false,order:['rank','gone','rank','logs']}))
- assert.deepEqual(read(defaults.timerWidget).order,['rank','split','logs','subjects','routine'])
+ assert.deepEqual(read(defaults.timerWidget).order,['rank','split','logs','subjects','routine','net'])
  assert.deepEqual(defaults.widget.order.slice(0,3),['calendar','tasks','split'])
+ const optionalPanels=['logs','subjects','rank','routine']
+ assert.deepEqual(defaults.widget.order.slice(-5),['net',...optionalPanels])
+ const previousOrder=defaults.widget.order.slice(0,-4)
+ store.set(widgetPrefKey,JSON.stringify({order:previousOrder,net:false}))
+ const upgraded=read(defaults.widget)
+ assert.deepEqual(upgraded.order,[...previousOrder,...optionalPanels])
+ assert.equal(upgraded.visible.net,false)
+ for(const k of optionalPanels){
+  assert.equal(upgraded.labels[k],defaults.timerWidget.labels[k])
+  assert.equal(upgraded.visible[k],false)
+  assert.equal(defaults.timerWidget.visible[k],true)
+ }
  assert.ok(!defaults.menu.order.includes('split'))
  for(const order of [['split','memo','split','calendar'],['tasks','split'],['tasks','memo','calendar']]){
   store.set(widgetPrefKey,JSON.stringify({order,calendar:false}))
@@ -164,7 +177,7 @@ function test(){
  const form=box.form
  for(const title of ['홈 위젯','메뉴 표시','학습 타이머 위젯'])assert.ok(form.markup.includes('>'+title+'</h3>'))
  assert.match(form.markup,/<button class="primary">저장<\/button>/)
- assert.deepEqual(Object.keys(form.buttons).sort(),['menu','target','timerWidget','widget'])
+ assert.deepEqual(Object.keys(form.buttons).sort(),['glass','menu','target','timerWidget','widget'])
  for(const b of Object.values(form.buttons))assert.equal(b.type,'button')
  assert.equal(el('menu-settings'),undefined)
  for(const k of pages)assert.equal(el('menu-'+k).getAttribute('role'),'switch')
@@ -226,7 +239,7 @@ function test(){
  settingsChild('Drive','<div></div>');box.form.back()
  assert.equal(box.form,draft);assert.equal(draft.scrollTop,176);expanded('widget')
  assert.equal(el('targetName').value,'다음 시험')
- assert.deepEqual(order('timerWidget'),['routine','split','logs','subjects','rank'])
+ assert.deepEqual(order('timerWidget'),['routine','split','logs','subjects','rank','net'])
  const pendingAll=()=>pending('target','menu','widget','timerWidget')
  pendingAll()
  for(const [k,key] of [['target','goal'],['menu',menuPrefKey],['widget',widgetPrefKey],['timerWidget',timerWidgetPrefKey]]){
@@ -241,12 +254,12 @@ function test(){
  assert.deepEqual(JSON.parse(store.get('goal')),{targetName:'다음 시험',target:'2028-02-29'})
  click('widget');pending('timerWidget')
  assert.equal(JSON.parse(store.get(widgetPrefKey)).memo,false)
- const cards={tasks:'T',calendar:'C',memo:'M',recent:'R'}
- assert.deepEqual(homeColumns(cards,1),{first:'TC',second:'R',nested:true})
- const timerCards={logs:()=>'L',subjects:()=>'S',rank:()=>'K',routine:()=>'R'}
- assert.deepEqual(timerColumns(timerCards),['L','SKR'])
+ const cards={tasks:'T',calendar:'C',memo:'M',recent:'R',net:'N'}
+ assert.deepEqual(homeColumns(cards,1),{first:'TC',second:'RN',nested:true})
+ const timerCards={logs:()=>'L',subjects:()=>'S',rank:()=>'K',routine:()=>'R',net:()=>'N'}
+ assert.deepEqual(timerColumns(timerCards),['L','SKRN'])
  click('timerWidget');pending()
- assert.equal(renders,1);assert.deepEqual(timerColumns(timerCards),['R','LK'])
+ assert.equal(renders,1);assert.deepEqual(timerColumns(timerCards),['R','LKN'])
  for(const [section,group] of Object.entries(layouts)){
   assert.deepEqual(read(defaults[section]),group)
   assert.deepEqual(order(section),group.order)
@@ -254,13 +267,42 @@ function test(){
  console.log('PASS canceled drafts, child navigation, failed writes, retry and independent layout saves')
  // A calendar deep link may temporarily reveal the subject report without saving visibility.
  revealSubjectReport=true
- assert.deepEqual(timerColumns(timerCards),['R','LSK'])
+ assert.deepEqual(timerColumns(timerCards),['R','LSKN'])
  assert.equal(read(defaults.timerWidget).visible.subjects,false)
  nav();assert.equal(revealSubjectReport,false)
  edit('timerWidget')
- for(const k of ['logs','rank','routine'])toggle('timerWidget-'+k)
+ for(const k of ['logs','rank','routine','net'])toggle('timerWidget-'+k)
  click('timerWidget');pending()
  assert.deepEqual(timerColumns(timerCards),['',''])
+ assert.equal(read(defaults.timerWidget).visible.net,false)
+ assert.ok(showWidget('net'))
+ const timerBefore=store.get(timerWidgetPrefKey)
+ const allCards={...cards,logs:'L',subjects:'S',rank:'K',routine:'Q'}
+ for(const k of optionalPanels){
+  assert.equal(el('widget-'+k).checked,false)
+  toggle('widget-'+k)
+  assert.equal(el('timerWidget-'+k).checked,false)
+ }
+ const moveHome=(k,i)=>drag('widget',order('widget').indexOf(k),i)
+ moveHome('routine',0)
+ moveHome('subjects',order('widget').indexOf('split'))
+ pending('widget');click('widget');pending()
+ assert.deepEqual(homeColumns(allCards,1),{first:'QTCS',second:'RNLK',nested:true})
+ assert.deepEqual(read(defaults.widget),layouts.widget)
+ assert.equal(store.get(timerWidgetPrefKey),timerBefore)
+ assert.deepEqual(timerColumns(timerCards),['',''])
+ moveHome('subjects',order('widget').indexOf('rank')-1)
+ moveHome('routine',order('widget').length-1)
+ for(const k of optionalPanels)toggle('widget-'+k)
+ click('widget');pending()
+ assert.deepEqual(homeColumns(allCards,1),{first:'TC',second:'RN',nested:true})
+ assert.deepEqual(order('widget').slice(-4),optionalPanels)
+ console.log('PASS shared timer widgets can be added and moved across the home divider independently')
+ toggle('widget-net');click('widget');pending()
+ assert.equal(showWidget('net'),false)
+ toggle('timerWidget-net');click('timerWidget');pending()
+ assert.deepEqual(timerColumns(timerCards),['','N'])
+ assert.equal(showWidget('net'),false)
  console.log('PASS timer visibility, temporary report and all optional panels hidden')
  for(const value of ['   ','<bad>','']){
   set('targetName',value);click('target');pending('target');assert.equal(D.targetName,'다음 시험')
@@ -273,7 +315,7 @@ function test(){
  expanded();pending('target','menu','widget','timerWidget')
  fail=menuPrefKey;submit();pending('menu')
  assert.equal(D.targetName,'수능');assert.equal(D.target,initial.target);assert.ok(!showWidget('memo'))
- assert.deepEqual(timerColumns(timerCards),['','K'])
+ assert.deepEqual(timerColumns(timerCards),['','KN'])
  fail='';submit();assert.ok(!box.open)
  settings();pending();expanded()
  assert.ok(!el('widget-memo').checked&&el('menu-omr').checked&&el('timerWidget-rank').checked)
@@ -282,7 +324,7 @@ function test(){
  drag('widget',2,5);pending('widget')
  click('widget');pending()
  assert.equal(read(defaults.widget).order.indexOf('split'),5)
- assert.deepEqual(homeColumns({calendar:'C',tasks:'T',mini:'M',photo:'P',week:'W',recent:'R'},2),{first:'TC',second:'R',nested:false})
+ assert.deepEqual(homeColumns({calendar:'C',tasks:'T',mini:'M',photo:'P',week:'W',recent:'R',net:'N'},2),{first:'TC',second:'R',nested:false})
  edit('widget')
  console.log('PASS invalid target isolation, global save, partial failure recovery and reopen')
  // With no hash, hiding home must immediately open the first visible page in saved order.
@@ -315,5 +357,31 @@ function test(){
   assert.deepEqual(read(defaults.menu).visible,{...none,[page]:true})
  }
  console.log('PASS each of the six pages can be the sole visible page')
+ const level=()=>document.documentElement.style['--glass-level']
+ for(const invalid of [null,undefined,'',-1,'2.5','21','red'])assert.equal(glassValue(invalid),13)
+ assert.equal(level(),'13')
+ settings()
+ assert.equal(el('glass').value,'13')
+ set('glass','0');pending('glass')
+ assert.equal(el('#glassSample').style['--glass-level'],'0')
+ assert.equal(String(el('#glassReadout').textContent),'0')
+ assert.equal(level(),'13')
+ box.close();settings();pending()
+ assert.equal(el('glass').value,'13')
+ set('glass','20');pending('glass')
+ set('targetName','새 목표');pending('target','glass')
+ fail=glassPrefKey;click('glass');pending('target','glass');assert.equal(level(),'13')
+ fail='';click('glass');pending('target')
+ assert.equal(level(),'20');assert.equal(store.get(glassPrefKey),'20')
+ assert.notEqual(D.targetName,'새 목표')
+ box.close();settings();pending()
+ assert.equal(el('glass').value,'20')
+ el('#glassReset').onclick();pending('glass');assert.equal(String(el('glass').value),'13')
+ assert.equal(level(),'20')
+ submit();assert.equal(level(),'13')
+ settings();set('glass','0');submit()
+ assert.equal(level(),'0');assert.equal(store.get(glassPrefKey),'0')
+ assert.ok(!('glass' in D))
+ console.log('PASS glass draft preview, cancel, independent save, retry, reset and device-only persistence')
 }
 new Function('assert','('+test.toString().replace('// APP FUNCTIONS',()=>code)+')()')(assert)

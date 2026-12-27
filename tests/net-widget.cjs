@@ -1,0 +1,85 @@
+// Run the shared month handlers against three independent in-memory panels.
+const {readFileSync}=require('node:fs')
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const src=readFileSync(process.argv[2]||'index.html','utf8')
+function part(a,b){
+ const i=src.indexOf(a),j=src.indexOf(b,i)
+ assert(i>=0&&j>i,a)
+ return src.slice(i,j)
+}
+const code=[
+ part('const defaultSubjects=', 'let D={target:'),
+ part('const uid=()=>crypto.randomUUID(),join=', 'let menu='),
+ part('function countedDurations(', 'function total('),
+ part('function logBegin(', 'function logEnd('),
+ part('function reportMonthEnd(', 'function changeReportDay('),
+ part('function studyByDay(', '// Stored timer ID')
+].join('\n')
+function panel(){
+ const nodes={}
+ return {querySelector:k=>nodes[k]??={},
+  step(n){this.click({step:String(n)})},
+  click(dataset){this.onclick({target:{closest:()=>({dataset})}})},
+  title:()=>nodes.h3.textContent,
+  days:()=>nodes['.studyDays'].innerHTML,
+  total:()=>nodes['.studyMonthTotal'].innerHTML}
+}
+function fixture(){
+ const panels={home:panel(),timer:panel(),box:panel()}
+ return Function('panels',code+`
+  day='2026-12-31'
+  const D={logs:[],goal:360},popup=()=>{},sectionLabel=s=>s
+  let reportDay,mode,route,closed=0
+  const go=x=>route=x,statsMode=x=>mode=x,requestAnimationFrame=f=>f()
+  const $=s=>s==='#box'?{close(){closed++}}:s.endsWith(' .studyMonth')?panels[s.split(' ')[0].slice(1)]:null
+  mountNetWidget('home');mountNetWidget('timer')
+  return {D,netWidget,studyCalendar,mountNetWidget,panels,report:()=>[reportDay,mode,route,closed],rollover:()=>day='2027-01-01'}
+ `)(panels)
+}
+test('home and timer months survive redraw independently of the modal and of rollover',()=>{
+ const app=fixture(),{home,timer,box}=app.panels
+ assert.match(app.netWidget(),/순공 달력/)
+ assert.doesNotMatch(app.netWidget(),/\sid=/)
+ assert.equal(home.title(),'2026년 12월')
+ assert.equal(timer.title(),'2026년 12월')
+ home.step(-1)
+ app.studyCalendar('2024-02-09')
+ box.step(1)
+ assert.equal(box.title(),'2024년 3월')
+ app.rollover()
+ app.mountNetWidget('home');app.mountNetWidget('timer')
+ assert.equal(home.title(),'2026년 11월')
+ assert.equal(timer.title(),'2027년 1월')
+ timer.step(1);home.step(0)
+ assert.equal(home.title(),'2027년 1월')
+ assert.equal(timer.title(),'2027년 2월')
+ delete app.panels.home
+ assert.doesNotThrow(()=>app.mountNetWidget('home'))
+})
+test('fully refreshed widgets share completed net time, date accessibility and daily report navigation',()=>{
+ const app=fixture(),{home,timer}=app.panels
+ app.D.logs.push({d:'2026-12-30',j:7,t:3924,time:'02:00'},{d:'2026-12-30',j:6,t:3600,time:'11:00'})
+ for(const [key,p] of [['home',home],['timer',timer]]){
+  app.mountNetWidget(key)
+  assert.match(p.days(),/data-date="2026-12-30"[^>]*순공 01:05:24[^>]*><span>30<\/span><b>1:05<\/b>/)
+  assert.match(p.total(),/01:05:24.*1일/)
+  p.click({date:'2026-12-30'})
+  assert.deepEqual(app.report(),['2026-12-30',0,'timer',0])
+ }
+})
+test('old layouts get the new card on the right without shifting the old split',()=>{
+ const load=Function('localStorage',part('const menuLabels=', 'function showWidget(')+'\nreturn layouts')
+ const layouts=load({getItem:()=>null})
+ assert.ok(!layouts.menu.order.includes('net'))
+ for(const group of [layouts.widget,layouts.timerWidget]){
+  assert.ok(group.visible.net)
+  assert.equal(group.order.filter(k=>group.visible[k]).at(-1),'net')
+  assert.equal(group.labels.net,'순공 달력')
+ }
+ const home=load({getItem:()=>JSON.stringify({calendar:false,tasks:true,recent:true,memo:true,scores:true})}).widget
+ assert.deepEqual(home.order.filter(k=>k==='split'||home.visible[k]),['tasks','recent','split','memo','scores','net'])
+ const timer=load({getItem:()=>JSON.stringify({order:['rank','routine','split','subjects','logs'],subjects:false})}).timerWidget
+ assert.deepEqual(timer.order,['rank','routine','split','subjects','logs','net'])
+ assert.equal(timer.visible.subjects,false)
+})

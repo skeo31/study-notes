@@ -3,13 +3,28 @@ const assert=require('node:assert/strict')
 const src=require('node:fs').readFileSync(process.argv[2]||'index.html','utf8')
 const start=src.indexOf('const homePhotoKey='),end=src.indexOf('let db,view=[],bookIndex',start)
 assert(start>=0&&end>start)
-let stored,root,revision=0,paused,proceed,refuse=false
+let stored,root,revision=0,paused,proceed,refuse=false,confirmed=false,box
+function canvas(){
+ return {clientWidth:320,style:{setProperty(){}},setPointerCapture(){},
+  getBoundingClientRect(){return {width:320,height:320*this.height/this.width}},
+  getContext(){return {drawImage:(_,x,y,w,h)=>{this.rect=[x,y,w,h]}}}}
+}
+function popup(title,html){
+ assert.equal(title,'사진 편집')
+ const controls={canvas:canvas(),'.photoHeight':{nextElementSibling:{}},'.photoZoom':{nextElementSibling:{}},
+  '.photoReset':{},'.photoRemove':{}}
+ const form={querySelector:s=>controls[s]}
+ box={html,open:true,close(){this.open=false},querySelector:s=>s==='form'?form:controls[s],
+  submit(){form.onsubmit({preventDefault(){}});assert(!this.open)}}
+ return controls
+}
 const urls=new Set(),blobs=new Map(),urlAPI={
  createObjectURL(blob){const url=URL.createObjectURL(blob);urls.add(url);blobs.set(url,blob);return url},
  revokeObjectURL(url){URL.revokeObjectURL(url);urls.delete(url);blobs.delete(url)}
 }
 const env={
- URL:urlAPI,key:'qa',uid:()=>String(++revision),confirm:()=>true,$:()=>root,
+ URL:urlAPI,key:'qa',uid:()=>String(++revision),confirm:()=>confirmed,popup,$:s=>s==='#box'?box:root,
+ getComputedStyle:()=>({maxHeight:'360px',paddingInlineStart:'12px',paddingInlineEnd:'12px'}),
  bookPhotoRaster:async({file,turn},size)=>{
   assert.equal(turn,0);assert.equal(size,1280)
   if(paused)await paused
@@ -41,16 +56,76 @@ const app=Function(...Object.keys(env),src.slice(start,end)+';return {photoWidge
 const file=name=>new File([new Uint8Array([255,216,255,224])],name,{type:'image/jpeg'})
 async function mount(){
  if(root)root.isConnected=false
- const controls={'input':{},'small':{},'.photoAdd':{},'.photoTools':{},'.photoChange':{},'.photoRemove':{},img:{
+ const controls={input:{click(){this.picked=true}},small:{},'.photoAdd':{},'.photoTools':{},'.photoChange':{},'.photoEdit':{},canvas:canvas(),img:{
+  naturalWidth:960,naturalHeight:720,clientWidth:320,
   async decode(){this.content=await blobs.get(this.src).text()},removeAttribute(){this.src=''}
  }}
- root={isConnected:true,querySelector:s=>controls[s],querySelectorAll:()=>['.photoAdd','.photoChange','.photoRemove'].map(s=>controls[s])}
+ root={isConnected:true,clientWidth:344,querySelector:s=>controls[s],querySelectorAll:()=>['.photoAdd','.photoChange','.photoEdit'].map(s=>controls[s])}
+ controls.img.parentElement=controls.canvas.parentElement=root
  await app.mountPhotoWidget()
  return controls
 }
 async function settle(){await new Promise(ok=>setImmediate(ok));assert.equal(urls.size,0)}
+function edit(c){
+ c['.photoEdit'].onclick()
+ assert.ok(box.open)
+ assert.match(box.html,/사진 삭제/)
+ return {preview:box.querySelector('canvas'),zoom:box.querySelector('.photoZoom'),height:box.querySelector('.photoHeight'),
+  reset:box.querySelector('.photoReset'),remove:box.querySelector('.photoRemove')}
+}
+async function cropChecks(c){
+ const before=structuredClone(stored)
+ assert.equal(c.img.hidden,false)
+ assert.ok(c.canvas.hidden)
+ const {height,preview,zoom}=edit(c)
+ assert.deepEqual(preview.rect,[0,0,960,720])
+ assert.equal(height.nextElementSibling.textContent,'240px')
+ height.value=120; height.oninput()
+ assert.deepEqual(preview.rect,[0,180,960,360])
+ const point=(pointerId,clientX,clientY=0)=>({pointerId,button:0,clientX,clientY})
+ preview.onpointerdown(point(1,0))
+ preview.onpointerdown(point(2,50))
+ preview.onpointermove(point(2,100))
+ assert.equal(zoom.nextElementSibling.textContent,'200%')
+ assert.deepEqual(preview.rect,[240,270,480,180])
+ preview.onpointerup(point(2,100))
+ preview.onpointermove(point(1,80,30))
+ preview.onpointercancel(point(1,80,30))
+ preview.onpointermove(point(1,240))
+ assert.deepEqual(preview.rect,[120,225,480,180])
+ assert.deepEqual(stored,before)
+ box.submit(); await settle()
+ assert.notEqual(stored.revision,before.revision)
+ assert.deepEqual(stored.bytes,before.bytes)
+ assert.ok(c.img.hidden&&!c.canvas.hidden)
+ assert.deepEqual(c.canvas.rect,preview.rect)
+ const cropped=structuredClone(stored)
+ c=await mount(); await settle()
+ assert.deepEqual(c.canvas.rect,preview.rect)
+ const again=edit(c)
+ assert.deepEqual(again.preview.rect,preview.rect)
+ again.reset.onclick()
+ assert.deepEqual(again.preview.rect,[0,0,960,720])
+ box.close()
+ assert.deepEqual(stored,cropped)
+ edit(c).reset.onclick()
+ box.submit(); await settle()
+ assert.ok(!stored.crop&&!c.img.hidden&&c.canvas.hidden)
+ assert.deepEqual(stored.bytes,before.bytes)
+ // A newer tab wins even if this tab already has a crop dialog open.
+ const next=edit(c)
+ next.zoom.value=150; next.zoom.oninput()
+ const other={bytes:before.bytes,revision:'other'}
+ assert.ok(await app.replaceHomePhoto(stored.revision,other))
+ box.submit(); await settle()
+ assert.match(c.small.textContent,/다른 탭/)
+ assert.deepEqual(stored,other)
+ return c
+}
 async function run(){
  assert.match(app.photoWidget(),/이 기기의 브라우저/)
+ assert.match(app.photoWidget(),/사진 변경.*사진 편집/)
+ assert.doesNotMatch(app.photoWidget(),/photoRemove|사진 삭제/)
  for(const bad of [new File(['<svg/>'],'test.svg',{type:'image/svg+xml'}),new File(['oops'],'test.jpg',{type:'image/jpeg'}),{size:33*1024*1024}])
   await assert.rejects(app.homePhotoBytes(bad))
  const load=(c,name)=>{c.input.files=[file(name)];c.input.onchange()}
@@ -59,6 +134,8 @@ async function run(){
  assert.equal(c.img.content,'old')
  const prior=structuredClone(stored)
  assert(prior.bytes instanceof ArrayBuffer)
+ c['.photoChange'].onclick()
+ assert.ok(c.input.picked)
  paused=new Promise(ok=>proceed=ok)
  load(c,'new')
  for(let i=0;i<10;i++)c=await mount()
@@ -68,14 +145,20 @@ async function run(){
  assert.equal(await app.replaceHomePhoto(prior.revision,null),false)
  c=await mount();await settle()
  assert.equal(c.img.content,'new')
+ c=await cropChecks(c)
  refuse=true
  load(c,'failed');await settle()
  assert.equal(c.img.content,'new')
  assert.match(c.small.textContent,/저장 공간/)
  refuse=false
- c['.photoRemove'].onclick();await settle()
+ const {remove}=edit(c)
+ remove.onclick();await settle()
+ assert.ok(box.open&&stored)
+ confirmed=true
+ remove.onclick();await settle()
+ assert.ok(!box.open)
  assert.equal(stored,undefined)
  assert(!c['.photoAdd'].hidden)
- console.log('PASS image types, local storage, redraw, stale revision, write failure, removal and URL cleanup')
+ console.log('PASS image types, change, height, pinch, drag, crop, reset, redraw, stale revision, write failure, removal and URL cleanup')
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

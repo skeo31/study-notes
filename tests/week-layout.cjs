@@ -162,6 +162,32 @@ test('date arrows have 34px faces, extended tap areas and a divider flanking the
  assert.match(src,/\.toolbar \.tools button:not\(\.primary\)::after\{[^}]*inset:-5px/)
  assert.match(src,/#home \.calResize::before\{[^}]*height:1px;[^}]*var\(--line\)/)
 })
+test('standalone wide week fills the pane exactly through the bottom of the safe-area grip',()=>{
+ const style=src.match(/section\s*:not\(\.nestedWeek\):has\(\.calendarBox\s+\.week\)\s*\{[^}]*padding-bottom:\s*0\b/)
+ assert.ok(style,'only the standalone week should lose its bottom padding')
+ const media=src.slice(src.lastIndexOf('@media',style.index),style.index).split('{')[0]
+ assert.match(media,/min-width:\s*920px/)
+ assert.match(media,/min-height:\s*420px/)
+ const viewport={clientHeight:669},toolbar={offsetHeight:63},grip={offsetHeight:44}
+ const pane={style:{},scrollTop:52,getBoundingClientRect:()=>({top:14})}
+ const week={style:{},previousElementSibling:toolbar,getBoundingClientRect:()=>({top:14+85+toolbar.offsetHeight-pane.scrollTop})}
+ const nodes={'#home':viewport,'#home .desk':{},'#home .desk>section':pane}
+ const mount=Function('$','mountHeightControl',`
+  const key='test',calendarWide={matches:true},innerHeight=700,getComputedStyle=()=>({})
+  ${part('function mountCalendarResize(', 'function mountReportResize(')}
+  return mountCalendarResize
+ `)(s=>nodes[s],(_,control)=>height=>control.apply(height??control.bounds(grip).normal))
+ const measure=mount(week)
+ for(const inset of [0,34]){
+  grip.offsetHeight=44+inset
+  measure()
+  assert.equal(pane.style.maxHeight,viewport.clientHeight+'px')
+  for(const height of [viewport.clientHeight,520]){
+   measure(height)
+   assert.equal(parseFloat(week.style.maxHeight)+toolbar.offsetHeight+grip.offsetHeight,height)
+  }
+ }
+})
 test('a cross-midnight event is clipped to each day and keeps its original edit index',()=>{
  const plans={[yesterday]:[task('19:00','first',60),task('23:15','night',120)]}
  for(const value of scales){

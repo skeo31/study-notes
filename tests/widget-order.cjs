@@ -159,8 +159,27 @@ test('timer cards do not change columns when a hidden report is temporarily reve
 })
 test('glass is confined to the capsule and the last card can scroll clear of the timer',()=>{
  assert.match(src,/#home #quickStudy\{[^}]*height:58px;[^}]*border-radius:999px;overflow:hidden/)
- assert.match(src,/#home #quickStudy\{[^}]*-webkit-backdrop-filter:blur\(18px\) saturate\(165%\);backdrop-filter:blur/)
- assert.match(src,/prefers-reduced-transparency:reduce[^{}]*\{\s*#home #quickStudy\{[^}]*backdrop-filter:none/)
  assert.match(src,/#home \.desk>aside\{grid-row:1\/-1;[^}]*scroll-padding-bottom:var\(--timer-room\)/)
  assert.match(src,/#home \.desk\{grid-area:1\/1\/-1\/2;[^}]*padding-bottom:var\(--timer-room\)/)
+})
+
+test('light canvas and opaque calendar retain the scrolling surface',()=>{
+ assert.match(src,/@media screen and \(prefers-color-scheme:light\)\{\s*:root\{--canvas:#eceef2;--surface:#fff/)
+ assert.match(src,/\.calendarBox:has\(\.week\)\{\s*background:var\(--surface\);[^}]*overflow:clip/)
+ assert.match(src,/\.calendarBox>\.toolbar,#home \.calendarBox \.calResize\{background:var\(--surface\)/)
+})
+test('dock, timer, popovers and tools share accessible glass without filtering content cards',()=>{
+ const css=src.slice(src.indexOf('/* One material per floating'),src.indexOf(' #quickStudy .quickTimes{flex-direction'))
+ const group=css.match(/:is\(body>nav,([^)]*)\)\{/)[1].split(',')
+ for(const key of ['#home #quickStudy','dialog#bookMenu','#reader .inkDock','#reader .deskMenu','#reader .readMenu','#omr .omrJump','#box .glassSample'])assert.ok(group.includes(key))
+ assert.doesNotMatch(css,/\.card|opacity:/)
+ assert.match(css,/-webkit-backdrop-filter:blur\(18px\) saturate\(165%\)[^;]*;backdrop-filter:blur/)
+ assert.match(css,/prefers-reduced-transparency:reduce[^{}]*prefers-contrast:more[^{}]*forced-colors:active[^{}]*\{[^}]*background:var\(--surface\)[^}]*-webkit-backdrop-filter:none;backdrop-filter:none/)
+ assert.match(css,/--veil:calc\(1 - var\(--glass-level,13\) \* var\(--glass-unit\)/)
+ const units=Array.from(css.matchAll(/--glass-unit:([.0-9]+)/g),m=>+m[1])
+ assert.deepEqual(units,[.034,.024])
+ for(const u of units){
+  assert.ok(20*u<1)
+  assert.ok(Math.abs((13*u)/(10*u)-1.3)<1e-6)
+ }
 })
