@@ -2130,6 +2130,47 @@ html:has(#timerFocus:not([hidden])),body:has(#timerFocus:not([hidden])){overflow
  #timerFocus:has(#focusMessage:not(:empty)) .focusGoal{visibility:hidden}
  #focusMessage:not(:empty){bottom:calc(100% + 3px)}
 }
+/* Keep the header and scroller in the same coordinate system after iOS rotation.
+   A fixed header (including its backdrop) can retain the portrait offset. */
+@media screen and (orientation:landscape) and (max-height:500px) and (min-aspect-ratio:3/2){
+ html:not(.ios-duo) body:has(#timer:target){
+  --timer-left:max(16px,var(--leftSafe));--timer-right:max(16px,var(--rightSafe));
+  --timer-top:max(0px,calc(env(safe-area-inset-top,0px) - max(var(--leftSafe),var(--rightSafe))));
+  display:grid;grid-template:min-content minmax(0,1fr) / minmax(0,1fr);
+  height:100dvh;overflow:hidden;padding:0;position:relative
+ }
+ html:not(.ios-duo) body:has(#timer:target)::before{display:none}
+ html:not(.ios-duo) body:has(#timer:target)>nav{
+  grid-area:1/1;position:static;transition:none;width:min(510px,100% - var(--timer-left) - var(--timer-right));
+  margin:max(6px,var(--timer-top)) var(--timer-right) 8px var(--timer-left)
+ }
+ html:not(.ios-duo) body>main:has(#timer:target){
+  grid-area:2/1;min-height:0;min-width:0;height:auto;overflow:auto;overscroll-behavior:contain;
+  padding-inline:var(--timer-left) var(--timer-right);scroll-padding-top:4px
+ }
+ html:not(.ios-duo) #timer>.grid>section>.row:first-child{margin-block:2px 8px;padding-top:0}
+ html:not(.ios-duo) body:has(#timer:target) #safety:not(:empty){position:absolute}
+ @media (max-width:919px),(max-height:419px){
+  html:not(.ios-duo) body>main:has(#timer:target){padding-bottom:env(safe-area-inset-bottom,0px)}
+ }
+ /* The fallback occupies both rows, without relying on a fixed viewport origin. */
+ html:not(.ios-duo) body:has(#timer:target)>#timerFocus{
+  position:relative;grid-area:1/1/3/2;min-height:0;min-width:0;
+  --focus-top:max(10px,var(--timer-top));--focus-bottom:max(10px,env(safe-area-inset-bottom,0px));
+  padding:var(--focus-top) var(--timer-right) var(--focus-bottom) var(--timer-left);
+  grid-template-rows:46px 1fr auto auto
+ }
+ html:not(.ios-duo) #timerFocus .focusTop{grid-area:1/1}
+ html:not(.ios-duo) #timerFocus .focusFace{display:contents}
+ html:not(.ios-duo) #timerFocus .focusTitle{grid-area:1/1;justify-self:center}
+ html:not(.ios-duo) #focusNet{
+  grid-area:2/1;text-align:center;line-height:1.08;margin:0;
+  font-size:clamp(36px,min(20.8cqi,calc((100dvh - var(--focus-top) - var(--focus-bottom) - 142px)*.86)),200px)
+ }
+ html:not(.ios-duo) #timerFocus .focusGoal{grid-area:3/1;width:min(86%,660px);margin:0 auto clamp(8px,4dvh,20px)}
+ html:not(.ios-duo) #timerFocus .focusBottom{grid-area:4/1}
+ html:not(.ios-duo) #timerFocus:has(#focusMessage:not(:empty)) .focusGoal{visibility:hidden}
+}
 </style></head><body><nav></nav><div id="printout"></div><main><noscript>브라우저에서 JavaScript를 켜 주세요.</noscript><div class="statusline"><button id="cloud" onclick="cloudInfo()">Drive 연결</button></div><div id="msg"></div><div id="safety" role="alert"></div><template id="studyInfo"><section aria-label="수능 Notes 안내"><p class="policyAbout"><b>Study Notes · 수능 Notes</b>일정과 공부 시간, 교재 필기와 오답을 관리하고 Google Drive로 동기화할 수 있어요.</p>
 <div class="policyLinks"><a href="./privacy.html" target="_blank" rel="noopener noreferrer">개인정보처리방침</a><a href="./terms.html" target="_blank" rel="noopener noreferrer">이용약관</a></div></section></template><article id="home"></article><article id="files"></article><article id="score"></article><article id="errors"></article><article id="timer"></article><article id="omr"></article><footer>2028　 /　 STUDY NOTES　 ·　 수능 대비</footer></main>
 <div id="timerFocus" hidden role="dialog" aria-modal="true" aria-label="학습 타이머 전체화면">
@@ -2319,11 +2360,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.5.2'
+const driveRevision='1.5.3'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-28',changes:['학습 타이머 전체화면에 오늘 순공 시간과 현재 시각 표시']},
+ {version:driveRevision,date:'2026-12-28',changes:['스마트폰 가로 화면에서 타이머 메뉴 겹침과 전체화면 여백 개선, 저장 오류 안내 보완']},
+ {version:'1.5.2',date:'2026-12-28',changes:['학습 타이머 전체화면에 오늘 순공 시간과 현재 시각 표시']},
  {version:'1.5.1',date:'2026-12-28',changes:['Drive 로그인 복구와 기기 연결 해제 개선, 백업 복원 시 필기 보호, 문항별 필기와 정답 인식 안정화']},
  {version:'1.5.0',date:'2026-12-27',changes:['Google 계정으로 로그인하면 Drive 자동 동기화 및 로그인 유지']},
  {version:'1.4.14',date:'2026-12-27',changes:['학습 기록의 과목과 시작 시각 수정 지원']},
@@ -3152,6 +3194,7 @@ function nav(){
  }))
  if(p==='home'&&home.pending)home()
  if(p==='home')$('#home .desk')?.scrollTo(0,0)
+ if(p==='timer')$('main').scrollTop=0
  scrollTo(0,0)
 }
 onhashchange=nav
@@ -3986,12 +4029,22 @@ function renderTimerFocus(net){
  $('#focusToggle').toggleAttribute('data-running',running)
  if(running)write('focusMessage','')
 }
+// Storage alerts live in main, which is inert during fullscreen.
+function showTimerStorageAlert(){
+ const alert=$('#safety :is([data-notice="local"],[data-notice="tab"],[data-notice="broken"])')
+ if(!alert)return false
+ closeTimerFocus()
+ alert.focus({preventScroll:true})
+ return true
+}
 function openTimerFocus(){
  if(!timerFocus.hidden||location.hash!=='#timer')return
+ if(showTimerStorageAlert())return
  $('#focusPick').innerHTML=timerOptions(D.track)
  $('#focusMessage').textContent=''
  timerFocus.hidden=false
  tick()
+ if(timerFocus.hidden)return
  $('#timerFocusClose').focus({preventScroll:true})
  $('main').inert=$('nav').inert=true
  // Keep the viewport-sized layout when native fullscreen is unavailable or denied.
@@ -4047,7 +4100,11 @@ function timerPage(updateReport=false,keepPosition=false){
   $('#timer .logPanel').outerHTML=logPanel(logs,a,b,amounts)
   // The log list above the report can change height in a narrow layout.
   const delta=control.getBoundingClientRect().top-top
-  if(!keepPosition&&Math.abs(delta)>0.5)window.scrollBy(0,delta)
+  if(!keepPosition&&Math.abs(delta)>0.5){
+   const main=control.closest('main')
+   const scroller=getComputedStyle(main).overflowY==='auto'?main:window
+   scroller.scrollBy(0,delta)
+  }
   return
  }
  const paneY=Array.from(document.querySelectorAll('#timer>.grid>*'),el=>el.scrollTop)
@@ -10316,6 +10373,7 @@ function notice(id,message){
   host.append(item)
  }
  item.textContent=message
+ if(!timerFocus.hidden&&['local','tab','broken'].includes(id))showTimerStorageAlert()
  if((id==='local'||id==='tab')&&$('#box').open){
   let w=$('#box .saveWarning')
   if(!w){w=document.createElement('p');w.className='saveWarning';w.role='alert';$('#box form')?.prepend(w)}

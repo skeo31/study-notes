@@ -6,12 +6,20 @@ const {chromium}=require('playwright')
 const html=readFileSync(process.argv[2]||join(__dirname,'../index.html'),'utf8')
 
 async function check(browser,mode){
- const page=await browser.newPage({timezoneId:'Asia/Seoul',viewport:{width:320,height:568}})
+ const page=await browser.newPage({timezoneId:'Asia/Seoul',viewport:{width:320,height:568},reducedMotion:'reduce'})
  page.setDefaultTimeout(5000)
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
+ // Reproduce the portrait top inset lingering after the phone rotates.
+ const body=html.replace(/env\(safe-area-inset-(\w+)(?:,[^)]*)?\)/g,'var(--test-$1,0px)')
+  .replace('</head>',`<style>
+   @media (width:430px) and (height:932px){:root{--test-top:59px;--test-bottom:20px}}
+   @media (orientation:landscape) and (max-height:430px){
+    :root{--test-top:${mode==='blocked'?59:0}px;--test-bottom:20px;--test-left:59px;--test-right:59px}
+   }
+  </style></head>`)
  await page.route('**/*',r=>r.request().resourceType()==='document'
-  ?r.fulfill({contentType:'text/html',body:html}):r.abort())
+  ?r.fulfill({contentType:'text/html',body}):r.abort())
  await page.addInitScript(mode=>{
   for(const name of ['requestFullscreen','webkitRequestFullscreen','webkitRequestFullScreen']){
    Element.prototype[name]=mode==='unavailable'?undefined:()=>Promise.reject(new TypeError('Denied'))
@@ -44,6 +52,36 @@ async function check(browser,mode){
   assert(await overlay.isVisible())
   assert.deepEqual(await page.evaluate(()=>[$('#focusNet').textContent.trim(),$('#focusNow').textContent.trim(),$('#timer .clock').textContent]),[net,now,net])
  }
+ async function timerLayout(width,phase){
+  const problem=await page.evaluate(()=>{
+   const nav=$('nav'),open=$('#timerFocusOpen'),hero=$('#timer .hero')
+   const n=nav.getBoundingClientRect(),b=open.getBoundingClientRect(),h=hero.getBoundingClientRect()
+   if(!n.height||n.top<0||n.top>=30||n.bottom+4>h.top||b.bottom+4>h.top||
+      (n.right+4>b.left&&n.bottom+4>b.top))return 'nav/button/hero spacing'
+   if(!open.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))||h.top>=innerHeight)return 'controls obscured'
+   let pane=hero.parentElement
+   while(pane&&!(/auto|scroll/.test(getComputedStyle(pane).overflowY)&&pane.scrollHeight>pane.clientHeight))pane=pane.parentElement
+   pane??=document.scrollingElement
+   pane.scrollTop=h.top
+   // Hit testing accounts for clipping within a panel and navs scrolling offscreen.
+   const bar=nav.getBoundingClientRect(),card=hero.getBoundingClientRect()
+   const x=Math.max(0,bar.left,card.left),y=Math.max(0,bar.top,card.top)
+   const right=Math.min(innerWidth,bar.right,card.right),bottom=Math.min(innerHeight,bar.bottom,card.bottom)
+   const covered=pane.scrollTop>0&&right>x&&bottom>y&&document.elementsFromPoint((x+right)/2,(y+bottom)/2).includes(hero)
+   pane.scrollTop=0
+   return covered?'nav covers scrolled timer':''
+  })
+  assert(!problem,mode+' '+width+' '+phase+' '+problem)
+ }
+ for(const [width,height] of [[932,430],[844,390]]){
+  await page.setViewportSize({width:430,height:932})
+  await page.setViewportSize({width,height})
+  await timerLayout(width,'entry')
+  await open()
+  await close(false)
+  await timerLayout(width,'close')
+ }
+ await page.setViewportSize({width:320,height:568})
  await open()
  await expectTime(0,'00:00:00','23:58')
  await close(true)
@@ -60,26 +98,52 @@ async function check(browser,mode){
  assert.deepEqual(await page.evaluate(()=>D.logs.map(x=>[x.d,x.j,x.t])),[
   ['2026-12-27',0,90],['2026-12-28',0,30],['2026-12-28',6,60]
  ])
- for(const [width,height] of [[320,568],[430,932],[568,320],[820,1180],[1366,768]]){
+ for(const [width,height] of [[320,568],[430,932],[932,430],[430,932],[568,320],[667,375],[844,390],[820,1180],[1366,768]]){
   await page.setViewportSize({width,height})
-  const ok=await overlay.evaluate(el=>{
+  const problem=await overlay.evaluate(el=>{
    const bounds=el.getBoundingClientRect()
-   if(Math.abs(bounds.width-innerWidth)>1||Math.abs(bounds.height-innerHeight)>1)return false
-   return ['focusNet','focusNow','timerFocusClose'].every(id=>{
-    const node=document.getElementById(id),r=node.getBoundingClientRect()
-    return r.width>0&&r.height>0&&r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&
-     node.scrollWidth<=node.clientWidth+1&&(id!=='timerFocusClose'||node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
-   })
+   if(Math.abs(bounds.width-innerWidth)>1||Math.abs(bounds.height-innerHeight)>1)return 'viewport size'
+   if(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)return 'scroll overflow'
+   const top=el.querySelector('.focusTop').getBoundingClientRect().top
+   if(innerWidth===430&&innerHeight===932&&top<58)return 'portrait inset lost'
+   if(innerWidth===932&&innerHeight===430){
+    if(top>=30)return 'landscape top gap '+top
+    const size=parseFloat(getComputedStyle(el.querySelector('#focusNet')).fontSize)
+    if(size<=135)return 'landscape digits too small '+size
+   }
+   const side=innerHeight<=430?59:0,bottom=side?20:0
+   for(const sel of ['#focusNet','#focusNow','#timerFocusClose','.focusControls','#focusSession','#focusToggle']){
+    const node=el.querySelector(sel),r=node.getBoundingClientRect()
+    if(!r.width||!r.height||r.left<side-1||r.top< -1||r.right>innerWidth-side+1||r.bottom>innerHeight-bottom+1||
+       node.scrollWidth>node.clientWidth+1)return sel+' clipped'
+    if(node.matches('button')&&!node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))return sel+' blocked'
+   }
+   return ''
   })
-  assert(ok,mode+' viewport '+width+'x'+height)
+  assert(!problem,mode+' viewport '+width+'x'+height+' '+problem)
  }
  await close(false)
  await open()
  await expectTime(225,'00:01:15','00:02')
  await close(true)
+ // A storage warning in inert main used to be invisible while timing.
+ await page.setViewportSize({width:932,height:430})
+ for(const id of ['local','tab','broken']){
+  await open()
+  const before=await state()
+  await page.evaluate(id=>notice(id,'저장 확인 필요'),id)
+  await overlay.waitFor({state:'hidden'})
+  assert(await page.evaluate(()=>!$('main').inert&&!$('nav').inert&&document.activeElement.matches('#safety button')))
+  await page.locator('#timerFocusOpen').click()
+  assert(await overlay.isHidden())
+  assert.deepEqual(await state(),before)
+  await page.evaluate(id=>notice(id,''),id)
+ }
+ await open()
+ await close(false)
  assert.deepEqual(errors,[])
  await page.close()
- console.log('PASS fullscreen '+mode+', close/reopen, midnight, automatic breaks, responsive layout')
+ console.log('PASS fullscreen '+mode+', close/reopen, midnight, automatic breaks, rotation, storage warnings')
 }
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
