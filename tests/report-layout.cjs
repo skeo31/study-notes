@@ -101,6 +101,7 @@ test('card headings share size, tracking and icon spacing in narrow and wide pan
 test('weekly selector allocates extra width and wraps the pair together when necessary',()=>{
  assert.match(src,/:is\(#home,#timer\) \.reportPicker\[data-weekly="true"\]\{\s*min-width:clamp\(82px,calc\(100cqi - 196px\),114px\);white-space:nowrap/)
  assert.match(src,/:is\(#home,#timer\) \.reportHead>\.row:has\(\.reportPicker\[data-weekly="true"\]\)\{flex-wrap:wrap\}/)
+ assert.match(src,/@container\(max-width:310px\)\{\s*:is\(#home,#timer\) \.reportPicker\[data-weekly="true"\]\{min-width:60px\}/)
  assert.match(src,/:is\(#home,#timer\) \.logActions\{flex:none;justify-content:flex-end\}/)
  assert.match(src,/\.ios-duo #home \.desk \.calendarBox \.toolbar\{padding-block:5px\}/)
 })

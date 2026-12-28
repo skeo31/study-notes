@@ -84,7 +84,7 @@ test('applying the picker filters records without moving the report and vice ver
  assert.deepEqual(a.report(),[0,'2026-12-31'])
  a.statsMode(2);a.changeReportDay({type:'month',value:'2024-02'})
  assert.deepEqual(a.report(),[2,'2024-02-29'])
- assert.match(a.results.innerHTML,/2024-02-01 ~ 2024-02-29/)
+ assert.match(a.results.innerHTML,/2024\.2\.1 – 2\.29 ·/)
  assert.deepEqual(a.logView,{mode:1,anchor:'2027-01-03'})
  assert.equal(a.logPanel(),a.list.outerHTML)
 })
@@ -142,9 +142,9 @@ test('subject report title, dropdown and direct date picker stay together and in
  assert.ok(a.reportButton.focused)
  assert.equal(a.reportButton.firstElementChild.textContent,'주간')
  assert.equal(a.compact.textContent,'12월 다섯째 주')
- assert.equal(a.reportInput.parentElement.dataset.compact,'12월 다섯째 주')
+ assert.equal(a.reportInput.parentElement.dataset.compact,'12월 5주')
  assert.match(a.reportInput['aria-label'],/2026\.12\.28.*2027\.01\.03/)
- assert.match(a.results.innerHTML,/2026-12-28 ~ 2027-01-03/)
+ assert.match(a.results.innerHTML,/>12\.28 – 1\.3 ·/)
  assert.equal(a.reportInput.type,'date')
  a.chooseLogPeriod(true);a.tab(2);a.set('2024-02');a.box.close()
  assert.deepEqual(a.report(),[1,'2027-01-03'])
@@ -154,28 +154,28 @@ test('subject report title, dropdown and direct date picker stay together and in
  assert.equal(a.reportButton.firstElementChild.textContent,'월간')
  assert.equal(a.compact.textContent,'2024년 2월')
  a.changeReportDay({type:'month',value:'2024-03'})
- assert.match(a.results.innerHTML,/2024-03-01 ~ 2024-03-31/)
+ assert.match(a.results.innerHTML,/2024\.3\.1 – 3\.31 ·/)
  assert.deepEqual(a.logView,{mode:0,anchor:'2026-12-31'})
  assert.equal(a.list.outerHTML,undefined)
 })
 
-test('weekly labels use the Thursday of the same week at all widths, leaving the picker and report range intact',()=>{
+test('weekly labels use the Thursday of the same week and shorten on narrow cards, leaving the picker and report range intact',()=>{
  const a=app()
  a.statsMode(1)
- for(const [value,label] of [
-  ['2026-12-14','12월 셋째 주'],['2026-12-20','12월 셋째 주'],
-  ['2026-12-28','12월 다섯째 주'],['2027-01-03','12월 다섯째 주'],
-  ['2024-12-30','1월 첫째 주'],['2024-02-29','2월 다섯째 주'],
-  ['2024-03-03','2월 다섯째 주'],['2024-03-04','3월 첫째 주']
+ for(const [value,label,brief] of [
+  ['2026-12-14','12월 셋째 주','12월 3주'],['2026-12-20','12월 셋째 주','12월 3주'],
+  ['2026-12-28','12월 다섯째 주','12월 5주'],['2027-01-03','12월 다섯째 주','12월 5주'],
+  ['2024-12-30','1월 첫째 주','1월 1주'],['2024-02-29','2월 다섯째 주','2월 5주'],
+  ['2024-03-03','2월 다섯째 주','2월 5주'],['2024-03-04','3월 첫째 주','3월 1주']
  ]){
   a.changeReportDay({type:'date',value})
   assert.equal(a.reportInput.value,value)
   assert.equal(a.reportInput.previousElementSibling.textContent,label)
   assert.equal(a.reportInput.parentElement.dataset.weekly,'true')
-  assert.equal(a.reportInput.parentElement.dataset.compact,label)
+  assert.equal(a.reportInput.parentElement.dataset.compact,brief)
   assert.equal(a.compact.textContent,label)
  }
- assert.match(a.results.innerHTML,/2024-03-04 ~ 2024-03-10/)
+ assert.match(a.results.innerHTML,/2024\.3\.4 – 3\.10 ·/)
  a.statsMode(0)
  assert.equal(a.reportInput.parentElement.dataset.weekly,'false')
  assert.equal(a.compact.textContent,'2024.03.04')
@@ -195,7 +195,7 @@ test('home report and log controls work with the timer copies shown or hidden',(
   a.chooseLogPeriod(true);a.tab(1);a.set('2026-12-24');a.apply()
   assert.equal(input.value,'2026-12-24')
   assert.equal(report.firstElementChild.textContent,'주간')
-  assert.match(results.innerHTML,/2026-12-21 ~ 2026-12-27/)
+  assert.match(results.innerHTML,/>12\.21 – 12\.27 ·/)
   assert.match(nodes['#home .reportSummary'].innerHTML,/00:20:20/)
   assert.ok(report.focused&&!a.reportButton.focused)
   assert.equal(results.parentElement.scrollTop,0)
