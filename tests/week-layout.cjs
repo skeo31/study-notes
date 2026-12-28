@@ -167,7 +167,26 @@ test('date arrows have 34px faces, extended tap areas and a divider flanking the
  assert.match(src,/\.toolbar \.tools button:not\(\.primary\)::after\{[^}]*inset:-5px/)
  assert.match(src,/#home \.calResize::before\{[^}]*height:1px;[^}]*var\(--line\)/)
 })
-test('standalone wide week fills the pane exactly through the bottom of the safe-area grip',()=>{
+test('week and month share a 44px touch target without an extra safe area inside the calendar',()=>{
+ const css=src.slice(0,src.indexOf('</head>'))
+ assert.match(css,/\.heightControl\{[^}]*height:44px[;}]/)
+ assert.match(css,/\.heightControl \[role=slider\]\{[^}]*height:44px;[^}]*touch-action:none/)
+ assert.doesNotMatch(css,/\.calResize[^{]*\{[^}]*safe-area-inset-bottom/)
+ const month={children:Array(42),firstElementChild:{offsetHeight:42},getBoundingClientRect:()=>({top:127})}
+ const pane={scrollTop:0,getBoundingClientRect:()=>({top:0})}
+ const nodes={'#home':{clientHeight:669},'#home .datesGrid':month,'#home .desk>section':pane}
+ const mount=Function('$','mountHeightControl',`
+  const key='test',calendarWide={matches:true},innerHeight=700,innerWidth=951,getComputedStyle=el=>el
+  ${part('function mountCalendarResize(', 'function mountReportResize(')}
+  return mountCalendarResize
+ `)(s=>nodes[s],(_,control)=>()=>control.bounds({offsetHeight:44}).normal)
+ const measure=mount(null)
+ for(const inset of [0,34]){
+  pane.scrollPaddingBottom=inset+'px'
+  assert.equal(measure(),Math.floor((669-127-inset-44-6-42)/5))
+ }
+})
+test('standalone wide week fills the available pane including its 44px grip',()=>{
  const style=src.match(/section\s*:not\(\.nestedWeek\):has\(\.calendarBox\s+\.week\)\s*\{[^}]*padding-bottom:\s*0\b/)
  assert.ok(style,'only the standalone week should lose its bottom padding')
  const media=src.slice(src.lastIndexOf('@media',style.index),style.index).split('{')[0]
@@ -184,7 +203,7 @@ test('standalone wide week fills the pane exactly through the bottom of the safe
  `)(s=>nodes[s],(_,control)=>height=>control.apply(height??control.bounds(grip).normal))
  const measure=mount(week)
  for(const inset of [0,34]){
-  grip.offsetHeight=44+inset
+  viewport.clientHeight=669-inset
   measure()
   assert.equal(pane.style.maxHeight,viewport.clientHeight+'px')
   for(const height of [viewport.clientHeight,520]){
