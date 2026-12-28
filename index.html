@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Notes · 2028 수능</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-BqfPZJy1Zda18zbElEjowD9YtV8tiwuUplXwpCPBBD0='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-C9D4Osly/HFOHF9I8Y1XgB09uEK6rI6nrQ9cCV8X12c='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
 <meta name="description" content="Study Notes(수능 Notes)는 일정과 공부 시간, 교재 필기, OMR 채점과 오답을 관리하는 학습 앱입니다. 기기에 저장하고 선택한 경우 Google Drive와 동기화합니다.">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-notes/apple-touch-icon.png?v=notebook-1">
 <link rel="icon" type="image/png" sizes="48x48" href="/study-notes/favicon.png?v=notebook-1">
@@ -2703,6 +2703,9 @@ html body :is(#home,#timer) .logActions button::after{content:"";position:absolu
  min-width:clamp(82px,calc(100cqi - 196px),114px);white-space:nowrap
 }
 :is(#home,#timer) .reportHead>.row:has(.reportPicker[data-weekly="true"]){flex-wrap:wrap}
+@container(max-width:310px){
+ :is(#home,#timer) .reportPicker[data-weekly="true"]{min-width:60px}
+}
 /* The player opens over Settings without replacing its form or changing the active page. */
 /* The dock keeps its slot and single glass surface while its controls change. */
 @media screen{
@@ -3122,7 +3125,7 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.6.21'
+const driveRevision='1.6.23'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
@@ -6122,10 +6125,19 @@ function changeReportDay(input){
 }
 const reportMonthType=Object.assign(document.createElement('input'),{type:'month'}).type==='month'?'month':'date'
 // Assign each Monday–Sunday week to the month containing at least four days.
-function reportWeekName(anchor){
+// Narrow cards use the brief form so the controls fit on the heading's line.
+function reportWeekName(anchor,brief=false){
  const [,month,day]=shift(anchor,3-weekday(anchor)).split('-').map(Number)
- const ordinal=['첫째','둘째','셋째','넷째','다섯째'][Math.floor((day-1)/7)]
+ const week=Math.ceil(day/7)
+ if(brief)return month+'월 '+week+'주'
+ const ordinal=['첫째','둘째','셋째','넷째','다섯째'][week-1]
  return month+'월 '+ordinal+' 주'
+}
+// Show a year only when the period starts outside the current one.
+function reportRange(a,b){
+ if(a===b)return a
+ const dot=d=>d.slice(5).split('-').map(Number).join('.')
+ return (a.slice(0,4)===day.slice(0,4)?'':a.slice(0,4)+'.')+dot(a)+' – '+dot(b)
 }
 function syncReportPicker(label,scope='#timer'){
  const input=$(scope+' .reportDay')
@@ -6137,10 +6149,10 @@ function syncReportPicker(label,scope='#timer'){
  const weekly=statsIx===1,display=weekly?reportWeekName(reportDay):label
  input.previousElementSibling.textContent=display
  input.setAttribute('aria-label',['일간 과목별 리포트 날짜','주간 과목별 리포트 기준일','월간 과목별 리포트 월'][statsIx]+' 선택 · '+label)
- // Keep the exact range in both the accessible name and the results.
+ // The accessible name keeps the full range when the visible label is shortened.
  $(scope+' .reportShort').textContent=statsIx===0?reportDay.replaceAll('-','.'):display
  input.parentElement.dataset.weekly=String(weekly)
- input.parentElement.dataset.compact=weekly?display:statsIx===2?reportDay.slice(0,7).replace('-','.'):reportDay.slice(5).replace('-','.')
+ input.parentElement.dataset.compact=weekly?reportWeekName(reportDay,true):statsIx===2?reportDay.slice(0,7).replace('-','.'):reportDay.slice(5).replace('-','.')
  const button=$(scope+' .reportPeriodButton')
  button.firstElementChild.textContent=logModes[statsIx]
  button.setAttribute('aria-label','과목별 리포트 기간 선택 · '+logModes[statsIx])
@@ -6565,7 +6577,7 @@ function subjectReportData(){
  const reportOrder=[...subjectRows.filter(x=>!x.deleted||Object.hasOwn(times,x.id)).map(x=>x.id),7,6]
  const peak=Object.values(times).reduce((a,b)=>Math.max(a,b),1)
  const summaryHtml=`<div class="metrics">${metric('순공',clock(sum-times[6]))+metric('휴식',clock(times[6]))+metric('학습 비중',sum?Math.round(100*(sum-times[6])/sum)+'%':'—')}</div>`
- const rangeLabel=(a===b?a:a+' ~ '+b)+' · 종료한 기록 기준'
+ const rangeLabel=reportRange(a,b)+' · 종료한 기록 기준'
  const results=sm(rangeLabel)+join(reportOrder.map(i=>{const x=times[i]||0,tint=timerColors[i];return `<div class="row${i===6?' restRow':''}"><i class="subjectDot" style="--subject:${tint}"></i><span title="${esc(timerSubjects[i])}">${esc(timerSubjects[i])}</span><div class="track"><div style="background:${tint};width:${100*x/peak}%"></div></div><span>${clock(x)}</span></div>`}))
  return {summaryHtml,results,periodLabel,rangeLabel}
 }
