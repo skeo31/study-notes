@@ -45,17 +45,35 @@ PDF.js 4.10.38, Tesseract.js 6.0.1, Tesseract.js-core 6.0.0, 영어 인식 데�
 
 배포 전에 `index.html` 안의 스크립트를 변경했다면 `node tests/script-policy.mjs --write`로 허용할 스크립트의 해시를 갱신하세요. 내용이 일치하지 않으면 브라우저가 실행을 차단합니다.
 
-저장소 루트에서 Node.js 24로 실행합니다. 브라우저 이벤트와 Google 응답은 모의 입력을 사용하며 실제 계정이나 학습 자료에 접근하지 않습니다.
+저장소 루트에서 Node.js 24로 실행합니다. 처음 설치할 때는 네트워크가 필요합니다.
 
 ```sh
-node --test tests/script-policy.mjs tests/sync-regression.mjs tests/restore-safety.cjs tests/widget-regression.cjs tests/widget-order.cjs
-node --test auth-server/worker.test.mjs tests/auth-integration.mjs tests/sync-check.mjs tests/subject-sync.cjs
-node tests/storage-check.cjs
-node tests/app-test.cjs
-node tests/routines.cjs
-node tests/photo-widget.cjs
-node tests/html-reader.cjs
-node --test tests/settings.cjs tests/net-widget.cjs tests/study-calendar.cjs tests/log-period.cjs tests/phone-dock.cjs tests/phone-timer.cjs
-node --test tests/height-grip.cjs tests/scroll-handoff.cjs tests/week-layout.cjs tests/report-layout.cjs
-node --test tests/routine-sync.cjs tests/timer-safety.cjs tests/library-exams.cjs tests/reader-store.cjs tests/reader-load.cjs tests/pdf-ranges.cjs
+# Ubuntu에서 모의 이미지 글꼴 설치 (다른 환경에서는 OCR_TEST_FONT에 C059-Roman.otf와 같은 폴더의 C059-Bold.otf 경로 지정)
+sudo apt-get install -y fonts-urw-base35
+npm ci --ignore-scripts --no-audit --no-fund
+npx --no-install playwright install --with-deps --only-shell chromium
+npm test
+npm audit --audit-level=high
 ```
+
+테스트는 생성한 PDF·이미지, 임시 브라우저 프로필, 모의 Google 응답과 메모리 DB를 씁니다. 실제 계정, OAuth 비밀값, 사용자 자료가 필요하지 않습니다. 별도 명령인 `npm audit`은 npm 레지스트리에 루트 잠금 파일의 의존성을 조회하며, 앱에 포함된 JS 파일이나 별도 인증 서버 배포 도구까지 검사하지 않습니다.
+
+| 그룹 | 개별 실행 | 검사 파일 |
+|---|---|---|
+| 일반 기능 | `npm test -- general` | `app-test.cjs`, `dock-hold.cjs`, `guide.cjs`, `library-exams.cjs`, `log-period.cjs`, `net-widget.cjs`, `photo-widget.cjs`, `routine-edit.cjs`, `routines.cjs`, `settings.cjs`, `storage-check.cjs`, `study-calendar.cjs`, `timer-safety.cjs`, `widget-order.cjs`, `widget-regression.cjs` |
+| PDF·OCR | `npm test -- pdf` | `html-reader.cjs`, `mixed-scan.cjs`, `pdf-ranges.cjs`, `reader-load.cjs`, `reader-store.cjs`, `scan-rescan.cjs` |
+| 반응형 화면 | `npm test -- responsive` | `height-grip.cjs`, `phone-dock.cjs`, `phone-timer.cjs`, `report-layout.cjs`, `score-layout.cjs`, `scroll-handoff.cjs`, `timer-focus.cjs`, `week-layout.cjs` |
+| Drive 동기화 | `npm test -- drive` | `material-color.cjs`, `restore-safety.cjs`, `routine-sync.cjs`, `subject-sync.cjs`, `sync-check.mjs`, `sync-regression.mjs` |
+| 인증 및 보안 | `npm test -- security` | `auth-integration.mjs`, `script-policy.mjs`, `auth-server/worker.test.mjs` |
+
+경로가 없는 파일은 모두 `tests/` 아래에 있습니다. 새 파일은 `scripts/check.cjs`의 한 그룹에만 등록하세요. 누락·중복·없는 파일은 시작 전에 오류로 처리합니다.
+
+- `mixed-scan.cjs`는 로컬 PDF.js와 영문 OCR 모델을 사용합니다. 잠금 파일에 pdf-lib, 표준 글꼴용 pdfjs-dist, @napi-rs/canvas, tesseract.js가 포함됩니다.
+- `scan-rescan.cjs`와 `timer-focus.cjs`는 Playwright Chromium을 사용합니다. 시스템 Chromium을 쓰려면 각각 `CHROMIUM`과 `CHROMIUM_PATH`에 실행 파일 경로를 지정하세요.
+- 실패한 파일은 결과 표에서 찾고 해당 로그 그룹에서 예외와 예상값을 확인하세요. 예를 들어 `node tests/height-grip.cjs`로 다시 실행할 수 있습니다. 제한 시간은 혼합 인식 10분, 나머지는 파일당 2분입니다.
+
+### 배포 전 검사
+
+`.github/workflows/preflight.yml`은 main 대상 PR, 병합 대기열, main 푸시, 수동 실행에서 다섯 그룹을 검사합니다. 한 그룹이 실패해도 나머지 검사를 계속합니다. 인증 및 보안 그룹은 의존성 감사에서 high 이상이 발견되거나 조회에 실패해도 실패합니다.
+
+배포 전에 통과를 강제하려면 main 규칙에서 PR을 의무화하고 필수 상태 검사에 **Preflight gate**를 등록하세요. 직접 푸시나 규칙 우회를 허용하면 푸시 후 검사와 Pages 배포가 동시에 진행될 수 있습니다. 이 워크플로는 배포하거나 저장소 설정을 바꾸지 않습니다.

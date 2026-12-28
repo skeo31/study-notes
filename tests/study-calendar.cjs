@@ -58,12 +58,12 @@ test('completed study excludes rest, deduplicates automatic overlaps and keeps m
 test('monthly study respects midnight splits and opens the selected daily report',()=>{
  const before=structuredClone(logs),a=app({logs,goal:0})
  a.studyCalendar()
- assert.match(a.total(),/14:15:32.*4일/)
+ assert.match(a.total(),/총 14:15:32.*4일/)
  assert.doesNotMatch(a.days(),/NaN|Infinity/)
  assert.match(a.days(),/2026-12-01[^>]*순공 02:00:00[^>]*><span>1<\/span><b>2:00/)
  assert.match(a.days(),/2026-12-04[^>]*><span>4<\/span><b>59초/)
  a.step(-1)
- assert.match(a.total(),/02:30:00.*1일/)
+ assert.match(a.total(),/총 02:30:00.*1일/)
  a.pick({date:'2026-11-30'})
  assert.deepEqual(a.report(),['2026-11-30','timer',0,true])
  assert.deepEqual(logs,before)
@@ -71,7 +71,7 @@ test('monthly study respects midnight splits and opens the selected daily report
 test('empty month, weekday alignment, year navigation, today and leap days',()=>{
  const a=app({logs:[],goal:360}),count=()=>a.days().match(/data-date=/g).length
  a.studyCalendar()
- assert.match(a.total(),/00:00:00.*0일/)
+ assert.match(a.total(),/총 00:00:00.*0일/)
  assert.equal(count(),31)
  assert.match(a.days(),/2026-12-01[^>]*grid-column:2/)
  assert.match(a.days(),/2026-12-28[^>]*aria-current="date"/)
