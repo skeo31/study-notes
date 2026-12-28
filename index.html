@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Notes · 2028 수능</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-FOjsoRTYxOvMlD2A7Ub3mXqDEd7Nm/aqbp8LMtq4Lds='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-qxGw0SF0HfjtaxE38egyfitvVvuYXUNwpWXeGgcX68w='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
 <meta name="description" content="Study Notes(수능 Notes)는 일정과 공부 시간, 교재 필기, OMR 채점과 오답을 관리하는 학습 앱입니다. 기기에 저장하고 선택한 경우 Google Drive와 동기화합니다.">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-notes/apple-touch-icon.png?v=notebook-1">
 <link rel="icon" type="image/png" sizes="48x48" href="/study-notes/favicon.png?v=notebook-1">
@@ -8747,6 +8747,7 @@ function defaultCount(){
 function syncBook(i){let m=D.m[i];if(!m)return;$('#box [name=j]').innerHTML=subjectOptions(m.j);for(let k of ['n','j','src'])$('#box [name='+k+']').value=m[k];defaultCount(m.j)}
 const nums=s=>String(s||'').trim().replace(/[①②③④⑤]/g,c=>' '+('①②③④⑤'.indexOf(c)+1)+' ').split(/[,;\s|]+/).filter(Boolean)
 function parseAnswer(t,n,scan={}){
+ t=t.replace(/[０-９]/g,c=>String(c.charCodeAt(0)-65296))
  const partial=()=>{scan.partial=true;return [[],[]]}
  const lines=t.split(/\r\n?|\n/).map(x=>x.trim()).filter(Boolean),pts=[],rows=[],blocks=[]
  // A numbered CSV may come from a spreadsheet, with quotes and reordered rows.
@@ -8819,10 +8820,35 @@ function parseAnswer(t,n,scan={}){
   }
   if(paired.length===n)return [paired,pts]
  }
+ // Alternating question/answer pairs, e.g. 1 ③ 2 ④ ... 22 105.
+ // Never discard broken numbering and silently take just the circled cells.
+ if(keys.length===2*n&&blocks.every(row=>!row.labelledAnswer&&row.a.length%2===0)){
+  if(keys.every((v,i)=>i%2||+v===i/2+1))return [keys.filter((_,i)=>i%2),pts]
+  if(blocks.some(row=>row.circled))return partial()
+ }
  let circles=t.match(/[①②③④⑤]/g)||[]
  if(circles.length===n)return [nums(circles.join('')),pts]
  if(compact)return [plain.split(''),pts]
  return [[],[]]
+}
+// Retry only near-complete number/answer grids. A guessed number never becomes a key.
+async function readKeyGrid(worker,canvas,text,n,changed){
+ const fields=nums(text)
+ if(n<8||fields.length!==2*n||!fields.every(v=>/^\d+$/.test(v)))return
+ const mismatches=fields.filter((v,i)=>!(i%2)&&+v!==i/2+1).length
+ if(!mismatches||mismatches>Math.ceil(n*.1))return
+ const scale=Math.min(1.5,Math.sqrt(6000000/(canvas.width*canvas.height)),4096/Math.max(canvas.width,canvas.height))
+ if(scale<1.1||changed())return null
+ const copy=document.createElement('canvas')
+ try{
+  copy.width=Math.round(canvas.width*scale);copy.height=Math.round(canvas.height*scale)
+  copy.getContext('2d').drawImage(canvas,0,0,copy.width,copy.height)
+  const retry=(await worker.recognize(copy)).data.text
+  const pairs=nums(retry)
+  if(changed()||pairs.length!==fields.length||
+   pairs.some((v,i)=>i%2?v!==fields[i]:v!==String(i/2+1)))return null
+  return retry
+ }finally{copy.width=copy.height=0}
 }
 async function recognize(){
  let e=draft(),m=D.m.find(x=>x.id===e.book),file=$('#keyfile').files[0],msg=$('#scan'),doc,worker,c
@@ -8861,8 +8887,13 @@ async function recognize(){
  for(const mode of ['6','7','11','13']){
   if(changed())return
   if(mode!=='6')await worker.setParameters({tessedit_pageseg_mode:mode})
-  const candidate=(await worker.recognize(c)).data.text
+  let candidate=(await worker.recognize(c)).data.text
   scan.ocr=true
+  if(mode==='6'&&!changed()){
+   const retry=await readKeyGrid(worker,c,candidate,e.a.length,changed)
+   if(retry===null){scan.partial=true;text=candidate;break}
+   if(retry)candidate=retry
+  }
   const parsed=parseAnswer(candidate,e.a.length,scan)
   if(scan.partial){text=candidate;break}
   if(parsed[0].length){text=candidate;[a,b]=parsed;break}
@@ -9402,6 +9433,7 @@ function updateStudyNav(){
 function pageMarkers({tokens,p},min){
  const hits=[],ranges=[],stops=[]
  const clean=s=>s.trim().replace(/[\x11-\x1a]/g,c=>c.charCodeAt(0)-17).replace(/\x0f/g,'.')
+  .replace(/[０-９]/g,c=>String(c.charCodeAt(0)-65296)).replace(/[．。]/g,'.')
  for(let i=0;i<tokens.length;i++){
   const t=tokens[i]
   let {x,y,h}=t,s=clean(t.text)
@@ -9419,7 +9451,7 @@ function pageMarkers({tokens,p},min){
    i++
   }
   if(/^\d+$/.test(s)&&next&&Math.abs(next.y-y)<h*.65&&Math.abs(next.x-x-(t.w||0))<.009&&/^[.．번:)]/.test(next.text.trim()))s+=t.ocr?next.text.trim()[0]:next.text.trim()
-  const m=s.match(/^(?:(문제|정답|해설|예제|Q)\s*)?(\d{1,5})([.．번:)](?!\d)|(?=$|\s|[①②③④⑤]))/i)
+  const m=s.match(/^(?:(문제|문항|정답|해설|예제|Q|No\.|제(?=\s*\d+번))\s*)?(\d{1,5})([.．번:)](?!\d)|(?=$|\s|[①②③④⑤]))/i)
   if(!m||m[2].length<min||!+m[2]||(+m[2]>=1900&&+m[2]<=2099&&min<3))continue
   const marked=!!(t.ocr||m[1]||m[3])
   if(!marked&&y>.9&&x>.41&&x<.58)continue
@@ -10008,7 +10040,7 @@ function textSegments(pages,cols=0,min=1,key=false){
   for(const t of tokens){
    let {x,y,h}=t,s=clean(t.text)
    if(!s||x<0||x>.97||y<.005||y>.98||h<.003||h>.1)continue
-   if(!/^(?:\d|[\[【(（※＊*]|문|해설|정답|풀이|유제|예제|다음|단답형|선택형|객관식|주관식|question|problem|q|no[.\s]|answer|solution|level|chapter|part|read|passage|exercises?)/i.test(s))continue
+   if(!/^(?:\d|[\[【(（※＊*]|문|제\s*\d+번|해설|정답|풀이|유제|예제|다음|단답형|선택형|객관식|주관식|question|problem|q|no[.\s]|answer|solution|level|chapter|part|read|passage|exercises?)/i.test(s))continue
    const row=Math.round((y+.6*h)*200)
    let near=[]
    for(let j=row-Math.ceil(h*100);j<=row+Math.ceil(h*100);j++)
@@ -10028,7 +10060,7 @@ function textSegments(pages,cols=0,min=1,key=false){
    if(/^(?:[※＊*])?확인사항|^※.*(?:표기|답안지)|^(단답형|선택형|객관식|주관식|level|chapter|part\d|유제|exercises?)/i.test(line))events.push({p,x,y,h,stop:true})
    if(/^(?:정답(?:및|과)?(?:해설|풀이)?|해설|solutions?|answerkey)$/i.test(s.replace(/\s/g,'')))labels.push(t)
    if(/^\[\d{2,}-\d{2,}\]$/.test(s))anchors.push(t)
-   const prefix=/^(?:문[제항]?|예제|유제|해설|정답|풀이|question|problem|q|no|answer|solution)\s*[.:·]?\s*/i
+   const prefix=/^(?:제(?=\s*\d+번)|문[제항]?|예제|유제|해설|정답|풀이|question|problem|q|no|answer|solution)\s*[.:·]?\s*/i
    const tagged=prefix.test(s)
    if(tagged&&s.replace(prefix,'')===''&&gap<.025&&/^\d/.test(clean(next.text)))s+=clean(next.text)
    // Some PDF producers emit every glyph in '12.' separately.
@@ -12446,6 +12478,15 @@ function findRuns(cells,vertical,len){
    let b=list[j],step=b[u]-a[u],tilt=b[v]-a[v]
    if(step>3.5*D)break
    if(step<D*.93||Math.abs(tilt)>step*.26||!same(b))continue
+   // A ten-row column is not two interleaved five-choice answers.
+   if(step>1.8*D){
+    let skipped=false
+    for(let k=i+1;k<j;k++){
+     const p=list[k]
+     if(same(p)&&Math.hypot(p[u]-a[u]-step/2,p[v]-a[v]-tilt/2)<step*.1){skipped=true;break}
+    }
+    if(skipped)continue
+   }
    let line=[a,b],idx=j+1
    for(let n=2;n<len;n++){
     const last=line.at(-1),du=(last[u]-a[u])/(n-1),dv=(last[v]-a[v])/(n-1)
@@ -12478,7 +12519,10 @@ function findRuns(cells,vertical,len){
 }
 function markFromRow(run,i){
  const vals=run.line.map((c,k)=>({k:k+1,d:c.d,xy:[c.x,c.y]})).sort((a,b)=>b.d-a.d)
- const [a,b]=vals,c=run.line[0],v=a.d>=.65&&b.d<.4&&a.d-b.d>.35?String(a.k):''
+ // Compare the runner-up with the printed background of the other choices.
+ // The review margin is fitted on synthetic fills in tests/exam-forms.cjs.
+ const [a,b]=vals,c=run.line[0],review=b.d-vals[3].d>=.19
+ const v=!review&&a.d>=.65&&b.d<.4&&a.d-b.d>.35?String(a.k):''
  return {i,vals,v,why:v?'':a.d<.32?'빈칸':b.d>=.4?'중복':'확인',rad:Math.min(c.w,c.h)*.53}
 }
 function gridBlocks(runs,vertical){
