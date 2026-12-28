@@ -142,7 +142,9 @@ header>button,#cloud{font-size:12px;padding:4px}nav a{font-size:11px}
 #score .chart+small{display:block;text-align:center}
 #score select{margin-bottom:10px}
 #score .chart text{fill:var(--secondary)}
-#score .chart text[font-weight]{fill:var(--ink)}
+#score .chart text[font-weight]{fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:2px;stroke-linejoin:round}
+#score .chart path{stroke:color-mix(in srgb,var(--secondary) 24%,var(--surface))}
+#score .chart path[stroke="#172340"]{stroke:var(--secondary)}
 #score .chart rect[fill="#becdfd"]{fill:#c3c8fc}
 #score .chart rect[fill="#dbe4ff"]{fill:#e0e3ff}
 #score .chart rect[fill="#edf2ff"]{fill:#f2f3ff}
