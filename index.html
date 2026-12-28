@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Notes · 2028 수능</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-iiA/h8Zy54yDJGyFwoLbppLG+yCAsuBx7JkJFmxm1oA='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-v8CNMKZpebReF9AwszgY5TzgC8QFaTG+A8q73Z6a99o='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
 <meta name="description" content="Study Notes(수능 Notes)는 일정과 공부 시간, 교재 필기, OMR 채점과 오답을 관리하는 학습 앱입니다. 기기에 저장하고 선택한 경우 Google Drive와 동기화합니다.">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-notes/apple-touch-icon.png?v=notebook-1">
 <link rel="icon" type="image/png" sizes="48x48" href="/study-notes/favicon.png?v=notebook-1">
@@ -2172,6 +2172,8 @@ html body :is(#box,#home,#timer) .studyDays button.hasStudy{background:color-mix
 :is(#home,#timer) .studyMonth>.row{margin:0;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 4px}
 :is(#home,#timer) .studyMonthTotal{margin:0 0 5px;line-height:1.25}
 :is(#home,#timer) .studyDays{margin-bottom:0}
+:is(#home,#timer) .studyClip{grid-column:1/-1;gap:inherit;overflow:hidden;pointer-events:none}
+:is(#home,#timer) .studyClip>div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:inherit}
 :is(#home,#timer) .studyMonth h2{margin:0;white-space:nowrap}
 :is(#home,#timer) .studyMonthNav{flex:none;flex-wrap:nowrap;margin-left:auto}
 :is(#home,#timer) .studyMonthNav button{min-width:40px;min-height:44px}
@@ -3162,7 +3164,7 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.6.27'
+const driveRevision='1.6.28'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
@@ -5115,13 +5117,13 @@ function deskIcon(i){
   'M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 2v4m-4 3h8m-6-3h4v3h-4Z']
  return `<i class="sym sym${i}"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${shapes[i]}"/></svg></i>`
 }
-function relativePeriod(){
- const days=(Date.parse(focusDate)-Date.parse(day))/864e5
+function relativePeriod(anchor=focusDate,unit=periodIx,today=day){
+ const days=(Date.parse(anchor)-Date.parse(today))/864e5
  const month=d=>Number(d.slice(0,4))*12+Number(d.slice(5,7))
- const n=[month(focusDate)-month(day),(days-weekday(focusDate)+weekday(day))/7,days][periodIx]
- if(!n)return ['이번 달','이번 주','오늘'][periodIx]
+ const n=[month(anchor)-month(today),(days-weekday(anchor)+weekday(today))/7,days][unit]
+ if(!n)return ['이번 달','이번 주','오늘'][unit]
  const a=Math.abs(n)
- const text=periodIx===0&&a<=12?['','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열','열한','열두'][a]+' 달':a+['개월','주','일'][periodIx]
+ const text=unit===0&&a<=12?['','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열','열한','열두'][a]+' 달':a+['개월','주','일'][unit]
  return text+(n<0?' 전':' 후')
 }
 function calendarToolbar(){
@@ -5950,7 +5952,10 @@ function tick(){
   reconcileSubject();D.day=day;save();retryLocal()
   // Leave OMR inputs, PDF selection and open editors mounted at rollover.
   timerPage()
-  if(dateChanged){errors();home()}
+  if(dateChanged){
+   errors();home()
+   $('#box[open] .logPeriod input')?.oninput?.()
+  }
   else{
    mountNetWidget('home')
    refreshLogPanel(true,'#home')
@@ -6265,7 +6270,7 @@ function selfRank(){
  return card(head(title,btn('순공 달력 ›','studyCalendar()','plain rankDetail'))+join(best.map(([d,t],i)=>line(chip(i+1)+esc(d)+'<b class="grow" style="text-align:right">'+clock(t)+'</b>')))+sm('날짜별로 완료한 공부 시간을 비교해요.'))
 }
 // Only the view preference persists. An empty anchor follows today across rollovers.
-const netAnchors={home:'',timer:''},netWeekly={}
+const netAnchors={home:'',timer:''},netWeeks={}
 function netWidget(){
  return card(studyMonthPanel(true))
 }
@@ -6289,15 +6294,75 @@ function studyMonthPanel(inline=false){
   ${heading}
   <div class="studyMonthTotal"></div>
   <div class="studyDays"></div>
-  ${inline?'<div class="heightControl"><button type="button" class="studyFold" aria-keyshortcuts="ArrowUp ArrowDown"></button></div>':''}
+  ${inline?'<div class="heightControl"><button type="button" class="studyFold" aria-keyshortcuts="ArrowUp ArrowDown Home End"></button></div>':''}
  </div>`
 }
-// A tap toggles the view. A vertical drag selects a direction, even at the
-// bottom of a scrolled page where the grip cannot follow the finger down.
-function bindStudyFold(panel,grip,change){
- let start,cell,dragged=false
+function studyWeekStart(monday,weeks){
+ const start=shift(monday,-7*(weeks-1))
+ return start<'0001-01-01'?'0001-01-01':start
+}
+// Keep one grid during the gesture. Clip it continuously, sliding the dated rows
+// below the stationary weekdays so the anchor week stays in view.
+function studyFoldPreview(panel,anchor,full,cells){
+ const grid=panel.querySelector('.studyDays')
+ const gap=parseFloat(getComputedStyle(grid).rowGap)||0
+ const pitch=grid.querySelector('button').getBoundingClientRect().height+gap
+ const month=anchor.slice(0,7)+'-01',monthStart=shift(month,-weekday(month))
+ const monday=studyPeriod(1,anchor)[0],limit=Math.min(4,full-1)
+ const earliest=studyWeekStart(monday,limit)
+ const start=earliest<monthStart?earliest:monthStart
+ const offset=d=>(Date.parse(d)-Date.parse(start))/(7*864e5)
+ const top=offset(monthStart),bottom=offset(monday)+1
+ const last=reportMonthEnd(month.slice(0,7)),end=last>'9999-12-25'?'9999-12-31':shift(last,6-weekday(last))
+ const clip=document.createElement('div')
+ clip.className='studyClip'
+ clip.inert=true
+ clip.innerHTML='<div>'+cells(start,end)+'</div>'
+ const outside=[...clip.querySelectorAll('button')].filter(b=>b.dataset.date<month||b.dataset.date>last)
+ grid.querySelectorAll('button').forEach(button=>button.remove())
+ grid.append(clip)
+ return {pitch,clip,paint(rows){
+  const spread=Math.max(0,(rows-limit)/(full-limit))
+  const first=Math.max(0,rows<=limit?bottom-rows:(bottom-limit)*(1-spread)+top*spread)
+  for(const button of outside)button.style.opacity=String(1-spread)
+  clip.style.height=(pitch*rows-gap)+'px'
+  clip.firstElementChild.style.translate='0 '+(-first*pitch)+'px'
+ }}
+}
+function bindStudyFold(panel,grip,view,preview,save,render){
+ let start,cell,dragged=false,track,frame=0
+ function stop(){
+  if(frame)cancelAnimationFrame(frame)
+  frame=0
+  if(track?.clip.isConnected)render()
+  track=null
+ }
+ function settle(next){
+  const {weeks,full}=view(),from=track?.rows??(weeks||full),to=next||full
+  const expand=to>from
+  if(!track&&next===weeks)return
+  const animate=panel.offsetWidth&&Math.abs(to-from)>.01&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+  if(animate)track??=preview(full)
+  if(next!==weeks)save(next)
+  function finish(){
+   track=null;frame=0
+   render()
+   if(expand)grip.scrollIntoView({block:'nearest'})
+  }
+  if(!animate)return finish()
+  const began=performance.now(),duration=Math.min(230,110+Math.abs(to-from)*34)
+  function step(now){
+   if(!track.clip.isConnected){track=null;frame=0;return}
+   const t=Math.min(1,Math.max(0,(now-began)/duration))
+   if(t===1)return finish()
+   track.paint(to+(from-to)*(1-t)**3)
+   frame=requestAnimationFrame(step)
+  }
+  step(began)
+ }
  grip.onpointerdown=e=>{
-  if(e.button!==0||e.isPrimary===false)return
+  if(start||e.button!==0||e.isPrimary===false)return
+  stop()
   start=e
   dragged=false
   // The 44px target overlaps the last row. A stationary tap there belongs to the date.
@@ -6305,41 +6370,76 @@ function bindStudyFold(panel,grip,change){
    document.elementsFromPoint(e.clientX,e.clientY).find(el=>panel.contains(el)&&el.matches('button[data-date]'))
   grip.setPointerCapture(e.pointerId)
  }
- grip.onpointercancel=grip.onlostpointercapture=()=>{start=null}
- grip.onpointerup=e=>{
+ grip.onpointermove=e=>{
   if(start?.pointerId!==e.pointerId)return
   const dy=e.clientY-start.clientY,dx=Math.abs(e.clientX-start.clientX)
+  if(Math.max(dx,Math.abs(dy))>=6)dragged=true
+  if(!track){
+   if(!dragged||Math.abs(dy)<=dx)return
+   const {weeks,full}=view()
+   track=preview(full)
+   track.full=full;track.initial=weeks||full
+  }
+  track.rows=Math.max(1,Math.min(track.full,track.initial+dy/track.pitch))
+  track.paint(track.rows)
+ }
+ grip.onpointercancel=grip.onlostpointercapture=e=>{
+  if(start?.pointerId!==e.pointerId)return
+  start=null;dragged=true
+  stop()
+ }
+ grip.onpointerup=e=>{
+  if(start?.pointerId!==e.pointerId)return
+  grip.onpointermove(e)
   start=null
-  dragged=Math.max(dx,Math.abs(dy))>=8
-  if(Math.abs(dy)>=18&&Math.abs(dy)>dx)change(dy<0)
+  if(!track)return
+  const {rows,full}=track,limit=Math.min(4,full-1)
+  settle(rows>=(limit+full)/2?0:Math.min(limit,Math.round(rows)))
  }
  grip.onclick=e=>{
   if(e.detail&&dragged)return
-  if(e.detail&&cell)cell.click()
-  else change(grip.ariaExpanded==='true')
+  if(e.detail&&cell){cell.click();return}
+  stop()
+  settle(view().weeks?0:1)
  }
  grip.onkeydown=e=>{
-  if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return
+  if(start||!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return
   e.preventDefault()
-  change(e.key==='ArrowUp')
+  stop()
+  const {weeks,full}=view(),limit=Math.min(4,full-1)
+  settle({ArrowUp:weeks?Math.max(1,weeks-1):limit,ArrowDown:weeks&&weeks<limit?weeks+1:0,Home:1,End:0}[e.key])
  }
 }
 function bindStudyMonth(panel,anchor,owner){
- const pref=key+':netView:'+owner
+ const pref=key+':netView:'+owner,views=['month','week','2','3','4']
  const grip=owner&&panel.querySelector('.studyFold')
- let weekly=owner&&(netWeekly[owner]??=safeGet(pref)==='week'),lastView
+ let weeks=owner?(netWeeks[owner]??=Math.max(0,views.indexOf(safeGet(pref)))):0,lastView
  if(!owner)panel.refreshStudyMonth=()=>render(true)
- else bindStudyFold(panel,grip,next=>{
-  if(weekly===next)return
-  weekly=netWeekly[owner]=next
-  try{localStorage.setItem(pref,weekly?'week':'month')}catch{}
-  render()
-  if(!weekly)grip.scrollIntoView({block:'nearest'})
- })
+ else bindStudyFold(panel,grip,()=>{
+  const month=anchor.slice(0,7)
+  return {weeks,full:Math.ceil((weekday(month+'-01')+Number(reportMonthEnd(month).slice(8)))/7)}
+ },full=>studyFoldPreview(panel,anchor,full,cells),next=>{
+  weeks=netWeeks[owner]=next
+  try{localStorage.setItem(pref,views[next])}catch{}
+ },render)
+ function totals(first,last){
+  return studyByDay(D.logs.filter(x=>x.d>=first&&x.d<=last))
+ }
+ function cells(first,last,sums=totals(first,last)){
+  const count=1+(Date.parse(last)-Date.parse(first))/864e5
+  return join(Array.from({length:count},(_,i)=>{
+   const d=shift(first,i),n=Number(d.slice(8)),t=sums.get(d)||0
+   const time=t>=60?Math.floor(t/3600)+':'+pad(Math.floor(t/60)%60):t?t+'초':d>day?'':'–'
+   const tint=7+Math.round(21*Math.min(1,t/(60*(D.goal||360))))
+   return `<button type="button" data-date="${d}" aria-label="${Number(d.slice(5,7))}월 ${n}일 · 순공 ${clock(t)}" ${d===day?'aria-current="date"':''} ${d>day?'disabled':''}
+    class="${t?'hasStudy':''}" style="${i?'':'grid-column:'+(weekday(first)+1)+';'}--tint:${tint}%"><span>${n}</span><b>${time}</b></button>`
+  }))
+ }
  function render(refresh=false){
   const month=anchor.slice(0,7),m=Number(month.slice(5))
-  const [first,last]=weekly?studyPeriod(1,anchor):[month+'-01',reportMonthEnd(month)]
-  const sums=studyByDay(D.logs.filter(x=>x.d>=first&&x.d<=last))
+  let [first,last]=weeks?studyPeriod(1,anchor):[month+'-01',reportMonthEnd(month)]
+  if(weeks>1)first=studyWeekStart(first,weeks)
+  const sums=totals(first,last)
   // Home and timer can redraw together. Replace the open grid only once,
   // and only if something in the displayed month changed.
   if(!owner){
@@ -6350,27 +6450,19 @@ function bindStudyMonth(panel,anchor,owner){
   const selected=refresh&&panel.contains(document.activeElement)&&document.activeElement?.dataset?.date
   const times=[...sums.values()].filter(t=>t>0),sum=times.reduce((a,b)=>a+b,0)
   const label=panel.querySelector(owner?'.studyMonthReset':'h3')
-  label.textContent=weekly?reportRange(first,last):month.slice(0,4)+'년 '+m+'월'
+  label.textContent=weeks?reportRange(first,last):month.slice(0,4)+'년 '+m+'월'
   if(owner){
-   const unit=weekly?'주':'달'
+   const unit=weeks?'주':'달'
    label.title='이번 '+unit+'로 돌아가기'
-   label.ariaLabel=(weekly?first+' ~ '+last:label.textContent)+' · '+label.title
+   label.ariaLabel=(weeks?first+' ~ '+last:label.textContent)+' · '+label.title
    panel.querySelector('[data-step="-1"]').ariaLabel='이전 '+unit
    panel.querySelector('[data-step="1"]').ariaLabel='다음 '+unit
-   grip.ariaExpanded=String(!weekly)
-   grip.ariaLabel=weekly?'순공 달력 월간 보기':'순공 달력 주간 보기'
-   grip.title=grip.ariaLabel+' · 누르거나 '+(weekly?'아래':'위')+'로 끌기'
+   grip.ariaExpanded=String(!weeks)
+   grip.ariaLabel=weeks?'순공 달력 '+weeks+'주 보기 · 월간으로 펼치기':'순공 달력 월간 보기 · 한 주로 접기'
+   grip.title=grip.ariaLabel+' · 위아래로 끌어 주 수 조절'
   }
-  panel.querySelector('.studyMonthTotal').innerHTML=`<strong>${weekly?'주간':'총'} ${clock(sum)}</strong><span>공부한 날 ${times.length}일</span>`
-  const count=weekly?1+(Date.parse(last)-Date.parse(first))/864e5:Number(last.slice(8))
-  panel.querySelector('.studyDays').innerHTML=join([...weekdays].map(w=>'<span>'+w+'</span>'))+
-   join(Array.from({length:count},(_,i)=>{
-    const d=weekly?shift(first,i):month+'-'+pad(i+1),n=Number(d.slice(8)),t=sums.get(d)||0
-    const time=t>=60?Math.floor(t/3600)+':'+pad(Math.floor(t/60)%60):t?t+'초':d>day?'':'–'
-    const tint=7+Math.round(21*Math.min(1,t/(60*(D.goal||360))))
-    return `<button type="button" data-date="${d}" aria-label="${Number(d.slice(5,7))}월 ${n}일 · 순공 ${clock(t)}" ${d===day?'aria-current="date"':''} ${d>day?'disabled':''}
-     class="${t?'hasStudy':''}" style="${i?'':'grid-column:'+(weekday(first)+1)+';'}--tint:${tint}%"><span>${n}</span><b>${time}</b></button>`
-   }))
+  panel.querySelector('.studyMonthTotal').innerHTML=`<strong>${weeks>1?weeks+'주':weeks?'주간':'총'} ${clock(sum)}</strong><span>공부한 날 ${times.length}일</span>`
+  panel.querySelector('.studyDays').innerHTML=join([...weekdays].map(w=>'<span>'+w+'</span>'))+cells(first,last,sums)
   if(selected)panel.querySelector('[data-date="'+selected+'"]')?.focus({preventScroll:true})
  }
  panel.onclick=e=>{
@@ -6388,11 +6480,11 @@ function bindStudyMonth(panel,anchor,owner){
   if(!step)anchor=day
   else{
    const next=new Date(anchor+'T00:00:00Z')
-   if(weekly)next.setUTCDate(next.getUTCDate()+step*7)
+   if(weeks)next.setUTCDate(next.getUTCDate()+step*7)
    else next.setUTCMonth(next.getUTCMonth()+step,1)
    if(next.getUTCFullYear()<1||next.getUTCFullYear()>9999)return
    anchor=next.toISOString().slice(0,10)
-   if(!weekly&&anchor.slice(0,7)===day.slice(0,7))anchor=day
+   if(!weeks&&anchor.slice(0,7)===day.slice(0,7))anchor=day
   }
   if(owner)netAnchors[owner]=step?anchor:''
   render()
@@ -6559,6 +6651,11 @@ function chooseLogPeriod(report=false){
  const panel=$('#box .logPeriod'),input=panel.querySelector('input')
  const [prev,today,next]=panel.querySelectorAll('.logMove button')
  const tabs=panel.querySelectorAll('[data-mode]')
+ function updateTodayLabel(){
+  const current=['오늘','이번 주','이번 달'][mode]
+  today.textContent=mode===0&&realDate(input.value)?relativePeriod(input.value,2,date()):current
+  today.title=current+'로 돌아가기'
+ }
  function render(){
   tabs.forEach((button,i)=>{
    button.classList.toggle('on',mode===i)
@@ -6571,12 +6668,12 @@ function chooseLogPeriod(report=false){
   const [a,b]=studyPeriod(mode,anchor)
   prev.disabled=a==='0001-01-01'
   next.disabled=b==='9999-12-31'
-  today.textContent=['오늘','이번 주','이번 달'][mode]
+  updateTodayLabel()
   panel.querySelector('small').textContent=(mode===1?'월요일부터 일요일까지 · ':'')+(a===b?a:a+' ~ '+b)
  }
  function move(step){
   const [a,b]=studyPeriod(mode,anchor)
-  if(!step)anchor=day
+  if(!step)anchor=date()
   else if(mode===2){
    const month=shift(step<0?a:b,step).slice(0,7)
    anchor=pickedStudyDate({type:'month',value:month},anchor)
@@ -6588,6 +6685,7 @@ function chooseLogPeriod(report=false){
  prev.onclick=()=>move(-1)
  today.onclick=()=>move(0)
  next.onclick=()=>move(1)
+ input.oninput=updateTodayLabel
  input.onchange=()=>{
   const value=pickedStudyDate(input,anchor)
   if(value){anchor=value;render()}

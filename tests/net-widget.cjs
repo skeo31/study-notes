@@ -26,8 +26,21 @@ function panel(){
   resetLabel:()=>nodes['.studyMonthReset']?.ariaLabel,
   grip:()=>nodes['.studyFold'],
   fold(){this.grip().onclick({detail:0})},
+  key(key){
+   let prevented=false
+   this.grip().onkeydown({key,preventDefault(){prevented=true}})
+   assert.ok(prevented,key+' must not scroll the page')
+  },
   days:()=>nodes['.studyDays'].innerHTML,
   total:()=>nodes['.studyMonthTotal'].innerHTML}
+}
+const dates=p=>[...p.days().matchAll(/data-date="([^"]+)"/g)].map(m=>m[1])
+function weeks(p,count,first,last){
+ const shown=dates(p)
+ assert.deepEqual([shown.length,shown[0],shown.at(-1)],[count*7,first,last])
+ assert.equal(new Date(first).getUTCDay(),1)
+ assert.equal(new Date(last).getUTCDay(),0)
+ for(let i=1;i<shown.length;i++)assert.equal(Date.parse(shown[i])-Date.parse(shown[i-1]),864e5)
 }
 function fixture(storage=new Map()){
  const panels={home:panel(),timer:panel(),box:panel()}
@@ -151,7 +164,6 @@ test('old layouts get the new card on the right without shifting the old split',
 
 test('weekly rollovers, totals, navigation and view preferences stay independent',()=>{
  const storage=new Map(),app=fixture(storage),{home,timer,box}=app.panels
- const dates=p=>[...p.days().matchAll(/data-date="([^"]+)"/g)].map(m=>m[1])
  app.D.logs.push(
   {d:'2026-12-27',time:'20:00',j:0,t:3600},
   {d:'2026-12-28',time:'08:00',j:0,t:900,timerRun:1},
@@ -195,22 +207,99 @@ test('weekly rollovers, totals, navigation and view preferences stay independent
  assert.equal(dates(fixture(storage).panels.timer).length,31)
 })
 
-test('drag directions, cancellation, click suppression and keys choose the right view',()=>{
- const {home}=fixture().panels,grip=home.grip()
- grip.parentElement={getBoundingClientRect:()=>({top:50})}
- grip.setPointerCapture=()=>{}
- const pointer=clientY=>({button:0,pointerId:1,clientY,clientX:50})
- const drag=y=>{grip.onpointerdown(pointer(100));grip.onpointerup(pointer(y));grip.onclick({detail:1})}
- const key=value=>grip.onkeydown({key:value,preventDefault(){}})
- home.step(-1)
- drag(70)
- assert.match(home.resetLabel(),/2026-10-26.*2026-11-01/)
- drag(70)
- assert.equal(grip.ariaExpanded,'false')
- drag(130)
+test('arrow keys resize one week at a time and totals use only the visible dates',()=>{
+ const app=fixture(),{home}=app.panels
+ app.D.logs.push(
+  {d:'2026-12-06',time:'11:00',j:0,t:7200},
+  {d:'2026-12-07',time:'11:00',j:0,t:3600},
+  {d:'2026-12-14',time:'11:00',j:0,t:1800},
+  {d:'2026-12-21',time:'11:00',j:1,t:900},
+  {d:'2026-12-27',time:'11:00',j:1,t:60},
+  {d:'2026-12-28',time:'11:00',j:1,t:300},
+  {d:'2026-12-29',time:'11:00',j:6,t:1800},
+  {d:'2026-12-31',time:'11:00',j:0,t:60})
+ for(const [n,first,total] of [
+  [4,'2026-12-07',/4주 01:52:00.*6일/],
+  [3,'2026-12-14',/3주 00:52:00.*5일/],
+  [2,'2026-12-21',/2주 00:22:00.*4일/],
+  [1,'2026-12-28',/주간 00:06:00.*2일/]
+ ]){
+  home.key('ArrowUp')
+  weeks(home,n,first,'2027-01-03')
+  assert.match(home.total(),total)
+  assert.match(home.days(),/2026-12-31[^>]*aria-current="date"/)
+  assert.match(home.days(),/2027-01-01[^>]*disabled/)
+ }
+ for(const n of [2,3,4]){home.key('ArrowDown');assert.equal(dates(home).length,n*7)}
+ home.key('ArrowDown')
+ assert.equal(home.title(),'2026년 12월')
+ assert.match(home.total(),/총 03:52:00.*7일/)
+ home.step(-1) // November starts on Sunday and uses six rows.
+ home.key('ArrowUp')
+ weeks(home,4,'2026-10-05','2026-11-01')
+ home.key('Home')
+ weeks(home,1,'2026-10-26','2026-11-01')
+ home.key('End')
  assert.equal(home.title(),'2026년 11월')
- grip.onpointerdown(pointer(100));grip.onpointercancel();grip.onpointerup(pointer(50))
- assert.equal(grip.ariaExpanded,'true')
- key('ArrowUp');assert.equal(grip.ariaExpanded,'false')
- key('ArrowDown');assert.equal(grip.ariaExpanded,'true')
+ assert.equal(dates(home).length,30)
+})
+
+test('multiweek arrows shift by seven days, reset follows today and the modal stays monthly',()=>{
+ const app=fixture(),{home,timer,box}=app.panels
+ app.studyCalendar()
+ timer.key('ArrowUp')
+ timer.step(-1)
+ weeks(timer,4,'2026-11-30','2026-12-27')
+ timer.step(1)
+ weeks(timer,4,'2026-12-07','2027-01-03')
+ timer.step(-1)
+ app.rollover('2027-01-04')
+ app.mountNetWidget('timer')
+ weeks(timer,4,'2026-11-30','2026-12-27')
+ timer.step(0)
+ weeks(timer,4,'2026-12-14','2027-01-10')
+ assert.equal(timer.title(),'2026.12.14 – 1.10')
+ timer.key('ArrowUp')
+ app.rollover('2027-01-11')
+ app.mountNetWidget('timer')
+ weeks(timer,3,'2026-12-28','2027-01-17')
+ assert.equal(home.title(),'2026년 12월')
+ assert.equal(box.title(),'2026년 12월')
+ assert.equal(dates(box).length,31)
+ timer.click({date:'2026-12-28'})
+ assert.deepEqual(app.report(),['2026-12-28',0,'timer',0])
+})
+
+test('existing week and month settings and new week counts persist separately from navigation',()=>{
+ const storage=new Map([['sn:csat28:v1:netView:home','week'],['sn:csat28:v1:netView:timer','month']])
+ const {home,timer}=fixture(storage).panels
+ weeks(home,1,'2026-12-28','2027-01-03')
+ assert.equal(dates(timer).length,31)
+ home.key('ArrowDown')
+ timer.key('ArrowUp')
+ timer.step(-1)
+ const reopened=fixture(storage).panels
+ weeks(reopened.home,2,'2026-12-21','2027-01-03')
+ weeks(reopened.timer,4,'2026-12-07','2027-01-03')
+ reopened.timer.key('ArrowUp')
+ const again=fixture(storage).panels
+ weeks(again.home,2,'2026-12-21','2027-01-03')
+ weeks(again.timer,3,'2026-12-14','2027-01-03')
+})
+
+test('four-row February shrinks to three weeks and a tap still toggles month and week',()=>{
+ const app=fixture(),{home}=app.panels
+ app.rollover('2027-02-12')
+ app.mountNetWidget('home')
+ assert.equal(home.title(),'2027년 2월')
+ assert.equal(dates(home).length,28)
+ home.key('ArrowUp')
+ weeks(home,3,'2027-01-25','2027-02-14')
+ home.key('ArrowDown')
+ assert.equal(home.title(),'2027년 2월')
+ home.fold()
+ weeks(home,1,'2027-02-08','2027-02-14')
+ home.fold()
+ assert.equal(home.grip().ariaExpanded,'true')
+ assert.equal(home.title(),'2027년 2월')
 })

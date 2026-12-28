@@ -11,6 +11,7 @@ const code=[
  part('const defaultSubjects=', 'let D={target:'),
  part('const uid=()=>crypto.randomUUID(),join=', 'let menu='),
  part('function realDate(value)', 'const wallTime='),
+ part('function relativePeriod(', 'function calendarToolbar('),
  part('const logView=', 'function total('),
  part('function updateTimerDay()', 'function recordTimerThrough('),
  part('function openTodayReport()', 'function studyByDay('),
@@ -47,10 +48,44 @@ function app(logs=[],supportsMonth=true){
    changeLog:(i,fields)=>{editLogEnd(i);return submit({...edit.values,...fields})},
    changeReportDay,statsMode,report:()=>[statsIx,reportDay],addStudyLog,markup:()=>markup,submit:v=>submit(v),
    fail:v=>failed=v,midnight:()=>{advance();updateTimerDay()},
-   tab:i=>tabs[i].onclick(),step:n=>moves[n+1].onclick(),set:v=>{input.value=v;input.onchange()},
+   label:()=>moves[1].textContent,tab:i=>tabs[i].onclick(),step:n=>moves[n+1].onclick(),set:v=>{input.value=v;input.onchange()},
    apply:()=>input.form.onsubmit({preventDefault(){}})}
  `)({logs},document,Clock,()=>now+=60000)
 }
+test('daily shortcut tracks the draft date and returns to today without applying it',()=>{
+ for(const report of [false,true]){
+  const a=app()
+  a.chooseLogPeriod(report)
+  assert.equal(a.label(),'오늘')
+  a.step(-1);assert.equal(a.label(),'1일 전')
+  a.step(-1);assert.equal(a.label(),'2일 전')
+  a.set('2027-01-01');assert.equal(a.label(),'1일 후')
+  a.step(0);assert.equal(a.input.value,'2026-12-31')
+  assert.equal(a.label(),'오늘')
+  a.set('2026-12-01');a.apply();a.chooseLogPeriod(report)
+  assert.equal(a.label(),'30일 전')
+  a.tab(1);assert.equal(a.label(),'이번 주')
+  a.tab(2);assert.equal(a.label(),'이번 달')
+  a.tab(0);assert.equal(a.label(),'30일 전')
+  a.step(0)
+  assert.ok(a.box.open)
+  assert.equal(report?a.report()[1]:a.logView.anchor,'2026-12-01')
+  a.apply()
+  assert.equal(report?a.report()[1]:a.logView.anchor,'2026-12-31')
+ }
+})
+test('input and midnight refresh the daily label without moving the selected date',()=>{
+ const a=app()
+ a.chooseLogPeriod()
+ a.input.value='2026-12-30';a.input.oninput()
+ assert.equal(a.label(),'1일 전')
+ a.input.onchange();a.midnight();a.input.oninput()
+ assert.equal(a.input.value,'2026-12-30')
+ assert.equal(a.label(),'2일 전')
+ a.step(0)
+ assert.equal(a.input.value,'2027-01-01')
+ assert.equal(a.label(),'오늘')
+})
 test('week crosses years, leap and ordinary months, date picker fallback',()=>{
  const a=app([],false)
  assert.deepEqual(a.studyPeriod(1,'2027-01-03').slice(0,2),['2026-12-28','2027-01-03'])
