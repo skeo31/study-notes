@@ -167,9 +167,11 @@ test('date arrows have 34px faces, extended tap areas and a divider flanking the
  assert.match(src,/\.toolbar \.tools button:not\(\.primary\)::after\{[^}]*inset:-5px/)
  assert.match(src,/#home \.calResize::before\{[^}]*height:1px;[^}]*var\(--line\)/)
 })
-test('week and month share a 44px touch target without an extra safe area inside the calendar',()=>{
+test('calendar and report grips fill 24px with a 44px touch target and no extra bottom inset',()=>{
  const css=src.slice(0,src.indexOf('</head>'))
- assert.match(css,/\.heightControl\{[^}]*height:44px[;}]/)
+ assert.match(css,/\.heightControl:is\(\.calResize,\.reportResize\)\{height:24px;grid-template-rows:100%/)
+ assert.match(css,/:is\(\.calResize,\.reportResize\) \[role=slider\]\{[^}]*align-self:end;padding-top:20px/)
+ assert.match(css,/\.card:has\(>\.reportResize\)\{padding-bottom:0\}/)
  assert.match(css,/\.heightControl \[role=slider\]\{[^}]*height:44px;[^}]*touch-action:none/)
  assert.doesNotMatch(css,/\.calResize[^{]*\{[^}]*safe-area-inset-bottom/)
  const month={children:Array(42),firstElementChild:{offsetHeight:42},getBoundingClientRect:()=>({top:127})}
@@ -179,20 +181,20 @@ test('week and month share a 44px touch target without an extra safe area inside
   const key='test',calendarWide={matches:true},innerHeight=700,innerWidth=951,getComputedStyle=el=>el
   ${part('function mountCalendarResize(', 'function mountReportResize(')}
   return mountCalendarResize
- `)(s=>nodes[s],(_,control)=>()=>control.bounds({offsetHeight:44}).normal)
+ `)(s=>nodes[s],(_,control)=>()=>control.bounds({offsetHeight:24}).normal)
  const measure=mount(null)
  for(const inset of [0,34]){
   pane.scrollPaddingBottom=inset+'px'
-  assert.equal(measure(),Math.floor((669-127-inset-44-6-42)/5))
+  assert.equal(measure(),Math.floor((669-127-inset-24-6-42)/5))
  }
 })
-test('standalone wide week fills the available pane including its 44px grip',()=>{
+test('standalone wide week fills the available pane including its 24px grip',()=>{
  const style=src.match(/section\s*:not\(\.nestedWeek\):has\(\.calendarBox\s+\.week\)\s*\{[^}]*padding-bottom:\s*0\b/)
  assert.ok(style,'only the standalone week should lose its bottom padding')
  const media=src.slice(src.lastIndexOf('@media',style.index),style.index).split('{')[0]
  assert.match(media,/min-width:\s*920px/)
  assert.match(media,/min-height:\s*420px/)
- const viewport={clientHeight:669},toolbar={offsetHeight:63},grip={offsetHeight:44}
+ const viewport={clientHeight:669},toolbar={offsetHeight:63},grip={offsetHeight:24}
  const pane={style:{},scrollTop:52,getBoundingClientRect:()=>({top:14})}
  const week={style:{},previousElementSibling:toolbar,getBoundingClientRect:()=>({top:14+85+toolbar.offsetHeight-pane.scrollTop})}
  const nodes={'#home':viewport,'#home .desk':{},'#home .desk>section':pane}

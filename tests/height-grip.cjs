@@ -4,9 +4,9 @@ const assert=require('node:assert/strict')
 const src=require('node:fs').readFileSync(process.argv[2]||'index.html','utf8')
 const start=src.indexOf('function mountHeightControl('),end=src.indexOf('\n}',start)
 assert(start>=0&&end>start)
-const factory=Function('document','window','localStorage','safeGet',src.slice(start,end+2)+'\nreturn mountHeightControl')
+const factory=Function('document','window','localStorage','safeGet','planAtOffset',src.slice(start,end+2)+'\nreturn mountHeightControl')
 
-function create({saved,normal=200,min=44,max=430,rows=1,edge,autoScroll=true}={}){
+function create({saved,normal=200,min=44,max=430,rows=1,edge,autoScroll=true,cell,planAtOffset}={}){
  const pref='height',storage=new Map(),window=new EventTarget()
  if(saved)storage.set(pref,String(saved))
  const localStorage={setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}
@@ -34,9 +34,15 @@ function create({saved,normal=200,min=44,max=430,rows=1,edge,autoScroll=true}={}
   bar.parentElement={parentElement:outer}
  }
  const board={offsetWidth:300,isConnected:true,scrollTop:14,after(el){assert.equal(el,bar)}}
- const mount=factory({createElement:()=>bar,scrollingElement:root},window,localStorage,k=>storage.get(k))
+ const document={createElement:()=>bar,scrollingElement:root}
+ if(cell){
+  bar.getBoundingClientRect=()=>({top:100})
+  board.contains=el=>el===cell
+  document.elementsFromPoint=()=>[grip,cell,board]
+ }
+ const mount=factory(document,window,localStorage,k=>storage.get(k),planAtOffset)
  let size
- const measure=mount(board,{name:'logResize',label:'기록',pref,step:10,rows,autoScroll,
+ const measure=mount(board,{name:cell?'calResize':'logResize',label:'기록',pref,step:10,rows,autoScroll,
   bounds:()=>({min,max,normal}),apply:x=>size=x})
  function pointer(type,y=0,id=1,x=100,at=100){
   const e=Object.assign(new Event(type,{cancelable:true}),{clientY:y,clientX:x,pointerId:id,pointerType:'touch',button:0})
@@ -58,6 +64,24 @@ test('single 44px target with slider semantics and no separate buttons',()=>{
  assert.match(src,/\.heightControl \[role=slider\]\{[^}]*height:44px;[^}]*touch-action:none/)
  assert.match(a.grip['aria-valuetext'],/기본 높이/)
 })
+
+for(const selector of ['.calDate','.event','.slots']){
+ test('compact grip passes a tap to '+selector+' but keeps drag and cancellation separate',()=>{
+  const taps=[]
+  const cell={isConnected:true,matches:q=>q.split(',').includes(selector),
+   click:()=>taps.push(selector),dataset:{day:'2026-12-31'},getBoundingClientRect:()=>({top:-452})}
+  const a=create({cell,saved:150,planAtOffset:(day,y)=>taps.push([day,y])})
+  a.down(92);a.up(93)
+  assert.deepEqual(taps,selector==='.slots'?[['2026-12-31',544]]:[selector])
+  assert.equal(a.size(),150)
+  a.down(81);a.move(111);a.up(111)
+  assert.equal(a.size(),180)
+  a.down(90);a.cancel()
+  a.down(112);a.up(112)
+  a.down(90);cell.isConnected=false;a.up(90)
+  assert.equal(taps.length,1)
+ })
+}
 
 for(const rows of [1,4,5,6]){
  test('snap in screen pixels, hysteresis and auto height on resize, rows='+rows,()=>{
