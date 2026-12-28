@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Notes · 2028 수능</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-qxGw0SF0HfjtaxE38egyfitvVvuYXUNwpWXeGgcX68w='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-BqfPZJy1Zda18zbElEjowD9YtV8tiwuUplXwpCPBBD0='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
 <meta name="description" content="Study Notes(수능 Notes)는 일정과 공부 시간, 교재 필기, OMR 채점과 오답을 관리하는 학습 앱입니다. 기기에 저장하고 선택한 경우 Google Drive와 동기화합니다.">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-notes/apple-touch-icon.png?v=notebook-1">
 <link rel="icon" type="image/png" sizes="48x48" href="/study-notes/favicon.png?v=notebook-1">
@@ -8764,14 +8764,22 @@ function parseAnswer(t,n,scan={}){
   if(!numbered||table.length!==n)return partial()
   for(const row of table)if(/^[①②③④⑤]$/.test(row[1]))row[1]=nums(row[1])[0]
   table.sort((a,b)=>Number(a[0])-Number(b[0]))
-  if(table.some(([i,key],k)=>+i!==k+1||!/^\d+$/.test(key)))return [[],[]]
+  if(table.some(([i,key],k)=>+i!==k+1||!/^\d+$/.test(key)))return partial()
   const weights=table.map(row=>row[2]||'')
   if(weights.some(Boolean)&&weights.some(v=>!/^\d+(?:\.(?:0+|50*))?$/.test(v)))return [[],[]]
   return [table.map(row=>row[1]),weights.every(Boolean)?weights.map(v=>String(+v)):[]]
  }
  let labelled=lines.filter(x=>/^\s*(정답|답안|answers?)[\s:：]/i.test(x)).flatMap(x=>nums(x.replace(/^\s*(정답|답안|answers?)[\s:：]+/i,'')))
  let labelledPts=lines.filter(x=>/^\s*(배점|points?)[\s:：]/i.test(x)).flatMap(x=>nums(x.replace(/^\s*(배점|points?)[\s:：]+/i,'')))
- if(labelled.length===n&&labelled.every(x=>/^\d+$/.test(x)))return [labelled,labelledPts]
+ if(labelled.length===n&&labelled.every(x=>/^\d+$/.test(x))){
+  // An explicit answer label must not override a damaged question header.
+  const indices=lines.filter(x=>!/^(정답|답안|배점|answers?|points?)/i.test(x)).flatMap(x=>{
+    const row=nums(x.replace(/^(?:번호|문항(?:\s*번호)?|no\.?|number|question)\s*[:：]?\s*/i,''))
+    return row.length>=2&&row.filter(v=>/^\d+$/.test(v)&&+v<=n+1).length>=row.length-1?row:[]
+   })
+  if(indices.length&&(indices.length!==n||indices.some((v,i)=>+v!==i+1)))return partial()
+  return [labelled,labelledPts]
+ }
  // A run like 1 2 3 4 5 can be the actual key. Keep numeric rows intact
  // until the expected answer count or a complete numbered grid resolves it.
  let numberLine=false,answerLine=false
@@ -8827,7 +8835,16 @@ function parseAnswer(t,n,scan={}){
   if(blocks.some(row=>row.circled))return partial()
  }
  let circles=t.match(/[①②③④⑤]/g)||[]
- if(circles.length===n)return [nums(circles.join('')),pts]
+ if(circles.length===n){
+  // A lost index must not turn a table into an apparently complete plain key.
+  const body=lines.filter(x=>!/^(배점|points?)/i.test(x)).join(' ')
+  if(/\d/.test(body)){
+   const pairs=[...body.matchAll(/(\d+)\s*[.)번:]?\s*([①②③④⑤])/g)]
+   if(pairs.length!==n||pairs.some((p,i)=>+p[1]!==i+1)||
+      /\d/.test(body.replace(/\d+\s*[.)번:]?\s*[①②③④⑤]/g,'')))return partial()
+  }
+  return [nums(circles.join('')),pts]
+ }
  if(compact)return [plain.split(''),pts]
  return [[],[]]
 }
@@ -8855,7 +8872,7 @@ async function recognize(){
  if(scanBusy)return
  const input=$('#keyfile'),selected=input.files[0]
  const page=$('#answerPage')
- const reading=()=>JSON.stringify([e.keys,e.points,e.groups,e.page,e.book,page.value])
+ const reading=()=>JSON.stringify([e.id,e.j,e.standard,e.short,e.a?.length,e.keys,e.points,e.groups,e.page,e.book,page.value])
  const original=reading()
  const changed=()=>{
   if(e!==draft()||!input.isConnected)return true
@@ -9277,7 +9294,13 @@ function printForm(){
 let stagedMarks=new Map(),scanSerial=0
 function choiceCount(){const e=draft();return e.standard&&e.j===1?21:e.a.length}
 function digitMode(){return !scanMode&&$('#digitQ')&&+$('#digitQ').value>0}
-let scanSheetId
+let scanSheetId,scanBaseline
+function scanSheetState(e){
+ return e&&JSON.stringify([e.id,e.j,e.book,e.standard,e.a,e.short,e.keys,e.points,e.groups,e.cuts])
+}
+function scanIsCurrent(){
+ return !!draft()&&draft().id===scanSheetId&&scanBaseline===scanSheetState(draft())
+}
 const paperHints=['답안지 전체와 가장자리의 검은 표시가 모두 보이게 위에서 똑바로 찍어 주세요.','Notes 전용 답안지의 모서리에 있는 검은 네모 4개가 모두 보이게 찍어 주세요.']
 
 let bookState,renderId=0
@@ -9501,7 +9524,8 @@ function segmentPages(pages,cols,min){
  const parts=pages.map(pg=>pageMarkers(pg,min))
  const layout=markerLayout(parts.flatMap(v=>v.hits),cols)
  if(!layout)return []
- const {markers,edges}=layout,questions=[],shared=[]
+ const {markers,edges}=layout,questions=[]
+ let passage
  const folios=pages.map(({tokens})=>tokens.find(o=>o.y>.883&&o.y<.93&&o.x>.43&&o.x<.51&&/^[0-9\x11-\x1a]+$/.test(o.text.trim())))
  const exam=folios.filter(Boolean).length>=Math.max(2,pages.length*.6)
  // Do not trim past the first printed heading on other exam formats.
@@ -9542,16 +9566,17 @@ function segmentPages(pages,cols,min){
     const cut=Math.max(top,e.y-(blank?e.h*1.15:Math.min(.004,e.h*.3)))
     append(cut)
     from=cut
-    if(e.stop){current=null;continue}
+    if(e.stop){current=passage=null;continue}
     current={...e,rects:[]}
-    if(e.n)questions.push(current)
-    else shared.push(current)
+    if(!e.n){passage=current;continue}
+    if(passage&&(+e.n<passage.lo||+e.n>passage.hi||+e.n<=passage.last))passage=null
+    if(passage){passage.last=+e.n;current.passage=passage}
+    questions.push(current)
    }
    append(bottom)
   }
  }
- return questions.map(({n,rects})=>{
-  const g=shared.find(g=>+n>=g.lo&&+n<=g.hi)
+ return questions.map(({n,rects,passage:g})=>{
   if(!g?.rects.length)return {n,rects}
   return {n,rects:[...g.rects,...rects],group:{lo:g.lo,hi:g.hi,count:g.rects.length}}
  })
@@ -9622,10 +9647,10 @@ function savePairs(m,entries,focus){
  bookState.i=qs.findIndex(o=>o.id===focus)
 }
 async function matchExamQuestion(b,n,count){
- const m=bookM(),cached=itemCache.get(m)||[]
+ const m=bookM(),before=JSON.stringify(m.qs),cached=itemCache.get(b)||[]
  const byNumber=new Map()
  for(const old of qList())if(!byNumber.has(+old.n))byNumber.set(+old.n,old)
- itemCache.set(m,cached)
+ itemCache.set(b,cached)
  for(const [k,d] of b.docs.entries()){
   if(!d?.tokens||cached[k])continue
   const side=k?'a':'q'
@@ -9636,10 +9661,11 @@ async function matchExamQuestion(b,n,count){
    if(b!==bookState||b.stop)return
    pages.push({p,tokens:await d.tokens(p)})
   }
+  if(b!==bookState||b.stop)return
   cached[k]=segmentPages(pages,0,1)
  }
  if(b!==bookState||b.stop)return
- if(m!==bookM())throw Error('자료가 변경됐어요. 문항을 다시 열어 주세요.')
+ if(m!==bookM()||before!==JSON.stringify(m.qs))throw Error('자료가 변경됐어요. 문항을 다시 열어 주세요.')
  const q=uniquePieces(cached[0]||[]),a=uniquePieces(cached[1]||[]),entries=[]
  const numbers=count?Array.from({length:count},(_,i)=>String(i+1)):[...new Set([...q.keys(),String(n)])]
  for(const key of numbers){
@@ -12248,7 +12274,7 @@ function saveCrop(){
 
 
 function photoStart(){
- scanSheetId=draft().id
+ scanSheetId=draft().id;scanBaseline=scanSheetState(draft())
  photo=null;points=[];found=[];scanMode=false;stagedMarks.clear();scanSerial++
  let n=choiceCount()
  popup('답안 사진 읽기',`<div class="filters" id="paperType"><button class="on" type=button aria-pressed="true" onclick="changePaper(false)">일반 OMR</button>${n<=60?'<button type=button aria-pressed="false" onclick="changePaper(true)">Notes 전용</button>':''}</div>
@@ -12370,7 +12396,8 @@ async function photoLoad(el){
  $('#confirmScan').innerHTML='';$('#autoActions').innerHTML='';$('#align').hidden=true
  try{
  let img=await createImageBitmap(el.files[0],{imageOrientation:'from-image'}),c=$('#capture'),g=c.getContext('2d'),z=Math.min(1,2100/Math.max(img.width,img.height))
- if(serial!==scanSerial||!c||draft()?.id!==scanSheetId){img.close();return}
+ if(serial!==scanSerial||!c){img.close();return}
+ if(!scanIsCurrent()){img.close();$('#statusScan').textContent='답안지가 변경됐어요. 닫고 다시 열어 주세요.';return}
  el.value=""
  c.width=img.width*z;c.height=img.height*z;c.hidden=false;g.drawImage(img,0,0,c.width,c.height);img.close();photo=g.getImageData(0,0,c.width,c.height)
 
@@ -12402,7 +12429,7 @@ function locate(){
 }
 function applyScan(grade,stagedOnly=false){
  let e=draft()
- if(!e||e.id!==scanSheetId)return alert('답안지가 변경됐어요. 사진을 다시 선택해 주세요.')
+ if(!scanIsCurrent())return alert('답안지가 변경됐어요. 사진을 다시 선택해 주세요.')
  if(!stagedOnly&&!stageAnswers())return
  if(!stagedMarks.size){$('#statusScan').textContent='반영할 답을 한 개 이상 선택하세요.';return}
  const answers=e.a.slice()
@@ -12624,7 +12651,12 @@ function generalMarks(img,n,math=false){
    }
    if(rows.length!==n||new Set(rows.flatMap(r=>r.line)).size!==5*n)continue
    let marked=rows.map(markFromRow)
-   if(!options.some(o=>o[0].vals[0].xy.join()==marked[0].vals[0].xy.join()))options.push(marked)
+   // Two orientations can share their first mark but disagree on every later row.
+   if(!options.some(o=>o.every((row,i)=>row.vals.every((v,k)=>{
+    const other=marked[i].vals[k]
+    return v.k===other.k&&v.xy[0]===other.xy[0]&&v.xy[1]===other.xy[1]
+   }))))options.push(marked)
+   if(options.length>1)return []
   }
  }
  if(options.length!==1)return []
@@ -12658,6 +12690,31 @@ function manualScan(){
  $('#autoActions').innerHTML='';$('#finishScan').innerHTML='';$('#confirmScan').innerHTML=''
  points=[];scanMode=false;locate()
 }
+// On Notes paper, check the physical last row as well as the answer marks.
+// A larger form can have an entirely correct-looking prefix.
+function printedRowCount(img,corners){
+ const [a,b,c,d]=corners
+ const ratio=Math.hypot(a[0]-b[0],a[1]-b[1])/Math.hypot(d[0]-a[0],d[1]-a[1])
+ if(Math.abs(ratio-.697)>=.15)return
+ const map=project(corners)
+ function ring(x,y){
+  let hits=0
+  for(let i=0;i<16;i++){
+   const angle=i*Math.PI/8
+   for(const radius of [17,16,18,15,19]){
+    const [u,v]=map((x+radius*Math.cos(angle)-40)/920,(y+radius*Math.sin(angle)-40)/1320)
+    const k=4*(Math.round(v)*img.width+Math.round(u))
+    if(Math.min(img.data[k],img.data[k+1],img.data[k+2])<185){hits++;break}
+   }
+  }
+  return hits>=10
+ }
+ const row=i=>[0,1,2,3,4].filter(k=>ring(...coords(i,k))).length>=4
+ // Ignore unrelated sheets with square fiducials.
+ if(!row(0)||!row(1))return
+ for(let i=2;i<60;i++)if(!row(i))return i
+ return 60
+}
 function autoRead(){
  const e=draft(),n=choiceCount(),math=e.standard&&e.j===1
  $('#align').hidden=true;$('#confirmScan').innerHTML='';$('#finishScan').innerHTML=''
@@ -12667,6 +12724,12 @@ function autoRead(){
  let rows=[]
  if(corners.length===4){
   try{
+   const printed=printedRowCount(photo,corners)
+   if(printed!=null&&printed!==n){
+    found=[]
+    $('#statusScan').textContent='인쇄된 객관식 칸과 현재 '+n+'문항이 맞지 않아요. 용지와 사진을 확인하거나 직접 영역을 지정하세요.'
+    return
+   }
    const candidate=detect(photo,corners,0,n-1,true)
    if(candidate.filter(q=>q.v).length>=.8*n&&Math.abs(Math.hypot(corners[1][0]-corners[0][0],corners[1][1]-corners[0][1])/Math.hypot(corners[3][0]-corners[0][0],corners[3][1]-corners[0][1])-.697)<.15){
     if(math)candidate.push(...detect(photo,corners,21,29,true,true))
@@ -12722,8 +12785,8 @@ function previewAuto(){
  $('#scanGrade').textContent='채점 미리보기 · '+ok.filter(Boolean).length+' / '+a.length+'개 정답'+(weights.length===a.length?' · '+weights.reduce((s,w,i)=>s+(ok[i]?w:0),0)+'점':'')
 }
 function finishAuto(grade){
+ if(!scanIsCurrent())return alert('답안지가 변경됐어요. 사진을 다시 선택해 주세요.')
  const e=draft(),a=photoValues()
- if(draft()?.id!==scanSheetId)return alert('답안지가 변경됐어요. 사진을 다시 선택해 주세요.')
  if(!a.some(Boolean))return alert('답을 확인하세요.')
  if(found.some(q=>q.digits&&$('#ans'+q.i).value.trim()&&!a[q.i]))return alert('단답형은 숫자로 입력하세요.')
  if(e.a.some((x,i)=>x&&x!==a[i])&&!confirm('기존에 입력한 답을 사진 판독 결과로 교체할까요?'))return
