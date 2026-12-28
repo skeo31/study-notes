@@ -21,7 +21,8 @@ function panel(){
  return {querySelector:k=>nodes[k]??={},contains:()=>false,
   step(n){this.click({step:String(n)})},
   click(dataset){this.onclick({target:{closest:()=>({dataset})}})},
-  title:()=>nodes.h3.textContent,
+  title:()=>(nodes['.studyMonthReset']||nodes.h3).textContent,
+  resetLabel:()=>nodes['.studyMonthReset']?.ariaLabel,
   days:()=>nodes['.studyDays'].innerHTML,
   total:()=>nodes['.studyMonthTotal'].innerHTML}
 }
@@ -38,6 +39,20 @@ function fixture(){
   return {D,netWidget,studyCalendar,mountNetWidget,panels,report:()=>[reportDay,mode,route,closed],rollover:()=>day='2027-01-01'}
  `)(panels)
 }
+test('the widget header puts the resettable month between the arrows next to the title',()=>{
+ const app=fixture(),{home,timer}=app.panels
+ const widget=app.netWidget()
+ assert.match(widget,/<div class="row"><h2>순공 달력<\/h2><div class="studyMonthNav">.*data-step="-1".*data-step="0".*data-step="1".*<\/div><\/div>/)
+ assert.doesNotMatch(widget,/>오늘<|<h3/)
+ for(const p of [home,timer]){
+  p.step(1)
+  assert.equal(p.title(),'2027년 1월')
+  assert.equal(p.resetLabel(),'2027년 1월 · 이번 달로 돌아가기')
+  p.step(0)
+  assert.equal(p.title(),'2026년 12월')
+  assert.equal(p.resetLabel(),'2026년 12월 · 이번 달로 돌아가기')
+ }
+})
 test('either widget refreshes the selected detail month and leaves a closed dialog alone',()=>{
  const app=fixture(),{home,timer,box}=app.panels
  app.D.logs.push({d:'2026-12-30',time:'09:00',j:0,t:1800})
