@@ -4,9 +4,11 @@
 // node tests/mixed-scan.cjs [index.html]
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const {PDFDocument,StandardFonts}=require('pdf-lib')
+process.env.DISABLE_SYSTEM_FONTS_LOAD='1'
 const {GlobalFonts,createCanvas,DOMMatrix,Path2D,ImageData}=require('@napi-rs/canvas')
 // Avoid system-dependent Arial substitution changing the OCR fallback path.
 const fontPath=process.env.OCR_TEST_FONT||'/usr/share/fonts/opentype/urw-base35/C059-Bold.otf'
+assert(GlobalFonts.registerFromPath(path.join(path.dirname(fontPath),'C059-Roman.otf'),'ScanFixture'),'Missing C059-Roman.otf')
 assert(GlobalFonts.registerFromPath(fontPath,'ScanFixture'),'Install fonts-urw-base35 or set OCR_TEST_FONT to C059-Bold.otf')
 Object.assign(globalThis,{DOMMatrix,Path2D,ImageData})
 const tess=require('tesseract.js')
