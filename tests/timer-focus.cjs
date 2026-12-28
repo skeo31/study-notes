@@ -352,12 +352,41 @@ async function checkTimerEntryAndWeek(browser){
  const panel=page.locator('#timer .studyMonth'),grip=panel.locator('.studyFold')
  const count=()=>panel.locator('[data-date]').count()
  assert.equal(await count(),31)
- await grip.evaluate(g=>g.scrollIntoView({block:'center'}))
- const box=await grip.boundingBox(),x=box.x+box.width/2,y=box.y+box.height-12
- await page.mouse.move(x,y)
- await page.mouse.down()
- await page.mouse.move(x,y-65,{steps:4})
- await page.mouse.up()
+ // At each stop, verify that a partial drag changes the height before release.
+ const height=()=>panel.locator('.studyDays').evaluate(g=>g.getBoundingClientRect().height)
+ async function drag(rows,expected,cancel=false){
+  await grip.evaluate(g=>g.scrollIntoView({block:'center'}))
+  const box=await grip.boundingBox(),x=box.x+box.width/2,y=box.y+box.height-12
+  const pitch=await panel.locator('.studyDays').evaluate(g=>
+   g.querySelector('button').getBoundingClientRect().height+parseFloat(getComputedStyle(g).rowGap))
+  const before=await height()
+  await page.mouse.move(x,y)
+  await page.mouse.down()
+  const dy=rows*pitch
+  await page.mouse.move(x,y+dy*.4,{steps:3})
+  assert.ok(Math.abs(await height()-before-dy*.4)<2,'the grid follows the pointer between weeks')
+  await page.mouse.move(x,y+dy,{steps:4})
+  if(cancel)await grip.dispatchEvent('pointercancel',{pointerId:1,pointerType:'mouse'})
+  await page.mouse.up()
+  await panel.locator('.studyClip').waitFor({state:'detached'})
+  assert.equal(await count(),expected)
+  if(cancel)assert.ok(Math.abs(await height()-before)<1)
+  assert.equal(await page.locator('#home .studyDays [data-date]').count(),31)
+ }
+ await drag(-1,31,true)
+ for(const n of [4,3,2,1]){
+  await drag(-.92,n*7)
+  assert.equal(await panel.locator('[data-date]').last().getAttribute('data-date'),'2027-01-03')
+ }
+ for(const n of [2,3,4])await drag(.93,n*7)
+ await drag(1,31)
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await drag(-1.75,21)
+ await grip.tap()
+ await panel.locator('.studyClip').waitFor({state:'detached'})
+ assert.equal(await count(),31)
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await grip.tap()
  assert.equal(await count(),7)
  assert.match(await panel.locator('.studyMonthTotal').textContent(),/주간 00:30:00/)
  assert.equal(await page.locator('#home .studyDays [data-date]').count(),31)
@@ -368,13 +397,17 @@ async function checkTimerEntryAndWeek(browser){
  await grip.tap()
  assert.equal(await count(),31)
  await grip.press('ArrowUp')
- assert.equal(await count(),7)
+ assert.equal(await count(),28)
+ await grip.press('ArrowUp')
+ assert.equal(await count(),21)
  await page.reload()
  await grip.waitFor()
+ assert.equal(await count(),21)
+ await grip.press('Home')
  assert.equal(await count(),7)
  assert.deepEqual(errors,[])
  await page.close()
- console.log('PASS timer entry, selected day, live timer and weekly calendar drag, tap, keys and reload')
+ console.log('PASS timer entry, selected day, live timer and calendar resize, cancellation, tap, keys and reload')
 }
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
