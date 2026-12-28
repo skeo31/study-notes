@@ -183,13 +183,16 @@ async function checkStudyMonth(page,owner){
   const rect=node=>node.getBoundingClientRect()
   const card=rect(el.parentElement),row=rect(el.querySelector('.row'))
   const total=rect(el.querySelector('.studyMonthTotal')),days=rect(el.querySelector('.studyDays'))
-  const gaps=[row.top-card.top,total.top-row.bottom,days.top-total.bottom,card.bottom-days.bottom]
+  const grip=rect(el.querySelector('.studyFold')),bar=rect(el.querySelector('.heightControl'))
+  const gaps=[row.top-card.top,total.top-row.bottom,days.top-total.bottom,bar.top-days.bottom,card.bottom-bar.bottom]
   const minHeight=selector=>Math.min(...Array.from(el.querySelectorAll(selector),b=>rect(b).height))
-  return {gaps,nav:minHeight('.studyMonthNav button'),date:minHeight('[data-date]'),height:card.height}
+  return {gaps,grip:grip.height,bar:bar.height,nav:minHeight('.studyMonthNav button'),date:minHeight('[data-date]'),height:card.height}
  })
  console.log('Study month',owner,page.viewportSize().width,sizes)
  // Include the card border in the outer gaps. Rows must never overlap.
- for(const [i,limit] of [8,4,8,16].entries())assert.ok(sizes.gaps[i]>=0 && sizes.gaps[i]<=limit,owner+' gap '+i)
+ for(const [i,limit] of [8,4,8,1,2].entries())assert.ok(sizes.gaps[i]>=0 && sizes.gaps[i]<=limit,owner+' gap '+i)
+ assert.equal(sizes.bar,24)
+ assert.equal(sizes.grip,44)
  assert.ok(Number.isFinite(sizes.nav) && sizes.nav>=44 && sizes.date>=46)
 }
 async function checkRail(browser){
@@ -272,9 +275,83 @@ async function checkRail(browser){
  await page.close()
  console.log('PASS Duo rail sides, timer, close/reopen and return to horizontal layout')
 }
+async function checkTimerEntryAndWeek(browser){
+ const page=await browser.newPage({timezoneId:'Asia/Seoul',hasTouch:true,viewport:{width:469,height:669},reducedMotion:'reduce'})
+ page.setDefaultTimeout(5000)
+ const errors=[]
+ page.on('pageerror',err=>errors.push(err.message))
+ await page.route('**/*',r=>r.request().resourceType()==='document'
+  ?r.fulfill({contentType:'text/html',body:html}):r.abort())
+ await page.addInitScript(()=>localStorage.setItem('studyNotes:guideHidden','1'))
+ await page.clock.setFixedTime(new Date('2026-12-31T16:00:00+09:00'))
+ await page.goto('https://study.example/')
+ await page.locator('nav .timerTrigger').click()
+ await page.waitForURL('**/#timer')
+ const top=page.locator('#timer .timerAdd'),lower=page.locator('#timer .addLog')
+ await top.waitFor()
+ assert.equal(await top.textContent(),'+ 기록 추가')
+ assert.equal(await lower.textContent(),'+')
+ assert.equal(await lower.getAttribute('aria-label'),'기록 추가')
+ const state=()=>page.evaluate(()=>[D.start,D.track,D.label,D.limit,D.nextRoutine])
+ await page.evaluate(()=>{
+  document.documentElement.classList.add('ios-duo')
+  saveDockSide('right')
+  logView.anchor='2026-12-23'
+  begin(3,'긴 학습 기록을 표시하는 동안에도 버튼이 겹치지 않도록 확인',50)
+ })
+ const active=await state()
+ for(const [width,height,duo] of [[469,669,true],[951,669,true],[320,568,false],[430,932,false]]){
+  await page.setViewportSize({width,height})
+  await page.evaluate(duo=>document.documentElement.classList.toggle('ios-duo',duo),duo)
+  const fits=await top.evaluate(add=>{
+   const row=add.parentElement,a=add.getBoundingClientRect(),detail=add.nextElementSibling.getBoundingClientRect()
+   const status=row.querySelector('.runningInfo').getBoundingClientRect()
+   return a.height>=44&&a.width>=44&&a.right<=detail.left&&Math.abs(a.top-detail.top)<1&&
+    (status.top>=a.bottom||status.right<=a.left)&&row.scrollWidth<=row.clientWidth+1
+  })
+  assert.ok(fits,'timer header at '+width)
+ }
+ await lower.tap()
+ assert.equal(await page.locator('#box [name=d]').inputValue(),'2026-12-23')
+ await page.locator('#box .closeIcon').click()
+ await top.tap()
+ assert.equal(await page.locator('#box [name=d]').inputValue(),'2026-12-31')
+ assert.equal(await page.locator('#box select[name=j]').inputValue(),'3')
+ await page.locator('#box [name=time]').fill('09:00')
+ await page.locator('#box form button.primary').click()
+ await page.locator('#box').waitFor({state:'hidden'})
+ assert.deepEqual(await state(),active)
+ const panel=page.locator('#timer .studyMonth'),grip=panel.locator('.studyFold')
+ const count=()=>panel.locator('[data-date]').count()
+ assert.equal(await count(),31)
+ await grip.evaluate(g=>g.scrollIntoView({block:'center'}))
+ const box=await grip.boundingBox(),x=box.x+box.width/2,y=box.y+box.height-12
+ await page.mouse.move(x,y)
+ await page.mouse.down()
+ await page.mouse.move(x,y-65,{steps:4})
+ await page.mouse.up()
+ assert.equal(await count(),7)
+ assert.match(await panel.locator('.studyMonthTotal').textContent(),/주간 00:30:00/)
+ assert.equal(await page.locator('#home .studyDays [data-date]').count(),31)
+ await panel.locator('[data-step="-1"]').click()
+ assert.equal(await panel.locator('[data-date]').first().getAttribute('data-date'),'2026-12-21')
+ await panel.locator('.studyMonthReset').click()
+ assert.equal(await panel.locator('[data-date]').last().getAttribute('data-date'),'2027-01-03')
+ await grip.tap()
+ assert.equal(await count(),31)
+ await grip.press('ArrowUp')
+ assert.equal(await count(),7)
+ await page.reload()
+ await grip.waitFor()
+ assert.equal(await count(),7)
+ assert.deepEqual(errors,[])
+ await page.close()
+ console.log('PASS timer entry, selected day, live timer and weekly calendar drag, tap, keys and reload')
+}
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
  try{
+  await checkTimerEntryAndWeek(browser)
   await checkRail(browser)
   for(const mode of ['unavailable','blocked'])await check(browser,mode)
  }
