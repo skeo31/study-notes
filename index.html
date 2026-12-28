@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Notes · 2028 수능</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-iiA/h8Zy54yDJGyFwoLbppLG+yCAsuBx7JkJFmxm1oA='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-IfWmICFGYldAQUV5GjZxEJh2dvOCyWT1vB1N+FGdg/E='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
 <meta name="description" content="Study Notes(수능 Notes)는 일정과 공부 시간, 교재 필기, OMR 채점과 오답을 관리하는 학습 앱입니다. 기기에 저장하고 선택한 경우 Google Drive와 동기화합니다.">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-notes/apple-touch-icon.png?v=notebook-1">
 <link rel="icon" type="image/png" sizes="48x48" href="/study-notes/favicon.png?v=notebook-1">
@@ -3162,7 +3162,7 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.6.27'
+const driveRevision='1.6.28'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
@@ -5115,13 +5115,13 @@ function deskIcon(i){
   'M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 2v4m-4 3h8m-6-3h4v3h-4Z']
  return `<i class="sym sym${i}"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${shapes[i]}"/></svg></i>`
 }
-function relativePeriod(){
- const days=(Date.parse(focusDate)-Date.parse(day))/864e5
+function relativePeriod(anchor=focusDate,unit=periodIx,today=day){
+ const days=(Date.parse(anchor)-Date.parse(today))/864e5
  const month=d=>Number(d.slice(0,4))*12+Number(d.slice(5,7))
- const n=[month(focusDate)-month(day),(days-weekday(focusDate)+weekday(day))/7,days][periodIx]
- if(!n)return ['이번 달','이번 주','오늘'][periodIx]
+ const n=[month(anchor)-month(today),(days-weekday(anchor)+weekday(today))/7,days][unit]
+ if(!n)return ['이번 달','이번 주','오늘'][unit]
  const a=Math.abs(n)
- const text=periodIx===0&&a<=12?['','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열','열한','열두'][a]+' 달':a+['개월','주','일'][periodIx]
+ const text=unit===0&&a<=12?['','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열','열한','열두'][a]+' 달':a+['개월','주','일'][unit]
  return text+(n<0?' 전':' 후')
 }
 function calendarToolbar(){
@@ -5950,7 +5950,10 @@ function tick(){
   reconcileSubject();D.day=day;save();retryLocal()
   // Leave OMR inputs, PDF selection and open editors mounted at rollover.
   timerPage()
-  if(dateChanged){errors();home()}
+  if(dateChanged){
+   errors();home()
+   $('#box[open] .logPeriod input')?.oninput?.()
+  }
   else{
    mountNetWidget('home')
    refreshLogPanel(true,'#home')
@@ -6559,6 +6562,11 @@ function chooseLogPeriod(report=false){
  const panel=$('#box .logPeriod'),input=panel.querySelector('input')
  const [prev,today,next]=panel.querySelectorAll('.logMove button')
  const tabs=panel.querySelectorAll('[data-mode]')
+ function updateTodayLabel(){
+  const current=['오늘','이번 주','이번 달'][mode]
+  today.textContent=mode===0&&realDate(input.value)?relativePeriod(input.value,2,date()):current
+  today.title=current+'로 돌아가기'
+ }
  function render(){
   tabs.forEach((button,i)=>{
    button.classList.toggle('on',mode===i)
@@ -6571,12 +6579,12 @@ function chooseLogPeriod(report=false){
   const [a,b]=studyPeriod(mode,anchor)
   prev.disabled=a==='0001-01-01'
   next.disabled=b==='9999-12-31'
-  today.textContent=['오늘','이번 주','이번 달'][mode]
+  updateTodayLabel()
   panel.querySelector('small').textContent=(mode===1?'월요일부터 일요일까지 · ':'')+(a===b?a:a+' ~ '+b)
  }
  function move(step){
   const [a,b]=studyPeriod(mode,anchor)
-  if(!step)anchor=day
+  if(!step)anchor=date()
   else if(mode===2){
    const month=shift(step<0?a:b,step).slice(0,7)
    anchor=pickedStudyDate({type:'month',value:month},anchor)
@@ -6588,6 +6596,7 @@ function chooseLogPeriod(report=false){
  prev.onclick=()=>move(-1)
  today.onclick=()=>move(0)
  next.onclick=()=>move(1)
+ input.oninput=updateTodayLabel
  input.onchange=()=>{
   const value=pickedStudyDate(input,anchor)
   if(value){anchor=value;render()}
