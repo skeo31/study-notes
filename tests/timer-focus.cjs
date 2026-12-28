@@ -283,7 +283,7 @@ async function checkTimerEntryAndWeek(browser){
  await page.route('**/*',r=>r.request().resourceType()==='document'
   ?r.fulfill({contentType:'text/html',body:html}):r.abort())
  await page.addInitScript(()=>localStorage.setItem('studyNotes:guideHidden','1'))
- await page.clock.setFixedTime(new Date('2026-12-31T16:00:00+09:00'))
+ await page.clock.setFixedTime(new Date('2026-12-30T23:59:59+09:00'))
  await page.goto('https://study.example/')
  await page.locator('nav .timerTrigger').click()
  await page.waitForURL('**/#timer')
@@ -296,6 +296,14 @@ async function checkTimerEntryAndWeek(browser){
  const moves=dialog.locator('.logMove button'),reset=moves.nth(1),dayInput=dialog.locator('input')
  await picker.tap()
  assert.equal(await reset.textContent(),'오늘')
+ // The open picker keeps its draft while the rest of the timer advances overnight.
+ await page.clock.setFixedTime(new Date('2026-12-31T00:00:01+09:00'))
+ await page.evaluate(()=>tick())
+ assert.equal(await dayInput.inputValue(),'2026-12-30')
+ assert.equal(await reset.textContent(),'1일 전')
+ await reset.tap()
+ assert.equal(await dayInput.inputValue(),'2026-12-31')
+ await page.clock.setFixedTime(new Date('2026-12-31T16:00:00+09:00'))
  for(const label of ['1일 전','2일 전']){
   await moves.first().tap()
   assert.equal(await reset.textContent(),label)
