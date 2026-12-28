@@ -189,7 +189,8 @@ async function checkRail(browser){
  }
  const clockPositions=()=>mini.locator('.railSession,.railNet').evaluateAll(nodes=>nodes.map(node=>{
   const {left,top,width}=node.getBoundingClientRect()
-  return [left+width/2,top]
+  // Ignore subpixel rounding differences between Chromium builds.
+  return [left+width/2,top].map(n=>Math.round(n*10)/10)
  }))
  for(const [width,height,side] of [[466,678,'right'],[469,669,'left'],[469,669,'right'],[951,669,'right']]){
   await page.setViewportSize({width,height})
