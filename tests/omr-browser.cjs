@@ -58,12 +58,40 @@ async function run(){
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,jpeg?'image/jpeg':'image/png',.76))
     const transfer=new DataTransfer()
     transfer.items.add(new File([blob],jpeg?'form.jpg':'form.png',{type:blob.type}))
+    const decode=window.createImageBitmap
+    if(mode==='reopen'){
+     // The shared dialog queues its close event. Deliver it during the next
+     // scan, before the real bitmap resolves, regardless of decoder speed.
+     const box=$('#box')
+     const closed=new Promise(resolve=>box.addEventListener('close',resolve,{once:true}))
+     box.close()
+     photoStart()
+     window.createImageBitmap=async(...args)=>{
+      const bitmap=await decode(...args)
+      await closed
+      return bitmap
+     }
+    }
     const el=$('#box input[type=file]')
     el.files=transfer.files
-    await photoLoad(el)
+    try{await photoLoad(el)}finally{window.createImageBitmap=decode}
     return {key,status:$('#statusScan').textContent,values:$('#ans0')?photoValues():[],preview:!!$('#ans0')}
    },{n,mode,jpeg})
   }
+  await setup(20)
+  const reopened=await scan(25,'reopen')
+  assert.equal(reopened.preview,false)
+  assert.match(reopened.status,/문항이 맞지/)
+  assert(!await page.evaluate(()=>draft().a.some(Boolean)))
+  const cleanup=await page.evaluate(async()=>{
+   const box=$('#box'),loaded=!!photo
+   const closed=new Promise(resolve=>box.addEventListener('close',resolve,{once:true}))
+   box.close()
+   await closed
+   return {loaded,cleared:photo===null}
+  })
+  assert.deepEqual(cleanup,{loaded:true,cleared:true})
+  console.log('PASS rapid reopen keeps the new scan and releases it on close')
   for(const n of [20,25,30,45])for(const jpeg of [false,true]){
    await setup(n)
    const {key,values,status}=await scan(n,'clear',jpeg)
