@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Notes · 2028 수능</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-cPmNNYlJCn+qQ0Y9iTFGXu4lyBPdhicKZ8lOOLxkRh0='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-LFg5OlHJmWFK2nry42btBWVJUU0BnCEZ6VNN/QLSpzE='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
 <meta name="description" content="Study Notes(수능 Notes)는 일정과 공부 시간, 교재 필기, OMR 채점과 오답을 관리하는 학습 앱입니다. 기기에 저장하고 선택한 경우 Google Drive와 동기화합니다.">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-notes/apple-touch-icon.png?v=notebook-1">
 <link rel="icon" type="image/png" sizes="48x48" href="/study-notes/favicon.png?v=notebook-1">
@@ -2161,8 +2161,11 @@ html body :is(#box,#home,#timer) .studyDays button.hasStudy{background:color-mix
 :is(#box,#home,#timer) .studyDays button[aria-current=date]{box-shadow:inset 0 0 0 1.5px var(--blue)}
 :is(#box,#home,#timer) .studyDays button b{font-size:clamp(10px,3.7cqi,14px);font-weight:650;white-space:nowrap}
 :is(#box,#home,#timer) .studyDays button:not(.hasStudy) b{font-weight:400;color:var(--secondary)}
-/* Compact columns still fit all seven daily durations. */
-:is(#home,#timer) .studyMonth>.row{align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 4px}
+/* The 44px month controls already provide space around the widget title. */
+:is(#home,#timer) .card:has(>.studyMonth){padding-block:5px 12px}
+:is(#home,#timer) .studyMonth>.row{margin:0;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 4px}
+:is(#home,#timer) .studyMonthTotal{margin:0 0 5px;line-height:1.25}
+:is(#home,#timer) .studyDays{margin-bottom:0}
 :is(#home,#timer) .studyMonth h2{margin:0;white-space:nowrap}
 :is(#home,#timer) .studyMonthNav{flex:none;flex-wrap:nowrap;margin-left:auto}
 :is(#home,#timer) .studyMonthNav button{min-width:40px;min-height:44px}
@@ -3153,11 +3156,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.6.25'
+const driveRevision='1.6.26'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-28',changes:['성적 추이에서 전체 회차를 기본으로 표시하고 예시에서도 최근 3회·5회·10회 선택 지원']},
+ {version:driveRevision,date:'2026-12-28',changes:['홈과 학습 타이머에서 순공 달력 제목 위아래, 월 합계 아래와 마지막 날짜 줄 아래 여백 축소']},
+ {version:'1.6.25',date:'2026-12-28',changes:['성적 추이에서 전체 회차를 기본으로 표시하고 예시에서도 최근 3회·5회·10회 선택 지원']},
  {version:'1.6.24',date:'2026-12-28',changes:['순공 달력 제목 옆에서 월을 이동하고 연월을 누르면 이번 달로 복귀','OMR 사진 창을 닫고 바로 다시 열 때 판독이 멈추는 문제 수정']},
  {version:'1.6.23',date:'2026-12-28',changes:['OMR 중복 마킹과 문항 수가 맞지 않는 용지 확인, 정답표 번호 재판독 보완']},
  {version:'1.6.22',date:'2026-12-28',changes:['좁은 화면에서 과목별 리포트 제목과 주간·월간 날짜를 한 줄로 표시']},
