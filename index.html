@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Notes · 2028 수능</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-ToiQMFe3MgybEkqQkH1HJ5SRj9butQp1+xXdjnNYxbc='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-EMVh1mcOoYpTXicQynWmevYYOlh/ZJJMJdnRyk1lc1g='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
 <meta name="description" content="Study Notes(수능 Notes)는 일정과 공부 시간, 교재 필기, OMR 채점과 오답을 관리하는 학습 앱입니다. 기기에 저장하고 선택한 경우 Google Drive와 동기화합니다.">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-notes/apple-touch-icon.png?v=notebook-1">
 <link rel="icon" type="image/png" sizes="48x48" href="/study-notes/favicon.png?v=notebook-1">
@@ -349,8 +349,7 @@ nav a.active,nav a.active svg{color:color-mix(in srgb,var(--navink,var(--blue)) 
 :is(#home,#timer) .briefLogs{width:100%;font-size:13px;margin:0 0 12px;background:color-mix(in srgb,var(--attention) 10%,var(--surface));color:var(--attention)}
 .logItems{max-height:430px;overflow:auto}
 :is(#home,#timer) .logItems>p{margin:0;padding:8px 0;font-size:14px;line-height:1.45;color:var(--secondary)}
-:is(#home,#timer) .card:has(>.logResize,>.routineResize){padding-bottom:4px}
-:is(#home,#timer) .card:has(>.reportResize){padding-bottom:0}
+:is(#home,#timer) .card:has(>.heightControl){padding-bottom:0}
 .routineContents{display:flow-root}
 :is(#home,#timer) :is(.reportBody,.routineBody){min-height:0;overflow:auto;overflow-anchor:none}
 :is(#home,#timer) .reportResults{display:flow-root}
@@ -2554,18 +2553,17 @@ html body :is(#home,#timer) .logActions button::after{content:"";position:absolu
 }
 #home .calendarBox :is(.week,.week>div,.week>button,.datesGrid,.strip){min-width:0}
 #home .desk .todo button:first-of-type{overflow-wrap:anywhere}
-:is(#home,#timer) .heightControl{display:grid;place-items:center;height:44px}
-:is(#home,#timer) .heightControl [role=slider]{display:grid;place-items:center;width:max(50%,100px);height:44px;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:12px}
+:is(#home,#timer) .heightControl{display:grid;place-items:center;height:24px;grid-template-rows:100%}
+:is(#home,#timer) .heightControl [role=slider]{display:grid;place-items:center;width:min(100%,160px);height:44px;touch-action:none;-webkit-tap-highlight-color:transparent;cursor:ns-resize;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:12px}
 :is(#home,#timer) .heightControl [role=slider]::before{content:"";width:46px;height:5px;border-radius:8px;background:var(--secondary);opacity:.48;transition:width .09s,height .09s,background .09s,opacity .09s}
 :is(#home,#timer) .heightControl [role=slider]:is(:focus-visible,:active)::before{opacity:1}
 :is(#home,#timer) .heightControl [role=slider].atDefault::before{width:66px;height:7px;background:var(--blue);opacity:1}
 /* Keep the 44px target inside the card, even when the calendar sticks to the bottom. */
-:is(#home,#timer) .heightControl:is(.calResize,.reportResize){height:24px;grid-template-rows:100%}
-:is(#home,#timer) :is(.calResize,.reportResize) [role=slider]{
+:is(#home,#timer) .heightControl [role=slider]{
  position:relative;align-self:end;padding-top:20px;outline-offset:-3px
 }
 /* Only the center extends over the scrollable content. */
-:is(#home,#timer) :is(.calResize,.reportResize) [role=slider]:not(:focus-visible){
+:is(#home,#timer) .heightControl [role=slider]:not(:focus-visible){
  clip-path:polygon(0 20px,calc(50% - 36px) 20px,calc(50% - 36px) 0,calc(50% + 36px) 0,calc(50% + 36px) 20px,100% 20px,100% 100%,0 100%)
 }
 /* The calendar grip sits in a break in the divider, including on a sticky toolbar. */
@@ -3124,11 +3122,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.6.20'
+const driveRevision='1.6.21'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-28',changes:['주간·월간 달력과 과목별 리포트의 높이 조절 손잡이 위아래 여백 축소']},
+ {version:driveRevision,date:'2026-12-28',changes:['달력·과목별 리포트·시간대별 기록·학습 루틴의 높이 조절 손잡이와 드래그 동작 통일']},
+ {version:'1.6.20',date:'2026-12-28',changes:['주간·월간 달력과 과목별 리포트의 높이 조절 손잡이 위아래 여백 축소']},
  {version:'1.6.19',date:'2026-12-28',changes:['주간·월간 달력 아래의 여분 공간을 없애고 높이 조절 손잡이의 터치 영역을 44px로 유지']},
  {version:'1.6.18',date:'2026-12-28',changes:['화면 크기가 바뀌어도 홈 사진 확대 시 자르기 비율 유지','자정을 넘는 일정을 각 날짜에 나눠 표시하고 원본 일정 하나로 관리','열린 순공 달력과 이번 주 순공 합계를 바로 갱신','화면 이동 후 다시 연 미니 타이머가 일찍 접히는 문제 수정','기록 편집 시 기존 중복 시간 재합산 방지 및 5초 미만 일괄 정리에서 시간·과목을 수정한 기록 보호']},
  {version:'1.6.17',date:'2026-12-28',changes:['세로 미니 타이머를 시작하거나 정지해도 시·분·초와 누적 글자 위치 유지','미니 타이머를 열고 조작하지 않을 때 독바로 돌아가는 시간을 2.5초로 단축']},
@@ -5147,9 +5146,9 @@ function mountHeightControl(board,{name,label,pref,step,rows=1,bounds,apply,auto
   e.preventDefault()
   grip.focus({preventScroll:true})
   const id=e.pointerId,startY=e.clientY,startSize=current
-  // A drag can start in the transparent extension. A tap still belongs to the calendar.
-  const cell=name==='calResize'&&startY<bar.getBoundingClientRect().top&&
-   document.elementsFromPoint(e.clientX,startY).find(el=>board.contains(el)&&el.matches('.calDate,.event,.slots'))
+  // A drag can start in the transparent extension. Pass stationary taps to the underlying control.
+  const cell=startY<bar.getBoundingClientRect?.()?.top&&
+   document.elementsFromPoint(e.clientX,startY).find(el=>board.contains(el)&&el.matches(name==='calResize'?'.calDate,.event,.slots':'button,input,label,select'))
   drag=new AbortController()
   const opts={capture:true,signal:drag.signal}
   let moved=false,offset=(startSize-normal)*rows

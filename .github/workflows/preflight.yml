@@ -1,0 +1,47 @@
+name: Preflight
+
+on:
+  pull_request:
+    branches: [main]
+  merge_group:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Check ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [general, pdf, responsive, drive, security]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install headless Chromium
+        if: matrix.suite == 'pdf' || matrix.suite == 'responsive'
+        run: npx --no-install playwright install --with-deps --only-shell chromium
+      - name: Run offline tests
+        run: npm test -- "${{ matrix.suite }}"
+      - name: Audit locked test dependencies
+        if: "!cancelled() && matrix.suite == 'security'"
+        run: npm audit --audit-level=high
+
+  preflight:
+    name: Preflight gate
+    runs-on: ubuntu-latest
+    needs: checks
+    if: always()
+    steps:
+      - name: Require all groups
+        run: test "${{ needs.checks.result }}" = success

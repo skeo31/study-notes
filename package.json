@@ -1,0 +1,17 @@
+{
+  "name": "study-notes-checks",
+  "private": true,
+  "scripts": {
+    "test": "node scripts/check.cjs"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "0.1.100",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "4.10.38",
+    "playwright": "1.62.1",
+    "tesseract.js": "7.0.0"
+  }
+}

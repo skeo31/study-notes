@@ -167,11 +167,11 @@ test('date arrows have 34px faces, extended tap areas and a divider flanking the
  assert.match(src,/\.toolbar \.tools button:not\(\.primary\)::after\{[^}]*inset:-5px/)
  assert.match(src,/#home \.calResize::before\{[^}]*height:1px;[^}]*var\(--line\)/)
 })
-test('calendar and report grips fill 24px with a 44px touch target and no extra bottom inset',()=>{
+test('all widget grips fill 24px with a 44px touch target and no extra bottom inset',()=>{
  const css=src.slice(0,src.indexOf('</head>'))
- assert.match(css,/\.heightControl:is\(\.calResize,\.reportResize\)\{height:24px;grid-template-rows:100%/)
- assert.match(css,/:is\(\.calResize,\.reportResize\) \[role=slider\]\{[^}]*align-self:end;padding-top:20px/)
- assert.match(css,/\.card:has\(>\.reportResize\)\{padding-bottom:0\}/)
+ assert.match(css,/\.heightControl\{[^}]*height:24px;grid-template-rows:100%/)
+ assert.match(css,/\.heightControl \[role=slider\]\{[^}]*align-self:end;padding-top:20px/)
+ assert.match(css,/\.card:has\(>\.heightControl\)\{padding-bottom:0\}/)
  assert.match(css,/\.heightControl \[role=slider\]\{[^}]*height:44px;[^}]*touch-action:none/)
  assert.doesNotMatch(css,/\.calResize[^{]*\{[^}]*safe-area-inset-bottom/)
  const month={children:Array(42),firstElementChild:{offsetHeight:42},getBoundingClientRect:()=>({top:127})}

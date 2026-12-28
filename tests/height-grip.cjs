@@ -6,7 +6,7 @@ const start=src.indexOf('function mountHeightControl('),end=src.indexOf('\n}',st
 assert(start>=0&&end>start)
 const factory=Function('document','window','localStorage','safeGet','planAtOffset',src.slice(start,end+2)+'\nreturn mountHeightControl')
 
-function create({saved,normal=200,min=44,max=430,rows=1,edge,autoScroll=true,cell,planAtOffset}={}){
+function create({saved,normal=200,min=44,max=430,rows=1,edge,autoScroll=true,cell,kind,planAtOffset}={}){
  const pref='height',storage=new Map(),window=new EventTarget()
  if(saved)storage.set(pref,String(saved))
  const localStorage={setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}
@@ -42,7 +42,7 @@ function create({saved,normal=200,min=44,max=430,rows=1,edge,autoScroll=true,cel
  }
  const mount=factory(document,window,localStorage,k=>storage.get(k),planAtOffset)
  let size
- const measure=mount(board,{name:cell?'calResize':'logResize',label:'기록',pref,step:10,rows,autoScroll,
+ const measure=mount(board,{name:kind||(cell?'calResize':'logResize'),label:'기록',pref,step:10,rows,autoScroll,
   bounds:()=>({min,max,normal}),apply:x=>size=x})
  function pointer(type,y=0,id=1,x=100,at=100){
   const e=Object.assign(new Event(type,{cancelable:true}),{clientY:y,clientX:x,pointerId:id,pointerType:'touch',button:0})
@@ -216,3 +216,18 @@ test('routine grip persists independent home and timer heights, clamps to conten
  assert.equal(home.style.height,'430px')
  assert.equal(storage.has('sn:home:routineHeight'),false)
 })
+
+for(const kind of ['logResize','routineResize','reportResize']){
+ test(kind+' shares drag distance, snap and tap forwarding',()=>{
+  let taps=0
+  const cell={isConnected:true,matches:q=>q.split(',').includes('button'),click:()=>taps++}
+  const a=create({kind,cell,saved:150})
+  a.down(90);a.up(91)
+  assert.equal(taps,1)
+  a.down(90);a.move(120);assert.equal(a.size(),180)
+  a.move(133);assert(a.snapped());a.up(140)
+  assert.equal(a.saved(),undefined)
+  a.down(90);a.cancel()
+  assert.equal(taps,1)
+ })
+}

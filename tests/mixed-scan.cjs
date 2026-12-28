@@ -1,5 +1,5 @@
 // Node 24. Run from the repository root. Uses the checked-in PDF.js and English model.
-// npm install --no-save --package-lock=false pdf-lib@1.17.1 pdfjs-dist@5.6.205 @napi-rs/canvas@0.1.100 tesseract.js@7.0.0
+// npm install --no-save --package-lock=false pdf-lib@1.17.1 pdfjs-dist@4.10.38 @napi-rs/canvas@0.1.100 tesseract.js@7.0.0
 // pdfjs-dist supplies only standard fonts. UI and storage are isolated in memory.
 // node tests/mixed-scan.cjs [index.html]
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')

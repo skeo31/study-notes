@@ -159,8 +159,12 @@ async function run(){
   await roundTrip(other)
   await roundTrip(page)
   const snapshot=async p=>p.evaluate(async()=>{
-   const m=D.m[0],pair=await fileStore(m.id),ink=await fileStore('book-0-1')
-   return [m.n,m.qs.map(x=>x.id),m.qs[1].memo,D.w[0].question,ink[0].color,...pair.map(x=>x.name)]
+   // roundTrip pauses sync. Lazy file downloads require the same active mock session.
+   active=true
+   try{
+    const m=D.m[0],pair=await fileStore(m.id),ink=await fileStore('book-0-1')
+    return [m.n,m.qs.map(x=>x.id),m.qs[1].memo,D.w[0].question,ink[0].color,...pair.map(x=>x.name)]
+   }finally{active=false;clearTimeout(delay)}
   })
   const expected=[name,['legacy-1','legacy-2','auto-book-3'],'other device','legacy-1','#123456','paper.txt','answers.txt']
   assert.deepEqual(await snapshot(other),expected)
