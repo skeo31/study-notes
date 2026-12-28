@@ -12,7 +12,7 @@ const suites = {
     'storage-check.cjs','study-calendar.cjs','timer-safety.cjs','widget-order.cjs','widget-regression.cjs'
   ],
   pdf: [
-    'html-reader.cjs','mixed-scan.cjs','pdf-ranges.cjs','reader-load.cjs','reader-store.cjs','scan-rescan.cjs'
+    'answer-ocr.cjs','exam-forms.cjs','omr-browser.cjs','scan-guards.cjs','html-reader.cjs','mixed-scan.cjs','pdf-ranges.cjs','reader-load.cjs','reader-store.cjs','scan-rescan.cjs'
   ],
   responsive: [
     'height-grip.cjs','phone-dock.cjs','phone-timer.cjs','report-layout.cjs','score-layout.cjs',

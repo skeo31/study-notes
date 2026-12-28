@@ -61,7 +61,7 @@ npm audit --audit-level=high
 | 그룹 | 개별 실행 | 검사 파일 |
 |---|---|---|
 | 일반 기능 | `npm test -- general` | `app-test.cjs`, `dock-hold.cjs`, `guide.cjs`, `library-exams.cjs`, `log-period.cjs`, `net-widget.cjs`, `photo-widget.cjs`, `routine-edit.cjs`, `routines.cjs`, `settings.cjs`, `storage-check.cjs`, `study-calendar.cjs`, `timer-safety.cjs`, `widget-order.cjs`, `widget-regression.cjs` |
-| PDF·OCR | `npm test -- pdf` | `html-reader.cjs`, `mixed-scan.cjs`, `pdf-ranges.cjs`, `reader-load.cjs`, `reader-store.cjs`, `scan-rescan.cjs` |
+| PDF·OCR | `npm test -- pdf` | `answer-ocr.cjs`, `exam-forms.cjs`, `omr-browser.cjs`, `scan-guards.cjs`, `html-reader.cjs`, `mixed-scan.cjs`, `pdf-ranges.cjs`, `reader-load.cjs`, `reader-store.cjs`, `scan-rescan.cjs` |
 | 반응형 화면 | `npm test -- responsive` | `height-grip.cjs`, `phone-dock.cjs`, `phone-timer.cjs`, `report-layout.cjs`, `score-layout.cjs`, `scroll-handoff.cjs`, `timer-focus.cjs`, `week-layout.cjs` |
 | Drive 동기화 | `npm test -- drive` | `material-color.cjs`, `restore-safety.cjs`, `routine-sync.cjs`, `subject-sync.cjs`, `sync-check.mjs`, `sync-regression.mjs` |
 | 인증 및 보안 | `npm test -- security` | `auth-integration.mjs`, `script-policy.mjs`, `auth-server/worker.test.mjs` |
@@ -69,7 +69,7 @@ npm audit --audit-level=high
 경로가 없는 파일은 모두 `tests/` 아래에 있습니다. 새 파일은 `scripts/check.cjs`의 한 그룹에만 등록하세요. 누락·중복·없는 파일은 시작 전에 오류로 처리합니다.
 
 - `mixed-scan.cjs`는 로컬 PDF.js와 영문 OCR 모델을 사용합니다. 잠금 파일에 pdf-lib, 표준 글꼴용 pdfjs-dist, @napi-rs/canvas, tesseract.js가 포함됩니다.
-- `scan-rescan.cjs`와 `timer-focus.cjs`는 Playwright Chromium을 사용합니다. 시스템 Chromium을 쓰려면 각각 `CHROMIUM`과 `CHROMIUM_PATH`에 실행 파일 경로를 지정하세요.
+- `omr-browser.cjs`, `scan-rescan.cjs`, `timer-focus.cjs`는 Playwright Chromium을 사용합니다. 시스템 Chromium을 쓰려면 앞의 두 검사는 `CHROMIUM`, 마지막 검사는 `CHROMIUM_PATH`에 실행 파일 경로를 지정하세요.
 - 실패한 파일은 결과 표에서 찾고 해당 로그 그룹에서 예외와 예상값을 확인하세요. 예를 들어 `node tests/height-grip.cjs`로 다시 실행할 수 있습니다. 제한 시간은 혼합 인식 10분, 나머지는 파일당 2분입니다.
 
 ### 배포 전 검사
@@ -77,3 +77,21 @@ npm audit --audit-level=high
 `.github/workflows/preflight.yml`은 main 대상 PR, 병합 대기열, main 푸시, 수동 실행에서 다섯 그룹을 검사합니다. 한 그룹이 실패해도 나머지 검사를 계속합니다. 인증 및 보안 그룹은 의존성 감사에서 high 이상이 발견되거나 조회에 실패해도 실패합니다.
 
 배포 전에 통과를 강제하려면 main 규칙에서 PR을 의무화하고 필수 상태 검사에 **Preflight gate**를 등록하세요. 직접 푸시나 규칙 우회를 허용하면 푸시 후 검사와 Pages 배포가 동시에 진행될 수 있습니다. 이 워크플로는 배포하거나 저장소 설정을 바꾸지 않습니다.
+
+### 과목별 OMR·문항 인식 검증
+
+`npm test -- pdf`로 실행합니다. 아래 예시는 매번 동일한 난수 시드로 생성합니다. 수험생의 답안이나 기출 문제 원문을 수집하지 않습니다.
+
+- `tests/exam-forms.cjs`는 수능형·교육청형·고2·사설형과 문항별 연습을 포함한 26개 구성을 가로·세로 및 기울기와 색상을 바꿔 104장으로 검사합니다. 실물 용지와의 일치 여부는 보장하지 않습니다. 같은 구조를 공유하는 과목이 있습니다.
+- 800개 합성 마킹에서 두 번째로 진한 표시를 검토할 기준을 추정합니다. 별도 시드의 답안지에서 빈칸·중복·덜 지운 표시를 보류하는지 확인합니다. 기존 수동 확인 조건은 유지합니다. Tesseract 언어 모델의 가중치는 변경하지 않습니다.
+- 수학은 고2형의 22~30번 단답과 선택과목형의 16~22번·29~30번 단답을 구분합니다. 후자는 지정한 문항 번호로 각각 영역을 읽는 검사입니다. 앱의 기본 양식은 2028형이며 구형 수능 용지 전체를 자동으로 구별하지 않습니다.
+- 앱이 출력하는 SVG를 이미지로 바꿔 20·25·30·45문항 양식에서 모서리, 객관식과 세 자리 단답 칸을 확인합니다. 문항 분리는 1~3단 모의 토큰과 별도 혼합 PDF 검사로 나누어 확인합니다.
+- `tests/answer-ocr.cjs`는 두 글꼴 굵기의 표 8장을 로컬 영문 OCR로 읽습니다. 번호가 일부 틀린 표는 확대 재판독에서 번호가 완전하고 답이 처음과 같을 때만 허용합니다. 재판독 결과가 다르면 보류합니다.
+
+구조 참고 자료는 EBSi 2026년 6월 고2 [수학](https://wdown.ebsi.co.kr/W61001/01exam/20260604/go2/math_main_hsj_3513X31L.pdf), [통합사회](https://wdown.ebsi.co.kr/W61001/01exam/20260604/go2/sat_main_hsj_MK5R2211.pdf), [통합과학](https://wdown.ebsi.co.kr/W61001/01exam/20260604/go2/gat_main_hsj_ZXD8228W.pdf) 정답 및 해설과 [2027학년도 수능 안내](https://www.ice.go.kr/upload/ice/na/bbs_1482/2026/04/b38c68a1f07bfba215f2107e1e040910.pdf)입니다.
+
+### 오인식·덮어쓰기 방지 검사
+
+- `tests/omr-browser.cjs`는 Chromium에서 인쇄용 SVG를 PNG 또는 기울어진 JPEG로 만든 뒤 사진 입력, 답안 반영, 새로고침 후 재확인까지 실행합니다. 20·25·30·45문항 사이의 잘못된 조합 12개와 미리보기 도중 답안·배점·정답·문항 형식 변경을 검사합니다.
+- `tests/scan-guards.cjs`는 손상된 정답표, 가로·세로가 모두 가능한 마킹, 단원별 지문 번호 재시작, 문항 추출 중 수정·취소를 검사합니다. 불확실한 결과가 기존 기록을 덮어쓰지 않아야 합니다.
+- 전용 양식의 문항 수 검사는 검은 모서리 네 개와 시작 두 행의 원이 보일 때 적용합니다. 일반 OMR, 잘린 사진, 문항 수가 같은 다른 과목까지 구분할 수는 없습니다.

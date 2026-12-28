@@ -157,6 +157,25 @@ async function check(browser,mode){
  await page.close()
  console.log('PASS fullscreen '+mode+', close/reopen, midnight, automatic breaks, rotation, storage warnings')
 }
+function assertPixel(actual,expected,label){
+ const delta=Math.abs(actual-expected)
+ // Account only for floating-point error at the boundary (e.g. 418.1 - 418).
+ const roundoff=Number.EPSILON*Math.max(Math.abs(actual),Math.abs(expected))
+ assert.ok(Number.isFinite(delta)&&delta<=0.1+roundoff,
+  `${label}: expected ${expected}px ±0.1px, got ${actual}px (Δ ${delta}px)`)
+}
+function assertDockPosition(actual,expected){
+ for(const key of ['left','bottom','width','height'])assertPixel(actual[key],expected[key],'dock '+key)
+ assert.equal(actual.padding,expected.padding,'home bottom padding')
+}
+function assertClockPositions(actual,expected){
+ assert.equal(actual.length,expected.length,'rail clock count')
+ for(const [i,[x,top]] of expected.entries()){
+  assert.equal(actual[i].length,expected[i].length,`clock ${i} coordinate count`)
+  assertPixel(actual[i][0],x,`clock ${i} centerX`)
+  assertPixel(actual[i][1],top,`clock ${i} top`)
+ }
+}
 async function checkRail(browser){
  const page=await browser.newPage({timezoneId:'Asia/Seoul',viewport:{width:466,height:678},reducedMotion:'reduce'})
  page.setDefaultTimeout(5000)
@@ -189,8 +208,7 @@ async function checkRail(browser){
  }
  const clockPositions=()=>mini.locator('.railSession,.railNet').evaluateAll(nodes=>nodes.map(node=>{
   const {left,top,width}=node.getBoundingClientRect()
-  // Ignore subpixel rounding differences between Chromium builds.
-  return [left+width/2,top].map(n=>Math.round(n*10)/10)
+  return [left+width/2,top]
  }))
  for(const [width,height,side] of [[466,678,'right'],[469,669,'left'],[469,669,'right'],[951,669,'right']]){
   await page.setViewportSize({width,height})
@@ -203,20 +221,21 @@ async function checkRail(browser){
   assert.equal(before.left<width/2,side==='left')
   await trigger.click({delay:650})
   await mini.waitFor()
-  assert.deepEqual(await position(),before)
+  assertDockPosition(await position(),before)
   await checkControls()
   const stopped=await clockPositions()
+  assert.equal(stopped.length,2,'session and cumulative clocks')
   await mini.locator('.primary').click()
   await mini.locator('.railSession').waitFor()
-  assert.deepEqual(await position(),before)
-  assert.deepEqual(await clockPositions(),stopped)
+  assertDockPosition(await position(),before)
+  assertClockPositions(await clockPositions(),stopped)
   await checkControls()
   await mini.locator('.dockFold').click()
-  assert.deepEqual(await position(),before)
+  assertDockPosition(await position(),before)
   await trigger.press('Shift+Enter')
   assert.equal(await mini.locator('select').isDisabled(),true)
   await mini.locator('.primary').click()
-  assert.deepEqual(await clockPositions(),stopped)
+  assertClockPositions(await clockPositions(),stopped)
   await page.keyboard.press('Escape')
   assert.equal(await mini.count(),0)
   assert.equal(new URL(page.url()).hash,'')
