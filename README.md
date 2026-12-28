@@ -48,6 +48,8 @@ PDF.js 4.10.38, Tesseract.js 6.0.1, Tesseract.js-core 6.0.0, 영어 인식 데�
 저장소 루트에서 Node.js 24로 실행합니다. 처음 설치할 때는 네트워크가 필요합니다.
 
 ```sh
+# Ubuntu에서 모의 이미지 글꼴 설치 (다른 환경에서는 OCR_TEST_FONT에 C059-Bold.otf 경로 지정)
+sudo apt-get install -y fonts-urw-base35
 npm ci --ignore-scripts --no-audit --no-fund
 npx --no-install playwright install --with-deps --only-shell chromium
 npm test

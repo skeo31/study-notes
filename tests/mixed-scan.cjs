@@ -4,7 +4,10 @@
 // node tests/mixed-scan.cjs [index.html]
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const {PDFDocument,StandardFonts}=require('pdf-lib')
-const {createCanvas,DOMMatrix,Path2D,ImageData}=require('@napi-rs/canvas')
+const {GlobalFonts,createCanvas,DOMMatrix,Path2D,ImageData}=require('@napi-rs/canvas')
+// Avoid system-dependent Arial substitution changing the OCR fallback path.
+const fontPath=process.env.OCR_TEST_FONT||'/usr/share/fonts/opentype/urw-base35/C059-Bold.otf'
+assert(GlobalFonts.registerFromPath(fontPath,'ScanFixture'),'Install fonts-urw-base35 or set OCR_TEST_FONT to C059-Bold.otf')
 Object.assign(globalThis,{DOMMatrix,Path2D,ImageData})
 const tess=require('tesseract.js')
 const html=fs.readFileSync(process.argv[2]||'index.html','utf8')
@@ -34,7 +37,7 @@ async function fixture(spec,side,trace,opt,api) {
   for(const item of layout.split(',').filter(Boolean)){
    const k=item[0],[num,pos]=item.slice(1).split('@'),x=k==='R'?335:48,y=Number(pos)||124
    function line(s,x,y,size=14){
-    if('icR'.includes(k)){raster=true;g.font='bold '+size+'px Arial';g.fillText(s,x,y)}
+    if('icR'.includes(k)){raster=true;g.font='bold '+size+'px ScanFixture';g.fillText(s,x,y)}
     else pg.drawText(s,{x,y:800-y,font:k==='v'?alt:font,size})
    }
    if(k==='f')line(num,280,774,10)

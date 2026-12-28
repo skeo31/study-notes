@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Notes · 2028 수능</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-EMVh1mcOoYpTXicQynWmevYYOlh/ZJJMJdnRyk1lc1g='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-FOjsoRTYxOvMlD2A7Ub3mXqDEd7Nm/aqbp8LMtq4Lds='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
 <meta name="description" content="Study Notes(수능 Notes)는 일정과 공부 시간, 교재 필기, OMR 채점과 오답을 관리하는 학습 앱입니다. 기기에 저장하고 선택한 경우 Google Drive와 동기화합니다.">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-notes/apple-touch-icon.png?v=notebook-1">
 <link rel="icon" type="image/png" sizes="48x48" href="/study-notes/favicon.png?v=notebook-1">
@@ -3126,7 +3126,7 @@ const driveRevision='1.6.21'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-28',changes:['달력·과목별 리포트·시간대별 기록·학습 루틴의 높이 조절 손잡이와 드래그 동작 통일']},
+ {version:driveRevision,date:'2026-12-28',changes:['달력·과목별 리포트·시간대별 기록·학습 루틴의 높이 조절 손잡이와 드래그 동작 통일','순공 달력 월 합계 표시와 안내 문구 정리']},
  {version:'1.6.20',date:'2026-12-28',changes:['주간·월간 달력과 과목별 리포트의 높이 조절 손잡이 위아래 여백 축소']},
  {version:'1.6.19',date:'2026-12-28',changes:['주간·월간 달력 아래의 여분 공간을 없애고 높이 조절 손잡이의 터치 영역을 44px로 유지']},
  {version:'1.6.18',date:'2026-12-28',changes:['화면 크기가 바뀌어도 홈 사진 확대 시 자르기 비율 유지','자정을 넘는 일정을 각 날짜에 나눠 표시하고 원본 일정 하나로 관리','열린 순공 달력과 이번 주 순공 합계를 바로 갱신','화면 이동 후 다시 연 미니 타이머가 일찍 접히는 문제 수정','기록 편집 시 기존 중복 시간 재합산 방지 및 5초 미만 일괄 정리에서 시간·과목을 수정한 기록 보호']},
@@ -6178,7 +6178,6 @@ function studyMonthPanel(){
   <div class="studyMonthNav"><h3 aria-live="polite"></h3>${arrow(-1,'이전 달')}<button type="button" data-step="0">오늘</button>${arrow(1,'다음 달')}</div>
   <div class="studyMonthTotal"></div>
   <div class="studyDays"></div>
-  <small>종료한 기록 기준이에요. 날짜를 누르면 그날의 과목별 리포트가 열려요.</small>
  </div>`
 }
 function bindStudyMonth(panel,anchor,owner){
@@ -6197,7 +6196,7 @@ function bindStudyMonth(panel,anchor,owner){
   const selected=refresh&&panel.contains(document.activeElement)&&document.activeElement?.dataset?.date
   const times=[...sums.values()].filter(t=>t>0),sum=times.reduce((a,b)=>a+b,0)
   panel.querySelector('h3').textContent=month.slice(0,4)+'년 '+m+'월'
-  panel.querySelector('.studyMonthTotal').innerHTML=`<strong>${clock(sum)}</strong><span>공부한 날 ${times.length}일</span>`
+  panel.querySelector('.studyMonthTotal').innerHTML=`<strong>총 ${clock(sum)}</strong><span>공부한 날 ${times.length}일</span>`
   panel.querySelector('.studyDays').innerHTML=join([...weekdays].map(w=>'<span>'+w+'</span>'))+
    join(Array.from({length:Number(last.slice(8))},(_,i)=>{
     const d=month+'-'+pad(i+1),t=sums.get(d)||0
