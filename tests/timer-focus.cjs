@@ -176,6 +176,22 @@ function assertClockPositions(actual,expected){
   assertPixel(actual[i][1],top,`clock ${i} top`)
  }
 }
+async function checkStudyMonth(page,owner){
+ const panel=page.locator('#'+owner+' .studyMonth')
+ await panel.locator('[data-date]').first().waitFor()
+ const sizes=await panel.evaluate(el=>{
+  const rect=node=>node.getBoundingClientRect()
+  const card=rect(el.parentElement),row=rect(el.querySelector('.row'))
+  const total=rect(el.querySelector('.studyMonthTotal')),days=rect(el.querySelector('.studyDays'))
+  const gaps=[row.top-card.top,total.top-row.bottom,days.top-total.bottom,card.bottom-days.bottom]
+  const minHeight=selector=>Math.min(...Array.from(el.querySelectorAll(selector),b=>rect(b).height))
+  return {gaps,nav:minHeight('.studyMonthNav button'),date:minHeight('[data-date]'),height:card.height}
+ })
+ console.log('Study month',owner,page.viewportSize().width,sizes)
+ // Include the card border in the outer gaps. Rows must never overlap.
+ for(const [i,limit] of [8,4,8,16].entries())assert.ok(sizes.gaps[i]>=0 && sizes.gaps[i]<=limit,owner+' gap '+i)
+ assert.ok(Number.isFinite(sizes.nav) && sizes.nav>=44 && sizes.date>=46)
+}
 async function checkRail(browser){
  const page=await browser.newPage({timezoneId:'Asia/Seoul',viewport:{width:466,height:678},reducedMotion:'reduce'})
  page.setDefaultTimeout(5000)
@@ -244,6 +260,14 @@ async function checkRail(browser){
  await page.setViewportSize({width:430,height:932})
  await mini.locator('.quickTimes').waitFor()
  assert.equal(await mini.locator('.railTimes').isVisible(),false)
+ await page.keyboard.press('Escape')
+ await checkStudyMonth(page,'home')
+ await page.setViewportSize({width:951,height:669})
+ await checkStudyMonth(page,'home')
+ await trigger.click()
+ await checkStudyMonth(page,'timer')
+ await page.setViewportSize({width:430,height:932})
+ await checkStudyMonth(page,'timer')
  assert.deepEqual(errors,[])
  await page.close()
  console.log('PASS Duo rail sides, timer, close/reopen and return to horizontal layout')
