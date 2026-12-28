@@ -14,7 +14,7 @@ const code=[
  part('const logView=', 'function total('),
  part('function updateTimerDay()', 'function recordTimerThrough('),
  part('function openTodayReport()', 'function studyByDay('),
- part('function addStudyLog()', '// Fullscreen is a view'),
+ part('function addStudyLog(', '// Fullscreen is a view'),
  part('function subjectReportCard(', '// A compound IndexedDB key')
 ].join('\n')
 function app(logs=[],supportsMonth=true){
@@ -87,6 +87,25 @@ test('applying the picker filters records without moving the report and vice ver
  assert.match(a.results.innerHTML,/2024\.2\.1 – 2\.29 ·/)
  assert.deepEqual(a.logView,{mode:1,anchor:'2027-01-03'})
  assert.equal(a.logPanel(),a.list.outerHTML)
+})
+test('timer shortcut opens today, log shortcut uses the selected day, and both preserve a live timer',()=>{
+ const a=app(),today='2026-12-31'
+ a.chooseLogPeriod();a.set('2026-12-24');a.apply()
+ Object.assign(a.D,{start:Date.parse(today+'T23:45'),track:3,limit:30,nextRoutine:2,label:'복습'})
+ const before=structuredClone(a.D)
+ a.addStudyLog(today)
+ assert.match(a.markup(),/name=d [^>]*value="2026-12-31"/)
+ a.box.close()
+ assert.deepEqual(a.logView,{mode:0,anchor:'2026-12-24'})
+ a.addStudyLog()
+ assert.match(a.markup(),/name=d [^>]*value="2026-12-24"/)
+ a.box.close()
+ assert.deepEqual(a.D,before)
+ a.addStudyLog(today)
+ a.submit({d:today,time:'20:30',j:'3',minutes:'25',seconds:'0',label:'기출'})
+ assert.deepEqual(a.D.logs.map(x=>[x.d,x.time,x.j,x.t,x.label,x.manual]),[[today,'20:30',3,1500,'기출',true]])
+ assert.equal(a.logView.anchor,today)
+ assert.deepEqual({...a.D,logs:[]},before)
 })
 test('manual entry uses the selected day, writes both dates together, and keeps the report',()=>{
  const a=app()
