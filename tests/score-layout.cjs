@@ -8,7 +8,7 @@ function part(a,b){
  return html.slice(i,j)
 }
 function app(){
- const page={style:{setProperty(){}}}
+ const page={style:{setProperty(){}},querySelector(){return null}}
  const code=[
   part('const defaultSubjects=', '// Correct a displaced modal'),
   part('const uid=()=>crypto.randomUUID()', 'function init()'),
@@ -21,12 +21,22 @@ function app(){
  return Function('page',code+`
  const subjects={...defaultSubjects},colors=defaultColors,subjectRows=[{id:0,name:'국어',color:colors[0]}]
  const $=()=>page,sectionLabel=s=>s,sourceList=()=>['평가원','EBS','A&B <끝>']
- return {D,subjects,view:(name='',type=0)=>{src=name;mode=type;report();return page.innerHTML}}
+ return {D,subjects,view:(name='',type=0)=>{src=name;mode=type;report();return page.innerHTML},
+  selectPeriod:i=>{period(i);return page.innerHTML}}
  `)(page)
 }
 function checkPicker(panel){
  assert.equal(panel.match(/<select aria-label="출처"/g)?.length,1)
  assert.match(panel,/<div class="card"><div class="scoreHeading">.*?<\/div>\s*<label class="scoreSource">.*?<select aria-label="출처" onchange="src=this.value;report\(\)"><option value="">전체 출처<\/option>/)
+}
+function checkPeriod(panel,selected,first,last){
+ const picker=panel.match(/<select\b[^>]*aria-label="그래프 회차"[^>]*>([\s\S]*?)<\/select>/)
+ assert.ok(picker,'graph period selector')
+ const options=[...picker[1].matchAll(/<option\b([^>]*)>([^<]+)<\/option>/g)]
+ assert.deepEqual(options.map(m=>m[2].trim()),['전체 회차','최근 3회','최근 5회','최근 10회'])
+ assert.equal(Math.max(0,options.findIndex(m=>/\bselected\b/.test(m[1]))),selected)
+ const rounds=[...panel.matchAll(/<text\b[^>]*>(\d+)회<\/text>/g)].map(m=>+m[1])
+ assert.deepEqual(rounds,Array.from({length:last-first+1},(_,i)=>first+i))
 }
 test('example graph keeps a visible sample label, score dots and a single source picker in the header',()=>{
  const a=app(),out=a.view()
@@ -34,8 +44,32 @@ test('example graph keeps a visible sample label, score dots and a single source
  assert.match(out,/<b>국어 모의고사<\/b><span class="chip [^"]*">예시<\/span>/)
  assert.doesNotMatch(out,/모의고사 -|선은 내 점수|성적통지표/)
  assert.match(out,/점은 내 점수/)
- assert.equal(out.match(/<circle /g).length,3)
+ assert.equal(out.match(/<circle /g).length,6)
+ checkPeriod(out,0,1,6)
+ checkPeriod(a.selectPeriod(1),1,4,6)
+ checkPeriod(a.selectPeriod(0),0,1,6)
  assert.match(a.view('',1),/0점이 1등급컷/)
+})
+test('all rounds is the default, and switching ranges changes the graph and average but not the report table',()=>{
+ const a=app()
+ a.D.e=Array.from({length:12},(_,i)=>({
+  j:0,n:'시험 '+(i+1),d:'2026-10-'+String(i+1).padStart(2,'0'),src:i%2?'EBS':'평가원',v:81+i,c:[85,78,71]
+ })).reverse()
+ function check(out,index,first,last,mean){
+  checkPeriod(out,index,first,last)
+  assert.ok(out.includes('컷이 있는 '+(last-first+1)+'회 평균은 1컷 대비 <b>+'+mean+'점</b>'))
+  assert.equal(out.match(/<tr>/g).length,last+1) // includes column headings
+ }
+ const initial=a.view()
+ assert.equal(initial.match(/<circle /g).length,12)
+ check(initial,0,1,12,1.5)
+ check(a.selectPeriod(1),1,10,12,6)
+ check(a.selectPeriod(2),2,8,12,5)
+ check(a.selectPeriod(3),3,3,12,2.5)
+ check(a.selectPeriod(0),0,1,12,1.5)
+ check(a.view('EBS',1),0,1,6,2)
+ check(a.selectPeriod(1),1,4,6,5)
+ check(a.selectPeriod(0),0,1,6,2)
 })
 test('changing source updates summary, graph and table together, including OMR detail links',()=>{
  const a=app()
@@ -72,6 +106,20 @@ test('empty filters keep a usable picker, escape names and allow the user to ret
  const missingCuts=a.view('평가원',1)
  checkPicker(missingCuts)
  assert.match(missingCuts,/1등급컷을 입력한 시험이 없어요/)
+})
+test('cut comparison uses only the selected rounds and leaves missing cuts blank',()=>{
+ const a=app()
+ a.D.e=Array.from({length:5},(_,i)=>({
+  j:0,n:'모의 '+i,d:'2026-12-0'+(i+1),src:'EBS',v:90,c:i===0?[88,80,72]:[]
+ }))
+ const all=a.view('EBS',1)
+ checkPeriod(all,0,1,5)
+ assert.match(all,/컷이 있는 1회 평균은 1컷 대비 <b>\+2점/)
+ const recent=a.selectPeriod(1)
+ assert.match(recent,/선택한 회차 중 1등급컷을 입력한 시험이 없어요/)
+ assert.doesNotMatch(recent,/<figure>|평균은/)
+ assert.equal(recent.match(/<tr>/g).length,6)
+ checkPeriod(a.selectPeriod(0),0,1,5)
 })
 test('subject strips and timer shortcuts share a 36px minimum height, preserving 44px touch targets',()=>{
  assert.match(html,/:is\(#score,#errors,#files\)>\.filters button,\s*#timer \.instantKeys button\{position:relative;min-height:36px;padding-block:0\}/)
