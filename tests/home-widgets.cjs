@@ -444,7 +444,10 @@ test('live home and timer cards survive repeated folds, rotations, breakpoints a
  await page.evaluate(()=>{
   D.m=[{id:uid(),n:'회전 검사',j:0,u:'자료',src:'기타',s:0,local:true,qs:[]}]
   D.e=[{j:0,d:day,v:90,n:'연습',src:'기타',c:[93,85,75]}]
+  // The compact empty-state routine has no grip until its first stage.
+  D.queue=[[0,'독서',30],[6,'휴식',5]]
   home()
+  timerPage()
  })
  for(const owner of ['home','timer']){
   await page.evaluate(owner=>go(owner),owner)
