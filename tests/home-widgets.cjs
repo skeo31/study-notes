@@ -31,7 +31,7 @@ async function device(t,enabled=true){
  }
  return page
 }
-test('shared layout and per-screen overrides persist, switch and reset independently',async t=>{
+test('home and timer use only common, portrait and landscape settings on every display',async t=>{
  const page=await device(t,false)
  const screen=async(w,h,mode)=>{
   await page.setViewportSize({width:w,height:h})
@@ -45,36 +45,32 @@ test('shared layout and per-screen overrides persist, switch and reset independe
  for(const selector of ['#widgetBulk','#widgetScreen']){
   assert.ok((await page.locator(selector).boundingBox()).height>=44,selector)
  }
+ const labels=['공통','세로','가로']
+ assert.deepEqual(await mode.locator('option').allTextContents(),labels)
  await mode.selectOption('portrait')
  await page.locator('#widget-quote').check()
  await page.locator('#widgetPanel [data-key="quote"] .orderHandle').press('ArrowUp')
  await mode.selectOption('landscape')
  assert.equal(await page.locator('#widget-quote').isChecked(),false)
  await page.locator('#widget-exams').check()
- await mode.selectOption('openLandscape')
- await page.locator('#widget-quote').check()
- await mode.selectOption('foldPortrait')
- await page.locator('#widget-exams').check()
+ assert.match(await page.locator('#widgetScreenHint').textContent(),/모든 가로 화면/)
  await page.locator('[data-save-section=widget]').click()
  await page.locator('#timerWidgetEdit').click()
+ assert.deepEqual(await page.locator('#timerWidgetScreen option').allTextContents(),labels)
  await page.locator('#timerWidgetScreen').selectOption('landscape')
  await page.locator('#timerWidget-rank').uncheck()
  await page.locator('[data-save-section=timerWidget]').click()
  await page.evaluate(()=>document.querySelector('#box').close())
  assert.deepEqual(await state(),[true,false,true])
  assert.ok(await page.evaluate(()=>layouts.widget.order.indexOf('quote')<layouts.widget.order.indexOf('exams')))
- await screen(1100,820,'landscape')
- assert.deepEqual(await state(),[false,true,false])
- await screen(466,678,'foldPortrait')
- assert.deepEqual(await state(),[true,true,true])
- await screen(678,466,'foldLandscape')
- assert.deepEqual(await state(),[false,true,false])
- await screen(951,669,'openLandscape')
- assert.deepEqual(await state(),[true,true,false])
- await screen(669,951,'openPortrait')
- assert.deepEqual(await state(),[true,false,true])
- await screen(469,669,'openPortrait')
- assert.deepEqual(await state(),[true,false,true])
+ for(const [w,h] of [[1100,820],[466,678],[669,951],[469,669],[678,466],[951,669],[390,844],[844,390]]){
+  const portrait=w<h
+  await screen(w,h,portrait?'portrait':'landscape')
+  assert.deepEqual(await state(),[portrait,!portrait,portrait])
+  assert.equal(await page.evaluate(()=>layouts.widget.order.indexOf('quote')<layouts.widget.order.indexOf('exams')),portrait)
+  assert.equal(await page.locator('#home [data-extra=quote]').count(),+portrait)
+  assert.equal(await page.locator('#home [data-extra=exams]').count(),+!portrait)
+ }
  await screen(820,1100,'portrait')
  await page.reload()
  await page.waitForFunction(()=>typeof booted!=='undefined'&&booted)
@@ -105,6 +101,45 @@ test('shared layout and per-screen overrides persist, switch and reset independe
  assert.equal(await page.evaluate(()=>D.start),start)
  assert.match(await page.locator('#timer .hero .clock').textContent(),/\d+:\d\d:\d\d/)
  assert.match(await page.locator('#timer .hero .live').textContent(),/50분/)
+})
+test('legacy Duo choices migrate once by orientation, including order and divider, and stay reset',async t=>{
+ const page=await device(t,false)
+ await page.evaluate(()=>{
+  const order=layouts.widget.order
+  const custom=['calendar','quote','split',...order.filter(k=>!['calendar','split','quote'].includes(k))]
+  const original={order,quote:false,exams:false},alternate={order:custom,quote:true,exams:false}
+  localStorage.setItem(widgetPrefKey,JSON.stringify({order,screens:{
+   portrait:alternate,openPortrait:original,foldPortrait:original,
+   openLandscape:{...original,exams:true},foldLandscape:alternate
+  }}))
+  const timerOrder=layouts.timerWidget.order
+  localStorage.setItem(timerWidgetPrefKey,JSON.stringify({order:timerOrder,screens:{
+   foldPortrait:{order:timerOrder,rank:false},foldLandscape:{order:timerOrder,net:false}
+  }}))
+ })
+ async function check(width,height){
+  await page.setViewportSize({width,height})
+  await page.reload()
+  await page.waitForFunction(()=>typeof booted!=='undefined'&&booted)
+  const portrait=width<height
+  assert.deepEqual(await page.evaluate(()=>[showWidget('quote'),showWidget('exams'),
+   layouts.widget.order.indexOf('quote')<layouts.widget.order.indexOf('split'),
+   layouts.timerWidget.visible.rank,layouts.timerWidget.visible.net]),[portrait,!portrait,portrait,!portrait,portrait])
+ }
+ for(const [w,h] of [[466,678],[669,951],[678,466],[951,669],[390,844]])await check(w,h)
+ await page.evaluate(()=>settings())
+ for(const section of ['widget','timerWidget']){
+  await page.locator('#'+section+'Edit').click()
+  assert.equal(await page.locator('#'+section+'Screen').inputValue(),'portrait')
+  await page.locator('#'+section+'Inherit').click()
+  await page.locator('[data-save-section='+section+']').click()
+  assert.deepEqual(await page.evaluate(section=>Object.keys(JSON.parse(localStorage.getItem(layouts[section].key)).screens),section),['landscape'])
+ }
+ await page.setViewportSize({width:669,height:951})
+ await page.reload()
+ await page.waitForFunction(()=>typeof booted!=='undefined'&&booted)
+ assert.deepEqual(await page.evaluate(()=>[showWidget('quote'),showWidget('exams'),layouts.timerWidget.visible.rank]),[false,false,true])
+ await check(678,466)
 })
 test('17 cards fit in light and dark, shared exam dates, daily phrases and reload',async t=>{
  const page=await device(t)

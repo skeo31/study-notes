@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Notes · 2028 수능</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-a6rKH+0dX0975cDpgfNLybQvA2uIoNS4IXgw7D1+J28='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-zM1nSDxrCQClpbzIPBkkFcjmUhgyVobfLXbIYB68N24='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
 <meta name="description" content="Study Notes(수능 Notes)는 일정과 공부 시간, 교재 필기, OMR 채점과 오답을 관리하는 학습 앱입니다. 기기에 저장하고 선택한 경우 Google Drive와 동기화합니다.">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-notes/apple-touch-icon.png?v=notebook-1">
 <link rel="icon" type="image/png" sizes="48x48" href="/study-notes/favicon.png?v=notebook-1">
@@ -3280,11 +3280,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.7.2'
+const driveRevision='1.7.3'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-29',changes:['회전·접힘 전환 시 순공 달력과 위젯 유지, 조절 중 화면이 바뀌면 잘못된 높이 저장 방지','좁은 화면에서 해설 분할 비율을 보존하고 복습 메뉴 위치를 화면에 맞게 조정']},
+ {version:driveRevision,date:'2026-12-29',changes:['홈과 학습 타이머의 위젯 배치를 공통·세로·가로로 정리하고 듀오도 접힘 상태와 관계없이 같은 방향의 배치를 사용']},
+ {version:'1.7.2',date:'2026-12-29',changes:['회전·접힘 전환 시 순공 달력과 위젯 유지, 조절 중 화면이 바뀌면 잘못된 높이 저장 방지','좁은 화면에서 해설 분할 비율을 보존하고 복습 메뉴 위치를 화면에 맞게 조정']},
  {version:'1.7.1',date:'2026-12-29',changes:['문항을 확대하고 좌우로 움직여도 풀이 메모 위치를 고정하고 문항 탭 왼쪽에서 표시·숨김 지원','홈 위젯의 제목 여백·버튼 크기와 좁은 화면에서 문항 번호, 시험 일정, 목표 표시 개선']},
  {version:'1.7.0',date:'2026-12-29',changes:['홈 위젯 17개 추가 · 이어서 공부하기, 교재 진도율과 회독, 목표와 학습 통계, 랜덤 복습, 디데이와 시험 일정 등','홈과 학습 타이머의 위젯 표시·순서·좌우 배치를 가로와 세로, 듀오의 접힘과 펼침별로 저장','Liquid Glass 투명도 조절 범위를 0~50으로 확장']},
  {version:'1.6.28',date:'2026-12-29',changes:['기록과 과목별 리포트에서 선택한 날짜를 오늘·1일 전·2일 후처럼 표시하고 누르면 오늘로 복귀','홈과 학습 타이머의 순공 달력을 손잡이로 한 달 전체부터 1주까지 조절하고 표시 기간별 합계 확인']},
@@ -3527,20 +3528,9 @@ const layouts={
 function showWidget(key){return layouts.widget.visible[key]===true}
 // The old setting remains the shared layout. Each override is a complete
 // snapshot so moving the divider in one orientation cannot affect another.
-const screenLabels={common:'공통',portrait:'세로',landscape:'가로',foldPortrait:'듀오 접힘 · 세로',foldLandscape:'듀오 접힘 · 가로',openPortrait:'듀오 펼침 · 세로',openLandscape:'듀오 펼침 · 가로'}
-function widgetScreen(w=window.innerWidth,h=window.innerHeight,sw=window.screen?.width,sh=window.screen?.height){
- const size=(a,b)=>[Math.min(a,b),Math.max(a,b)]
- const duo=([s,l])=>s===466&&Math.abs(l-678)<=1?'fold':
-  ((Math.abs(s-669)<=1&&Math.abs(l-951)<=1)||(s>=468&&s<=470&&Math.abs(l-669)<=1))?'open':''
- const viewport=duo(size(w,h)),display=duo(size(sw,sh))
- const ios=document.documentElement.classList?.contains('ios-duo')
- // A split pane uses the inner display, even when screen.width still reports the cover.
- let device=viewport||display
- if(ios||display){
-  if(w===466||h===466)device='fold'
-  else if(w>=468&&w<=470||Math.abs(w-951)<=1||Math.abs(h-951)<=1||Math.abs(w-669)<=1)device='open'
- }
- return device?device+(w>h?'Landscape':'Portrait'):w>h?'landscape':'portrait'
+const screenLabels={common:'공통',portrait:'세로',landscape:'가로'}
+function widgetScreen(w=window.innerWidth,h=window.innerHeight){
+ return w>h?'landscape':'portrait'
 }
 // Freeze the first-use timer column order for this session. Evaluating
 // matchMedia on every resize would replace the running timer even when
@@ -3552,9 +3542,11 @@ function widgetProfiles(group){
  try{saved=JSON.parse(localStorage.getItem(group.key))}catch{}
  const common=readLayout(group.key,group.labels,group.visible)
  const result={common:{visible:common.visible,order:common.order}}
- for(const k of Object.keys(screenLabels).slice(1)){
-  const row=saved?.screens?.[k]
-  if(!Array.isArray(row?.order))continue
+ // Read a legacy Duo layout only when there is no general one. Resolve
+ // conflicts identically on every screen, then save only the two directions.
+ for(const [k,open,fold] of [['portrait','openPortrait','foldPortrait'],['landscape','openLandscape','foldLandscape']]){
+  const row=[k,open,fold].map(id=>saved?.screens?.[id]).find(x=>Array.isArray(x?.order))
+  if(!row)continue
   const visible={...common.visible}
   for(const id of Object.keys(visible))if(typeof row[id]==='boolean')visible[id]=row[id]
   result[k]={visible,order:layoutOrder(group.key,group.labels,row.order,visible)}
@@ -3562,16 +3554,8 @@ function widgetProfiles(group){
  savedWidgetProfiles.set(group,result)
  return result
 }
-function screenParent(profiles,screen){
- // Only Duo profiles can inherit a general orientation. Both ordinary
- // orientations inherit directly from the shared layout.
- if(screen==='common')return ''
- if(screen.endsWith('Landscape')&&profiles.landscape)return 'landscape'
- if(screen.endsWith('Portrait')&&profiles.portrait)return 'portrait'
- return 'common'
-}
 function screenLayout(profiles,screen){
- return profiles[screen]||profiles[screenParent(profiles,screen)]
+ return profiles[screen]||profiles.common
 }
 function activateWidgetScreen(redraw=true){
  const mode=widgetScreen()
@@ -3599,7 +3583,7 @@ function activateWidgetScreen(redraw=true){
 function screenControl(section,title){
  if(section==='menu')return ''
  return `<div class="screenControl"><div><select id="${section}Screen" aria-label="${title} 화면별 배치">${Object.entries(screenLabels).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select>
- <button type="button" id="${section}Inherit" hidden>기본 배치 사용</button></div>
+ <button type="button" id="${section}Inherit" hidden>공통 사용</button></div>
  <small id="${section}ScreenHint"></small>
  ${section==='widget'?'<button type="button" id="widgetBulk"></button>':''}</div>`
 }
@@ -3610,8 +3594,7 @@ function bindWidgetScreen(form,list,refresh){
  const order=form.elements[section+'Order'],keys=Object.keys(group.visible)
  const drafts=structuredClone(widgetProfiles(group))
  let original=JSON.stringify(drafts),mode=widgetScreen()
- if(!drafts[mode])mode=screenParent(drafts,mode)
- const parent=()=>screenParent(drafts,mode)
+ if(!drafts[mode])mode='common'
  const bulk=form.querySelector('#widgetBulk')
  const extras=section==='widget'?Object.keys(extraWidgetLabels).map(key=>form.elements['widget-'+key]):[]
  function describeBulk(){
@@ -3624,11 +3607,9 @@ function bindWidgetScreen(form,list,refresh){
  }
  function describe(){
   describeBulk()
-  const active=widgetScreen(),source=parent()
-  hint.textContent='현재 화면 · '+screenLabels[active]+'　'+(mode==='common'?'따로 설정하지 않은 화면에 적용돼요.':
-   drafts[mode]?'이 화면에만 적용돼요.':screenLabels[source]+' 배치 사용 중 · 변경하면 따로 저장돼요.')
+  hint.textContent='현재 화면 · '+screenLabels[widgetScreen()]+'　'+(mode==='common'?'따로 설정하지 않은 방향에 적용돼요.':
+   drafts[mode]?'모든 '+screenLabels[mode]+' 화면에 적용돼요.':'공통 배치 사용 중 · 변경하면 따로 저장돼요.')
   reset.hidden=mode==='common'||!drafts[mode]
-  reset.textContent=screenLabels[source||'common']+' 사용'
  }
  function load(){
   const layout=screenLayout(drafts,mode)
@@ -3644,8 +3625,7 @@ function bindWidgetScreen(form,list,refresh){
   const visible=Object.fromEntries(keys.map(k=>[k,form.elements[section+'-'+k].checked]))
   if(order.value===before.order.join()&&keys.every(k=>visible[k]===before.visible[k]))return
   const next={visible,order:layoutOrder(group.key,group.labels,order.value.split(','),visible)}
-  const inherited=drafts[parent()]
-  if(inherited&&JSON.stringify(inherited)===JSON.stringify(next)&&!JSON.parse(original)[mode])delete drafts[mode]
+  if(mode!=='common'&&JSON.stringify(drafts.common)===JSON.stringify(next)&&!JSON.parse(original)[mode])delete drafts[mode]
   else drafts[mode]=next
   describe()
  }
