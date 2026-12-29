@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Notes · 2028 수능</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-bj9mPKifa9GNxiUz+LN9Cq5iipHptgPGDDzU+NGv9HY='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-a6rKH+0dX0975cDpgfNLybQvA2uIoNS4IXgw7D1+J28='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
 <meta name="description" content="Study Notes(수능 Notes)는 일정과 공부 시간, 교재 필기, OMR 채점과 오답을 관리하는 학습 앱입니다. 기기에 저장하고 선택한 경우 Google Drive와 동기화합니다.">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-notes/apple-touch-icon.png?v=notebook-1">
 <link rel="icon" type="image/png" sizes="48x48" href="/study-notes/favicon.png?v=notebook-1">
@@ -3280,11 +3280,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.7.1'
+const driveRevision='1.7.2'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-29',changes:['문항을 확대하고 좌우로 움직여도 풀이 메모 위치를 고정하고 문항 탭 왼쪽에서 표시·숨김 지원','홈 위젯의 제목 여백·버튼 크기와 좁은 화면에서 문항 번호, 시험 일정, 목표 표시 개선']},
+ {version:driveRevision,date:'2026-12-29',changes:['회전·접힘 전환 시 순공 달력과 위젯 유지, 조절 중 화면이 바뀌면 잘못된 높이 저장 방지','좁은 화면에서 해설 분할 비율을 보존하고 복습 메뉴 위치를 화면에 맞게 조정']},
+ {version:'1.7.1',date:'2026-12-29',changes:['문항을 확대하고 좌우로 움직여도 풀이 메모 위치를 고정하고 문항 탭 왼쪽에서 표시·숨김 지원','홈 위젯의 제목 여백·버튼 크기와 좁은 화면에서 문항 번호, 시험 일정, 목표 표시 개선']},
  {version:'1.7.0',date:'2026-12-29',changes:['홈 위젯 17개 추가 · 이어서 공부하기, 교재 진도율과 회독, 목표와 학습 통계, 랜덤 복습, 디데이와 시험 일정 등','홈과 학습 타이머의 위젯 표시·순서·좌우 배치를 가로와 세로, 듀오의 접힘과 펼침별로 저장','Liquid Glass 투명도 조절 범위를 0~50으로 확장']},
  {version:'1.6.28',date:'2026-12-29',changes:['기록과 과목별 리포트에서 선택한 날짜를 오늘·1일 전·2일 후처럼 표시하고 누르면 오늘로 복귀','홈과 학습 타이머의 순공 달력을 손잡이로 한 달 전체부터 1주까지 조절하고 표시 기간별 합계 확인']},
  {version:'1.6.27',date:'2026-12-28',changes:['학습 타이머 상단에 기록 추가 버튼을 넣고 시간대별 기록의 추가 버튼을 +로 간소화','홈과 학습 타이머에서 순공 달력 손잡이로 주간·월간 보기 전환']},
@@ -3586,11 +3587,13 @@ function activateWidgetScreen(redraw=true){
   if(editor)editor.hint()
  }
  if(!redraw||!booted)return
- if(updates.has('timerWidget')){
-  revealSubjectReport=false
-  timerPage()
- }
+ // Keep a report opened from a calendar until the learner leaves the timer.
+ if(updates.has('timerWidget'))timerPage()
  if(updates.has('widget'))home()
+ else if(home.wide!==calendarWide.matches){
+  if(location.hash&&location.hash!=='#home')home.pending=true
+  else layoutHomeCalendar()
+ }
  if(updates.has('timerWidget')&&(!updates.has('widget')||home.pending))tick()
 }
 function screenControl(section,title){
@@ -4698,22 +4701,31 @@ function reviewOptions(i,anchor,chooseReason){
   if(w.k<steps.length)item('복습 종료',()=>moveReview(i,true))
   item('삭제',()=>deleteReview(i,anchor),'removeRecord')
  }
- dlg.addEventListener('close',()=>dlg.remove(),{once:true})
+ const events=new AbortController()
+ dlg.addEventListener('close',()=>{events.abort();dlg.remove()},{once:true})
  dlg.onclick=e=>{if(e.target===dlg){
   const r=dlg.getBoundingClientRect()
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss()
  }}
  document.body.append(dlg)
  dlg.showModal()
- if(matchMedia('(min-width:720px)').matches){
+ function place(){
+  if(!dlg.open)return
+  if(!anchor.isConnected||D.w[i]!==w)return dismiss()
+  // Restore native centering when folding or when neither side fits.
+  dlg.style.margin=dlg.style.left=dlg.style.top=''
+  if(!matchMedia('(min-width:720px)').matches)return
   const a=anchor.getBoundingClientRect(),d=dlg.getBoundingClientRect()
+  if(!a.width||!a.height||!d.width||!d.height)return
   const x=a.right+d.width+20<=innerWidth?a.right+8:a.left-d.width-8
-  if(x>=12){
+  if(x>=12&&x+d.width<=innerWidth-12){
    dlg.style.margin='0'
    dlg.style.left=x+'px'
    dlg.style.top=Math.max(12,Math.min(a.top,innerHeight-d.height-12))+'px'
   }
  }
+ for(const target of [window,window.visualViewport])target?.addEventListener('resize',place,{signal:events.signal})
+ place()
 }
 function saveReview(i,w){
  const q=w.question&&D.m.find(m=>m.id===w.book)?.qs?.find(q=>q.id===w.question)
@@ -5495,7 +5507,7 @@ function syncDockTimer(bar,net){
 }
 const calendarWide=matchMedia('(min-width:920px) and (min-height:420px)')
 const calendarScroll={mode:null,weekY:null,left:0,right:0,lift:0}
-calendarWide.addEventListener('change',home)
+calendarWide.addEventListener('change',queueWidgetScreen)
 // Shared handles use pointer capture, keyboard controls and device-only storage.
 function mountHeightControl(board,{name,label,pref,step,rows=1,bounds,apply,autoScroll=true}){
  const bar=document.createElement('div')
@@ -5512,12 +5524,14 @@ function mountHeightControl(board,{name,label,pref,step,rows=1,bounds,apply,auto
   grip.classList.toggle('atDefault',!!drag&&current===normal)
  }
  function measure(){
-  if(drag||!board.isConnected||!board.offsetWidth)return
+  if(drag||!board.isConnected||bar.isConnected===false||!board.offsetWidth)return
   const range=bounds(bar)
+  if(![range.min,range.max,range.normal].every(Number.isFinite)||range.min<=0||range.max<range.min)return
   min=range.min;max=range.max;normal=range.normal
   grip.setAttribute('aria-valuemin',min)
   grip.setAttribute('aria-valuemax',max)
   paint(saved||normal)
+  return true
  }
  function store(size){
   paint(size)
@@ -5525,10 +5539,13 @@ function mountHeightControl(board,{name,label,pref,step,rows=1,bounds,apply,auto
   try{if(saved)localStorage.setItem(pref,String(saved));else localStorage.removeItem(pref)}catch{}
  }
  grip.onpointerdown=e=>{
-  if(drag||e.button!==0||e.isPrimary===false)return
+  // A just-shown panel may not have received its first ResizeObserver callback yet.
+  if(e.button!==0||e.isPrimary===false||!measure())return
   e.preventDefault()
   grip.focus({preventScroll:true})
   const id=e.pointerId,startY=e.clientY,startSize=current
+  const width=window.innerWidth,height=window.innerHeight
+  const active=()=>board.isConnected&&bar.isConnected!==false&&board.offsetWidth&&window.innerWidth===width
   // A drag can start in the transparent extension. Pass stationary taps to the underlying control.
   const cell=startY<bar.getBoundingClientRect?.()?.top&&
    document.elementsFromPoint(e.clientX,startY).find(el=>board.contains(el)&&el.matches(name==='calResize'?'.calDate,.event,.slots':'button,input,label,select'))
@@ -5560,7 +5577,7 @@ function mountHeightControl(board,{name,label,pref,step,rows=1,bounds,apply,auto
   function extend(now){
    frame=0
    if(opts.signal.aborted)return
-   if(!board.isConnected||!board.offsetWidth)return finish({type:'blur'})
+   if(!active())return cancel()
    const vv=window.visualViewport,screenBottom=vv?vv.offsetTop+vv.height:window.innerHeight
    const bottom=outer===document.scrollingElement?screenBottom:Math.min(screenBottom,outer.getBoundingClientRect().bottom-covered)
    const edge=Math.min(1,(pointerY-bottom+64)/64)
@@ -5577,6 +5594,7 @@ function mountHeightControl(board,{name,label,pref,step,rows=1,bounds,apply,auto
   }
   const move=ev=>{
    if(ev.pointerId!==id)return
+   if(!active())return cancel()
    if(!moved&&Math.abs(ev.clientY-startY)<4)return
    moved=true
    const down=ev.clientY>=pointerY
@@ -5591,11 +5609,11 @@ function mountHeightControl(board,{name,label,pref,step,rows=1,bounds,apply,auto
    drag.abort()
    drag=null
    grip.classList.remove('atDefault')
-   if(!board.isConnected)return
-   if(ev.type!=='pointerup'){
+   if(!board.isConnected||bar.isConnected===false)return
+   if(ev.type!=='pointerup'||!active()){
     lastTap=null
-    measure()
-    if(extension)outer.scrollTop=originalTop
+    if(!measure())paint(startSize)
+    if(extension&&board.offsetWidth)outer.scrollTop=originalTop
     return
    }
    move(ev)
@@ -5615,17 +5633,21 @@ function mountHeightControl(board,{name,label,pref,step,rows=1,bounds,apply,auto
      store(normal)
     }else lastTap=tap
    }else lastTap=null
+   if(window.innerHeight!==height)measure()
   }
+  const cancel=()=>finish({type:'blur'})
   window.addEventListener('pointermove',move,opts)
-  for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,finish,event==='blur'?{signal:drag.signal}:opts)
+  for(const event of ['pointerup','pointercancel'])window.addEventListener(event,finish,opts)
+  for(const event of ['blur','hashchange','orientationchange'])window.addEventListener(event,cancel,{signal:drag.signal})
+  // Mobile browser bars can resize just the height during normal scrolling.
+  window.addEventListener('resize',()=>{if(!active())cancel()},{signal:drag.signal})
   try{grip.setPointerCapture(id)}catch{}
  }
- grip.ondblclick=e=>{e.preventDefault();if(!drag)store(normal)}
+ grip.ondblclick=e=>{e.preventDefault();if(measure())store(normal)}
  grip.onkeydown=e=>{
-  const next={ArrowUp:current-step,ArrowDown:current+step,Home:min,End:max,Enter:normal}
-  if(drag||!Object.hasOwn(next,e.key))return
+  if(!['ArrowUp','ArrowDown','Home','End','Enter'].includes(e.key)||!measure())return
   e.preventDefault()
-  store(next[e.key])
+  store({ArrowUp:current-step,ArrowDown:current+step,Home:min,End:max,Enter:normal}[e.key])
  }
  measure()
  return measure
@@ -6675,12 +6697,34 @@ function home(){
  mountReportResize('#home')
  mountRoutine('#home',routineY)
  if(showWidget('photo'))mountPhotoWidget()
- const el=$('#home .scroll'),left=$('#home .desk>section'),right=$('#home .desk>aside')
- const date=$('#home .dateHead'),barEl=$('#home .toolbar')
- left.prepend(date)
- const wide=calendarWide.matches&&!columns.nested
- const measureCalendar=mountCalendarResize(el,wide)
+ const el=$('#home .calendarBox .scroll')
+ $('#home .desk>section').prepend($('#home .dateHead'))
+ layoutHomeCalendar(changed,deskY,anchor)
  observeCalendarDots()
+ if(el){
+  bindWeekScroll(el)
+  bindWeekZoom(el)
+  el.scrollTop=view.weekY??Math.max(0,firstWeekHour(focusDate)*hourHeight()-14)
+  el.onscroll=()=>{if(el.clientHeight)view.weekY=Math.max(0,el.scrollTop)}
+ }
+ tick()
+}
+// Crossing 920px changes the scrolling surface and calendar limits. Rebind
+// just that layout, retaining the net calendar, live widgets and input focus.
+function layoutHomeCalendar(changed=false,deskY=0,anchor=null){
+ const left=$('#home .desk>section'),right=$('#home .desk>aside')
+ if(!left||!right)return
+ const date=$('#home .dateHead'),barEl=$('#home .calendarBox .toolbar')
+ const view=calendarScroll,el=$('#home .calendarBox .scroll')
+ const nested=left.classList.contains('nestedWeek'),wide=calendarWide.matches&&!nested
+ home.wide=calendarWide.matches
+ home.observer?.disconnect()
+ left.onscroll=right.onscroll=null
+ left.style.removeProperty('max-height')
+ left.style.removeProperty('--lift')
+ left.style.removeProperty('--shown')
+ $('#home .calendarBox .calResize')?.remove()
+ const measureCalendar=mountCalendarResize(el,wide)
  if(deskY)left.parentElement.scrollTop=deskY
  let tabY=0
  if(anchor!=null&&barEl){
@@ -6691,15 +6735,15 @@ function home(){
  if(calendarWide.matches){
   right.scrollTop=view.right
   right.onscroll=()=>{if(right.clientHeight&&calendarWide.matches)view.right=Math.max(0,right.scrollTop)}
-  if(columns.nested)left.scrollTop=changed?tabY:view.nestedY||0
-  if(columns.nested)left.onscroll=()=>{if(left.clientHeight)view.nestedY=left.scrollTop}
+  if(nested)left.scrollTop=changed?tabY:view.nestedY||0
+  if(nested)left.onscroll=()=>{if(left.clientHeight)view.nestedY=left.scrollTop}
  }
  if(wide&&el){
   left.scrollTop=changed?0:view.weekOuter||0
   left.onscroll=()=>{if(left.clientHeight)view.weekOuter=Math.max(0,left.scrollTop)}
   home.observer=new ResizeObserver(measureCalendar)
   for(const node of [$('#home'),date,barEl])home.observer.observe(node)
- }else if(wide&&calendar){
+ }else if(wide&&barEl){
   let lift=Math.min(date.offsetHeight,view.lift)
   left.scrollTop=changed?Math.max(tabY,lift):view.left
   let last=left.scrollTop
@@ -6719,13 +6763,6 @@ function home(){
   home.observer.observe(date)
   home.observer.observe(barEl)
  }
- if(el){
-  bindWeekScroll(el)
-  bindWeekZoom(el)
-  el.scrollTop=view.weekY??Math.max(0,firstWeekHour(focusDate)*hourHeight()-14)
-  el.onscroll=()=>{if(el.clientHeight)view.weekY=Math.max(0,el.scrollTop)}
- }
- tick()
 }
 function trendPreview(){
  let m=max(j),scores=m===100?[76,82,79,86,84,92]:[34,39,37,42,41,47]
@@ -7332,7 +7369,15 @@ function studyFoldPreview(panel,anchor,full,cells){
  }}
 }
 function bindStudyFold(panel,grip,view,preview,save,render){
- let start,cell,dragged=false,track,frame=0
+ let start,cell,dragged=false,track,frame=0,startWidth
+ // An interrupted drag must never commit a selection from an old viewport.
+ function usable(){return panel.isConnected&&panel.offsetWidth>0&&panel.offsetHeight>0}
+ function cancel(){
+  if(!start&&!track)return
+  start=cell=null;dragged=true
+  stop()
+ }
+ panel.cancelFold=cancel
  function stop(){
   if(frame)cancelAnimationFrame(frame)
   frame=0
@@ -7363,8 +7408,9 @@ function bindStudyFold(panel,grip,view,preview,save,render){
   step(began)
  }
  grip.onpointerdown=e=>{
-  if(start||e.button!==0||e.isPrimary===false)return
+  if(start||e.button!==0||e.isPrimary===false||!usable())return
   stop()
+  startWidth=panel.offsetWidth
   start=e
   dragged=false
   // The 44px target overlaps the last row. A stationary tap there belongs to the date.
@@ -7374,12 +7420,14 @@ function bindStudyFold(panel,grip,view,preview,save,render){
  }
  grip.onpointermove=e=>{
   if(start?.pointerId!==e.pointerId)return
+  if(!usable()||panel.offsetWidth!==startWidth||track&&!track.clip.isConnected)return cancel()
   const dy=e.clientY-start.clientY,dx=Math.abs(e.clientX-start.clientX)
   if(Math.max(dx,Math.abs(dy))>=6)dragged=true
   if(!track){
    if(!dragged||Math.abs(dy)<=dx)return
    const {weeks,full}=view()
    track=preview(full)
+   if(!(track.pitch>0))return cancel()
    track.full=full;track.initial=weeks||full
   }
   track.rows=Math.max(1,Math.min(track.full,track.initial+dy/track.pitch))
@@ -7387,8 +7435,7 @@ function bindStudyFold(panel,grip,view,preview,save,render){
  }
  grip.onpointercancel=grip.onlostpointercapture=e=>{
   if(start?.pointerId!==e.pointerId)return
-  start=null;dragged=true
-  stop()
+  cancel()
  }
  grip.onpointerup=e=>{
   if(start?.pointerId!==e.pointerId)return
@@ -7416,6 +7463,7 @@ function bindStudyMonth(panel,anchor,owner){
  const pref=key+':netView:'+owner,views=['month','week','2','3','4']
  const grip=owner&&panel.querySelector('.studyFold')
  let weeks=owner?(netWeeks[owner]??=Math.max(0,views.indexOf(safeGet(pref)))):0,lastView
+ panel.cancelFold?.()
  if(!owner)panel.refreshStudyMonth=()=>render(true)
  else bindStudyFold(panel,grip,()=>{
   const month=anchor.slice(0,7)
@@ -13409,13 +13457,15 @@ function showQuestion(){
  if(b.sideAnswer==null)b.sideAnswer=toolPref('answer','bottom')==='right'
  function size(v){
   const side=b.sideAnswer,prop=side?'sheetWidth':'sheetHeight'
-  const limit=Math.min(50,Math.max(30,Math.ceil(10000/Math.max(1,body.clientWidth))))
-  // Keep the 44px memo and zoom reset apart, even with a tall solution.
-  // Restore the preferred split when the memo is hidden or the screen grows.
-  const max=side?100-limit:memo.hidden||!body.clientHeight?90:Math.max(40,Math.min(90,Math.floor(100-11200/body.clientHeight)))
-  const min=side?limit:25
-  b[prop]=Math.round(Math.max(min,Math.min(side?100-limit:90,v)))
-  const n=Math.min(max,b[prop])
+  const span=side?body.clientWidth:body.clientHeight
+  if(!span)return
+  // Keep 100px on each side, or 112px for the memo and reset control.
+  const min=side?Math.min(50,Math.max(30,Math.ceil(10000/span))):25
+  const max=side?100-min:memo.hidden?90:Math.max(40,Math.min(90,Math.floor(100-11200/span)))
+  // A tighter viewport limits the rendered split, not the user's preference.
+  const clamp=value=>Math.round(Math.max(min,Math.min(max,value)))
+  if(Number.isFinite(v))b[prop]=clamp(v)
+  const n=clamp(b[prop]??(side?50:55))
   slider.setAttribute('aria-valuemin',min)
   slider.setAttribute('aria-valuemax',max)
   sheet.style.height=side?'auto':n+'%'
@@ -13428,7 +13478,7 @@ function showQuestion(){
   slider.setAttribute('aria-orientation',side?'horizontal':'vertical')
   slider.setAttribute('aria-label',side?'해설 너비':'해설 높이')
   change.textContent=side?'아래로':'옆으로'
-  size(side?b.sheetWidth||50:b.sheetHeight||55)
+  size()
  }
  change.onclick=()=>{b.sideAnswer=!b.sideAnswer;saveTool('answer',b.sideAnswer?'right':'bottom');arrange()}
  arrange()
@@ -13441,13 +13491,19 @@ function showQuestion(){
  function axis(e){return b.sideAnswer?e.clientX:e.clientY}
  bar.onpointerdown=e=>{
   if(e.target.closest('button')||!e.isPrimary)return
-  drag={start:axis(e),value:+slider.getAttribute('aria-valuenow')};bar.setPointerCapture(e.pointerId)
+  const span=b.sideAnswer?body.clientWidth:body.clientHeight
+  if(!span)return
+  drag={start:axis(e),span,value:+slider.getAttribute('aria-valuenow')};bar.setPointerCapture(e.pointerId)
  }
- bar.onpointermove=e=>{if(drag&&bar.hasPointerCapture(e.pointerId))size(Math.min(+slider.getAttribute('aria-valuemax'),drag.value+100*(drag.start-axis(e))/(b.sideAnswer?body.clientWidth:body.clientHeight)))}
+ bar.onpointermove=e=>{
+  if(!drag||!bar.hasPointerCapture(e.pointerId))return
+  if(drag.span!==(b.sideAnswer?body.clientWidth:body.clientHeight)){drag=null;return}
+  size(drag.value+100*(drag.start-axis(e))/drag.span)
+ }
  bar.onlostpointercapture=()=>drag=null
  slider.onkeydown=e=>{
   const keys=b.sideAnswer?['ArrowLeft','ArrowRight']:['ArrowUp','ArrowDown']
-  if(keys.includes(e.key)){e.preventDefault();size(Math.min(+slider.getAttribute('aria-valuemax'),+slider.getAttribute('aria-valuenow')+(e.key===keys[0]?5:-5)))}
+  if(keys.includes(e.key)){e.preventDefault();size(+slider.getAttribute('aria-valuenow')+(e.key===keys[0]?5:-5))}
  }
  const writing=deskWriting(desk,m)
  function answer(on){
@@ -17244,10 +17300,20 @@ function storeBooks(books){
 
 activateWidgetScreen(false)
 let screenChangeFrame
-function queueWidgetScreen(){
- cancelAnimationFrame(screenChangeFrame)
- screenChangeFrame=requestAnimationFrame(()=>activateWidgetScreen())
+function interruptStudyFolds(){
+ for(const panel of document.querySelectorAll('#home .studyMonth,#timer .studyMonth'))panel.cancelFold?.()
 }
+function queueWidgetScreen(){
+ interruptStudyFolds()
+ // Resize, orientation and media events often describe the same transition.
+ if(screenChangeFrame!=null)return
+ screenChangeFrame=requestAnimationFrame(()=>{
+  screenChangeFrame=null
+  if(innerWidth>0&&innerHeight>0&&!document.hidden)activateWidgetScreen()
+ })
+}
+window.addEventListener('hashchange',interruptStudyFolds)
+document.addEventListener('visibilitychange',queueWidgetScreen)
 for(const event of ['resize','orientationchange','pageshow'])window.addEventListener(event,queueWidgetScreen)
 
 launch()
