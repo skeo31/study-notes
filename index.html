@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Notes · 2028 수능</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-zM1nSDxrCQClpbzIPBkkFcjmUhgyVobfLXbIYB68N24='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-HiUOUiAr8MT6hjvBJQp9GEc/Qj7USFG3SRmy7fUMrFc='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
 <meta name="description" content="Study Notes(수능 Notes)는 일정과 공부 시간, 교재 필기, OMR 채점과 오답을 관리하는 학습 앱입니다. 기기에 저장하고 선택한 경우 Google Drive와 동기화합니다.">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-notes/apple-touch-icon.png?v=notebook-1">
 <link rel="icon" type="image/png" sizes="48x48" href="/study-notes/favicon.png?v=notebook-1">
@@ -2676,25 +2676,39 @@ html body :is(#home,#timer) .logActions button::after{content:"";position:absolu
  html:not(.ios-duo) #timerFocus .focusBottom{grid-area:4/1}
  html:not(.ios-duo) #timerFocus:has(#focusMessage:not(:empty)) .focusGoal{visibility:hidden}
 }
-/* Give phone navigation its own bottom row.
-   Landscape, tablets and the Duo retain their existing dock geometry. */
+/* The portrait dock shares the scroller's grid cell so its glass samples the
+   widgets. Keep clearance at the end of the scroll range, not the viewport. */
 @media screen and (orientation:portrait) and (width<600px){
- html.bar-phone:not(.ios-duo){--pageScrollTop:4px;--dock-gap:max(8px,env(safe-area-inset-bottom,0px))}
+ html.bar-phone:not(.ios-duo){
+  --pageScrollTop:4px;--dock-gap:max(8px,env(safe-area-inset-bottom,0px));
+  /* 44px controls, 4px padding and 1px border per side, then an 8px gap. */
+  --dock-clearance:calc(var(--dock-gap) + var(--tap) + 10px + 8px)
+ }
  html.bar-phone:not(.ios-duo) body:has(>main>#home){
-  display:grid;grid-template:minmax(0,1fr) auto / minmax(0,1fr);row-gap:8px;
-  height:100dvh;overflow:hidden;padding:env(safe-area-inset-top,0px) 0 var(--dock-gap)
+  display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);
+  height:100dvh;overflow:hidden;padding:env(safe-area-inset-top,0px) 0 0
  }
  html.bar-phone:not(.ios-duo) body::before{display:none}
  html.bar-phone:not(.ios-duo) body>main:has(>#home){
   grid-area:1/1;min-height:0;min-width:0;height:auto;overflow:auto;overscroll-behavior:contain;
-  padding-inline:max(16px,var(--leftSafe)) max(16px,var(--rightSafe));scroll-padding-top:var(--pageScrollTop)
+  padding-inline:max(16px,var(--leftSafe)) max(16px,var(--rightSafe));scroll-padding-top:var(--pageScrollTop);
+  padding-bottom:var(--dock-clearance);scroll-padding-bottom:var(--dock-clearance)
+ }
+ /* At this height Home scrolls inside .desk instead of main. */
+ @media (min-height:420px){
+  html.bar-phone:not(.ios-duo) body>main:is(:has(#home:target),:not(:has(article:target))){
+   padding-bottom:0;scroll-padding-bottom:0
+  }
+  html.bar-phone:not(.ios-duo) #home .desk{
+   padding-bottom:var(--dock-clearance);scroll-padding-bottom:var(--dock-clearance)
+  }
  }
  html.bar-phone:not(.ios-duo) body>nav{
-  grid-area:2/1;position:static;justify-self:center;width:min(510px,100% - 24px);margin:0;transition:none
+  grid-area:1/1;position:static;place-self:end center;width:min(510px,100% - 24px);margin:0 0 var(--dock-gap);transition:none
  }
  html.bar-phone:not(.ios-duo) #omr .omrDesk{--jumpTop:0px}
  html.bar-phone:not(.ios-duo) #omr .sticky,html.bar-phone:not(.ios-duo) #omr .omrDesk>.card:last-child{top:0}
- html.bar-phone:not(.ios-duo) :is(#safety:not(:empty),#errors .reviewNotice){bottom:calc(var(--dock-gap) + 62px)}
+ html.bar-phone:not(.ios-duo) :is(#safety:not(:empty),#errors .reviewNotice){bottom:var(--dock-clearance)}
 }
 /* Match headings by level, regardless of which column hosts a widget. */
 @media screen{
@@ -3280,11 +3294,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.7.3'
+const driveRevision='1.7.4'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-29',changes:['홈과 학습 타이머의 위젯 배치를 공통·세로·가로로 정리하고 듀오도 접힘 상태와 관계없이 같은 방향의 배치를 사용']},
+ {version:driveRevision,date:'2026-12-29',changes:['일반 스마트폰 세로 화면에서 독바 뒤로 위젯이 비치고 마지막 항목은 독바 위까지 스크롤되도록 개선']},
+ {version:'1.7.3',date:'2026-12-29',changes:['홈과 학습 타이머의 위젯 배치를 공통·세로·가로로 정리하고 듀오도 접힘 상태와 관계없이 같은 방향의 배치를 사용']},
  {version:'1.7.2',date:'2026-12-29',changes:['회전·접힘 전환 시 순공 달력과 위젯 유지, 조절 중 화면이 바뀌면 잘못된 높이 저장 방지','좁은 화면에서 해설 분할 비율을 보존하고 복습 메뉴 위치를 화면에 맞게 조정']},
  {version:'1.7.1',date:'2026-12-29',changes:['문항을 확대하고 좌우로 움직여도 풀이 메모 위치를 고정하고 문항 탭 왼쪽에서 표시·숨김 지원','홈 위젯의 제목 여백·버튼 크기와 좁은 화면에서 문항 번호, 시험 일정, 목표 표시 개선']},
  {version:'1.7.0',date:'2026-12-29',changes:['홈 위젯 17개 추가 · 이어서 공부하기, 교재 진도율과 회독, 목표와 학습 통계, 랜덤 복습, 디데이와 시험 일정 등','홈과 학습 타이머의 위젯 표시·순서·좌우 배치를 가로와 세로, 듀오의 접힘과 펼침별로 저장','Liquid Glass 투명도 조절 범위를 0~50으로 확장']},

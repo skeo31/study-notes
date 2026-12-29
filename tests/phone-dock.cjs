@@ -1,4 +1,4 @@
-// Offline device detection and navigation-rule checks. No browser layout engine required.
+// Offline device checks and a portrait regression test in Playwright Chromium.
 const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const {runInNewContext}=require('node:vm')
@@ -65,16 +65,57 @@ test('Duo cover, split panes and open display stay excluded in Safari and standa
   d.resize(390,844,'pageshow');assert.ok(d.phone())
  }
 })
-test('only portrait uses a separate bottom row and landscape keeps navigation above content',()=>{
+test('portrait overlays the scroll area and landscape keeps navigation above content',()=>{
  const css=src.slice(0,src.indexOf('</head>')).replace(/\s+/g,'')
  const portrait=css.indexOf('@mediascreenand(orientation:portrait)and(width<600px){')
  assert.ok(portrait>0)
  const rules=css.slice(portrait,css.indexOf('</style>',portrait))
  assert.match(rules,/html\.bar-phone:not\(\.ios-duo\)body>main[^{}]*\{[^}]*grid-area:1\/1/)
- assert.match(rules,/html\.bar-phone:not\(\.ios-duo\)body>nav\{[^}]*grid-area:2\/1;position:static/)
+ assert.match(rules,/html\.bar-phone:not\(\.ios-duo\)body>nav\{[^}]*grid-area:1\/1;position:static;place-self:endcenter/)
  assert.match(rules,/safe-area-inset-bottom/)
  assert.match(rules,/\.omrDesk\{--jumpTop:0px/)
  assert.match(css,/@mediascreenand\(orientation:landscape\)[^{]*\{[^]*?html:not\(\.ios-duo\)body>nav\{grid-area:1\/1;position:static/)
+})
+test('phone widgets pass under the glass and scroll clear of the dock at the end',async t=>{
+ const {chromium}=require('playwright')
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM||process.env.CHROMIUM_PATH})
+ t.after(()=>browser.close())
+ for(const [width,height,top,bottom,colorScheme,level] of [[430,932,59,34,'light',13],[320,568,0,0,'dark',50]]){
+  const viewport={width,height}
+  const page=await browser.newPage({viewport,screen:viewport,hasTouch:true,isMobile:true,colorScheme,reducedMotion:'reduce'})
+  page.setDefaultTimeout(6000)
+  const body=src.replace(/env\(safe-area-inset-(\w+)(?:,[^)]*)?\)/g,(_,edge)=>(({top,bottom})[edge]||0)+'px')
+  await page.route('**/*',r=>r.request().resourceType()==='document'?r.fulfill({contentType:'text/html',body}):r.abort())
+  await page.addInitScript(level=>{
+   localStorage.setItem('studyNotes:guideHidden','1')
+   localStorage.setItem('studyNotes:glassLevel:v1',String(level))
+   localStorage.setItem('studyNotes:homeWidgets:v1',JSON.stringify({subjects:true,logs:true}))
+  },level)
+  await page.goto('https://study.test/#home')
+  await page.waitForFunction(()=>typeof booted!=='undefined'&&booted)
+  for(const id of ['home','timer']){
+   if(id==='timer')await page.locator('nav .timerTrigger').tap()
+   await page.locator('#'+id+':target .card').first().waitFor()
+   const result=await page.evaluate(id=>{
+    const pane=document.querySelector(id==='home'?'#home .desk':'main')
+    const nav=document.querySelector('body>nav'),bar=nav.getBoundingClientRect()
+    const cards=[...document.querySelectorAll('#'+id+' .card')].filter(c=>c.offsetHeight)
+    const end=()=>Math.max(...cards.map(c=>c.getBoundingClientRect().bottom))
+    pane.scrollTop=pane.scrollHeight
+    const gap=bar.top-end(),x=bar.left+bar.width/2,y=bar.top+bar.height/2
+    // Move the last card back down to the center of the dock.
+    pane.scrollTop-=y-end()+18
+    const stack=document.elementsFromPoint(x,y)
+    return {gap,under:stack.some(el=>cards.includes(el)),onTop:nav.contains(stack[0]),
+     bottom:innerHeight-nav.getBoundingClientRect().bottom,filter:getComputedStyle(nav).backdropFilter}
+   },id)
+   const label=width+' '+id+' '+JSON.stringify(result)
+   assert.ok(result.gap>=7&&result.under&&result.onTop,label)
+   assert.equal(result.bottom,Math.max(8,bottom),label)
+   assert.match(result.filter,/blur\(/,label)
+  }
+  await page.close()
+ }
 })
 test('only a full-screen unfolded Duo uses the right rail without a second top inset',()=>{
  const css=src.slice(0,src.indexOf('</head>')).replace(/\s+/g,'')
