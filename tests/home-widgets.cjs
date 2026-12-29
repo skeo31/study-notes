@@ -42,6 +42,9 @@ test('shared layout and per-screen overrides persist, switch and reset independe
  await page.evaluate(()=>settings())
  const mode=page.locator('#widgetScreen')
  await page.locator('#widgetEdit').click()
+ for(const selector of ['#widgetBulk','#widgetScreen']){
+  assert.ok((await page.locator(selector).boundingBox()).height>=44,selector)
+ }
  await mode.selectOption('portrait')
  await page.locator('#widget-quote').check()
  await page.locator('#widgetPanel [data-key="quote"] .orderHandle').press('ArrowUp')
@@ -114,6 +117,7 @@ test('17 cards fit in light and dark, shared exam dates, daily phrases and reloa
   const row=page.locator('[data-extra='+key+'] .milestoneRow').filter({hasText:'6월 <모의고사>'})
   assert.match(await row.textContent(),/08:40.*D-DAY/)
  }
+ assert.match(await page.locator('[data-extra=exams] .milestoneRow>span small').textContent(),/요일 · 08:40$/)
  await page.locator('[data-extra=quote] button').click()
  await page.locator('#box textarea').fill('하루에 한 문제\n한 걸음 더')
  await save()
@@ -125,10 +129,26 @@ test('17 cards fit in light and dark, shared exam dates, daily phrases and reloa
  assert.equal(await page.locator('#home .extraCard').count(),17)
  for(const colorScheme of ['dark','light']){
   await page.emulateMedia({colorScheme})
-  for(const [width,height] of [[320,568],[390,844],[844,390],[466,678],[951,669],[1024,1366],[1366,1024]]){
+  for(const [width,height] of [[320,568],[390,844],[844,390],[466,678],[678,466],[669,951],[951,669],[1024,1366],[1366,1024]]){
    await page.setViewportSize({width,height})
-   const overflow=await page.evaluate(()=>Array.from(document.querySelectorAll('#home .extraCard')).filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>x.dataset.extra))
-   assert.deepEqual(overflow,[],colorScheme+' '+width+' '+overflow)
+   const audit=await page.evaluate(async()=>{
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+    const cards=[...document.querySelectorAll('#home .extraCard')],issues=[]
+    for(const card of cards){
+     const key=card.dataset.extra,header=card.firstElementChild
+     const heading=header.querySelector('h2'),icon=heading.querySelector('.sym')
+     if(!card.clientWidth||card.scrollWidth>card.clientWidth+1)issues.push(key+' overflow')
+     if(getComputedStyle(heading).fontSize!=='18px'||icon.offsetWidth!==20||getComputedStyle(icon.parentElement).gap!=='6px')issues.push(key+' heading')
+     for(const btn of header.querySelectorAll('button')){
+      const rect=btn.getBoundingClientRect()
+      if(rect.width<44||rect.height<44)issues.push(key+' '+rect.width+'x'+rect.height)
+     }
+     const tools=header.querySelector('.tools')
+     if(tools&&getComputedStyle(tools).marginTop!=='0px')issues.push(key+' margin')
+    }
+    return [cards.length,...issues]
+   })
+   assert.deepEqual(audit,[17],colorScheme+' '+width+' '+audit)
   }
  }
  await page.locator('[data-extra=exams] .milestoneRow').first().click()
@@ -251,7 +271,7 @@ async function testBooks(page){
 async function testReviews(page){
  const first=await page.evaluate(async()=>{
   window.beforeReviewTest={m:D.m,w:D.w,e:D.e,attempts:D.attempts}
-  const m={id:'practice-text',local:true,j:0,n:'문항 <strong> 확인',u:'텍스트',s:0,page:[1],qs:[1,2].map(n=>({
+  const m={id:'practice-text',local:true,j:0,n:'문항 <strong> 확인 '.repeat(12),u:'텍스트',s:0,page:[1],qs:[1,2].map(n=>({
    id:'q'+n,n:String(n),q:[[1,0,0,1,.2]],a:[],f:[false,false,false]
   }))}
   const exam={id:'r1',d:day,n:'수학',a:['1','','0'],correct:['2','3','0'],j:1,src:'EBS',page:1,keys:'2 3 0',short:{2:true},c:[],full:3,v:1,hits:1,weights:[1,1,1]}
@@ -279,7 +299,14 @@ async function testReviews(page){
  })
  assert.deepEqual(outcomes,[{total:5,correct:1,wrong:4},[['q1',2]],3])
  assert.deepEqual(await page.locator('#home .solveCounts strong').allTextContents(),['5','1','4','20%'])
- await page.locator('#home .repeatPick').click()
+ await page.setViewportSize({width:320,height:568})
+ const repeat=page.locator('#home .repeatPick')
+ assert.ok(await repeat.evaluate(btn=>{
+  const name=btn.querySelector('.repeatName'),num=btn.querySelector('.repeatNumber')
+  return name.scrollWidth>name.clientWidth&&num.textContent.includes('1번')&&num.clientWidth>=num.scrollWidth&&btn.clientWidth>=btn.scrollWidth
+ }))
+ await page.setViewportSize({width:820,height:1100})
+ await repeat.click()
  assert.equal(await page.locator('#box .reviewQuiz h3 strong').count(),0)
  await page.locator('.quizRead').click()
  await page.waitForSelector('#piece0 canvas')
@@ -314,4 +341,94 @@ async function testReviews(page){
   delete window.beforeReviewTest
   draw()
  })
+}
+
+test('question memo stays in place at zoom and remembers visibility independently of its text',async t=>testMemo(await device(t,false)))
+async function testMemo(page){
+ await page.setViewportSize({width:358,height:780})
+ await page.evaluate(async()=>{
+  const m={id:uid(),n:'문항과 해설이 있는 긴 교재 이름 '.repeat(4),local:true,pair:true,j:0,u:'자료',src:'기타',s:0,
+   qs:[1,2].map(n=>({id:uid(),n:String(n),q:[[1,0,0,1,.25]],a:[[1,0,0,1,.25]],f:[false,false,false],memo:n+'번 메모'}))}
+  await deviceStore(m.id,['문제','해설'].map(s=>new File([s],s+'.txt',{type:'text/plain'})))
+  D.m=[m]
+  if(!save())throw Error('Could not save the memo fixture')
+  await questionBook(0)
+ })
+ const toggle=page.locator('#deskMemoToggle'),memo=page.locator('textarea#deskMemo')
+ await memo.waitFor()
+ assert.equal(await memo.inputValue(),'1번 메모')
+ assert.equal(await page.locator('.deskTop > #deskMemoToggle + .deskTabs').count(),1)
+ const fit=await toggle.evaluate(button=>{
+  const header=button.closest('.deskTop'),bounds=header.getBoundingClientRect()
+  const {width,height}=button.getBoundingClientRect()
+  const contained=[...header.querySelectorAll('button')].every(b=>{
+   const r=b.getBoundingClientRect()
+   return r.left>=bounds.left-1&&r.right<=bounds.right+1
+  })
+  return {width,height,contained,overflow:header.scrollWidth-header.clientWidth}
+ })
+ assert.ok(fit.width>=44&&fit.height>=44&&fit.contained&&fit.overflow<=1,JSON.stringify(fit))
+ const text='첫 문항 <풀이>\n두 번째 줄'
+ await memo.fill(text)
+ await page.locator('.deskKey').click()
+ await page.locator('#piece1 canvas').waitFor()
+ for(const beside of [false,true]){
+  if(!beside)await page.setViewportSize({width:466,height:678})
+  if(beside){
+   await page.setViewportSize({width:1024,height:768})
+   await page.locator('.sheetSwitch').click()
+  }
+  assert.equal(await page.locator('.deskBody').evaluate(el=>el.classList.contains('beside')),beside)
+  // Exercise the zoom handler used by both pinch and Ctrl+wheel.
+  // A new canvas on toggle would reset the learner's position and pen state.
+  const piece=await page.locator('#piece0').elementHandle()
+  const start=await piece.evaluate(async el=>{
+   const pane=el.closest('.deskScroll'),memo=document.querySelector('#deskMemo')
+   const rect=el.getBoundingClientRect()
+   el.dispatchEvent(new WheelEvent('wheel',{bubbles:true,cancelable:true,ctrlKey:true,deltaY:-100*Math.log(1.47),
+    clientX:rect.left+40,clientY:rect.top+20}))
+   pane.scrollLeft=0
+   const x=memo.getBoundingClientRect().left,origin=el.getBoundingClientRect().left
+   pane.scrollLeft=84
+   await new Promise(requestAnimationFrame)
+   return {x,left:pane.scrollLeft,pan:origin-el.getBoundingClientRect().left,shift:memo.getBoundingClientRect().left-x}
+  })
+  assert.ok(start.left>0&&start.pan>0&&Math.abs(start.shift)<1,JSON.stringify(start))
+  for(const visible of [false,true]){
+   await toggle.click()
+   await memo.waitFor({state:visible?'visible':'hidden'})
+   assert.equal(await toggle.getAttribute('aria-expanded'),String(visible))
+   assert.equal(await toggle.getAttribute('aria-label'),visible?'풀이 메모 숨기기':'풀이 메모 보기')
+   assert.equal(await piece.evaluate(el=>el===document.querySelector('#piece0')&&el.closest('.deskScroll').scrollLeft),start.left)
+  }
+  const reset=page.locator('.deskBody>.deskViewport .deskReset')
+  assert.equal(await reset.textContent(),'147%')
+  if(!beside){
+   await page.locator('.sheetTop [role=slider]').evaluate(el=>{
+    for(let i=0;i<10;i++)el.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowUp'}))
+   })
+   const [chip,note,solution]=await Promise.all([reset.boundingBox(),memo.boundingBox(),page.locator('.answerSheet').boundingBox()])
+   assert.ok(chip.y+chip.height<=note.y&&note.y+note.height<=solution.y)
+  }
+  await reset.click()
+  await piece.dispose()
+  assert.equal(await memo.inputValue(),text)
+  assert.ok(Math.abs((await memo.boundingBox()).x-start.x)<1)
+ }
+ await toggle.click()
+ await page.evaluate(()=>changeQ(1))
+ await page.locator('#piece0 canvas').waitFor()
+ assert.equal(await memo.isVisible(),false)
+ await page.evaluate(()=>document.querySelector('#reader').close())
+ await page.waitForFunction(()=>!bookState)
+ await page.reload()
+ await page.waitForFunction(()=>typeof booted!=='undefined'&&booted)
+ await page.evaluate(()=>questionBook(0))
+ await page.locator('#piece0 canvas').waitFor()
+ assert.equal(await memo.isVisible(),false)
+ await toggle.click()
+ assert.equal(await memo.inputValue(),'2번 메모')
+ await page.evaluate(()=>changeQ(0))
+ await memo.waitFor()
+ assert.equal(await memo.inputValue(),text)
 }
