@@ -112,7 +112,9 @@ async function check(browser,mode){
  ])
  for(const [width,height] of [[320,568],[430,932],[932,430],[430,932],[568,320],[667,375],[844,390],[820,1180],[1366,768]]){
   await page.setViewportSize({width,height})
-  const problem=await overlay.evaluate(el=>{
+  const problem=await page.evaluate(()=>{
+   const el=document.querySelector('#timerFocus')
+   if(!el?.isConnected||el.hidden)return 'overlay missing'
    const bounds=el.getBoundingClientRect()
    if(Math.abs(bounds.width-innerWidth)>1||Math.abs(bounds.height-innerHeight)>1)return 'viewport size'
    if(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)return 'scroll overflow'
@@ -176,24 +178,53 @@ function assertClockPositions(actual,expected){
   assertPixel(actual[i][1],top,`clock ${i} top`)
  }
 }
-async function checkStudyMonth(page,owner){
- const panel=page.locator('#'+owner+' .studyMonth')
- await panel.locator('[data-date]').first().waitFor()
- const sizes=await panel.evaluate(el=>{
-  const rect=node=>node.getBoundingClientRect()
-  const card=rect(el.parentElement),row=rect(el.querySelector('.row'))
-  const total=rect(el.querySelector('.studyMonthTotal')),days=rect(el.querySelector('.studyDays'))
-  const grip=rect(el.querySelector('.studyFold')),bar=rect(el.querySelector('.heightControl'))
-  const gaps=[row.top-card.top,total.top-row.bottom,days.top-total.bottom,bar.top-days.bottom,card.bottom-bar.bottom]
-  const minHeight=selector=>Math.min(...Array.from(el.querySelectorAll(selector),b=>rect(b).height))
-  return {gaps,grip:grip.height,bar:bar.height,nav:minHeight('.studyMonthNav button'),date:minHeight('[data-date]'),height:card.height}
- })
- console.log('Study month',owner,page.viewportSize().width,sizes)
- // Include the card border in the outer gaps. Rows must never overlap.
- for(const [i,limit] of [8,4,8,1,2].entries())assert.ok(sizes.gaps[i]>=0 && sizes.gaps[i]<=limit,owner+' gap '+i)
- assert.equal(sizes.bar,24)
- assert.equal(sizes.grip,44)
- assert.ok(Number.isFinite(sizes.nav) && sizes.nav>=44 && sizes.date>=46)
+async function checkStudyMonth(page,owner,viewport){
+ const selector='#'+owner+' .studyMonth'
+ // Crossing the two-column breakpoint can replace the entire home tree. Keep
+ // the old node only for diagnostics. Resolve and measure the live node in
+ // one synchronous task on each frame, without retrying a bad measurement.
+ const previous=await page.locator(selector).elementHandle()
+ try{
+  if(viewport)await page.setViewportSize(viewport)
+  const frames=await page.evaluate(async({selector,previous})=>{
+   function measure(){
+    const panels=document.querySelectorAll(selector),el=panels[0]
+    const info={width:innerWidth,height:innerHeight,panels:panels.length,
+     replaced:previous!==el,previousConnected:previous.isConnected,previousHeight:previous.getBoundingClientRect().height,
+     connected:!!el?.isConnected}
+    if(!info.connected)return info
+    const rect=node=>node.getBoundingClientRect()
+    const card=rect(el.parentElement),row=rect(el.querySelector('.row'))
+    const total=rect(el.querySelector('.studyMonthTotal')),days=rect(el.querySelector('.studyDays'))
+    const grip=rect(el.querySelector('.studyFold')),bar=rect(el.querySelector('.heightControl'))
+    const gaps=[row.top-card.top,total.top-row.bottom,days.top-total.bottom,bar.top-days.bottom,card.bottom-bar.bottom]
+    const nav=[...el.querySelectorAll('.studyMonthNav button')],dates=[...el.querySelectorAll('[data-date]')]
+    const minHeight=nodes=>Math.min(...nodes.map(node=>rect(node).height))
+    const visible=node=>node.checkVisibility({visibilityProperty:true,opacityProperty:true})&&rect(node).width>0&&rect(node).height>0
+    return {...info,gaps,grip:grip.height,bar:bar.height,nav:minHeight(nav),date:minHeight(dates),
+     cardHeight:card.height,buttons:nav.length,dates:dates.length,
+     visible:[el,...nav,...dates,el.querySelector('.studyFold')].every(visible)}
+   }
+   const sample=()=>new Promise(resolve=>requestAnimationFrame(()=>resolve(measure())))
+   return [await sample(),await sample()]
+  },{selector,previous})
+  const {width,height}=page.viewportSize()
+  console.log('Study month',owner,width,JSON.stringify(frames))
+  for(const [frame,sizes] of frames.entries()){
+   const label=owner+' '+width+'x'+height+' frame '+frame+' '+JSON.stringify(sizes)
+   assert.equal(sizes.width,width,label)
+   assert.equal(sizes.height,height,label)
+   assert.equal(sizes.panels,1,label)
+   assert.ok(sizes.connected&&sizes.visible&&sizes.cardHeight>0,label)
+   assert.equal(sizes.buttons,3,label)
+   assert.ok(sizes.dates>=28&&sizes.dates<=31,label)
+   // Include the card border in the outer gaps. Rows must never overlap.
+   for(const [i,limit] of [8,4,8,1,2].entries())assert.ok(sizes.gaps[i]>=0 && sizes.gaps[i]<=limit,label+' gap '+i)
+   assert.equal(sizes.bar,24,label)
+   assert.equal(sizes.grip,44,label)
+   assert.ok(Number.isFinite(sizes.nav)&&sizes.nav>=44&&Number.isFinite(sizes.date)&&sizes.date>=46,label)
+  }
+ }finally{await previous.dispose()}
 }
 async function checkRail(browser){
  const page=await browser.newPage({timezoneId:'Asia/Seoul',viewport:{width:466,height:678},reducedMotion:'reduce'})
@@ -206,15 +237,19 @@ async function checkRail(browser){
  await page.goto('https://study.example/')
  const dock=page.locator('body>nav'),trigger=dock.locator('.timerTrigger'),mini=dock.locator('#quickStudy')
  await trigger.waitFor()
- const position=()=>dock.evaluate(el=>{
+ const position=()=>page.evaluate(()=>{
+  const el=document.querySelector('body>nav')
   const {left,bottom,width,height}=el.getBoundingClientRect()
   return {left,bottom,width,height,padding:getComputedStyle(document.querySelector('#home .desk')).paddingBottom}
  })
  const checkControls=async()=>{
   assert.equal(await mini.locator('.quickTimes').isVisible(),false)
   assert.equal(await mini.locator('.railTimes').isVisible(),true)
-  assert.ok(await mini.evaluate(el=>{
+  assert.ok(await page.evaluate(()=>{
+   const el=document.querySelector('body>nav #quickStudy')
+   if(!el?.isConnected)return false
    const box=el.getBoundingClientRect()
+   if(!box.width||!box.height)return false
    let y=box.top
    for(const child of el.children){
     const r=child.getBoundingClientRect()
@@ -264,13 +299,13 @@ async function checkRail(browser){
  await mini.locator('.quickTimes').waitFor()
  assert.equal(await mini.locator('.railTimes').isVisible(),false)
  await page.keyboard.press('Escape')
+ const phone={width:430,height:932},duo={width:951,height:669}
  await checkStudyMonth(page,'home')
- await page.setViewportSize({width:951,height:669})
- await checkStudyMonth(page,'home')
+ for(const viewport of [duo,phone,duo])await checkStudyMonth(page,'home',viewport)
  await trigger.click()
+ await page.waitForURL('**/#timer')
  await checkStudyMonth(page,'timer')
- await page.setViewportSize({width:430,height:932})
- await checkStudyMonth(page,'timer')
+ for(const viewport of [phone,duo,phone])await checkStudyMonth(page,'timer',viewport)
  assert.deepEqual(errors,[])
  await page.close()
  console.log('PASS Duo rail sides, timer, close/reopen and return to horizontal layout')

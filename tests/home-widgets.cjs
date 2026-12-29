@@ -432,3 +432,191 @@ async function testMemo(page){
  await memo.waitFor()
  assert.equal(await memo.inputValue(),text)
 }
+test('live home and timer cards survive repeated folds, rotations, breakpoints and tab returns',async t=>{
+ const page=await device(t,false)
+ await page.evaluate(()=>{
+  const all=Object.fromEntries(Object.keys(widgetLabels).map(k=>[k,true]))
+  localStorage.setItem(widgetPrefKey,JSON.stringify(all))
+ })
+ await page.reload()
+ await page.waitForFunction(()=>typeof booted!=='undefined'&&booted)
+ const sizes=[[430,932],[951,669],[669,951],[469,669],[466,678],[678,466],[919,669],[920,669],[932,419],[932,420],[1366,1024],[320,568]]
+ await page.evaluate(()=>{
+  D.m=[{id:uid(),n:'회전 검사',j:0,u:'자료',src:'기타',s:0,local:true,qs:[]}]
+  D.e=[{j:0,d:day,v:90,n:'연습',src:'기타',c:[93,85,75]}]
+  // The compact empty-state routine has no grip until its first stage.
+  D.queue=[[0,'독서',30],[6,'휴식',5]]
+  home()
+  timerPage()
+ })
+ for(const owner of ['home','timer']){
+  await page.evaluate(owner=>go(owner),owner)
+  await page.locator('#'+owner+' .studyMonth').waitFor()
+  if(owner==='home'){
+   await page.locator('#home .desk textarea').fill('회전 중 메모')
+   await page.locator('#home .desk textarea').evaluate(el=>el.setSelectionRange(2,4))
+  }
+  // No profile change is requested here. The original calendar, its focus
+  // and the height controls on unrelated cards should remain mounted.
+  const old=await page.locator('#'+owner+' .studyMonth').elementHandle()
+  for(const [width,height] of sizes){
+   await page.setViewportSize({width,height})
+   const result=await page.evaluate(async({owner,old})=>{
+    const sample=()=>new Promise(resolve=>requestAnimationFrame(()=>{
+     const root=document.getElementById(owner),panel=root.querySelector('.studyMonth')
+     const bad=[],visible=el=>el?.isConnected&&el.offsetWidth>0&&el.offsetHeight>0&&el.checkVisibility({visibilityProperty:true,opacityProperty:true})
+     const required=['.studyMonth','.studyFold','.studyDays [data-date]','.reportBody','.logItems','.routineBody','.rankTitle']
+     if(owner==='home')required.push('.calendarBox','.miniMonth','.dayTasks','.weekWidget','.desk textarea','#homePhotoWidget')
+     for(const sel of required)if(!visible(root.querySelector(sel)))bad.push(sel)
+     for(const card of root.querySelectorAll('.card'))if(!visible(card))bad.push('card '+card.className)
+     for(const kind of ['log','report','routine']){
+      const grips=root.querySelectorAll('.'+kind+'Resize [role=slider]')
+      if(grips.length!==1||!visible(grips[0])||grips[0].offsetHeight!==44)bad.push(kind+' grip')
+     }
+     if(panel!==old||root.querySelectorAll('.studyMonth').length!==1)bad.push('replaced calendar')
+     if(owner==='home'){
+      const memo=root.querySelector('.desk textarea')
+      if(document.activeElement!==memo||memo.value!=='회전 중 메모'||memo.selectionStart!==2||memo.selectionEnd!==4)bad.push('lost memo focus or text')
+      if(root.querySelectorAll('.extraCard').length!==17)bad.push('extra cards')
+     }
+     resolve(bad)
+    }))
+    return [await sample(),await sample()]
+   },{owner,old})
+   assert.deepEqual(result,[[],[]],owner+' '+width+'x'+height+' '+JSON.stringify(result))
+  }
+  await old.dispose()
+ }
+ await page.evaluate(()=>go('home'))
+ for(const mode of [1,0]){
+  await page.evaluate(m=>calMode(m),mode)
+  for(const [width,height] of [[951,669],[466,678],[1024,768],[430,932]]){
+   await page.setViewportSize({width,height})
+   const result=await page.evaluate(async mode=>{
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+    const board=document.querySelector(mode===1?'#home .calendarBox .scroll':'#home .datesGrid')
+    const grip=document.querySelector('#home .calendarBox .calResize [role=slider]')
+    return [document.querySelectorAll('#home .calResize').length,board.offsetWidth>0,board.offsetHeight>0,
+     grip.offsetHeight,Number(grip.getAttribute('aria-valuenow'))>0,home.wide===calendarWide.matches]
+   },mode)
+   assert.deepEqual(result,[1,true,true,44,true,true],mode+' '+width+' '+result)
+  }
+ }
+})
+test('interrupted study-calendar drag restores the last saved week count',async t=>{
+ const page=await device(t,false)
+ await page.setViewportSize({width:430,height:932})
+ const grip=page.locator('#home .studyFold')
+ await grip.press('Home')
+ assert.equal(await page.locator('#home .studyDays [data-date]').count(),7)
+ await grip.scrollIntoViewIfNeeded()
+ const b=await grip.boundingBox(),x=b.x+b.width/2,y=b.y+b.height-10
+ await page.mouse.move(x,y)
+ await page.mouse.down()
+ await page.mouse.move(x,y+80,{steps:4})
+ assert.equal(await page.locator('#home .studyClip').count(),1)
+ await page.setViewportSize({width:951,height:669})
+ await page.mouse.up()
+ await page.waitForFunction(()=>!document.querySelector('#home .studyClip')&&home.wide)
+ assert.equal(await page.locator('#home .studyDays [data-date]').count(),7)
+ await page.reload()
+ await grip.waitFor()
+ assert.equal(await page.locator('#home .studyDays [data-date]').count(),7)
+})
+
+test('an open review menu stays reachable across folds and returns to its anchor',async t=>{
+ const page=await device(t,false)
+ await page.setViewportSize({width:1024,height:768})
+ await page.evaluate(()=>{
+  D.w=[{j:0,n:'복습',q:1,k:0,r:0,due:day}]
+  errors()
+  go('errors')
+ })
+ await page.locator('#errors .reviewMore').click()
+ const dialog=page.locator('dialog.reviewOptions[open]')
+ await dialog.waitFor()
+ for(const [width,height] of [[1024,768],[390,844],[844,390],[320,568],[1024,768]]){
+  await page.setViewportSize({width,height})
+  const bounds=await page.evaluate(async()=>{
+   await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
+   const dlg=document.querySelector('dialog.reviewOptions[open]')
+   const {left,top,right,bottom,width,height}=dlg.getBoundingClientRect()
+   const anchor=document.querySelector('#errors .reviewMore').getBoundingClientRect()
+   return {left,top,right,bottom,width,height,anchor:anchor.left}
+  })
+  assert.ok(bounds.width>0&&bounds.height>0&&bounds.left>=0&&bounds.top>=0&&bounds.right<=width+1&&bounds.bottom<=height+1,JSON.stringify(bounds))
+  if(width===1024)assert.ok(Math.abs(bounds.right+8-bounds.anchor)<1,JSON.stringify(bounds))
+ }
+ await dialog.locator('button[aria-label="닫기"]').click()
+ await dialog.waitFor({state:'hidden'})
+})
+
+test('reader restores the chosen solution split after a narrow screen or hidden layout',async t=>{
+ const page=await device(t,false)
+ await page.evaluate(async()=>{
+  const m={id:uid(),local:true,pair:true,j:0,n:'해설 배치',u:'자료',src:'기타',s:0,
+   qs:[{id:uid(),n:'1',q:[[1,0,0,1,.25]],a:[[1,0,0,1,.25]],f:[false,false,false]}]}
+  await deviceStore(m.id,['문제','해설'].map(s=>new File([s],s+'.txt',{type:'text/plain'})))
+  D.m=[m]
+  await questionBook(0)
+ })
+ await page.locator('.deskKey').click()
+ await page.locator('#piece1 canvas').waitFor()
+ await page.locator('.sheetSwitch').click()
+ const slider=page.locator('.sheetTop [role=slider]')
+ for(let i=0;i<4;i++)await slider.press('ArrowLeft')
+ assert.equal(await slider.getAttribute('aria-valuenow'),'70')
+ for(const width of [320,951,320,820]){
+  await page.setViewportSize({width,height:700})
+  const result=await page.evaluate(async()=>{
+   await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
+   const body=document.querySelector('.deskBody')
+   const value=+body.querySelector('[role=slider]').getAttribute('aria-valuenow')
+   const left=body.firstElementChild.getBoundingClientRect().width,right=body.querySelector('.answerSheet').getBoundingClientRect().width
+   return {left,right,value,preferred:bookState.sheetWidth,width:body.clientWidth}
+  })
+  assert.equal(result.preferred,70)
+  assert.equal(result.value,width===320?100-Math.ceil(10000/result.width):70)
+  assert.ok(Math.abs(result.right-result.width*result.value/100)<1&&result.left>=99&&result.right>=99,JSON.stringify(result))
+ }
+ const restored=await page.evaluate(async()=>{
+  const body=document.querySelector('.deskBody')
+  const layout=()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
+  body.style.display='none'
+  await layout()
+  const hidden=body.clientWidth
+  body.style.display=''
+  await layout()
+  return [hidden,bookState.sheetWidth,body.querySelector('[role=slider]').getAttribute('aria-valuenow')]
+ })
+ assert.deepEqual(restored,[0,70,'70'])
+})
+
+test('a report opened from a day survives an actual profile change and closes on exit',async t=>{
+ const page=await device(t,false)
+ await page.evaluate(()=>{
+  const order=[...layouts.timerWidget.order]
+  localStorage.setItem(timerWidgetPrefKey,JSON.stringify({subjects:false,order,screens:{openLandscape:{subjects:false,rank:false,order}}}))
+ })
+ await page.reload()
+ await page.waitForFunction(()=>typeof booted!=='undefined'&&booted)
+ const link=page.locator('#home .studyMonth [data-date]:enabled').first()
+ const selected=await link.getAttribute('data-date')
+ await link.click()
+ await page.locator('#timer .reportHead').waitFor()
+ const previous=await page.locator('#timer .studyMonth').elementHandle()
+ try{
+  await page.setViewportSize({width:951,height:669})
+  const state=await page.evaluate(async previous=>{
+   await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(done))))
+   const active=document.querySelector('#timer .studyMonth')
+   return [previous.isConnected,previous.getBoundingClientRect().height,active.isConnected,
+    active.getBoundingClientRect().height>0,!!document.querySelector('#timer .reportHead')?.offsetHeight,
+    reportDay,layouts.timerWidget.visible.rank]
+  },previous)
+  assert.deepEqual(state,[false,0,true,true,true,selected,false])
+  await page.evaluate(()=>go('home'))
+  await page.locator('#home .studyMonth').waitFor()
+  assert.equal(await page.locator('#timer .reportHead').count(),0)
+ }finally{await previous.dispose()}
+})

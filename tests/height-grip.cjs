@@ -6,7 +6,7 @@ const start=src.indexOf('function mountHeightControl('),end=src.indexOf('\n}',st
 assert(start>=0&&end>start)
 const factory=Function('document','window','localStorage','safeGet','planAtOffset',src.slice(start,end+2)+'\nreturn mountHeightControl')
 
-function create({saved,normal=200,min=44,max=430,rows=1,edge,autoScroll=true,cell,kind,planAtOffset}={}){
+function create({saved,normal=200,min=44,max=430,rows=1,edge,autoScroll=true,cell,kind,planAtOffset,hidden=false}={}){
  const pref='height',storage=new Map(),window=new EventTarget()
  if(saved)storage.set(pref,String(saved))
  const localStorage={setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}
@@ -33,7 +33,8 @@ function create({saved,normal=200,min=44,max=430,rows=1,edge,autoScroll=true,cel
   outer=edge.root?root:{scrollTop:10,parentElement:root,overflow:'auto',getBoundingClientRect:()=>({bottom:edge.bottom||600})}
   bar.parentElement={parentElement:outer}
  }
- const board={offsetWidth:300,isConnected:true,scrollTop:14,after(el){assert.equal(el,bar)}}
+ window.innerWidth=430
+ const board={offsetWidth:hidden?0:300,isConnected:true,scrollTop:14,after(el){assert.equal(el,bar)}}
  const document={createElement:()=>bar,scrollingElement:root}
  if(cell){
   bar.getBoundingClientRect=()=>({top:100})
@@ -50,7 +51,7 @@ function create({saved,normal=200,min=44,max=430,rows=1,edge,autoScroll=true,cel
   if(type==='pointerdown')grip.onpointerdown(e)
   else window.dispatchEvent(e)
  }
- return {grip,board,bar,root,outer,advance,frames,down:(y=0)=>pointer('pointerdown',y),move:(y,id)=>pointer('pointermove',y,id),
+ return {grip,board,bar,root,outer,advance,frames,window,down:(y=0)=>pointer('pointerdown',y),move:(y,id)=>pointer('pointermove',y,id),
   up:y=>pointer('pointerup',y),cancel:()=>pointer('pointercancel'),blur:()=>pointer('blur'),
   tap:(at,x=100)=>{pointer('pointerdown',0,1,x,at);pointer('pointerup',0,1,x,at+25)},
   key:key=>grip.onkeydown({key,preventDefault(){}}),resize:n=>{normal=n;measure()},
@@ -119,6 +120,57 @@ test('cancel, blur, unrelated pointer and detached controls never commit',()=>{
  a.down();a.move(80);a.blur();assert.equal(a.size(),140)
  a.down();a.move(60);a.board.isConnected=false;a.up(60)
  assert.equal(a.saved(),'140')
+})
+test('first input measures a newly visible panel before the observer runs',()=>{
+ for(const action of ['keyboard','pointer']){
+  const a=create({saved:130,hidden:true})
+  a.key('End');a.down();a.up(100);a.grip.ondblclick({preventDefault(){}})
+  assert.equal(a.saved(),'130')
+  assert.equal(a.size(),undefined)
+  a.board.offsetWidth=300
+  if(action==='keyboard')a.key('ArrowDown')
+  else{a.down();a.up(10)}
+  assert.equal(a.size(),140)
+  assert.equal(a.saved(),'140')
+  assert.equal(a.grip['aria-valuenow'],140)
+ }
+})
+test('hidden, disconnected or reshaped panels cannot save an interrupted drag',()=>{
+ for(const action of ['hide','detach','resize','before-resize','orientationchange','hashchange']){
+  const a=create({saved:130,edge:{}})
+  a.down(480);a.move(560);a.advance(3)
+  assert.ok(a.size()>130)
+  if(action==='hide')a.board.offsetWidth=0
+  if(action==='detach')a.board.isConnected=false
+  if(action==='resize'||action==='before-resize')a.window.innerWidth=951
+  if(['resize','hashchange','orientationchange'].includes(action))a.window.dispatchEvent(new Event(action))
+  a.up(580)
+  assert.equal(a.frames.size,0,action)
+  assert.equal(a.saved(),'130',action)
+  if(action==='detach')continue
+  a.board.offsetWidth=300
+  a.resize(140)
+  assert.equal(a.size(),130,action)
+  a.down(300);a.up(270)
+  assert.equal(a.saved(),'100',action)
+ }
+})
+test('mobile toolbar height changes alone keep a drag active',()=>{
+ const a=create({saved:130,edge:{}})
+ a.down(300);a.move(330)
+ a.window.innerHeight-=40
+ a.window.dispatchEvent(new Event('resize'))
+ a.up(340)
+ assert.equal(a.saved(),'170')
+ assert.equal(a.size(),170)
+})
+test('invalid layout bounds cannot be applied or overwrite a saved size',()=>{
+ for(const bounds of [{min:0,max:0,normal:0},{max:20},{normal:NaN}]){
+  const a=create({saved:130,...bounds})
+  a.key('Home');a.down();a.up(10)
+  assert.equal(a.size(),undefined)
+  assert.equal(a.saved(),'130')
+ }
 })
 test('keyboard, double click and local double tap restore automatic height',()=>{
  const a=create({saved:130})
