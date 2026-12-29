@@ -488,7 +488,7 @@ test('live home and timer cards survive repeated folds, rotations, breakpoints a
   await old.dispose()
  }
  await page.evaluate(()=>go('home'))
- for(const mode of [1,2]){
+ for(const mode of [1,0]){
   await page.evaluate(m=>calMode(m),mode)
   for(const [width,height] of [[951,669],[466,678],[1024,768],[430,932]]){
    await page.setViewportSize({width,height})
