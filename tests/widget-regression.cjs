@@ -30,7 +30,7 @@ function app(at,logs=[]){
   const noop=()=>{},save=()=>true,reconcileSubject=noop,retryLocal=noop,errors=noop,
    refreshSubjects=noop,materials=noop,report=noop,sheet=noop,logSubject=()=>'국어',
    home=()=>mountNetWidget('home'),timerPage=reportOnly=>{if(!reportOnly)mountNetWidget('timer')},
-   refreshLogPanel=noop,syncRunBand=noop,updateNetCaption=noop,updateWeekWidget=noop,timerFocus={hidden:true}
+   refreshLogPanel=noop,syncRunBand=noop,updateNetCaption=noop,updateWeekWidget=noop,updateStatsWidgets=noop,timerFocus={hidden:true}
   const document={hidden:true,querySelectorAll:()=>[]},nodes={},box={open:false}
   const focused={dataset:{date:day}}
   document.activeElement=focused

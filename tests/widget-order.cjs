@@ -183,13 +183,19 @@ test('dock, timer, popovers and tools share accessible glass without filtering c
  assert.match(css,/-webkit-backdrop-filter:var\(--glass-filter\);backdrop-filter:var\(--glass-filter\)/)
  assert.match(css,/--clear-step:clamp\(0,var\(--glass-level,13\) - 20,10\)/)
  assert.match(css,/--glass-filter:blur\(calc\(18px - 1.2px \* var\(--clear-step\)/)
- assert.match(css,/--transmission:calc\(var\(--glass-level,13\) - var\(--clear-step\) \* \.55\)/)
+ assert.match(css,/--transmission:calc\(var\(--glass-level,13\) - var\(--clear-step\) \* \.55 - var\(--extra-clear\) \* \.8\)/)
  assert.match(css,/prefers-reduced-transparency:reduce[^{}]*prefers-contrast:more[^{}]*forced-colors:active[^{}]*\{[^}]*background:var\(--surface\)[^}]*-webkit-backdrop-filter:none;backdrop-filter:none/)
  assert.match(css,/--veil:calc\(1 - var\(--transmission\) \* var\(--glass-unit\)/)
  const units=Array.from(css.matchAll(/--glass-unit:([.0-9]+)/g),m=>+m[1])
  assert.deepEqual(units,[.034,.024])
  for(const u of units){
   assert.ok(20*u<24.5*u&&24.5*u<1)
+  let previous=0
+  for(let level=1;level<=50;level++){
+   const transmission=(level-Math.max(0,Math.min(10,level-20))*.55-Math.max(0,level-30)*.8)*u
+   assert.ok(transmission>previous&&transmission<1)
+   previous=transmission
+  }
   assert.ok(Math.abs((13*u)/(10*u)-1.3)<1e-6)
  }
 })

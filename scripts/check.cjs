@@ -15,7 +15,7 @@ const suites = {
     'answer-ocr.cjs','exam-forms.cjs','omr-browser.cjs','scan-guards.cjs','html-reader.cjs','mixed-scan.cjs','pdf-ranges.cjs','reader-load.cjs','reader-store.cjs','scan-rescan.cjs'
   ],
   responsive: [
-    'height-grip.cjs','phone-dock.cjs','phone-timer.cjs','report-layout.cjs','score-layout.cjs',
+    'height-grip.cjs','home-widgets.cjs','phone-dock.cjs','phone-timer.cjs','report-layout.cjs','score-layout.cjs',
     'scroll-handoff.cjs','timer-focus.cjs','week-layout.cjs'
   ],
   drive: ['material-color.cjs','restore-safety.cjs','routine-sync.cjs','subject-sync.cjs','sync-check.mjs','sync-regression.mjs'],
