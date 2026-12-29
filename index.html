@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Notes · 2028 수능</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-40JuOsS8Y/etWDGkxV8dxKCn6wUfiYIFKWBC8yqINtI='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-TpjWmJA+2mUxbK52qx7GmxwO5P83oAS3t5vCr6D7tQo='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
 <meta name="description" content="Study Notes(수능 Notes)는 일정과 공부 시간, 교재 필기, OMR 채점과 오답을 관리하는 학습 앱입니다. 기기에 저장하고 선택한 경우 Google Drive와 동기화합니다.">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-notes/apple-touch-icon.png?v=notebook-1">
 <link rel="icon" type="image/png" sizes="48x48" href="/study-notes/favicon.png?v=notebook-1">
@@ -2906,6 +2906,8 @@ html body :is(#home,#timer) .logActions button::after{content:"";position:absolu
 #box .milestoneHelp{display:block;line-height:1.55;margin-bottom:8px}
 #box .milestoneDelete{color:var(--red,#dc3a35);margin:10px 0;background:var(--soft)}
 #box .quoteEdit{height:32vh;min-height:130px;line-height:1.6;font-size:16px}
+#box .screenControl #widgetBulk{display:block;min-height:38px;width:100%;padding:4px 0 0;text-align:left;font-weight:600}
+#box .screenControl button[hidden]{display:none}
 
 #home .studyPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:7px}
 #home .studyPair>div+div{border-left:1px solid var(--line);padding-left:12px}
@@ -3522,9 +3524,16 @@ function widgetProfiles(group){
  }
  return result
 }
+function screenParent(profiles,screen){
+ // Only Duo profiles can inherit a general orientation. Both ordinary
+ // orientations inherit directly from the shared layout.
+ if(screen==='common')return ''
+ if(screen.endsWith('Landscape')&&profiles.landscape)return 'landscape'
+ if(screen.endsWith('Portrait')&&profiles.portrait)return 'portrait'
+ return 'common'
+}
 function screenLayout(profiles,screen){
- // General portrait and landscape settings are also useful on the Duo.
- return profiles[screen]||profiles[screen.endsWith('Landscape')?'landscape':'portrait']||profiles.common
+ return profiles[screen]||profiles[screenParent(profiles,screen)]
 }
 function activateWidgetScreen(redraw=true){
  const mode=widgetScreen()
@@ -3548,7 +3557,8 @@ function screenControl(section,title){
  if(section==='menu')return ''
  return `<div class="screenControl"><div><select id="${section}Screen" aria-label="${title} 화면별 배치">${Object.entries(screenLabels).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select>
  <button type="button" id="${section}Inherit" hidden>기본 배치 사용</button></div>
- <small id="${section}ScreenHint"></small></div>`
+ <small id="${section}ScreenHint"></small>
+ ${section==='widget'?'<button type="button" id="widgetBulk"></button>':''}</div>`
 }
 function bindWidgetScreen(form,list,refresh){
  const section=list.dataset.orderList,group=layouts[section],select=form.querySelector('#'+section+'Screen')
@@ -3557,9 +3567,20 @@ function bindWidgetScreen(form,list,refresh){
  const order=form.elements[section+'Order'],keys=Object.keys(group.visible)
  const drafts=widgetProfiles(group)
  let original=JSON.stringify(drafts),mode=widgetScreen()
- if(!drafts[mode])mode='common'
- const parent=()=>mode==='common'?'':mode.endsWith('Landscape')&&drafts.landscape?'landscape':mode.endsWith('Portrait')&&drafts.portrait?'portrait':'common'
+ if(!drafts[mode])mode=screenParent(drafts,mode)
+ const parent=()=>screenParent(drafts,mode)
+ const bulk=form.querySelector('#widgetBulk')
+ const extras=section==='widget'?Object.keys(extraWidgetLabels).map(key=>form.elements['widget-'+key]):[]
+ function describeBulk(){
+  if(section==='widget')bulk.textContent=extras.every(input=>input.checked)?'새 위젯 17개 모두 끄기':'새 위젯 17개 모두 켜기'
+ }
+ if(section==='widget')bulk.onclick=()=>{
+  const checked=!extras.every(input=>input.checked)
+  for(const input of extras)input.checked=checked
+  refresh()
+ }
  function describe(){
+  describeBulk()
   const active=widgetScreen(),source=parent()
   hint.textContent='현재 화면 · '+screenLabels[active]+'　'+(mode==='common'?'따로 설정하지 않은 화면에 적용돼요.':
    drafts[mode]?'이 화면에만 적용돼요.':screenLabels[source]+' 배치 사용 중 · 변경하면 따로 저장돼요.')
@@ -5854,15 +5875,21 @@ function widgetData(key){
  }
  return draft.value
 }
-function saveWidgetData(key){
+function saveWidgetData(key,expected){
  const draft=widgetDrafts.get(key)
- widgetDrafts.delete(key)
- if(!draft||draft.doc!==D||draft.source!==D.widgetState?.[key]){
+ if(!draft||draft.doc!==D||draft.source!==D.widgetState?.[key]||expected&&draft.value!==expected){
   alert('기록이 변경됐어요. 위젯을 다시 열어 주세요.')
   return false
  }
  const entry={value:copy(draft.value),at:Date.now()}
- if(!commitRecords({widgetState:{...D.widgetState,[key]:entry}}))return false
+ if(!commitRecords({widgetState:{...D.widgetState,[key]:entry}})){
+  // The form can retry with the same draft object. Prevent an unsaved edit
+  // from appearing on the home screen after a failed storage write.
+  for(const k of Object.keys(draft.value))delete draft.value[k]
+  Object.assign(draft.value,copy(draft.source?.value||{}))
+  return false
+ }
+ widgetDrafts.delete(key)
  home()
  return true
 }
@@ -5936,13 +5963,13 @@ function editMilestone(i,exams=false,back=false){
   if(!name||!realDate(v.date)||v.time&&!wallTime(v.time)){alert('이름과 날짜, 시각을 확인해 주세요.');return false}
   const entry={id:x?.id||uid(),title:name,date:v.date,time:v.time,exam:v.kind==='exam'}
   record.items=x?list.map(item=>item===x?entry:item):[...list,entry]
-  return saveWidgetData('milestones')
+  return saveWidgetData('milestones',record)
  },done)
  if(back)settingsBack(done)
  if(x)$('#box .milestoneDelete').onclick=()=>{
   if(!confirm('이 일정을 삭제할까요? 멀티 디데이와 시험 일정에서 함께 사라져요.'))return
   record.items=list.filter(item=>item!==x)
-  if(saveWidgetData('milestones')){$('#box').close();done()}
+  if(saveWidgetData('milestones',record)){$('#box').close();done()}
  }
 }
 function quoteLines(){
@@ -5961,7 +5988,7 @@ function editQuoteLines(){
  const record=widgetData('quote')
  popup('오늘의 한마디',field('한 줄에 한 문구씩 입력해 주세요.','<textarea class="quoteEdit" name="lines" maxlength="10000" placeholder="오늘은 한 문제부터 시작하자.">'+esc(quoteLines().join('\n'))+'</textarea>')+sm('등록한 문구에서 매일 한 줄을 골라 보여 드려요.'),v=>{
   record.lines=[...new Set(v.lines.split(/\r?\n/).map(x=>x.trim()).filter(Boolean))]
-  return saveWidgetData('quote')
+  return saveWidgetData('quote',record)
  },()=>{})
 }
 

@@ -22,7 +22,8 @@ async function device(t,enabled=true){
  if(enabled){
   await page.evaluate(()=>{
    settings()
-   for(const key of Object.keys(extraWidgetLabels))document.getElementById('widget-'+key).click()
+   document.getElementById('widgetEdit').click()
+   document.getElementById('widgetBulk').click()
    document.querySelector('[data-save-section=widget]').click()
    document.getElementById('box').close()
   })
@@ -45,6 +46,7 @@ test('shared layout and per-screen overrides persist, switch and reset independe
  await page.locator('#widget-quote').check()
  await page.locator('#widgetPanel [data-key="quote"] .orderHandle').press('ArrowUp')
  await mode.selectOption('landscape')
+ assert.equal(await page.locator('#widget-quote').isChecked(),false)
  await page.locator('#widget-exams').check()
  await mode.selectOption('openLandscape')
  await page.locator('#widget-quote').check()
