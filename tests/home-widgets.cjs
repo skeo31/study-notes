@@ -443,7 +443,7 @@ test('live home and timer cards survive repeated folds, rotations, breakpoints a
  const sizes=[[430,932],[951,669],[669,951],[469,669],[466,678],[678,466],[919,669],[920,669],[932,419],[932,420],[1366,1024],[320,568]]
  await page.evaluate(()=>{
   D.m=[{id:uid(),n:'회전 검사',j:0,u:'자료',src:'기타',s:0,local:true,qs:[]}]
-  D.e=[{j:0,d:day,v:90,n:'연습'}]
+  D.e=[{j:0,d:day,v:90,n:'연습',src:'기타',c:[93,85,75]}]
   home()
  })
  for(const owner of ['home','timer']){
@@ -587,4 +587,33 @@ test('reader restores the chosen solution split after a narrow screen or hidden 
   return [hidden,bookState.sheetWidth,body.querySelector('[role=slider]').getAttribute('aria-valuenow')]
  })
  assert.deepEqual(restored,[0,70,'70'])
+})
+
+test('a report opened from a day survives an actual profile change and closes on exit',async t=>{
+ const page=await device(t,false)
+ await page.evaluate(()=>{
+  const order=[...layouts.timerWidget.order]
+  localStorage.setItem(timerWidgetPrefKey,JSON.stringify({subjects:false,order,screens:{openLandscape:{subjects:false,rank:false,order}}}))
+ })
+ await page.reload()
+ await page.waitForFunction(()=>typeof booted!=='undefined'&&booted)
+ const link=page.locator('#home .studyMonth [data-date]:enabled').first()
+ const selected=await link.getAttribute('data-date')
+ await link.click()
+ await page.locator('#timer .reportHead').waitFor()
+ const previous=await page.locator('#timer .studyMonth').elementHandle()
+ try{
+  await page.setViewportSize({width:951,height:669})
+  const state=await page.evaluate(async previous=>{
+   await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(done))))
+   const active=document.querySelector('#timer .studyMonth')
+   return [previous.isConnected,previous.getBoundingClientRect().height,active.isConnected,
+    active.getBoundingClientRect().height>0,!!document.querySelector('#timer .reportHead')?.offsetHeight,
+    reportDay,layouts.timerWidget.visible.rank]
+  },previous)
+  assert.deepEqual(state,[false,0,true,true,true,selected,false])
+  await page.evaluate(()=>go('home'))
+  await page.locator('#home .studyMonth').waitFor()
+  assert.equal(await page.locator('#timer .reportHead').count(),0)
+ }finally{await previous.dispose()}
 })
