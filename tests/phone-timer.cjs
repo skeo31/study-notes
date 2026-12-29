@@ -42,7 +42,7 @@ function app(at='2026-12-28T11:00:00'){
  const api=Function('setTimeout','clearTimeout','Date','move','document','$','noop',`
   const timerFocus={hidden:true},subjects={0:'국어',1:'수학'}
   const save=noop,reconcileSubject=noop,timerPage=noop,retryLocal=noop,errors=noop,mountNetWidget=noop
-  const refreshLogPanel=noop,updateNetCaption=noop,updateWeekWidget=noop
+  const refreshLogPanel=noop,updateNetCaption=noop,updateWeekWidget=noop,updateStatsWidgets=noop
   const home=()=>{throw Error('unnecessary home redraw')}
   ${code}
   let reportDay=day,focusDate=day

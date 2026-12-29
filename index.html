@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Notes · 2028 수능</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-I7VqCY+qoyUk7fYfp6ajIfZqVVNwsTIGCbSPMF2gkD8='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-XEIOygl/DdPddFw9mnkZTSvtzFClyOKfVgHUb9CCZTU='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
 <meta name="description" content="Study Notes(수능 Notes)는 일정과 공부 시간, 교재 필기, OMR 채점과 오답을 관리하는 학습 앱입니다. 기기에 저장하고 선택한 경우 Google Drive와 동기화합니다.">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-notes/apple-touch-icon.png?v=notebook-1">
 <link rel="icon" type="image/png" sizes="48x48" href="/study-notes/favicon.png?v=notebook-1">
@@ -2019,7 +2019,9 @@ html:has(#reader[open]>.studyDesk){overflow:hidden;overscroll-behavior:none}
    /* Level 10 matches the original timer's base tint. The slider changes transmission, never text opacity. */
    /* Keep saved 0–20 levels unchanged. Above 20, reveal more shape while tempering very dark/light backdrops. */
    --clear-step:clamp(0,var(--glass-level,13) - 20,10);
-   --transmission:calc(var(--glass-level,13) - var(--clear-step) * .55);
+   /* Preserve 0–30 exactly. Avoid clamping the light tint to zero before 50. */
+   --extra-clear:clamp(0,var(--glass-level,13) - 30,20);
+   --transmission:calc(var(--glass-level,13) - var(--clear-step) * .55 - var(--extra-clear) * .8);
    --veil:calc(1 - var(--transmission) * var(--glass-unit) * var(--glass-strength,1));
    --glass-filter:blur(calc(18px - 1.2px * var(--clear-step) * var(--glass-strength,1))) saturate(calc(165% - 3% * var(--clear-step))) contrast(calc(1 - .064 * var(--clear-step))) brightness(calc(1 + var(--glass-lift) * var(--clear-step)));
    background:var(--glass-light),rgb(var(--glass-base) / var(--veil));
@@ -2882,6 +2884,90 @@ html body :is(#home,#timer) .logActions button::after{content:"";position:absolu
  #studyGuide .guideMedia{grid-column:2;grid-row:1/4}
  #studyGuide video{max-height:calc(var(--room) - 20px)}
 }
+#box .screenControl{border-radius:14px;padding:10px 12px;margin:10px 0 6px;background:var(--soft)}
+#box .screenControl>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#box .screenControl select{margin:0;flex:1;min-width:145px;padding:4px 6px;min-height:40px;font-size:15px;font-weight:650;color:var(--ink);background:var(--surface)}
+#box .screenControl button{color:var(--blue);font-size:14px;padding-inline:5px;background:transparent}
+#box .screenControl small{display:block;margin:6px 0 0;line-height:1.45;word-break:keep-all}
+#home .extraCard{min-width:0;container-type:inline-size}
+#home .extraCard>.row:first-child{gap:5px;flex-wrap:wrap;align-items:center}
+#home .extraCard>.row:first-child h2{margin-right:auto;min-width:0}
+#home .extraCard .withIcon{white-space:normal;word-break:keep-all}
+#home .extraBody{min-width:0;font-variant-numeric:tabular-nums}
+#home .extraEmpty{display:block;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;padding-block:4px}
+#home .milestoneRow,#box .milestoneRow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-width:0;padding:10px 0;border:0;background:none;color:var(--ink);font-weight:600;border-radius:0}
+#home .milestoneRow+.milestoneRow,#box .milestoneRow+.milestoneRow{border-top:1px solid var(--line)}
+.milestoneRow>span{flex:1;min-width:0;overflow-wrap:anywhere;white-space:normal;line-height:1.45}
+.milestoneRow small{display:block;font-weight:500;font-size:13px;color:var(--secondary)}
+.milestoneRow>b{font-size:18px;letter-spacing:-.04em;white-space:nowrap}
+.milestoneRow b.dueNow{color:var(--blue)}
+.milestoneRow time{width:46px;text-align:center;font-size:19px;flex:none}
+#home .extraQuote{font-size:18px;font-weight:650;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all;margin:8px 0 6px}
+#box .milestoneHelp{display:block;line-height:1.55;margin-bottom:8px}
+#box .milestoneDelete{color:var(--red,#dc3a35);margin:10px 0;background:var(--soft)}
+#box .quoteEdit{height:32vh;min-height:130px;line-height:1.6;font-size:16px}
+#box .screenControl #widgetBulk{display:block;min-height:38px;width:100%;padding:4px 0 0;text-align:left;font-weight:600}
+#box .screenControl button[hidden]{display:none}
+
+#home .studyPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:7px}
+#home .studyPair>div+div{border-left:1px solid var(--line);padding-left:12px}
+#home .studyHeadline,#home .studyPair strong{display:block;font-size:20px;line-height:1.45;letter-spacing:-.035em}
+#home .studyHeadline{font-size:22px;margin-bottom:4px}
+#home .studyPair small,#home [data-study-stat]>small,#home .studyRecord small,#home .studyTarget small{font-size:13px}
+#home .studyStreak{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#home .studyStreak span{background:var(--soft);color:var(--secondary);border-radius:8px;font-weight:650;text-align:center;font-size:12px;line-height:28px}
+#home .studyStreak .studied{background:var(--ink);color:var(--surface)}
+#home .studyStreak span:last-child{box-shadow:inset 0 0 0 1px var(--ink)}
+#home .studyTarget>div:first-child,#home .studyRecord{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;font-size:14px}
+#home .studyTarget span,#home .studyRecord span{font-weight:650;flex:1 0 60px;min-width:0}
+#home .studyTarget strong,#home .studyRecord strong{margin-left:auto;text-align:right}
+#home .studyTarget .track{border-radius:10px;overflow:hidden;margin:5px 0 0;height:6px}
+#home .studyTarget+.studyTarget{margin-top:12px}
+#home .studyRecord{padding-block:6px}
+#home .studyRecord+.studyRecord,#home [data-study-stat]+.studyRecord{border-top:1px solid var(--line)}
+#box .weekTargets>div{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,min(23%,78px));align-items:center;gap:8px;margin:7px 0}
+#box .weekTargets>div>small:not(:first-child),#box .weekTargets input{text-align:center}
+#box .weekTargets span{font-weight:600;font-size:15px}
+#box #weekTargetError{color:var(--attention)}
+
+:is(#home,#box) .hwBook{display:flex;align-items:center;min-width:0;gap:3px;padding-block:3px}
+:is(#home,#box) .hwBook+.hwBook{border-top:1px solid var(--line)}
+:is(#home,#box) .hwBook button{background:none;color:var(--ink);padding:5px 0;min-height:44px}
+:is(#home,#box) .hwBook button:hover{background:var(--soft)}
+:is(#home,#box) .hwBook .hwMain{flex:1;display:grid;grid-template-columns:minmax(0,1fr);text-align:left;min-width:0;gap:3px;line-height:1.35}
+.hwBook .hwTitle{display:flex;align-items:center;font-size:15px;font-weight:600}
+.hwBook .hwTitle .subjectDot{flex:none}
+.hwTitle>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hwTitle strong{margin-left:auto;padding-left:5px;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}
+:is(#home,#box) .hwBook .hwStar{color:var(--secondary);flex:none;width:44px;display:grid;place-items:center}
+:is(#home,#box) .hwStar[aria-pressed=true] svg{fill:var(--blue);color:var(--blue)}
+.hwBook .hwRail{background:var(--soft);height:5px;border-radius:8px;margin-top:3px;overflow:hidden}
+.hwRail i{display:block;height:100%;border-radius:8px;background:var(--subject)}
+:is(#box,#home) .hwBook small,#box .hwEdit small{font-size:13px;color:var(--secondary);font-weight:450;line-height:1.4;overflow-wrap:anywhere;word-break:keep-all}
+#box .hwList{max-height:55dvh;overflow:auto;overscroll-behavior:contain}
+#box :is(.hwBook,.hwCounts)[hidden]{display:none}
+#box .hwEdit{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;overflow-wrap:anywhere}
+#box .hwEdit label{display:grid;gap:5px;margin:0}
+#box .hwEdit .hwCounts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#box .hwEdit select{height:46px;width:100%;font-size:16px;padding:0 6px;margin:0}
+#box .hwRoundActions{display:flex;gap:8px;flex-wrap:wrap}
+#box .hwRoundActions button{flex:1;white-space:nowrap;min-height:44px}
+#box .hwRoundActions .hwFinish{color:var(--blue)}
+#box #hwHistory{display:grid;gap:4px;max-height:108px;overflow:auto}
+
+:is(#home,#box) button.repeatPick{display:flex;align-items:center;gap:10px;width:100%;padding:0;min-height:44px;text-align:left}
+:is(#home,#box) button.repeatPick+button.repeatPick{border-top:1px solid var(--line);border-radius:0}
+:is(#home,#box) .repeatPick span{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-weight:600}
+:is(#home,#box) .repeatPick b{font-size:14px;font-weight:600;color:var(--blue);white-space:nowrap}
+#home .solveCounts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}
+#home .solveCounts strong{display:block;font-size:19px;margin-top:3px;font-variant-numeric:tabular-nums}
+#box .reviewQuiz{display:grid;gap:12px;overflow-wrap:anywhere}
+#box .reviewQuiz h3,#box .reviewQuiz p{margin:0}
+#box .reviewQuiz details{background:var(--soft);padding:12px}
+#box .reviewQuiz details[open] p{margin-top:10px}
+#box .reviewQuiz .quizActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#box .reviewQuiz .quizSkip{justify-self:center}
+
 </style></head><body><nav></nav><div id="printout"></div><main><noscript>브라우저에서 JavaScript를 켜 주세요.</noscript><div class="statusline"><button id="cloud" onclick="cloudInfo()">Drive 연결</button></div><div id="msg"></div><div id="safety" role="alert"></div><template id="studyInfo"><section aria-label="수능 Notes 안내"><p class="policyAbout"><b>Study Notes · 수능 Notes</b>일정과 공부 시간, 교재 필기와 오답을 관리하고 Google Drive로 동기화할 수 있어요.</p>
 <div class="policyLinks"><a href="./privacy.html" target="_blank" rel="noopener noreferrer">개인정보처리방침</a><a href="./terms.html" target="_blank" rel="noopener noreferrer">이용약관</a></div></section></template><article id="home"></article><article id="files"></article><article id="score"></article><article id="errors"></article><article id="timer"></article><article id="omr"></article><footer>2028　 /　 STUDY NOTES　 ·　 수능 대비</footer></main>
 <div id="timerFocus" hidden role="dialog" aria-modal="true" aria-label="학습 타이머 전체화면">
@@ -3164,11 +3250,12 @@ if(navigator.standalone===true){
  },{passive:false})
 }
 // Settings and new Drive snapshots share this three-part release number.
-const driveRevision='1.6.28'
+const driveRevision='1.7.0'
 // The first Drive revision with reliable edit clocks stays fixed across UI updates.
 const firstClockRevision='1.2.14'
 const releaseHistory=[
- {version:driveRevision,date:'2026-12-29',changes:['기록과 과목별 리포트에서 선택한 날짜를 오늘·1일 전·2일 후처럼 표시하고 누르면 오늘로 복귀','홈과 학습 타이머의 순공 달력을 손잡이로 한 달 전체부터 1주까지 조절하고 표시 기간별 합계 확인']},
+ {version:driveRevision,date:'2026-12-29',changes:['홈 위젯 17개 추가 · 이어서 공부하기, 교재 진도율과 회독, 목표와 학습 통계, 랜덤 복습, 디데이와 시험 일정 등','홈과 학습 타이머의 위젯 표시·순서·좌우 배치를 가로와 세로, 듀오의 접힘과 펼침별로 저장','Liquid Glass 투명도 조절 범위를 0~50으로 확장']},
+ {version:'1.6.28',date:'2026-12-29',changes:['기록과 과목별 리포트에서 선택한 날짜를 오늘·1일 전·2일 후처럼 표시하고 누르면 오늘로 복귀','홈과 학습 타이머의 순공 달력을 손잡이로 한 달 전체부터 1주까지 조절하고 표시 기간별 합계 확인']},
  {version:'1.6.27',date:'2026-12-28',changes:['학습 타이머 상단에 기록 추가 버튼을 넣고 시간대별 기록의 추가 버튼을 +로 간소화','홈과 학습 타이머에서 순공 달력 손잡이로 주간·월간 보기 전환']},
  {version:'1.6.26',date:'2026-12-28',changes:['홈과 학습 타이머에서 순공 달력 제목 위아래, 월 합계 아래와 마지막 날짜 줄 아래 여백 축소']},
  {version:'1.6.25',date:'2026-12-28',changes:['성적 추이에서 전체 회차를 기본으로 표시하고 예시에서도 최근 3회·5회·10회 선택 지원']},
@@ -3346,7 +3433,14 @@ function bindOrderList(list,onMove){
 const menuLabels={home:'홈',timer:'학습 타이머',files:'자료함',omr:'OMR 답안지',score:'성적 추이',errors:'오답 노트'}
 const allMenuLabels={...menuLabels,settings:'설정'}
 const timerPanelLabels={logs:'시간대별 기록',subjects:'과목별 리포트',rank:'학습 리포트',routine:'학습 루틴'}
-const widgetLabels={calendar:'기본 달력',tasks:'오늘 할 일',mini:'미니 월간 달력',photo:'사진',week:'이번 주 순공',trend:'성적 추이',reviews:'오답 복습',recent:'최근 등록',memo:'하루 메모',scores:'최근 성적',net:'순공 달력',...timerPanelLabels}
+const extraWidgetLabels={
+ resume:'이어서 공부하기',favorites:'즐겨찾기',progress:'교재 진도율',rounds:'회독 관리',
+ weeklyGoal:'과목별 주간 목표',plansDone:'계획 달성률',eta:'목표 달성 예상 시각',compare:'전주 대비',
+ focusStats:'집중 시간 분석',streak:'연속 공부 기록',best:'개인 최고 기록',
+ solved:'오늘의 풀이 기록',repeats:'반복 오답',shuffle:'랜덤 복습',
+ countdown:'멀티 디데이',exams:'시험 일정',quote:'오늘의 한마디'
+}
+const widgetLabels={calendar:'기본 달력',tasks:'오늘 할 일',mini:'미니 월간 달력',photo:'사진',week:'이번 주 순공',trend:'성적 추이',reviews:'오답 복습',recent:'최근 등록',memo:'하루 메모',scores:'최근 성적',...extraWidgetLabels,net:'순공 달력',...timerPanelLabels}
 const timerWidgetLabels={...timerPanelLabels,net:'순공 달력'}
 const menuPrefKey='studyNotes:hiddenMenu:v1',widgetPrefKey='studyNotes:homeWidgets:v1'
 const timerWidgetPrefKey='studyNotes:timerWidgets:v1'
@@ -3395,14 +3489,158 @@ function readLayout(key,labels,defaults){
 }
 const layouts={
  menu:readLayout(menuPrefKey,allMenuLabels,Object.fromEntries(Object.keys(menuLabels).map(k=>[k,true]))),
- widget:readLayout(widgetPrefKey,widgetLabels,{calendar:true,mini:false,tasks:true,memo:true,recent:true,scores:true,reviews:false,photo:false,trend:false,week:false,net:true,logs:false,subjects:false,rank:false,routine:false}),
+ widget:readLayout(widgetPrefKey,widgetLabels,{calendar:true,mini:false,tasks:true,memo:true,recent:true,scores:true,reviews:false,photo:false,trend:false,week:false,...Object.fromEntries(Object.keys(extraWidgetLabels).map(k=>[k,false])),net:true,logs:false,subjects:false,rank:false,routine:false}),
  timerWidget:readLayout(timerWidgetPrefKey,timerWidgetLabels,{logs:true,subjects:true,rank:true,routine:true,net:true})
 }
 function showWidget(key){return layouts.widget.visible[key]===true}
+// The old setting remains the shared layout. Each override is a complete
+// snapshot so moving the divider in one orientation cannot affect another.
+const screenLabels={common:'공통',portrait:'세로',landscape:'가로',foldPortrait:'듀오 접힘 · 세로',foldLandscape:'듀오 접힘 · 가로',openPortrait:'듀오 펼침 · 세로',openLandscape:'듀오 펼침 · 가로'}
+function widgetScreen(w=window.innerWidth,h=window.innerHeight,sw=window.screen?.width,sh=window.screen?.height){
+ const size=(a,b)=>[Math.min(a,b),Math.max(a,b)]
+ const duo=([s,l])=>s===466&&Math.abs(l-678)<=1?'fold':
+  ((Math.abs(s-669)<=1&&Math.abs(l-951)<=1)||(s>=468&&s<=470&&Math.abs(l-669)<=1))?'open':''
+ const viewport=duo(size(w,h)),display=duo(size(sw,sh))
+ const ios=document.documentElement.classList?.contains('ios-duo')
+ // A split pane uses the inner display, even when screen.width still reports the cover.
+ let device=viewport||display
+ if(ios||display){
+  if(w===466||h===466)device='fold'
+  else if(w>=468&&w<=470||Math.abs(w-951)<=1||Math.abs(h-951)<=1||Math.abs(w-669)<=1)device='open'
+ }
+ return device?device+(w>h?'Landscape':'Portrait'):w>h?'landscape':'portrait'
+}
+// Freeze the first-use timer column order for this session. Evaluating
+// matchMedia on every resize would replace the running timer even when
+// the device has no orientation-specific layouts.
+const savedWidgetProfiles=new Map()
+function widgetProfiles(group){
+ if(savedWidgetProfiles.has(group))return savedWidgetProfiles.get(group)
+ let saved
+ try{saved=JSON.parse(localStorage.getItem(group.key))}catch{}
+ const common=readLayout(group.key,group.labels,group.visible)
+ const result={common:{visible:common.visible,order:common.order}}
+ for(const k of Object.keys(screenLabels).slice(1)){
+  const row=saved?.screens?.[k]
+  if(!Array.isArray(row?.order))continue
+  const visible={...common.visible}
+  for(const id of Object.keys(visible))if(typeof row[id]==='boolean')visible[id]=row[id]
+  result[k]={visible,order:layoutOrder(group.key,group.labels,row.order,visible)}
+ }
+ savedWidgetProfiles.set(group,result)
+ return result
+}
+function screenParent(profiles,screen){
+ // Only Duo profiles can inherit a general orientation. Both ordinary
+ // orientations inherit directly from the shared layout.
+ if(screen==='common')return ''
+ if(screen.endsWith('Landscape')&&profiles.landscape)return 'landscape'
+ if(screen.endsWith('Portrait')&&profiles.portrait)return 'portrait'
+ return 'common'
+}
+function screenLayout(profiles,screen){
+ return profiles[screen]||profiles[screenParent(profiles,screen)]
+}
+function activateWidgetScreen(redraw=true){
+ const mode=widgetScreen()
+ const updates=new Set()
+ for(const section of ['widget','timerWidget']){
+  const group=layouts[section],profiles=widgetProfiles(group)
+  const layout=screenLayout(profiles,mode)
+  if(group.order.join()!==layout.order.join()||Object.keys(group.visible).some(k=>group.visible[k]!==layout.visible[k])){
+   Object.assign(group,layout)
+   updates.add(section)
+  }
+  const editor=document.getElementById(section+'Screen')?.layoutEditor
+  if(editor)editor.hint()
+ }
+ if(!redraw||!booted)return
+ if(updates.has('timerWidget')){
+  revealSubjectReport=false
+  timerPage()
+ }
+ if(updates.has('widget'))home()
+ if(updates.has('timerWidget')&&(!updates.has('widget')||home.pending))tick()
+}
+function screenControl(section,title){
+ if(section==='menu')return ''
+ return `<div class="screenControl"><div><select id="${section}Screen" aria-label="${title} 화면별 배치">${Object.entries(screenLabels).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select>
+ <button type="button" id="${section}Inherit" hidden>기본 배치 사용</button></div>
+ <small id="${section}ScreenHint"></small>
+ ${section==='widget'?'<button type="button" id="widgetBulk"></button>':''}</div>`
+}
+function bindWidgetScreen(form,list,refresh){
+ const section=list.dataset.orderList,group=layouts[section],select=form.querySelector('#'+section+'Screen')
+ if(!select)return
+ const hint=form.querySelector('#'+section+'ScreenHint'),reset=form.querySelector('#'+section+'Inherit')
+ const order=form.elements[section+'Order'],keys=Object.keys(group.visible)
+ const drafts=structuredClone(widgetProfiles(group))
+ let original=JSON.stringify(drafts),mode=widgetScreen()
+ if(!drafts[mode])mode=screenParent(drafts,mode)
+ const parent=()=>screenParent(drafts,mode)
+ const bulk=form.querySelector('#widgetBulk')
+ const extras=section==='widget'?Object.keys(extraWidgetLabels).map(key=>form.elements['widget-'+key]):[]
+ function describeBulk(){
+  if(section==='widget')bulk.textContent=extras.every(input=>input.checked)?'새 위젯 17개 모두 끄기':'새 위젯 17개 모두 켜기'
+ }
+ if(section==='widget')bulk.onclick=()=>{
+  const checked=!extras.every(input=>input.checked)
+  for(const input of extras)input.checked=checked
+  refresh()
+ }
+ function describe(){
+  describeBulk()
+  const active=widgetScreen(),source=parent()
+  hint.textContent='현재 화면 · '+screenLabels[active]+'　'+(mode==='common'?'따로 설정하지 않은 화면에 적용돼요.':
+   drafts[mode]?'이 화면에만 적용돼요.':screenLabels[source]+' 배치 사용 중 · 변경하면 따로 저장돼요.')
+  reset.hidden=mode==='common'||!drafts[mode]
+  reset.textContent=screenLabels[source||'common']+' 사용'
+ }
+ function load(){
+  const layout=screenLayout(drafts,mode)
+  select.value=mode
+  const rows=new Map(Array.from(list.children,row=>[row.dataset.key,row]))
+  for(const k of layout.order)list.append(rows.get(k))
+  order.value=layout.order.join()
+  for(const k of keys)form.elements[section+'-'+k].checked=layout.visible[k]
+  describe()
+ }
+ function capture(){
+  const before=screenLayout(drafts,mode)
+  const visible=Object.fromEntries(keys.map(k=>[k,form.elements[section+'-'+k].checked]))
+  if(order.value===before.order.join()&&keys.every(k=>visible[k]===before.visible[k]))return
+  const next={visible,order:layoutOrder(group.key,group.labels,order.value.split(','),visible)}
+  const inherited=drafts[parent()]
+  if(inherited&&JSON.stringify(inherited)===JSON.stringify(next)&&!JSON.parse(original)[mode])delete drafts[mode]
+  else drafts[mode]=next
+  describe()
+ }
+ select.onchange=()=>{capture();mode=select.value;load();refresh()}
+ reset.onclick=()=>{delete drafts[mode];load();refresh()}
+ select.layoutEditor={
+  hint:describe,
+  dirty(){capture();return original!==JSON.stringify(drafts)},
+  save(){
+   if(!this.dirty())return true
+   const plain=({visible,order})=>({...visible,order})
+   const screens=Object.fromEntries(Object.entries(drafts).filter(([k])=>k!=='common').map(([k,v])=>[k,plain(v)]))
+   try{localStorage.setItem(group.key,JSON.stringify({...plain(drafts.common),screens}))}
+   catch{alert('화면 설정을 저장하지 못했어요. 기기의 저장 공간과 브라우저 권한을 확인해 주세요.');return false}
+   original=JSON.stringify(drafts)
+   const saved=structuredClone(drafts)
+   savedWidgetProfiles.set(group,saved)
+   Object.assign(group,screenLayout(saved,widgetScreen()))
+   if(section==='timerWidget'){revealSubjectReport=false;timerPage()}
+   return true
+  }
+ }
+ load()
+}
+
 function sectionSaveButton(section,title){
  return `<button type="button" class="primary" data-save-section="${section}" aria-label="${title} 저장" hidden>저장</button>`
 }
-const glassPrefKey='studyNotes:glassLevel:v1',defaultGlass=13,maxGlass=30
+const glassPrefKey='studyNotes:glassLevel:v1',defaultGlass=13,maxGlass=50
 function glassValue(raw){
  const n=Number(raw)
  return raw!=null&&String(raw).trim()!==''&&Number.isInteger(n)&&n>=0&&n<=maxGlass?n:defaultGlass
@@ -3433,7 +3671,7 @@ function settingChoices(section,title,hint){
  return `<hr><div class="menuHeading"><h3 id="${section}Title">${title}</h3><small>이 기기</small>
   <button type="button" id="${section}Edit" aria-labelledby="${section}Title ${section}Edit" aria-expanded="false" aria-controls="${section}Panel">편집</button></div>
   <div id="${section}Panel" hidden>
-  <input type="hidden" name="${section}Order" value="${order.join()}">
+  ${screenControl(section,title)}<input type="hidden" name="${section}Order" value="${order.join()}">
   <div class="settingsOrder" data-order-list="${section}" role="group" aria-labelledby="${section}Title">${order.map(k=>{
    if(k==='split')return `<div data-key="split">${orderHandle('좌우 구분선','<span>↑ 왼쪽</span><i></i><span>↓ 오른쪽</span>')}</div>`
    const name=section+'-'+k
@@ -3446,6 +3684,7 @@ function settingChoices(section,title,hint){
 }
 function bindSettingOrder(form,list,refresh){
  const section=list.dataset.orderList,field=form.elements[section+'Order']
+ if(section!=='menu')bindWidgetScreen(form,list,refresh)
  const edit=form.querySelector('#'+section+'Edit'),panel=form.querySelector('#'+section+'Panel')
  edit.onclick=()=>{
   panel.hidden=!panel.hidden
@@ -3479,6 +3718,8 @@ function timerWidgetSetting(){
  return settingChoices('timerWidget','학습 타이머 위젯','두 열로 보일 때 구분선 위는 왼쪽, 아래는 오른쪽에 표시돼요. 측정 버튼과 과목 선택은 항상 맨 위에 표시돼요.')
 }
 function saveLayout(section,values){
+ const editor=$('#box form').querySelector('#'+section+'Screen')?.layoutEditor
+ if(editor)return editor.save()
  const group=layouts[section],keys=Object.keys(group.visible)
  const order=layoutOrder(group.key,group.labels,values[section+'Order']?.split(',')||group.order,group.visible)
  const visible=Object.fromEntries(keys.map(k=>[k,!!values[section+'-'+k]]))
@@ -3591,7 +3832,8 @@ function refreshSectionSaves(form){
   target:fields.targetName.value.trim()!==(D.targetName||'수능')||fields.d.value!==D.target,
  }
  for(const [section,{order,visible}] of Object.entries(layouts)){
-  pending[section]=fields[section+'Order'].value!==order.join()||
+  const editor=form.querySelector('#'+section+'Screen')?.layoutEditor
+  pending[section]=editor?editor.dirty():fields[section+'Order'].value!==order.join()||
    Object.keys(visible).some(k=>fields[section+'-'+k].checked!==visible[k])
  }
  for(const button of form.querySelectorAll('[data-save-section]'))button.hidden=!pending[button.dataset.saveSection]
@@ -3970,6 +4212,7 @@ async function restoreData(load,el,recovery=false){
   }else{
    if(data.start&&!continuing)resetSession(data)
    data.diary={...D.diary,...data.diary}
+   if(D.widgetState)data.widgetState={...D.widgetState,...data.widgetState}
   }
   // A transfer can omit newer subjects, including subjects still linked to
   // books, reviews and an in-progress timer. Keep every missing identity.
@@ -4452,12 +4695,18 @@ function saveReview(i,w){
  errors()
  return true
 }
-function solve(i,yes){
- const w={...D.w[i]}
- w.k=yes?w.k+1:0
- delete w.manualCount
- if(w.k<steps.length)w.due=date(steps[w.k])
- saveReview(i,w)
+function solve(i,yes,practice=false){
+ const w={...D.w[i]},today=date()
+ // Extra practice must not advance future or completed reviews early.
+ if(!practice||!yes||w.k<steps.length&&w.due<=today&&!w.done){
+  w.k=yes?w.k+1:0
+  delete w.manualCount
+  if(!yes&&w.done)w.done=false
+  if(w.k<steps.length)w.due=date(steps[w.k])
+ }
+ const prior=w.reviewDays?.[today]
+ w.reviewDays={...w.reviewDays,[today]:(typeof prior==='string'?prior:'')+(yes?'O':'X')}
+ return saveReview(i,w)
 }
 // Older clients use k to decide which list a problem belongs to.
 function finishReview(w){
@@ -5625,6 +5874,718 @@ function reviewWidget(){
  return card(head('<span class="withIcon">'+deskIcon(3)+'오답 복습</span>',btn('오답 노트 ›',"filterWrong(0);go('errors')",'plain'))+
   (count?'<b>오늘 복습할 문제 '+count+'개</b>':sm('오늘 남은 복습이 없어요.')))
 }
+// Device layout stays in localStorage. Editable study content follows the
+// document and uses the same atomic save path as the rest of the app.
+const widgetDrafts=new Map()
+function widgetData(key){
+ const source=D.widgetState?.[key]
+ let draft=widgetDrafts.get(key)
+ if(!draft||draft.doc!==D||draft.source!==source){
+  draft={doc:D,source,value:copy(source?.value||{})}
+  widgetDrafts.set(key,draft)
+ }
+ return draft.value
+}
+function saveWidgetData(key,expected){
+ const draft=widgetDrafts.get(key)
+ if(!draft||draft.doc!==D||draft.source!==D.widgetState?.[key]||expected&&draft.value!==expected){
+  alert('기록이 변경됐어요. 위젯을 다시 열어 주세요.')
+  return false
+ }
+ const entry={value:copy(draft.value),at:Date.now()}
+ if(!commitRecords({widgetState:{...D.widgetState,[key]:entry}})){
+  // The form can retry with the same draft object. Prevent an unsaved edit
+  // from appearing on the home screen after a failed storage write.
+  for(const k of Object.keys(draft.value))delete draft.value[k]
+  Object.assign(draft.value,copy(draft.source?.value||{}))
+  return false
+ }
+ widgetDrafts.delete(key)
+ home()
+ return true
+}
+function extraCard(key,body,actions=''){
+ const icons={resume:1,favorites:5,progress:4,rounds:1,weeklyGoal:0,streak:6,eta:7,compare:4,best:8,plansDone:0,focusStats:6,repeats:3,shuffle:2,solved:4,countdown:0,exams:2,quote:5}
+ const label='<span class="withIcon">'+deskIcon(icons[key])+extraWidgetLabels[key]+'</span>'
+ return `<div class="card extraCard" data-extra="${key}">${head(label,actions)}<div class="extraBody">${body}</div></div>`
+}
+function extraEmpty(text){return '<small class="extraEmpty">'+esc(text)+'</small>'}
+function extraWidgets(){
+ const cards={}
+ for(const key of Object.keys(extraWidgetLabels)){
+  if(!showWidget(key))continue
+  if(['resume','favorites','progress','rounds'].includes(key))cards[key]=bookWidgets(key)
+  else if(['repeats','shuffle','solved'].includes(key))cards[key]=reviewWidgets(key)
+  else if(key==='quote')cards[key]=quoteWidget()
+  else if(key==='exams'||key==='countdown')cards[key]=milestoneWidget(key)
+  else cards[key]=statsWidgets(key)
+ }
+ return cards
+}
+function milestones(){
+ const items=widgetData('milestones').items
+ return (Array.isArray(items)?items:[]).filter(x=>realDate(x?.date)&&typeof x.title==='string'&&typeof x.id==='string')
+}
+function milestoneRows(exams,all=false){
+ let rows=milestones().map((x,i)=>({...x,i})).filter(x=>!exams||x.exam)
+ if(!exams&&!all)rows.push({date:D.target,title:D.targetName||'수능',i:-1})
+ if(exams&&!all)rows=rows.filter(x=>x.date>=day)
+ return rows.sort((a,b)=>Number(a.date<day)-Number(b.date<day)||
+  (a.date<day?b.date.localeCompare(a.date):a.date.localeCompare(b.date))||
+  String(a.time||'').localeCompare(String(b.time||'')))
+}
+function milestoneLine(x,exams,editing=false){
+ const diff=(Date.parse(x.date)-Date.parse(day))/864e5
+ const dday=diff===0?'D-DAY':'D'+sign(-diff)
+ const stamp=x.date.replaceAll('-','.')+' ('+weekdays[weekday(x.date)]+')'
+ const time=wallTime(x.time)?' · '+x.time:''
+ const action=x.i===-1?'settings()':'editMilestone('+x.i+','+exams+','+editing+')'
+ const info=x.i===-1?'기본 목표 · ':x.exam&&!exams?'시험 · ':''
+ const datePart=exams?`<time datetime="${esc(x.date)}">${sm(+x.date.slice(5,7)+'월')}${+x.date.slice(8)}</time>`:''
+ return btn(datePart+'<span>'+esc(x.title)+sm(info+stamp+time)+'</span><b class="'+(diff===0?'dueNow':'')+'">'+dday+'</b>',action,'milestoneRow')
+}
+function milestoneWidget(key){
+ const exams=key==='exams',rows=milestoneRows(exams)
+ const items=rows.slice(0,4)
+ // Reserve a slot for the main goal, even with many earlier mock exams.
+ if(!exams&&!items.some(x=>x.i===-1))items[3]=rows.find(x=>x.i===-1)
+ const body=items.length?join(items.map(x=>milestoneLine(x,exams))):extraEmpty('다가오는 시험이 없어요. 모의고사나 시험 일정을 추가해 보세요.')
+ const actions=tools(btn('관리','manageMilestones('+exams+')','plain')+btn('＋','editMilestone(-1,'+exams+')','plain').replace('<button ','<button aria-label="'+extraWidgetLabels[key]+' 추가" '))
+ return extraCard(key,body,actions)
+}
+function manageMilestones(exams){
+ const rows=milestoneRows(exams,true)
+ popup(exams?'시험 일정 관리':'멀티 디데이 관리',
+  '<small class="milestoneHelp">'+(exams?'등록한 시험은 멀티 디데이에도 표시돼요. 지난 시험은 여기에서 확인할 수 있어요.':'기본 목표는 설정에서 변경할 수 있어요. 시험으로 등록한 디데이는 시험 일정에도 표시돼요.')+'</small>'+
+  btn('＋ 추가','editMilestone(-1,'+exams+',true)')+join(rows.map(x=>milestoneLine(x,exams,true))))
+}
+function editMilestone(i,exams=false,back=false){
+ const list=milestones(),x=list[i],title=exams?'시험 일정':'디데이'
+ if(i!==-1&&!x)return
+ const record=widgetData('milestones')
+ const done=()=>{if(back)manageMilestones(exams)}
+ const form=field('이름','<input name="title" required maxlength="48" placeholder="예) 6월 모의평가" value="'+esc(x?.title||'')+'">')+
+  field('날짜','<input name="date" type="date" required min="0001-01-01" max="9999-12-31" value="'+esc(x?.date||day)+'">')+
+  field('시각 (선택)','<input type="time" name="time" value="'+esc(x?.time||'')+'">')+
+  field('종류','<select name="kind"><option value="goal">일반 디데이</option><option value="exam" '+((x?.exam??exams)?'selected':'')+'>시험 · 모의고사</option></select>')+
+  (x?'<button type="button" class="milestoneDelete">일정 삭제</button>':'')
+ popup(title+(x?' 편집':' 추가'),form,v=>{
+  const name=v.title.trim()
+  if(!name||!realDate(v.date)||v.time&&!wallTime(v.time)){alert('이름과 날짜, 시각을 확인해 주세요.');return false}
+  const entry={id:x?.id||uid(),title:name,date:v.date,time:v.time,exam:v.kind==='exam'}
+  record.items=x?list.map(item=>item===x?entry:item):[...list,entry]
+  return saveWidgetData('milestones',record)
+ },done)
+ if(back)settingsBack(done)
+ if(x)$('#box .milestoneDelete').onclick=()=>{
+  if(!confirm('이 일정을 삭제할까요? 멀티 디데이와 시험 일정에서 함께 사라져요.'))return
+  record.items=list.filter(item=>item!==x)
+  if(saveWidgetData('milestones',record)){$('#box').close();done()}
+ }
+}
+function quoteLines(){
+ const lines=widgetData('quote').lines
+ return Array.isArray(lines)?lines.filter(x=>typeof x==='string'&&x.trim()):[]
+}
+function quoteWidget(){
+ const lines=quoteLines()
+ // A stable daily shuffle keeps the same line across reloads and devices.
+ let seed=Math.floor(Date.parse(day)/864e5)
+ seed=Math.imul(seed^(seed>>>16),0x45d9f3b)
+ const line=lines[(seed>>>0)%lines.length]
+ return extraCard('quote',line?'<p class="extraQuote">'+esc(line)+'</p>':extraEmpty('마음에 드는 문구를 등록하면 하루에 한 줄씩 보여 드려요.'),btn(lines.length?'편집':'문구 추가','editQuoteLines()','plain'))
+}
+function editQuoteLines(){
+ const record=widgetData('quote')
+ popup('오늘의 한마디',field('한 줄에 한 문구씩 입력해 주세요.','<textarea class="quoteEdit" name="lines" maxlength="10000" placeholder="오늘은 한 문제부터 시작하자.">'+esc(quoteLines().join('\n'))+'</textarea>')+sm('등록한 문구에서 매일 한 줄을 골라 보여 드려요.'),v=>{
+  record.lines=[...new Set(v.lines.split(/\r?\n/).map(x=>x.trim()).filter(Boolean))]
+  return saveWidgetData('quote',record)
+ },()=>{})
+}
+
+// Home statistics always follow the local study day, independent of calendar navigation.
+function statsWidgets(key){
+ if(key==='plansDone')return extraCard(key,studyPlansProgress(),btn('＋ 일정','plan(-1,day)','plain'))
+ const action=key==='weeklyGoal'?btn('목표 설정','editWeekTargets()','plain'):key==='eta'?btn('목표 변경','editDailyGoal()','plain'):''
+ let body='<div data-study-stat="'+key+'"></div>'
+ if(key==='best'){
+  let record=0,stamp=''
+  for(const [d,v] of solvedByDay())if(realDate(d)&&d<=day&&v.total>record){record=v.total;stamp=d}
+  body+=studyRecordRow('하루 풀이',stamp,record+'문제')
+ }
+ return extraCard(key,body,action)
+}
+function studyRecordRow(label,stamp,value){
+ return '<div class="studyRecord"><span>'+label+'</span>'+sm(esc(stamp.replaceAll('-','.')))+strong(stamp?value:'—')+'</div>'
+}
+function studyTargetBar(label,tally,done,goal,tint='var(--ink)'){
+ const percent=goal?Math.floor(done*100/goal):0
+ return '<div class="studyTarget"><div><span>'+label+'</span>'+sm(tally)+strong(goal?percent+'%':'—')+
+  '</div><div class="track"><div style="width:'+Math.min(100,percent)+'%;background:'+tint+'"></div></div></div>'
+}
+function studyPlansProgress(){
+ const first=shift(day,-weekday(day)),today=planSegments(day).map(e=>e.x)
+ // Include overnight continuations on Monday, but count each plan once in the week.
+ const week=planSegments(first).map(e=>e.x)
+ for(let i=1;i<7;i++)for(const x of byDay(shift(first,i)))week.push(x)
+ const bar=(name,items)=>{
+  const done=items.filter(x=>x[3]).length
+  return studyTargetBar(name,items.length?done+' / '+items.length+'개 완료':'일정 없음',done,items.length)
+ }
+ return week.length?bar('오늘',today)+bar('이번 주',week):extraEmpty('이번 주 일정을 추가하면 완료한 비율이 표시돼요.')
+}
+function weekTargetMinutes(rows,id){
+ const n=rows[id]
+ return Number.isInteger(n)&&n>0&&n<=10080?n:0
+}
+function editWeekTargets(){
+ const targets=widgetData('weeklyGoal'),ids=[...activeSubjectIds,7]
+ const editor=join(ids.map(id=>{
+  const t=weekTargetMinutes(targets,id),name=esc(logSubject(id))
+  const number=(field,unit,value,max)=>'<input type="number" inputmode="numeric" aria-label="'+name+' 목표 '+unit+'" name="'+field+id+'" min="0" max="'+max+'" placeholder="0" value="'+(value||'')+'">'
+  return '<div><span>'+subjectDot(id,timerColors)+name+'</span>'+number('h','시간',Math.floor(t/60),168)+number('m','분',t%60,59)+'</div>'
+ }))
+ popup('과목별 주간 목표',sm('월요일부터 일요일까지의 순공 목표예요. 두 칸을 비우면 해당 과목의 목표가 해제돼요.')+
+  '<div class="weekTargets"><div>'+sm('과목')+sm('시간')+sm('분')+'</div>'+editor+'</div><small role="alert" id="weekTargetError"></small>',v=>{
+   const next={}
+   for(const id of ids){
+    const h=Number(v['h'+id]),m=Number(v['m'+id])
+    if(!Number.isInteger(h)||!Number.isInteger(m)||h<0||m<0||m>59||h*60+m>10080){
+     $('#weekTargetError').textContent=logSubject(id)+' 목표를 0~168시간 사이로 입력해 주세요.'
+     return false
+    }
+    next[id]=h*60+m
+   }
+   if(widgetData('weeklyGoal')!==targets){
+    $('#weekTargetError').textContent='다른 화면에서 목표가 변경됐어요. 닫고 다시 열어 주세요.'
+    return false
+   }
+   for(const id of ids)if(next[id])targets[id]=next[id];else delete targets[id]
+   return saveWidgetData('weeklyGoal')
+  },()=>{})
+}
+// Rebuild only for a newly mounted home or a changed set of completed sessions.
+// The running timer is deliberately excluded from the history cache.
+function studyStatsHistory(keys){
+ const first=shift(day,-weekday(day)),prior=shift(first,-7),cut=shift(day,-7)
+ const c={logs:D.logs,count:D.logs.length,day,first,week:0,prior:0,clips:[],today:[],subjects:{},dates:new Set(),
+  streak:0,longest:0,topDay:0,topWeek:0,dayLabel:'',weekLabel:''}
+ if(keys.has('weeklyGoal'))c.targets=widgetData('weeklyGoal')
+ const all=keys.has('best')||keys.has('streak')
+ if(!all&&!keys.has('weeklyGoal')&&!keys.has('focusStats')&&!keys.has('compare'))return c
+ const start=keys.has('compare')?prior:keys.has('weeklyGoal')?first:day
+ const rows=D.logs.filter(x=>x.j!==6&&x.d<=day&&(all||x.d>=start))
+ const amounts=countedDurations(rows),days=new Map(),weeks=new Map()
+ for(const x of rows){
+  if(x.d===day){c.today.push(x);continue}
+  const t=amounts.get(x)??x.t
+  if(!t)continue
+  if(x.d>=first){
+   c.week+=t;c.subjects[x.j]=(c.subjects[x.j]||0)+t
+  }else if(x.d>=prior&&x.d<cut)c.prior+=t
+  else if(x.d===cut){
+   const end=logBegin(x)+x.t
+   c.clips.push([end-t,end])
+  }
+  if(all)days.set(x.d,(days.get(x.d)||0)+t)
+ }
+ let previous='',run=0
+ for(const d of [...days.keys()].sort()){
+  const t=days.get(d),week=shift(d,-weekday(d))
+  weeks.set(week,(weeks.get(week)||0)+t)
+  if(t>=c.topDay){c.topDay=t;c.dayLabel=d}
+  run=previous===shift(d,-1)?run+1:1
+  c.longest=Math.max(c.longest,run)
+  c.dates.add(d);previous=d
+ }
+ if(previous===shift(day,-1))c.streak=run
+ for(const [d,t] of weeks)if(t>=c.topWeek){c.topWeek=t;c.weekLabel=d}
+ return c
+}
+function studyWeeklyTargets(c,rows){
+ const sums={...c.subjects},amounts=countedDurations(rows)
+ for(const x of rows)sums[x.j]=(sums[x.j]||0)+(amounts.get(x)??x.t)
+ const bars=join([...activeSubjectIds,7].map(id=>{
+  const goal=weekTargetMinutes(c.targets,id),t=sums[id]||0
+  if(!goal)return ''
+  return studyTargetBar(subjectDot(id,timerColors)+esc(logSubject(id)),goalText(Math.floor(t/60))+' / '+goalText(goal),t,goal*60,timerColors[id])
+ }))
+ return bars||extraEmpty('목표 설정에서 이번 주에 공부할 과목과 시간을 정해 보세요.')
+}
+function studyFocusToday(rows){
+ // A subject switch with no gap is still one continuous interval.
+ const spans=rows.filter(x=>x.t>0).map(x=>[logBegin(x),logBegin(x)+x.t]).sort((a,b)=>a[0]-b[0])
+ if(!spans.length)return extraEmpty('오늘 공부를 시작하면 평균과 최장 집중 시간이 표시돼요.')
+ let count=0,total=0,longest=0,from=-1,end=-1
+ for(const [a,b] of spans){
+  if(a>end){count++;from=end=a}
+  if(b>end){total+=b-end;end=b;longest=Math.max(longest,end-from)}
+ }
+ return '<div class="studyPair">'+metric('평균 집중',clock(Math.floor(total/count)))+metric('최장 집중',clock(longest))+'</div>'+
+  sm('오늘 '+count+'회 · 이어진 공부는 한 번으로 계산해요.')
+}
+function studyStreak(c,net){
+ const run=c.streak+Number(net>0)
+ const dots=join(Array.from({length:7},(_,i)=>{
+  const d=shift(day,i-6),active=d===day?net>0:c.dates.has(d)
+  return '<span class="'+(active?'studied':'')+'" aria-label="'+d+(active?' 공부함':' 기록 없음')+'">'+(d===day?'오늘':weekdays[weekday(d)])+'</span>'
+ }))
+ return '<div class="studyPair">'+metric(!net&&run?'어제까지 연속':'현재 연속',run+'일')+metric('최장 연속',Math.max(c.longest,run)+'일')+'</div><div class="studyStreak">'+dots+'</div>'
+}
+function studyEta(net,now){
+ const left=Math.ceil(D.goal*60-net)
+ if(left<=0)return '<strong class="studyHeadline">오늘 목표 달성</strong>'+sm('목표 '+goalText(D.goal)+' · 순공 '+clock(net))
+ const end=(Math.floor(+now/1000)+left)*1000,midnight=midnightAfter(+now)
+ if(end>midnight)return '<strong class="studyHeadline">자정까지 '+clock(Math.ceil((end-midnight)/1000))+' 부족</strong>'+sm('남은 순공 '+clock(left)+' · 목표는 매일 자정에 초기화돼요.')
+ return '<strong class="studyHeadline">'+(end===midnight?'24:00:00':new Date(end).toTimeString().slice(0,8))+'</strong>'+sm('지금부터 쉬지 않고 '+clock(left)+' 공부할 때')
+}
+function studyCompare(c,net,now){
+ const cut=now.getHours()*3600+now.getMinutes()*60+now.getSeconds()
+ const before=c.clips.reduce((sum,[a,b])=>sum+Math.max(0,Math.min(cut,b)-a),c.prior)
+ const current=c.week+net,diff=Math.floor(current)-Math.floor(before)
+ return '<div class="studyPair">'+metric('이번 주',clock(current))+metric('지난주',clock(before))+'</div>'+
+  sm('같은 요일 이 시각까지 · '+(diff?clock(Math.abs(diff))+(diff>0?' 증가':' 감소'):'동일'))
+}
+function studyBestRows(c,net){
+ const week=c.week+net,start=week>c.topWeek?c.first:c.weekLabel
+ return studyRecordRow('하루 순공',net>c.topDay?day:c.dayLabel,clock(Math.max(c.topDay,net)))+
+  studyRecordRow('주간 순공',start&&start+' 주',clock(Math.max(c.topWeek,week)))
+}
+function updateStatsWidgets(net){
+ if(location.hash&&location.hash!=='#home')return
+ const panels=document.querySelectorAll('#home [data-study-stat]'),root=panels[0]
+ if(!root)return
+ let c=root.studyStats
+ if(!c||c.day!==day||c.logs!==D.logs||c.count!==D.logs.length){
+  const keys=new Set(Array.from(panels,p=>p.dataset.studyStat))
+  c=root.studyStats=studyStatsHistory(keys)
+ }
+ net??=total()
+ const now=new Date(),stamp=[Math.floor(+now/1000),net,D.goal,D.start,D.track].join('/')
+ if(c.stamp===stamp)return
+ const changed=c.net!==net||c.start!==D.start||c.track!==D.track
+ c.stamp=stamp;c.net=net;c.start=D.start;c.track=D.track
+ let rows
+ for(const panel of panels){
+  const key=panel.dataset.studyStat
+  if(!changed&&key!=='eta'&&key!=='compare')continue
+  if((key==='focusStats'||key==='weeklyGoal')&&!rows){
+   rows=c.today.slice()
+   appendLiveStudyRow(rows)
+  }
+  const value=key==='weeklyGoal'?studyWeeklyTargets(c,rows):key==='streak'?studyStreak(c,net):
+   key==='eta'?studyEta(net,now):key==='compare'?studyCompare(c,net,now):
+   key==='focusStats'?studyFocusToday(rows):studyBestRows(c,net)
+  if(panel.statHTML!==value){panel.innerHTML=value;panel.statHTML=value}
+ }
+}
+
+// Only material preferences sync. Recent mode, visit order and document length
+// stay on this device alongside the reader's existing question-position cache.
+function hasHomeBooks(){return ['resume','favorites','progress','rounds'].some(showWidget)}
+function homeBookVisits(){
+ try{
+  const rows=JSON.parse(localStorage.getItem(key+':bookVisits:v1:'+owner))
+  if(Array.isArray(rows))return rows.filter(x=>x&&typeof x.id==='string'&&[0,1,2,'question'].includes(x.mode))
+ }catch{}
+ return []
+}
+function rememberHomeBook(m,mode,pages){
+ if(!m?.id||!hasHomeBooks()||!archiveOwner(owner))return false
+ const rows=homeBookVisits(),prev=rows.find(x=>x.id===m.id)
+ const total=pages||prev?.pages||0
+ if(prev&&rows[0]===prev&&prev.mode===mode&&prev.pages===total)return false
+ try{
+  const next=[{id:m.id,mode,pages:total},...rows.filter(x=>x.id!==m.id)]
+  localStorage.setItem(key+':bookVisits:v1:'+owner,JSON.stringify(next.slice(0,500)))
+  return true
+ }catch{return false}
+}
+function rememberHomePages(pane){
+ if(pane)pane.opened=true
+ const side=view.selected??0
+ if(view[side===1?1:0]?.opened)rememberHomeBook(D.m[bookIndex],side,view[0]?.doc?.count)
+}
+function homeBookItems(k){
+ const items=widgetData(k).items
+ return Array.isArray(items)?items.filter(x=>x&&typeof x.id==='string'):[]
+}
+function changeHomeBook(k,m,record){
+ if(!D.m.includes(m)){alert('자료가 변경됐어요. 다시 열어 주세요.');return false}
+ const rows=homeBookItems(k).filter(x=>x.id!==m.id)
+ widgetData(k).items=record?[{...record,id:m.id},...rows]:rows
+ return saveWidgetData(k)
+}
+function homeBookPosition(m,visit){
+ const page=(side=0)=>Math.max(1,Math.floor(+m.page?.[side])||1)
+ if(!m.local)return {label:'웹 자료 ↗',side:0}
+ if(!m.html&&(!visit||visit.mode==='question')&&m.qs?.length){
+  const last=previousQuestionId(m)
+  const q=last!=null&&m.qs.find(x=>x.id===last)
+  if(q)return {label:questionLabel(q)+'번',question:true}
+ }
+ const side=m.pair&&[1,2].includes(visit?.mode)?visit.mode:0
+ const label=side===1?'해설 '+page(1)+'쪽':side===2?'분할 · '+page()+'쪽':m.html?'HTML':m.page?.[0]?page()+'쪽':'첫 페이지'
+ return {label,side}
+}
+function homeBookRows(k,all=false){
+ const visits=new Map(homeBookVisits().map((x,i)=>[x.id,{...x,order:i}]))
+ const pins=new Set(homeBookItems('favorites').map(x=>x.id))
+ const prefs=new Map((k==='rounds'||k==='progress'?homeBookItems(k):[]).map(x=>[x.id,x]))
+ const rows=[]
+ for(const m of D.m){
+  const visit=visits.get(m.id),pin=pins.has(m.id),pref=prefs.get(m.id)
+  if(!all&&k==='favorites'&&!pin)continue
+  if(!all&&k==='resume'&&!visit&&!m.page?.[0]&&!(m.qs?.length&&previousQuestionId(m)))continue
+  rows.push({m,visit,pin,pref})
+ }
+ rows.sort((a,b)=>Number(!!b.pref)-Number(!!a.pref)||Number(b.pin)-Number(a.pin)||
+  (a.visit?.order??Infinity)-(b.visit?.order??Infinity))
+ return rows
+}
+function homeBookSources(m,visit){
+ const sources={}
+ if(m.qs?.length){
+  let total=0,done=0
+  for(const q of m.qs)if(q.q?.length){total++;if(resultOf(q))done++}
+  if(total)sources.questions={done,total,unit:'문항',name:'문항별 표시'}
+ }
+ const exam=D.sheet?.book===m.id?D.sheet:D.attempts?.find(e=>e.book===m.id)
+ if(exam?.a?.length)sources.omr={done:exam.a.filter(Boolean).length,total:exam.a.length,unit:'문항',name:exam===D.sheet?'작성 중인 OMR':'최근 OMR'}
+ const total=visit?.pages
+ if(m.local&&!m.html&&Number.isSafeInteger(total)&&total>0){
+  const done=m.s===2?total:Math.min(total,Math.max(0,Math.floor(+m.page?.[0])||0))
+  sources.pages={done,total,unit:'쪽',name:m.s===2?'학습 완료':'현재 페이지'}
+ }
+ // Matching a graded OMR can auto-create unmarked question crops.
+ // Those empty flags should not obscure a completed answer sheet.
+ if(!sources.questions?.done&&sources.omr?.done)return {omr:sources.omr,...sources}
+ return sources
+}
+function homeBookCount(pref){
+ const {done,total,unit}=pref||{}
+ if(Number.isSafeInteger(total)&&total>0&&Number.isSafeInteger(done)&&done>=0&&done<=total)
+  return {done,total,unit:unit==='쪽'?'쪽':'문항',name:'직접 입력'}
+}
+function homeBookProgress({m,pref,visit}){
+ if(pref?.source==='manual')return homeBookCount(pref)
+ const sources=homeBookSources(m,visit)
+ return ['questions','omr','pages'].includes(pref?.source)?sources[pref.source]:Object.values(sources)[0]
+}
+function homeBookRounds(pref){
+ const goal=pref?.goal
+ return {dates:Array.isArray(pref?.dates)?pref.dates.filter(realDate):[],
+  goal:Number.isInteger(goal)&&goal>0&&goal<=999?goal:3}
+}
+function homeBookPace(target,{done,total,unit}){
+ if(!realDate(target)||done===total)return ''
+ const left=(Date.parse(target)-Date.parse(day))/86400000+1
+ return left<=0?'목표일 지남':(left===1?'오늘 ':'하루 ')+Math.ceil((total-done)/left)+unit
+}
+function homeBookRow(k,{m,pref,visit,pin}){
+ const open=k==='resume'||k==='favorites'
+ let detail='',badge='',meter=''
+ if(open){
+  const position=homeBookPosition(m,visit)
+  detail=esc(subjects[m.j]||'기타')+' · '+esc(position.label)
+ }else{
+  function bar(done,total){
+   const p=done>=total?100:Math.floor(100*done/total)
+   meter='<span class="hwRail" aria-hidden="true"><i style="width:'+p+'%"></i></span>'
+   return p+'%'
+  }
+  if(k==='progress'){
+   const status=homeBookProgress({m,pref,visit})
+   if(status){
+    const {done,total,unit,name}=status
+    badge=bar(done,total)
+    const pace=homeBookPace(pref?.target,status)
+    detail=name+' · '+done+'/'+total+unit+(pace?' · '+pace:'')
+   }else detail=realDate(pref?.target)?'목표 '+pref.target+' · 진도 입력':'진도 입력'
+  }else{
+   const {dates,goal}=homeBookRounds(pref),count=dates.length
+   const status=homeBookCount(pref)
+   const info=status?status.done+'/'+status.total+status.unit:count?'최근 '+dates.at(-1).slice(5).replace('-','.'):''
+   badge=count+' / '+goal+'회'
+   detail=(count>=goal?'목표 달성':count+1+'회독 '+(status||pref?'진행 중':'시작'))+(info?' · '+info:'')
+   bar(count,goal)
+  }
+ }
+ const star=open?`<button type="button" class="hwStar" aria-label="${esc(m.n)} 즐겨찾기" aria-pressed="${pin}" onclick="toggleHomeBook(this)">${qIcon('star',19)}</button>`:''
+ return `<div class="hwBook" data-book-widget="${k}" data-material="${esc(m.id)}" style="--subject:${colors[m.j]||'var(--brand)'}">
+ <button type="button" class="hwMain" onclick="activateHomeBook(this,'${k}')">
+ <span class="hwTitle">${subjectDot(m.j)}${bookNameSpan(m)}${badge?'<strong>'+badge+'</strong>':''}</span>
+ <small>${detail}</small>${meter}</button>${star}</div>`
+}
+function toggleHomeBook(button){
+ const row=button.closest('.hwBook'),m=D.m.find(x=>x.id===row.dataset.material)
+ if(!m)return
+ const pin=button.getAttribute('aria-pressed')!=='true'
+ if(changeHomeBook('favorites',m,pin?{}:null))button.setAttribute('aria-pressed',pin)
+}
+function activateHomeBook(button,k){
+ const id=button.closest('.hwBook').dataset.material,i=D.m.findIndex(x=>x.id===id),m=D.m[i]
+ if(!m)return
+ if(button.closest('#box'))$('#box').close()
+ const visit=homeBookVisits().find(x=>x.id===id)
+ if(k==='resume'||k==='favorites'){
+  const pos=homeBookPosition(m,visit)
+  if(pos.question)questionBook(i)
+  else readBook(i,pos.side)
+ }else{
+  const pref=homeBookItems(k).find(x=>x.id===id)
+  if(k==='progress')editHomeProgress(m,visit,pref)
+  else editHomeRounds(m,visit,pref)
+ }
+}
+function allHomeBooks(k){
+ const rows=homeBookRows(k,true)
+ const hint=k==='favorites'||k==='resume'?'별표로 자주 쓰는 자료를 위에 고정해요.':'교재를 선택해 기록을 설정하세요.'
+ popup(widgetLabels[k],sm(hint)+
+  '<input type="search" id="hwSearch" aria-label="자료 이름 검색" placeholder="자료 이름 검색">'+
+  '<div class="hwList">'+join(rows.map(row=>homeBookRow(k,row)))+'</div>')
+ const entries=$('#box .hwList').children
+ $('#hwSearch').oninput=e=>{
+  const name=e.target.value.trim().toLowerCase()
+  for(const row of entries)row.hidden=!row.textContent.toLowerCase().includes(name)
+ }
+}
+function bookWidgets(k){
+ const rows=homeBookRows(k),action=!D.m.length?btn('＋ 등록','newBook()','plain'):
+  btn(k==='favorites'?'편집':'전체 ›',"allHomeBooks('"+k+"')",'plain')
+ const empty=!D.m.length?'자료를 등록하면 여기에 표시돼요.':k==='favorites'?'편집에서 자주 보는 교재에 별표를 눌러 주세요.':'이 기기에서 최근에 연 교재가 여기에 표시돼요.'
+ return extraCard(k,rows.length?join(rows.slice(0,3).map(row=>homeBookRow(k,row))):extraEmpty(empty),action)
+}
+function homeBookInputs(count,required=false){
+ const {done=0,total='',unit='문항'}=count||{}
+ return `<div class="hwCounts" id="hwCounts">
+  ${field('진도',`<input name="done" type="number" min="0" max="999999" value="${done}" required>`)}
+  ${field('전체',`<input name="total" type="number" min="1" max="999999" value="${total}" ${required?'required':''} placeholder="${required?'필수':'선택'}">`)}
+  ${field('단위',`<select name="unit"><option>문항</option><option ${unit==='쪽'?'selected':''}>쪽</option></select>`)}</div>`
+}
+function readHomeBookInputs(v){
+ if(+v.done>+v.total){alert('진도는 전체 수를 넘을 수 없어요.');return false}
+ return v.total?{done:+v.done,total:+v.total,unit:v.unit}:{}
+}
+function editHomeProgress(m,visit,pref){
+ const sources=homeBookSources(m,visit)
+ const mode=['manual','omr','questions','pages'].includes(pref?.source)?pref.source:'auto'
+ const modes={auto:'자동',questions:'문항별 표시',omr:'OMR',pages:'페이지',manual:'직접 입력'}
+ function hint(item){return item?item.done+' / '+item.total+item.unit:'기록 없음'}
+ const choices=Object.entries(modes).map(([key,name])=>{
+  const record=key==='auto'?Object.values(sources)[0]:sources[key]
+  const note=key==='manual'?'':' · '+hint(record)
+  return `<option value="${key}" ${mode===key?'selected':''}>${name+note}</option>`
+ })
+ popup('교재 진도율',`<div class="hwEdit"><b>${bookNameSpan(m)}</b>
+  ${field('진도 기준','<select name="source">'+join(choices)+'</select>')}
+  ${homeBookInputs(homeBookCount(pref)||Object.values(sources)[0],true)}
+  <small id="hwHint"></small>
+  ${field('완주 목표일 (선택)',`<input type="date" name="target" value="${realDate(pref?.target)?pref.target:''}">`)}
+  <small>오늘부터 목표일까지 남은 분량을 하루 단위로 나눠요.</small>
+  </div>`,v=>{
+   if(v.target&&!realDate(v.target))return false
+   const manual=v.source==='manual'?readHomeBookInputs(v):homeBookCount(pref)
+   if(manual===false)return false
+   return changeHomeBook('progress',m,{source:v.source,target:v.target,...manual})
+  },()=>{})
+ const select=$('#box select[name=source]')
+ const hints={auto:'표시한 문항이 없으면 OMR 응답을 우선해요. 둘 다 없는 교재는 현재 쪽을 사용해요.',
+  questions:'문제를 연결하고 맞음, 헷갈림, 오답으로 표시한 문항을 세요.',
+  omr:'작성 중인 답안지나 최근에 채점한 답안지의 응답 수를 세요.',
+  pages:'이 기기에서 자료를 한 번 열면 현재 쪽과 전체 쪽을 비교해요.',
+  manual:'이 위젯에만 반영해요. 문항별 표시와 OMR 기록은 그대로 유지돼요.'}
+ select.onchange=()=>{
+  const box=$('#hwCounts'),hide=select.value!=='manual'
+  box.hidden=hide
+  for(const input of box.querySelectorAll('select,input'))input.disabled=hide
+  $('#hwHint').textContent=hints[select.value]
+ }
+ select.onchange()
+}
+function editHomeRounds(m,visit,pref){
+ const {dates,goal}=homeBookRounds(pref)
+ const source=homeBookProgress({m,visit,pref:homeBookItems('progress').find(x=>x.id===m.id)})
+ const current=homeBookCount(pref)||source&&{...source,done:dates.length?0:source.done}
+ popup('회독 관리',`<div class="hwEdit"><b>${bookNameSpan(m)}</b>
+  ${field('목표 회독 수',`<input name="goal" type="number" required min="1" max="999" value="${goal}">`)}
+  <strong id="hwRoundTitle"></strong>
+  ${homeBookInputs(current)}
+  <small>각 회독의 진도를 따로 입력해요. 문항 표시와 필기는 그대로 유지돼요.</small>
+  ${field('완료일',`<input type="date" id="hwRoundDate" max="${day}" value="${day}">`)}
+  <div class="hwRoundActions">${btn('회독 완료','', 'hwFinish')+btn('완료 취소','', 'hwUndo')}</div>
+  <div role="status" id="hwHistory"></div>
+  </div>`,v=>{
+   const count=readHomeBookInputs(v)
+   if(!count)return false
+   if(+v.goal<dates.length){alert('목표를 완료한 회독 수 이상으로 입력해 주세요.');return false}
+   return changeHomeBook('rounds',m,{goal:+v.goal,dates,...count})
+  },()=>{})
+ const form=$('#box form').elements,finish=$('#box .hwFinish'),undo=$('#box .hwUndo'),dateInput=$('#hwRoundDate')
+ const previous=[]
+ function refresh(){
+  $('#hwHistory').innerHTML=join(dates.map((d,i)=>sm((i+1)+'회독 · '+d)).reverse())
+  $('#hwRoundTitle').textContent=dates.length>=+form.goal.value?'목표 달성':dates.length+1+'회독 진도'
+  const locked=dates.length>=+form.goal.value
+  finish.disabled=locked
+  undo.disabled=!dates.length
+  dateInput.disabled=locked
+  if(dates.length)dateInput.min=dates.at(-1)
+  else dateInput.removeAttribute('min')
+  for(const input of [form.done,form.total,form.unit])input.disabled=locked
+  $('#hwCounts').hidden=locked
+ }
+ finish.onclick=()=>{
+  if(!dateInput.reportValidity()||!form.goal.reportValidity())return
+  if(!realDate(dateInput.value)){dateInput.focus();return}
+  previous.push(form.done.value)
+  dates.push(dateInput.value)
+  form.done.value='0'
+  dateInput.value=day
+  refresh()
+ }
+ undo.onclick=()=>{
+  dateInput.value=dates.pop()
+  form.done.value=previous.pop()||'0'
+  refresh()
+ }
+ form.goal.oninput=refresh
+ refresh()
+}
+
+// Dated results are recorded with the source record. Never infer an answer
+// from an edit timestamp, a due date, a manual completion or a blank bubble.
+function solvedByDay(){
+ const days=new Map()
+ function bucket(d){
+  if(!days.has(d))days.set(d,{total:0,correct:0,wrong:0})
+  return days.get(d)
+ }
+ for(const e of D.attempts||[]){
+  if(!realDate(e.d))continue
+  for(const [i,answer] of e.a.entries()){
+   if(!answer||!e.correct?.[i])continue
+   const row=bucket(e.d)
+   row.total++;row[answer===e.correct[i]?'correct':'wrong']++
+  }
+ }
+ for(const m of D.m)for(const q of m.qs||[]){
+  if(!q.markDays)continue
+  for(const [d,mark] of Object.entries(q.markDays)){
+   if((mark!==2&&mark!==3)||!realDate(d))continue
+   const row=bucket(d)
+   row.total++;row[mark===3?'correct':'wrong']++
+  }
+ }
+ for(const w of D.w)for(const [d,answers] of Object.entries(w.reviewDays||{})){
+  if(typeof answers!=='string'||!realDate(d))continue
+  for(const answer of answers)if(answer==='O'||answer==='X'){
+   const row=bucket(d)
+   row.total++;row[answer==='O'?'correct':'wrong']++
+  }
+ }
+ return days
+}
+function practicePool(){
+ const attempts=new Map((D.attempts||[]).filter(e=>e.id).map(e=>[e.id,e]))
+ const books=new Map(D.m.filter(m=>m.id).map(m=>[m.id,m])),questions=new Map(),pool=new Map()
+ for(const w of D.w){
+  const exam=!w.question&&attempts.get(w.id),book=books.get(w.book||exam?.book)
+  if(w.question&&book&&!questions.has(book))questions.set(book,new Map((book.qs||[]).map(q=>[q.id,q])))
+  const q=questions.get(book)?.get(w.question)
+  // A matching title or question number alone does not identify a retake.
+  const id=exam?'exam:'+JSON.stringify([exam.book?'book':'attempt',exam.book||exam.retryRoot||exam.id,+w.q,exam.a.length]):recordKey('w',w)||w
+  let misses=exam?Number(!!exam.a[w.q-1]&&exam.a[w.q-1]!==exam.correct[w.q-1]):w.fromMark?0:1
+  for(const mark of Object.values(q?.markDays||{}))if(mark===2)misses++
+  for(const answers of Object.values(w.reviewDays||{}))if(typeof answers==='string')misses+=answers.split('X').length-1
+  const previous=pool.get(id),item={w,exam,book,q,misses}
+  if(previous){
+   const active=v=>!v.w.done&&v.w.k<steps.length
+   const preferPrevious=active(previous)!==active(item)?active(previous):
+    (previous.exam?.d||'')>=(item.exam?.d||'')
+   const keep=preferPrevious?previous:item
+   keep.misses=previous.misses+item.misses
+   pool.set(id,keep)
+  }else pool.set(id,item)
+ }
+ return [...pool.values()]
+}
+function repeatedPractice(){
+ return practicePool().filter(item=>item.misses>=2).sort((a,b)=>b.misses-a.misses||a.w.due.localeCompare(b.w.due))
+}
+function practiceName({w,q,book}){
+ return subjectDot(w.j)+esc(w.question&&book?book.n:w.n)+' · '+esc(q?questionLabel(q):w.q)+'번'
+}
+function repeatPick(item,i){
+ return btn('<span>'+practiceName(item)+'</span><b>'+item.misses+'회 ›</b>','practiceRepeat('+i+')','plain repeatPick')
+}
+function reviewWidgets(key){
+ if(key==='solved'){
+  const row=solvedByDay().get(day)
+  if(!row)return extraCard(key,extraEmpty('OMR을 채점하거나 문항과 복습 결과를 표시하면 여기에 모여요.'))
+  return extraCard(key,'<div class="solveCounts">'+metric('풀이',row.total)+metric('정답',row.correct)+metric('오답',row.wrong)+metric('정답률',Math.round(row.correct/row.total*100)+'%')+'</div>'+
+   sm('응시일 기준 OMR 응답, 오늘의 문항별 최종 채점과 복습을 합산해요.'))
+ }
+ if(key==='repeats'){
+  const rows=repeatedPractice()
+  return rows.length?extraCard(key,join(rows.slice(0,3).map(repeatPick)),btn('전체 '+rows.length+'개 ›','practiceRepeat()','plain')):extraCard(key,extraEmpty('두 번 이상 틀린 문제를 모아 보여줘요.'))
+ }
+ const n=practicePool().length
+ return n?extraCard(key,sm('오답 '+n+'개 중에서 골라요. 복습을 마친 문제도 포함해요.'),btn(Math.min(5,n)+'문제 풀기','practiceShuffle()','primary')):extraCard(key,extraEmpty('등록한 오답에서 최대 5문제를 골라요.'))
+}
+function practiceShuffle(){
+ const pool=practicePool()
+ for(let i=0;i<Math.min(5,pool.length);i++){
+  const j=i+Math.floor(Math.random()*(pool.length-i))
+  ;[pool[i],pool[j]]=[pool[j],pool[i]]
+ }
+ if(pool.length)practiceQuiz('랜덤 복습',pool.slice(0,5))
+}
+function practiceRepeat(i){
+ const rows=repeatedPractice()
+ if(rows[i])return practiceQuiz('반복 오답',[rows[i]])
+ if(!rows.length)return home()
+ popup('반복 오답',row(sm('누적 오답 횟수순'),btn('순서대로 풀기','practiceQuiz(\'반복 오답\',repeatedPractice())','primary'))+join(rows.map(repeatPick)))
+}
+function practiceQuiz(title,queue){
+ let index=0,right=0,wrong=0
+ function next(){
+  if(index>=queue.length){
+   popup(title+' 완료','<p>정답 '+right+'개 · 오답 '+wrong+'개 · 건너뜀 '+(index-right-wrong)+'개</p>'+btn('확인',"this.closest('dialog').close()",'primary'))
+   return
+  }
+  const item=queue[index],{w,exam,book,q}=item,num=+w.q
+  const canRead=book?.local&&!book.html&&(q||exam&&num>=1&&num<=exam.a.length)
+  const reveal=exam?.correct?.[num-1]
+  popup(title+' · '+(index+1)+' / '+queue.length,'<div class="reviewQuiz">'+
+   sm(esc(subjects[w.j])+' · '+esc(reasons[w.r]))+'<h3>'+practiceName(item)+'</h3>'+
+   (canRead?'<button type="button" class="quizRead">문제 열기 ›</button>':sm('가지고 있는 문제지에서 해당 번호를 풀어 보세요.'))+
+   (reveal?'<details><summary>정답 확인</summary><p>정답 '+esc(reveal)+' · 이전 답 '+esc(exam.a[num-1]||'미응답')+'</p></details>':'')+
+   '<div class="quizActions"><button type="button" class="quizWrong">✕ 또 틀림</button><button type="button" class="primary quizRight">○ 맞힘</button></div>'+
+   sm('틀린 문제는 내일 다시 복습해요. 예정일 전에 맞히면 일정은 그대로예요.')+
+   '<button type="button" class="plain quizSkip">건너뛰기 ›</button></div>')
+  const panel=$('#box .reviewQuiz')
+  const current=()=>panel.isConnected&&$('#box').open&&D.w.includes(w)&&(!exam||D.attempts?.includes(exam))&&(!book||D.m.includes(book))
+  const stale=()=>{alert('기록이 변경됐어요. 홈에서 다시 시작해 주세요.');$('#box').close();home()}
+  if(canRead)panel.querySelector('.quizRead').onclick=()=>{
+   if(!current())return stale()
+   const i=D.m.indexOf(book)
+   if(q)questionBook(i,q.id)
+   else questionBook(i,null,num,exam.a.length)
+  }
+  function answer(yes){
+   if(!current())return stale()
+   if(!solve(D.w.indexOf(w),yes,true))return
+   if(yes)right++;else wrong++
+   index++;home();next()
+  }
+  panel.querySelector('.quizWrong').onclick=()=>answer(false)
+  panel.querySelector('.quizRight').onclick=()=>answer(true)
+  panel.querySelector('.quizSkip').onclick=()=>{index++;next()}
+ }
+ next()
+}
+
 function homeColumns(cards,mode){
  const {order}=layouts.widget,cut=order.indexOf('split')
  const present=k=>showWidget(k)&&cards[k]
@@ -5662,7 +6623,7 @@ function home(){
  const bar=calendarToolbar()
  const calendarCard=calendar?`<div class="card calendarBox">${bar}${periodIx===1?timetable():periodIx===2?dayStrip():monthBoard()}</div>`:''
  const report=showWidget('subjects')?subjectReportData():null
- const columns=homeColumns({calendar:calendarCard,mini,tasks:plans,recent:info,scores,memo:notes,
+ const columns=homeColumns({...extraWidgets(),calendar:calendarCard,mini,tasks:plans,recent:info,scores,memo:notes,
   photo:showWidget('photo')?photoWidget():'',week:showWidget('week')?weekWidget():'',
   trend:showWidget('trend')?trendWidget():'',reviews:showWidget('reviews')?reviewWidget():'',
   net:showWidget('net')?netWidget():'',logs:showWidget('logs')?logPanel():'',
@@ -5671,6 +6632,7 @@ function home(){
  let timer=hero().replace('오늘 순공',deskIcon(6)+'오늘 순공')
  const routineY=routineOffset('#home')
  $('#home').innerHTML=`<div class="dateHead"><div><small>${dates[0]}년　·　${esc(D.targetName||'수능')} <span>${n?'D'+sign(-n):'D-DAY'}</span></small><h1>${periodIx===1?weekCaption(focusDate):periodIx?label:dates[1]+'월 일정'}</h1></div></div><div class="desk"><section class="${columns.nested?'nestedWeek':''}">${columns.first}</section><aside>${timer}${columns.second}</aside></div>`
+ updateStatsWidgets()
  quickStudy()
  mountNetWidget('home')
  if(report)syncReportPicker(report.periodLabel,'#home')
@@ -5771,14 +6733,17 @@ function countedDurations(rows){
 function automaticLog(x){
  return !x.manual&&!x.allowOverlap&&(x.timerRun||x._sid?.startsWith('timer:'))
 }
-function total(){
- const rows=D.logs.filter(x=>x.d===day&&x.j!==6)
+function appendLiveStudyRow(rows){
  if(D.start&&D.track!==6){
   const now=Math.min(Date.now(),timerDeadline(D)),from=+new Date(day+'T00:00:00')
   const booked=timerCursor(D)>=from?timerBooked(D):Math.max(0,Math.floor(from/1000)-Math.floor(D.start/1000))
   const t=Math.max(0,timerSeconds(D,now)-booked)
   if(t)rows.push({d:day,j:D.track,t,timerRun:timerRun(D),time:new Date(Math.max(from,timerCursor(D))).toTimeString().slice(0,8)})
  }
+}
+function total(){
+ const rows=D.logs.filter(x=>x.d===day&&x.j!==6)
+ appendLiveStudyRow(rows)
  const amounts=countedDurations(rows)
  return rows.reduce((sum,x)=>sum+(amounts.get(x)??x.t),0)
 }
@@ -5971,6 +6936,7 @@ function tick(){
  const net=total()
  updateNetCaption(net)
  updateWeekWidget(net)
+ updateStatsWidgets(net)
  if(!timerFocus.hidden)renderTimerFocus(net)
  const bar=$('#quickStudy')
  if(bar)syncDockTimer(bar,net)
@@ -8272,13 +9238,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)finishReade
 addEventListener('pagehide',finishReaderInk)
 async function readBook(i,side=0,fromQuestion){
  let m=D.m[i];if(!m)return
- if(!m.local){const url=safeMaterialURL(m.url);if(url)window.open(url,'_blank','noopener,noreferrer');else alert('연결된 파일이 없어요.');return}
+ if(!m.local){const url=safeMaterialURL(m.url);if(url){window.open(url,'_blank','noopener,noreferrer');if(rememberHomeBook(m,0))home()}else alert('연결된 파일이 없어요.');return}
  releaseReader()
  let box=$('#reader');bookIndex=i;const session=view;m.page??=[1,1];m.inks=[...inkKeys(m)];m.stars??=[[],[]]
  const current=()=>box.open&&view===session
  const load=session.loading=readerLoader(box,m,current,index=>readBook(index,side,fromQuestion))
  if(!box.open)box.showModal()
- box.onclose=()=>{if(box.open||view!==session)return;releaseReader();materials()}
+ box.onclose=()=>{if(box.open||view!==session)return;releaseReader();materials();if(hasHomeBooks())home()}
  try{
  const jobs=[]
  // Each verified side may render while the other downloads or the cache is
@@ -8315,6 +9281,7 @@ async function readBook(i,side=0,fromQuestion){
     frame.title=k?'해설 HTML':'학습 자료 HTML'
     v.el.classList.add('htmlDocument')
     v.el.replaceChildren(frame)
+    globalThis.rememberHomePages?.(v)
     return
    }
    v.doc=await readerWait(openDoc(v.file))
@@ -8824,6 +9791,7 @@ function readerTop(m,i,paired){
 }
 function layout(k){
  view.selected=k
+ globalThis.rememberHomePages?.()
  document.querySelectorAll('.readMenu .originalFile').forEach((button,i)=>button.disabled=!view[i]?.file)
  view.forEach((v,i)=>v.el.hidden=k!==2&&i!==k)
  const writable=view.findIndex(v=>v?.file&&!v.el.hidden&&!v.html)
@@ -8900,6 +9868,7 @@ async function flip(k,n){
  v.el.innerHTML='<div class="pageTools"></div><div class="inkStatus" role="status"></div><div class="paper"></div>'
  pageTools(v,k,p,navigation)
  mountPaper(v,k,c,a,commit)
+ globalThis.rememberHomePages?.(v)
  const status=v.el.querySelector('.inkStatus')
  function retry(){
   status.textContent='필기 저장 실패 · 저장 공간을 확인하세요. '
@@ -9461,7 +10430,7 @@ function extra(i,k,v){
 function retry(i){
  if(draft()&&!confirm('작성 중인 답안지를 교체할까요?'))return
  const e=D.attempts[i]
- const next={id:uid(),n:e.n,j:e.j,src:e.src,d:day,book:e.book,a:e.a.map(()=>''),keys:e.keys,points:e.points,short:{...e.short},cuts:e.cuts,page:e.book&&e.page||1,standard:e.standard,template:e.template,rates:e.rates}
+ const next={id:uid(),retryRoot:e.retryRoot||e.id,n:e.n,j:e.j,src:e.src,d:day,book:e.book,a:e.a.map(()=>''),keys:e.keys,points:e.points,short:{...e.short},cuts:e.cuts,page:e.book&&e.page||1,standard:e.standard,template:e.template,rates:e.rates}
  if(e.groups){
   next.groups=[...e.groups]
   // A past retry may have changed the group list, but not the scored weights.
@@ -9520,6 +10489,12 @@ function checkRecord(d){
   routines.add(r.id);return true
  }))throw Error('학습 루틴 확인 필요')
  if(d.activeRoutine!==undefined&&d.activeRoutine!==''&&!routines.has(d.activeRoutine))throw Error('선택한 루틴 확인 필요')
+ if(d.widgetState!==undefined){
+  const dict=x=>x&&typeof x==='object'&&!Array.isArray(x)
+  if(!dict(d.widgetState)||!Object.entries(d.widgetState).every(([k,row])=>
+   /^[a-z][a-zA-Z0-9]*$/.test(k)&&!Object.hasOwn(Object.prototype,k)&&dict(row)&&Number.isSafeInteger(row.at)&&row.at>=0&&dict(row.value)&&
+   (row.value.items===undefined||arr(row.value.items,x=>dict(x)&&typeof x.id==='string'))))throw Error('홈 위젯 기록 확인 필요')
+ }
  if(d.targetName!==undefined&&!validPreferenceName(d.targetName,24))throw Error('목표 이름 확인 필요')
  if(!d||typeof d!=='object'||!d.plans||Array.isArray(d.plans)||typeof d.plans!=='object'||
     !subjectNo(d.track??0)||!Number.isSafeInteger(d.start)||d.start<0||!Number.isFinite(+new Date(d.start))||
@@ -9958,6 +10933,7 @@ function rememberQuestion(m,x){
   localStorage.setItem(questionPositionKey(m),JSON.stringify(x.id))
   lastQuestion.delete(m)
  }catch{lastQuestion.set(m,x.id)}
+ rememberHomeBook(m,'question')
 }
 function previousQuestionId(m){
  if(!m.id)return
@@ -9984,6 +10960,7 @@ async function questionBook(i,num,target,count){
  releaseReader()
  if(!prev.open)prev.showModal()
  let b=bookState={id:m.id,docs:[],i:0,filter:0,search:'',open:false,stop:false}
+ if($('#box[open] .reviewQuiz'))b.review=true
  const current=()=>bookState===b&&prev.open
  const load=b.loading=readerLoader(prev,m,current,index=>questionBook(index,num,target,count))
  prev.onclose=()=>{
@@ -12248,16 +13225,27 @@ function flagQ(k){
   x.correct=next===3;x.f[1]=next===1;x.f[2]=next===2
  }
  const changed=!!previous[2]!==x.f[2]
+ // The three grade buttons edit a single daily answer. A star or a correction
+ // is never a new attempt. Preserve older days and roll back failed writes.
+ const oldMarks=x.markDays,today=date()
+ if(k){
+  const mark=resultOf(x)
+  if(mark===2||mark===3)x.markDays={...oldMarks,[today]:mark}
+  else if(oldMarks?.[today]){x.markDays={...oldMarks};delete x.markDays[today]}
+ }
  let saved
  if(changed){
   const wrong=D.w.slice(),i=wrong.findIndex(w=>w.question===x.id)
   if(i>=0){
    wrong[i]={...wrong[i]}
    if(x.f[2])restartReview(wrong[i]);else finishReview(wrong[i])
-  }else if(x.f[2])wrong.push({j:m.j,q:x.n,n:m.n,k:0,due:day,r:8,question:x.id,book:m.id})
+  }else if(x.f[2])wrong.push({j:m.j,q:x.n,n:m.n,k:0,due:day,r:8,question:x.id,book:m.id,fromMark:true})
   saved=saveExamChanges({w:wrong})
  }else saved=save()
- if(!saved){x.f=previous;x.correct=correct;return}
+ if(!saved){
+  if(oldMarks===undefined)delete x.markDays;else x.markDays=oldMarks
+  x.f=previous;x.correct=correct;return
+ }
  if(changed)errors()
 
  const states=[x.f[0],resultOf(x)===3,resultOf(x)===1,resultOf(x)===2]
@@ -12356,6 +13344,7 @@ function showQuestion(){
  ${btn('필기 포함해 저장','saveDeskImage()')}</div>
  </div>`
  const desk=$('.studyDesk'),menu=$('.deskMenu'),more=$('#deskMore'),sheet=$('.answerSheet'),bar=$('.sheetTop'),slider=bar.querySelector('[role=slider]'),key=$('.deskKey')
+ if($('#box[open] .reviewQuiz'))desk.querySelector('.deskGrades').innerHTML=sm('문항을 닫고 복습 결과를 기록하세요.')
  updateStudyNav()
  function toggleMenu(on){menu.hidden=!on;more.setAttribute('aria-expanded',on)}
  more.onclick=()=>toggleMenu(menu.hidden)
@@ -14166,6 +15155,35 @@ function mergePreferences(kind,base,local,remote,events){
   return row
  })
 }
+// Merge unrelated widget edits independently, including distinct materials,
+// exam dates and subject targets. Only simultaneous edits to the same item
+// require a tie-break. Keep the newest item's ordering where possible.
+function mergeWidgetState(base={},local={},remote={}){
+ const pairs=[]
+ for(const k of new Set([...Object.keys(local),...Object.keys(remote)])){
+  const b=base[k],l=local[k],r=remote[k]
+  if(!l||!r||same(b,l)||same(b,r)||same(l,r)){
+   pairs.push([k,!l?r:!r?l:same(b,l)?r:l]);continue
+  }
+  const choose=(bv,lv,rv)=>chooseChange(bv,lv,rv,l.at,r.at)
+  const value={},keys=new Set([...Object.keys(l.value),...Object.keys(r.value)])
+  for(const field of keys){
+   const bv=b?.value?.[field],lv=l.value[field],rv=r.value[field]
+   if(field==='items'&&Array.isArray(lv)&&Array.isArray(rv)){
+    const map=rows=>new Map((rows||[]).map(row=>[row.id,row]))
+    const bm=map(bv),lm=map(lv),rm=map(rv)
+    const [first,second]=preferLeft(lv,rv,l.at,r.at)?[lm,rm]:[rm,lm]
+    value.items=[...new Set([...first.keys(),...second.keys()])].map(id=>choose(bm.get(id),lm.get(id),rm.get(id))).filter(Boolean)
+   }else{
+    const item=choose(bv,lv,rv)
+    if(item!==undefined)Object.defineProperty(value,field,{value:item,enumerable:true,writable:true,configurable:true})
+   }
+  }
+  pairs.push([k,{value,at:Math.max(l.at,r.at)}])
+ }
+ return Object.fromEntries(pairs)
+}
+
 function combined(base,local,remote,events=[]){
  if(!remote)return copy(local)
  if(!Array.isArray(events))events=[]
@@ -14174,7 +15192,7 @@ function combined(base,local,remote,events=[]){
  const branch=timerBranches(base,local,remote)
  const x={}
  for(const k of new Set([...Object.keys(local),...Object.keys(remote)])){
-  if(['removed','_times','_at','_queueIds','e','m','w','attempts','logs','plans','diary','queue','sheet','subjects','routines','activeRoutine','targetName'].includes(k))continue
+  if(['widgetState','removed','_times','_at','_queueIds','e','m','w','attempts','logs','plans','diary','queue','sheet','subjects','routines','activeRoutine','targetName'].includes(k))continue
   const b=base[k],l=local[k],r=remote[k]
   const value=same(l,b)?r:same(r,b)||same(l,r)?l:l===undefined||r===undefined?undefined:l
   if(value!==undefined)x[k]=value
@@ -14194,6 +15212,7 @@ function combined(base,local,remote,events=[]){
   for(const l of branch.discarded)markRemoved('logs',l,x)
   x.logs=x.logs.filter(l=>!ids.has(l._sid))
  }
+ if(local.widgetState||remote.widgetState)x.widgetState=mergeWidgetState(base.widgetState,local.widgetState,remote.widgetState)
  x.diary=mergeDiary(base.diary,local.diary,remote.diary)
  x.plans=mergePlans(base,local,remote,x,context)
  const draft=mergeSheet(base,local,remote,events)
@@ -15618,7 +16637,7 @@ async function launch(){
  if(stored&&lastRaw===raw&&latest?.raw!==raw)mirror(lastRaw)
  addEventListener('storage',e=>{if(e.key===syncKey||e.key===null)currentTab()})
  addEventListener('beforeunload',e=>{if(!stored&&!broken&&!blocked){e.preventDefault();e.returnValue=true}})
- changed=baseDoc?!same(D,baseDoc):!!(D.subjects?.length||D.routines?.length||D.targetName||D.auto||D.track||D.sourceChanges?.length||D.customSources?.length||D.attempts?.length||D.e.length||D.m.length||D.w.length||D.logs.length||D.start||D.sheet||D.queue.length||Object.keys(D.diary).length||Object.keys(D.plans).length||D.goal!==360||D.target!=='2027-11-18')
+ changed=baseDoc?!same(D,baseDoc):!!(D.widgetState||D.subjects?.length||D.routines?.length||D.targetName||D.auto||D.track||D.sourceChanges?.length||D.customSources?.length||D.attempts?.length||D.e.length||D.m.length||D.w.length||D.logs.length||D.start||D.sheet||D.queue.length||Object.keys(D.diary).length||Object.keys(D.plans).length||D.goal!==360||D.target!=='2027-11-18')
  badge(owner?'Drive 재연결':'Drive 연결')
  // nav() may redirect an empty URL to the user's preferred first page.
  const landingHash=location.hash,driveStart=resumeDriveSession()
@@ -16158,6 +17177,14 @@ function storeBooks(books){
  }))
 }
 
+
+activateWidgetScreen(false)
+let screenChangeFrame
+function queueWidgetScreen(){
+ cancelAnimationFrame(screenChangeFrame)
+ screenChangeFrame=requestAnimationFrame(()=>activateWidgetScreen())
+}
+for(const event of ['resize','orientationchange','pageshow'])window.addEventListener(event,queueWidgetScreen)
 
 launch()
 </script></body></html>
