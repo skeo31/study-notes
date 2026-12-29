@@ -328,15 +328,22 @@ async function checkTimerEntryAndWeek(browser){
   begin(3,'긴 학습 기록을 표시하는 동안에도 버튼이 겹치지 않도록 확인',50)
  })
  const active=await state()
+ const header=await top.elementHandle()
  for(const [width,height,duo] of [[469,669,true],[951,669,true],[320,568,false],[430,932,false]]){
   await page.setViewportSize({width,height})
   await page.evaluate(duo=>document.documentElement.classList.toggle('ios-duo',duo),duo)
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+  assert.ok(await header.evaluate(el=>el.isConnected),'shared timer layout must not remount on rotation')
   const fits=await top.evaluate(add=>{
    const row=add.parentElement,a=add.getBoundingClientRect(),detail=add.nextElementSibling.getBoundingClientRect()
    const status=row.querySelector('.runningInfo').getBoundingClientRect()
    return a.height>=44&&a.width>=44&&a.right<=detail.left&&Math.abs(a.top-detail.top)<1&&
     (status.top>=a.bottom||status.right<=a.left)&&row.scrollWidth<=row.clientWidth+1
   })
+  if(!fits)console.error('timer geometry',await top.evaluate(el=>({
+   cells:Array.from(el.parentElement.children,x=>[x.className,x.getBoundingClientRect().toJSON()]),
+   scroll:el.parentElement.scrollWidth,client:el.parentElement.clientWidth
+  })))
   assert.ok(fits,'timer header at '+width)
  }
  await lower.tap()

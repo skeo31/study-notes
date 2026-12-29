@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Notes · 2028 수능</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-TpjWmJA+2mUxbK52qx7GmxwO5P83oAS3t5vCr6D7tQo='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self' https://accounts.google.com; frame-src https://accounts.google.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/; script-src-elem 'self' https://accounts.google.com/gsi/ 'sha256-W9zJIV97tv9ULbmV43ySfvydBgmQ7Nc4TJHnHN7A1As=' 'sha256-XEIOygl/DdPddFw9mnkZTSvtzFClyOKfVgHUb9CCZTU='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; img-src 'self' data: blob: https://accounts.google.com https://*.gstatic.com; font-src 'self' data: blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://accounts.google.com https://www.googleapis.com https://*.googleusercontent.com https://study-notes-auth.minseok7807.workers.dev">
 <meta name="description" content="Study Notes(수능 Notes)는 일정과 공부 시간, 교재 필기, OMR 채점과 오답을 관리하는 학습 앱입니다. 기기에 저장하고 선택한 경우 Google Drive와 동기화합니다.">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-notes/apple-touch-icon.png?v=notebook-1">
 <link rel="icon" type="image/png" sizes="48x48" href="/study-notes/favicon.png?v=notebook-1">
@@ -3510,7 +3510,12 @@ function widgetScreen(w=window.innerWidth,h=window.innerHeight,sw=window.screen?
  }
  return device?device+(w>h?'Landscape':'Portrait'):w>h?'landscape':'portrait'
 }
+// Freeze the first-use timer column order for this session. Evaluating
+// matchMedia on every resize would replace the running timer even when
+// the device has no orientation-specific layouts.
+const savedWidgetProfiles=new Map()
 function widgetProfiles(group){
+ if(savedWidgetProfiles.has(group))return savedWidgetProfiles.get(group)
  let saved
  try{saved=JSON.parse(localStorage.getItem(group.key))}catch{}
  const common=readLayout(group.key,group.labels,group.visible)
@@ -3522,6 +3527,7 @@ function widgetProfiles(group){
   for(const id of Object.keys(visible))if(typeof row[id]==='boolean')visible[id]=row[id]
   result[k]={visible,order:layoutOrder(group.key,group.labels,row.order,visible)}
  }
+ savedWidgetProfiles.set(group,result)
  return result
 }
 function screenParent(profiles,screen){
@@ -3537,21 +3543,24 @@ function screenLayout(profiles,screen){
 }
 function activateWidgetScreen(redraw=true){
  const mode=widgetScreen()
- let updated=false
+ const updates=new Set()
  for(const section of ['widget','timerWidget']){
   const group=layouts[section],profiles=widgetProfiles(group)
   const layout=screenLayout(profiles,mode)
   if(group.order.join()!==layout.order.join()||Object.keys(group.visible).some(k=>group.visible[k]!==layout.visible[k])){
    Object.assign(group,layout)
-   updated=true
+   updates.add(section)
   }
   const editor=document.getElementById(section+'Screen')?.layoutEditor
   if(editor)editor.hint()
  }
- if(updated&&redraw&&booted){
+ if(!redraw||!booted)return
+ if(updates.has('timerWidget')){
   revealSubjectReport=false
-  timerPage();home()
+  timerPage()
  }
+ if(updates.has('widget'))home()
+ if(updates.has('timerWidget')&&(!updates.has('widget')||home.pending))tick()
 }
 function screenControl(section,title){
  if(section==='menu')return ''
@@ -3565,7 +3574,7 @@ function bindWidgetScreen(form,list,refresh){
  if(!select)return
  const hint=form.querySelector('#'+section+'ScreenHint'),reset=form.querySelector('#'+section+'Inherit')
  const order=form.elements[section+'Order'],keys=Object.keys(group.visible)
- const drafts=widgetProfiles(group)
+ const drafts=structuredClone(widgetProfiles(group))
  let original=JSON.stringify(drafts),mode=widgetScreen()
  if(!drafts[mode])mode=screenParent(drafts,mode)
  const parent=()=>screenParent(drafts,mode)
@@ -3618,7 +3627,9 @@ function bindWidgetScreen(form,list,refresh){
    try{localStorage.setItem(group.key,JSON.stringify({...plain(drafts.common),screens}))}
    catch{alert('화면 설정을 저장하지 못했어요. 기기의 저장 공간과 브라우저 권한을 확인해 주세요.');return false}
    original=JSON.stringify(drafts)
-   Object.assign(group,screenLayout(drafts,widgetScreen()))
+   const saved=structuredClone(drafts)
+   savedWidgetProfiles.set(group,saved)
+   Object.assign(group,screenLayout(saved,widgetScreen()))
    if(section==='timerWidget'){revealSubjectReport=false;timerPage()}
    return true
   }
