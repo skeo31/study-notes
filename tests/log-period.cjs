@@ -43,7 +43,7 @@ function app(logs=[],supportsMonth=true){
    '#timer .reportPeriodButton':reportButton,'#timer .reportShort':compact,
    '#timer .reportResults':results,'#timer .reportSummary':{},'#logWarning':{},'#box form':edit,'#newDuration':{}}
   const $=s=>elements[s],popup=(_,html,fn)=>{box.open=true;markup=html;submit=fn}
-  return {D,elements,studyPeriod,chooseLogPeriod,logPanel,logView,box,input,hint,list,results,periodButton,
+  return {D,elements,openTodayReport,openSubjectReport,studyPeriod,chooseLogPeriod,logPanel,logView,box,input,hint,list,results,periodButton,
    reportInput,reportButton,compact,subjectReportCard,briefLog,prompts,
    changeLog:(i,fields)=>{editLogEnd(i);return submit({...edit.values,...fields})},
    changeReportDay,statsMode,report:()=>[statsIx,reportDay],addStudyLog,markup:()=>markup,submit:v=>submit(v),
@@ -262,14 +262,30 @@ test('home report and log controls work with the timer copies shown or hidden',(
   assert.equal(results.innerHTML,previous)
  }
 })
-test('today detail temporarily opens a hidden subject report before scrolling to it',()=>{
- const calls=[],head={scrollIntoView(){calls.push('scroll')}}
- const api=Function('calls','head',part('function openTodayReport()', 'let reportDay=')+`
-  let reportDay='2026-02-01',statsIx=1,revealSubjectReport=false
-  const day='2026-12-28',$=s=>s==='#timer .reportHead'&&revealSubjectReport?head:null
-  const timerPage=()=>calls.push([reportDay,statsIx,revealSubjectReport])
-  return openTodayReport
- `)(calls,head)
- api()
- assert.deepEqual(calls,[['2026-12-28',0,true],'scroll'])
+test('today and week open independent reports without changing the widget period',()=>{
+ const a=app([{d:'2026-12-31',time:'09:10',j:0,t:120}])
+ a.changeReportDay({type:'date',value:'2026-12-02'})
+ a.statsMode(1)
+ const prior=a.elements['#timer .reportSummary'].innerHTML
+ const tabs=[0,1,2].map(()=>({classList:{toggle(){}},setAttribute(k,v){this[k]=v}}))
+ const input={setAttribute(k,v){this[k]=v}},summary={},results={}
+ a.elements['#box .reportDetail']={
+  querySelector:s=>({'input':input,'.reportSummary':summary,'.reportResults':results})[s],
+  querySelectorAll:()=>tabs
+ }
+ a.openTodayReport()
+ assert.equal(input.value,'2026-12-31')
+ assert.match(summary.innerHTML,/00:02:00/)
+ tabs[2].onclick()
+ assert.equal(input.type,'month')
+ input.value='2024-02';input.onchange()
+ assert.match(results.innerHTML,/2024.2.1 – 2.29/)
+ tabs[0].onclick()
+ assert.equal(input.value,'2024-02-29')
+ assert.match(summary.innerHTML,/00:00:00/)
+ a.openSubjectReport(1,'2026-12-31')
+ assert.match(results.innerHTML,/12.28 – 1.3/)
+ assert.deepEqual(a.report(),[1,'2026-12-02'])
+ assert.equal(a.elements['#timer .reportSummary'].innerHTML,prior)
+ assert.match(part('function weekWidget()', 'function updateWeekWidget('),/openSubjectReport\(1,day\)/)
 })

@@ -627,7 +627,7 @@ test('reader restores the chosen solution split after a narrow screen or hidden 
  assert.deepEqual(restored,[0,70,'70'])
 })
 
-test('a report opened from a day survives an actual profile change and closes on exit',async t=>{
+test('a calendar report stays in its own dialog across profile changes, even with the report widget hidden',async t=>{
  const page=await device(t,false)
  await page.evaluate(()=>{
   const order=[...layouts.timerWidget.order]
@@ -637,21 +637,29 @@ test('a report opened from a day survives an actual profile change and closes on
  await page.waitForFunction(()=>typeof booted!=='undefined'&&booted)
  const link=page.locator('#home .studyMonth [data-date]:enabled').first()
  const selected=await link.getAttribute('data-date')
+ const state=()=>page.evaluate(()=>[location.hash,reportDay,statsIx,logView.anchor])
+ const before=await state()
  await link.click()
- await page.locator('#timer .reportHead').waitFor()
- const previous=await page.locator('#timer .studyMonth').elementHandle()
- try{
-  await page.setViewportSize({width:951,height:669})
-  const state=await page.evaluate(async previous=>{
-   await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(done))))
-   const active=document.querySelector('#timer .studyMonth')
-   return [previous.isConnected,previous.getBoundingClientRect().height,active.isConnected,
-    active.getBoundingClientRect().height>0,!!document.querySelector('#timer .reportHead')?.offsetHeight,
-    reportDay,layouts.timerWidget.visible.rank]
-  },previous)
-  assert.deepEqual(state,[false,0,true,true,true,selected,false])
-  await page.evaluate(()=>go('home'))
-  await page.locator('#home .studyMonth').waitFor()
-  assert.equal(await page.locator('#timer .reportHead').count(),0)
- }finally{await previous.dispose()}
+ const detail=page.locator('#box .reportDetail')
+ await detail.waitFor()
+ assert.equal(await detail.locator('input').inputValue(),selected)
+ await page.setViewportSize({width:951,height:669})
+ await page.waitForFunction(()=>!layouts.timerWidget.visible.rank)
+ assert.equal(await detail.locator('input').inputValue(),selected)
+ await detail.locator('[data-mode="2"]').click()
+ assert.equal(await detail.locator('input').inputValue(),selected.slice(0,7))
+ await page.keyboard.press('Escape')
+ await page.locator('#box').waitFor({state:'hidden'})
+ assert.deepEqual(await state(),before)
+ assert.equal(await page.locator('#timer .reportHead').count(),0)
+ assert.ok(await page.locator('#home .studyMonth').isVisible())
+ // A day selected inside the calendar dialog has a way back to the same month.
+ await page.evaluate(()=>studyCalendar('2024-02-01'))
+ await page.locator('#box [data-date="2024-02-29"]').click()
+ assert.equal(await detail.locator('input').inputValue(),'2024-02-29')
+ await page.getByRole('button',{name:'뒤로 가기'}).click()
+ assert.equal(await page.locator('#box .studyMonth h3').textContent(),'2024년 2월')
+ await page.keyboard.press('Escape')
+ await page.locator('#box').waitFor({state:'hidden'})
+ assert.deepEqual(await state(),before)
 })

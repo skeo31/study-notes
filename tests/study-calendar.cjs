@@ -20,14 +20,14 @@ const implementation=[
 const app=new Function('D',implementation+`
  day='2026-12-28'
  const elements={},panel={querySelector:k=>elements[k]??={}},box={close(){this.closed=true}}
- const $=k=>k==='#box'?box:k==='#box .studyMonth'?panel:k==='#timer .reportHead'?{scrollIntoView(){}}:null
- let reportDay,route,mode
- const popup=()=>{},go=v=>route=v,statsMode=v=>mode=v,requestAnimationFrame=f=>f()
+ const $=k=>k==='#box'?box:k==='#box .studyMonth'?panel:null
+ let reportDay,mode,back
+ const popup=()=>{},openSubjectReport=(m,d,b)=>{reportDay=d;mode=m;back=b}
  const sectionLabel=t=>t,logSubject=()=>''
  const pick=dataset=>panel.onclick({target:{closest:()=>({dataset})}})
  return {studyByDay,selfRank,hero,studyCalendar,pick,step:n=>pick({step:String(n)}),
   days:()=>elements['.studyDays'].innerHTML,total:()=>elements['.studyMonthTotal'].innerHTML,
-  title:()=>elements.h3.textContent,report:()=>[reportDay,route,mode,box.closed]}
+  title:()=>elements.h3.textContent,report:()=>[reportDay,mode,!!box.closed],back:()=>back()}
 `)
 const logs=[
  {d:'2026-12-01',j:0,t:3600,time:'12:00',_sid:'timer:a'},
@@ -65,7 +65,9 @@ test('monthly study respects midnight splits and opens the selected daily report
  a.step(-1)
  assert.match(a.total(),/총 02:30:00.*1일/)
  a.pick({date:'2026-11-30'})
- assert.deepEqual(a.report(),['2026-11-30','timer',0,true])
+ assert.deepEqual(a.report(),['2026-11-30',0,false])
+ a.back()
+ assert.equal(a.title(),'2026년 11월')
  assert.deepEqual(logs,before)
 })
 test('empty month, weekday alignment, year navigation, today and leap days',()=>{

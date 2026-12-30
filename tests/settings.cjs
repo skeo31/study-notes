@@ -265,11 +265,10 @@ function test(){
   assert.deepEqual(order(section),group.order)
  }
  console.log('PASS canceled drafts, child navigation, failed writes, retry and independent layout saves')
- // A calendar deep link may temporarily reveal the subject report without saving visibility.
- revealSubjectReport=true
- assert.deepEqual(timerColumns(timerCards),['R','LSKN'])
+ // Opening and leaving the timer must keep the configured report hidden.
+ nav()
+ assert.deepEqual(timerColumns(timerCards),['R','LKN'])
  assert.equal(read(defaults.timerWidget).visible.subjects,false)
- nav();assert.equal(revealSubjectReport,false)
  edit('timerWidget')
  for(const k of ['logs','rank','routine','net'])toggle('timerWidget-'+k)
  click('timerWidget');pending()
@@ -303,7 +302,7 @@ function test(){
  toggle('timerWidget-net');click('timerWidget');pending()
  assert.deepEqual(timerColumns(timerCards),['','N'])
  assert.equal(showWidget('net'),false)
- console.log('PASS timer visibility, temporary report and all optional panels hidden')
+ console.log('PASS timer visibility, hidden report and all optional panels hidden')
  for(const value of ['   ','<bad>','']){
   set('targetName',value);click('target');pending('target');assert.equal(D.targetName,'다음 시험')
  }

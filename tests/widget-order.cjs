@@ -119,11 +119,11 @@ test('edge drag scrolls its own pane and includes the distance scrolled in the d
  assert.deepEqual(a.moves,[[0,4]])
  a.clean()
 })
-function columns(order,hidden=[],reveal=false){
+function columns(order,hidden=[]){
  const visible=Object.fromEntries(order.map(k=>[k,!hidden.includes(k)]))
  const layout={order,visible}
- return Function('layouts','showWidget','revealSubjectReport',fn('homeColumns')+'\n'+fn('timerColumns')+
-  '\nreturn {homeColumns,timerColumns}')({widget:layout,timerWidget:layout},k=>visible[k],reveal)
+ return Function('layouts','showWidget',fn('homeColumns')+'\n'+fn('timerColumns')+
+  '\nreturn {homeColumns,timerColumns}')({widget:layout,timerWidget:layout},k=>visible[k])
 }
 test('the divider stays put when changing the date mode or hiding widgets',()=>{
  const cards={calendar:'C',tasks:'T',memo:'M',photo:'P',scores:'',trend:'G'}
@@ -144,7 +144,7 @@ test('a weekly calendar shares the left pane with visible cards above or below i
  assert.deepEqual(columns(['calendar','scores','split','tasks']).homeColumns(cards,1),{first:'C',second:'T',nested:false})
  assert.deepEqual(columns(['calendar','split','memo'],['calendar']).homeColumns(cards,1),{first:'',second:'M',nested:false})
 })
-test('timer cards do not change columns when a hidden report is temporarily revealed',()=>{
+test('timer columns keep hidden panels out of the layout',()=>{
  const order=['routine','logs','split','subjects','rank'],called=[]
  const render=Object.fromEntries(order.filter(k=>k!=='split').map(k=>[k,()=>{called.push(k);return k[0].toUpperCase()}]))
  assert.deepEqual(columns(order,['logs']).timerColumns(render),['R','SR'])
@@ -152,8 +152,8 @@ test('timer cards do not change columns when a hidden report is temporarily reve
  called.length=0
  assert.deepEqual(columns(order,order).timerColumns(render),['',''])
  assert.deepEqual(called,[])
- assert.deepEqual(columns(order,order,true).timerColumns(render),['','S'])
- assert.deepEqual(called,['subjects'])
+ assert.deepEqual(columns(order,['subjects']).timerColumns(render),['RL','R'])
+ assert.deepEqual(called,['routine','logs','rank'])
  assert.deepEqual(columns(['split','logs','rank']).timerColumns(render),['','LR'])
  assert.deepEqual(columns(['logs','subjects','split']).timerColumns(render),['LS',''])
 })
