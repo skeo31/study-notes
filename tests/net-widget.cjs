@@ -48,12 +48,15 @@ function fixture(storage=new Map()){
   day='2026-12-31'
   const safeGet=k=>storage.get(k),localStorage={setItem:(k,v)=>storage.set(k,v)}
   const D={logs:[],goal:360},document={activeElement:null},popup=()=>box.open=true,sectionLabel=s=>s
-  let reportDay,mode,route,closed=0
+  let detail,closed=0
   const box={open:false,close(){this.open=false;closed++}}
-  const go=x=>route=x,statsMode=x=>mode=x,requestAnimationFrame=f=>f()
+  const openSubjectReport=(mode,date,back)=>{
+   detail=[date,mode,!!back,closed]
+   if(back)panels.box.refreshStudyMonth=null
+  }
   const $=s=>s==='#box'?box:s.endsWith(' .studyMonth')?panels[s.split(' ')[0].slice(1)]:null
   mountNetWidget('home');mountNetWidget('timer')
-  return {D,netWidget,studyCalendar,mountNetWidget,panels,report:()=>[reportDay,mode,route,closed],rollover:(date='2027-01-01')=>day=date}
+  return {D,netWidget,studyCalendar,mountNetWidget,panels,report:()=>detail,rollover:(date='2027-01-01')=>day=date}
  `)(panels,storage)
 }
 test('the widget header puts the resettable month between the arrows next to the title',()=>{
@@ -87,7 +90,7 @@ test('either widget refreshes the selected detail month and leaves a closed dial
  assert.equal(box.title(),'2026년 11월')
  assert.match(box.total(),/00:20:00/)
  box.click({date:'2026-11-12'})
- assert.deepEqual(app.report(),['2026-11-12',0,'timer',1])
+ assert.deepEqual(app.report(),['2026-11-12',0,true,0])
  app.D.logs=[]
  app.mountNetWidget('timer')
  assert.match(box.total(),/00:20:00/)
@@ -120,7 +123,7 @@ test('fully refreshed widgets share completed net time, date accessibility and d
   assert.match(p.days(),/data-date="2026-12-30"[^>]*순공 01:05:24[^>]*><span>30<\/span><b>1:05<\/b>/)
   assert.match(p.total(),/01:05:24.*1일/)
   p.click({date:'2026-12-30'})
-  assert.deepEqual(app.report(),['2026-12-30',0,'timer',0])
+  assert.deepEqual(app.report(),['2026-12-30',0,false,0])
  }
 })
 test('the weekly total advances at the sum of whole seconds, even when today is below a minute',()=>{
@@ -189,7 +192,7 @@ test('weekly rollovers, totals, navigation and view preferences stay independent
  app.mountNetWidget('timer')
  assert.equal(dates(timer)[0],'2026-12-21')
  timer.click({date:'2026-12-27'})
- assert.deepEqual(app.report(),['2026-12-27',0,'timer',0])
+ assert.deepEqual(app.report(),['2026-12-27',0,false,0])
  timer.step(1);timer.step(1)
  assert.equal(dates(timer)[0],'2027-01-04')
  timer.step(0)
@@ -267,7 +270,7 @@ test('multiweek arrows shift by seven days, reset follows today and the modal st
  assert.equal(box.title(),'2026년 12월')
  assert.equal(dates(box).length,31)
  timer.click({date:'2026-12-28'})
- assert.deepEqual(app.report(),['2026-12-28',0,'timer',0])
+ assert.deepEqual(app.report(),['2026-12-28',0,false,0])
 })
 
 test('existing week and month settings and new week counts persist separately from navigation',()=>{

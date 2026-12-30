@@ -20,8 +20,12 @@ function app(){
  ].join('\n')
  return Function('page',code+`
  const subjects={...defaultSubjects},colors=defaultColors,subjectRows=[{id:0,name:'국어',color:colors[0]}]
- const $=()=>page,sectionLabel=s=>s,sourceList=()=>['평가원','EBS','A&B <끝>']
- return {D,subjects,view:(name='',type=0)=>{src=name;mode=type;report();return page.innerHTML},
+ const controls=[{},{},{},{}],body={querySelector(){return null}},dialog={
+  style:page.style,querySelector:()=>body,querySelectorAll:()=>controls
+ }
+ const popup=(title,html)=>{dialog.title=title;dialog.html=html}
+ const $=s=>s==='#box .homeScores'?dialog:page,sectionLabel=s=>s,sourceList=()=>['평가원','EBS','A&B <끝>']
+ return {D,subjects,subjectRows,openHomeScores,dialog,body,controls,tab:()=>[j,src,mode,scoreRange],view:(name='',type=0)=>{src=name;mode=type;report();return page.innerHTML},
   selectPeriod:i=>{period(i);return page.innerHTML}}
  `)(page)
 }
@@ -134,4 +138,33 @@ test('the graph source button remains compact and separate from the subject stri
  assert.match(html,/#score \.scoreSource\{[^}]*margin-left:auto;[^}]*height:34px/)
  assert.match(html,/#score \.scoreSource select\{[^}]*height:44px/)
  assert.doesNotMatch(html,/#score>\.filters\+select/)
+})
+
+test('home score details filter by subject, source, range and comparison without changing the score tab',()=>{
+ const a=app()
+ a.subjectRows.push({id:1,name:'수학'})
+ a.D.e=Array.from({length:6},(_,i)=>({j:0,d:'2026-12-0'+(i+1),n:'모의 <'+i+'>',v:86+i,src:i?'평가원':'EBS',c:[85]}))
+ a.D.attempts=[{j:1,n:'실전',d:'2026-12-07',v:87,full:100,c:[90],a:[1]}]
+ a.view('EBS',1);a.selectPeriod(2)
+ a.openHomeScores(0)
+ const [subject,source,comparison,range]=a.controls
+ assert.equal(a.dialog.title,'성적 추이')
+ assert.match(a.dialog.html,/전체 회차/)
+ const body=()=>a.body.innerHTML
+ assert.equal(body().match(/<circle /g).length,6)
+ assert.match(body(),/모의 &lt;0&gt;/)
+ assert.match(body(),/detail\(0\)/)
+ source.value='평가원';source.onchange()
+ assert.equal(body().match(/<circle /g).length,5)
+ assert.doesNotMatch(body(),/EBS/)
+ range.selectedIndex=1;range.onchange()
+ assert.equal(body().match(/<circle /g).length,3)
+ comparison.selectedIndex=1;comparison.onchange()
+ assert.match(body(),/0점이 1등급컷/)
+ assert.match(body(),/3회 평균은 1컷 대비 <b>\+5점/)
+ subject.value='1';subject.onchange()
+ assert.match(body(),/result\(0\)/)
+ assert.doesNotMatch(body(),/detail\(/)
+ assert.equal(source.value,'')
+ assert.deepEqual(a.tab(),[0,'EBS',1,5])
 })
